@@ -1,6 +1,11 @@
 # Refined Storage Control overview TODO
 
-Updated October 23, 2026. Status: **P0 closed by owner decision; P1 next.** Checks skipped during P0 are deferred to the stage that depends on them (see [P0-FINDINGS.md](P0-FINDINGS.md#p0-closure-october-23-2026)). This overview follows [SPECS.md](SPECS.md); rationale and the original RSC task IDs are in [the design](RefinedStorage-Design.md).
+Updated October 24, 2026. Status: **Owner considers the current build releasable alpha-1; P1-P3 are built and selected host tests passed. Full acceptance, co-op and performance checks remain deferred.** Checks skipped during P0 are tracked by the stage that depends on them (see [P0-FINDINGS.md](P0-FINDINGS.md#p0-closure-october-23-2026)). This overview follows [SPECS.md](SPECS.md); rationale and the original RSC task IDs are in [the design](RefinedStorage-Design.md).
+
+Post-alpha feature proposals and detailed acceptance criteria are in
+[ROADMAP.md](ROADMAP.md): network visibility/names, restock loadouts, routing
+presets, keep-stock planning, co-op supply requests and Drone Re-Supply. These proposed milestones
+do not replace the verification work below or authorize P5 automation.
 
 ## Roadmap
 

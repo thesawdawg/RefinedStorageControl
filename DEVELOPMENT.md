@@ -67,6 +67,7 @@ You only need Blender and Unity to change the art: the icons and `Mod/Resources/
 | Task | Command |
 |---|---|
 | Build, unit tests, package | `pwsh ./Tools/Build.ps1` |
+| Build, test and create a Nexus upload ZIP | `pwsh ./Tools/Package.ps1 alpha-1` → `Artifacts/RefinedStorageControl-alpha-1.zip` |
 | ...and install to `Mods/RefinedStorageControl_Dev` | `pwsh ./Tools/Build.ps1 -Install` (close the game first: the DLL is locked while it runs) |
 | Unit tests only | they run as part of the build (`Tests/`, a plain console harness) |
 | Change icons/models (Blender only) | `"<Blender>\blender.exe" -b --factory-startup -P Tools/Art/rsc_art.py -- .` |
@@ -74,6 +75,13 @@ You only need Blender and Unity to change the art: the icons and `Mod/Resources/
 | In-game diagnostics (F1) | `rsc` lists everything: `rsc net list x y z`, `rsc disk list`, `rsc craft jobs`, `rsc journal 50`, `rsc settings`, `rsc proto look` |
 
 **Logs:** `%AppData%\7DaysToDie\logs\output_log_client__*.txt` (newest file). RSC lines start with `[RSC]`.
+
+`Package.ps1` takes one positional version label, validates the ZIP contents,
+and prints its SHA256 checksum. The ZIP contains a single `RefinedStorageControl/`
+folder, ready to extract into `Mods`. Re-running a label replaces that ZIP after
+verification. The label names the archive; it does not change `Mod/ModInfo.xml`
+or assembly versions. Update those separately when required. Packaging uses the
+committed model bundle, does not install into the game, and does not upload to Nexus.
 
 **Where the mod keeps world data:** `%AppData%\7DaysToDie\Saves\<world>\<save>\RefinedStorageControl\` (`nodes.dat`, `disks.dat`, `jobs.dat`, `journal.log`, `export/`).
 
@@ -92,6 +100,9 @@ See [AGENTS.md](AGENTS.md) for the folder map. The rules that matter most:
 
 ## 6. Decisions and documents
 
+- [ROADMAP.md](ROADMAP.md) specifies proposed post-alpha milestones, dependencies,
+  defaults and acceptance scenarios. It is a planning document; promote accepted
+  milestone requirements into SPECS and the design before implementation.
 - [SPECS.md](SPECS.md) holds the requirements, with IDs (NET-, ROUTE-, DISK-, CRAFT-, RUN-, ...), acceptance scenarios A01-A15 and the open-decision table (F-ids).
 - [RefinedStorage-Design.md](RefinedStorage-Design.md) is the decision record and implementation notes for each phase. It's the source of truth when something is unclear.
 - [TODO.md](TODO.md) holds the milestone checklists. Items are marked "built; awaiting in-game checks" until the owner tests them.
