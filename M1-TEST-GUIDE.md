@@ -1,9 +1,8 @@
-# M1 first increment: Inspect and device names
+# M1: Inspect, device names and terminal Network diagnostics
 
-No console commands are needed. Automated evidence: 411 checks pass, mod builds,
-and XML validates. Gameplay results below are still pending. This covers the
-first increment; the terminal Network panel, container aliases, provider status
-rows and transfer summaries are not built yet.
+No console commands are needed. Automated evidence: 421 checks pass, mod builds,
+and XML validates. Gameplay results below are still pending. This covers the first two increments. Container aliases and aggregate transfer
+summaries remain unimplemented.
 
 ## Install and setup
 
@@ -80,3 +79,52 @@ rows and transfer summaries are not built yet.
 Record host and real-client results separately. Unit tests do not establish
 native UI behavior, remote permission enforcement or transport timing. Deferred
 M0 item-loss/co-op/benchmark checks are still required before bulk M2 features.
+
+## Terminal Network panel
+
+1. Press E at a terminal. Confirm Storage, Craft and Network tabs. Check ordinary
+   storage and a known manual craft still work when selecting those tabs.
+2. Select Network -> Devices. Expect localized/saved names, positions, controller
+   status and authorized interface/cabinet settings. Add enough devices for more
+   than six rows, then test both paging arrows. A node is not a storage provider.
+3. Keep the terminal open, break a branch (using another player or a reachable
+   build/remove action), then Refresh. Disconnected should list the previously
+   observed node kinds/positions. It must not preserve private names or stock.
+   Restore the branch and refresh: the entries disappear. Tab changes retain
+   history; closing/reopening the terminal clears it.
+4. Select Providers. A container touching two interfaces must appear only once,
+   with the same serving interface/filter/priority that routing uses. Each disk
+   has its own slot row. Provider totals include restricted providers; quantities
+   and variants are separate per-provider withdrawable counts.
+5. Have another real player keep a native container open. Refresh Providers:
+   expect In use with no quantities. Storage should omit that provider's stock.
+   Close it and refresh: counts return. If native slot locks are available, lock
+   a nonempty slot and check it no longer contributes withdrawable stock.
+6. Apply an Allow filter to an interface, hold an excluded item, reopen terminal
+   -> Network -> Providers and Refresh. Expect Filtered. Already stored accessible
+   contents must remain withdrawable from Storage. Hold an accepted item and
+   repeat. The item used for the probe is shown in the summary.
+7. Fill a container, leaving only a partial stack of item A. Holding A should
+   report room; holding a different item B should report Full for held item.
+   Fill A's remaining stack room and check both probes report full. Empty an
+   unlocked slot, refresh and check deposit readiness returns. A full disk should
+   report full too; no items move during any diagnostic probe.
+8. Revoke native container access or disk Withdraw and Refresh. No private stock
+   counts, owners or private cabinet label should appear. A disk with only
+   Deposit may show filter-probe results but must reveal no stock or capacity.
+   Revoke Configure while retaining Withdraw and confirm private cabinet names
+   and configuration details are redacted while permitted quantities remain.
+9. Cut advanced power and Refresh. The panel still shows connection/controller
+   information, while Providers reveals no usable stock. Switch to Storage and
+   verify transfers are denied. Restore power, refresh and verify recovery.
+10. With a real client, rapidly page/change tabs, close/reopen another terminal,
+    and walk out of reach before refreshing. No stale response should populate
+    another session or restore private provider details.
+11. If scale-testing a component larger than 512 nodes, expect an incomplete
+    history notice and disabled provider inspection. It must not infer that
+    unreported nodes were removed or change the actual transfer cap. Benchmark
+    cost independently; passing graph tests is not runtime performance evidence.
+
+Diagnostic snapshots refresh on open/actions, not continuously. No provider
+inspection is performed per frame while Network is selected. Actual containers
+and disks remain authoritative, and every later transfer rechecks current access.

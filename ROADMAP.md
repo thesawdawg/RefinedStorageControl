@@ -70,9 +70,9 @@ availability does not imply every deferred acceptance scenario passed.
 Implementation started October 24, 2026 on `design/storage-conduits` at the
 owner's request. The first increment adds all-device Inspect and saved device
 names with native/cabinet naming authority. See SPECS VIS-01/02/04/06 and
-[M1-TEST-GUIDE.md](M1-TEST-GUIDE.md). This is partial M1, awaiting gameplay
-verification; container aliases, the terminal Network panel, provider diagnostics
-and transfer summaries remain open. M0 acceptance and M2 safety gates remain open.
+[M1-TEST-GUIDE.md](M1-TEST-GUIDE.md). The second increment adds terminal Network/device/provider pages, public
+session disconnection history and held-item routing probes. This is partial M1,
+awaiting gameplay verification; container aliases and transfer summaries remain open. M0 acceptance and M2 safety gates remain open.
 
 
 | ID | Proposed requirement |

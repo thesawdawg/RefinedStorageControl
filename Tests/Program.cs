@@ -14,6 +14,7 @@ internal static class Program
             ConduitTests.Run();
             NodeConfigTests.Run();
             ViewTests.Run();
+            NetworkHistoryTests.Run();
             DiskStoreTests.Run();
             CraftingTests.Run();
             SettingsTests.Run();

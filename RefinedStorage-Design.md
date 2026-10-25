@@ -475,3 +475,35 @@ v1-to-v2 migration and duplicate default-entry rejection. Native UI, permissions
 save lifecycle and real co-op need gameplay verification; follow M1-TEST-GUIDE.md.
 M1 is partial: terminal Network panel/session history, attached-container aliases,
 provider-specific diagnostics and aggregate transfer results remain next.
+
+## M1 second increment: terminal network diagnostics
+
+After committing inspection/names as d67710c, the owner authorized continuation.
+Add explicit Storage/Craft/Network tabs. Devices and Providers have six-row,
+host-built pages; the Disconnected view keeps session-only node kind/position.
+Take an initial device observation on terminal open, refresh on tab/page/actions,
+and pause stock/recipe polling while Network is selected. Do not add a diagnostics
+polling timer without benchmark evidence. Providers share CollectProviders with
+transfers so physical deduplication and the serving interface stay consistent.
+
+Limit observed identity snapshots/history to 512 devices. On larger components
+show an incomplete notice, skip provider inspection and avoid new missing-device
+inferences. History is public metadata only, survives tab changes and clears on
+close; coordinate reuse is not a durable identity for any inventory/authority.
+Six page rows may each scan one authorized provider's inventory; this is not a
+promise of bounded per-item work or measured runtime performance.
+
+Use current permission/in-use/network checks before reading stock. Deposit-only
+disk users get no quantities, capacity, owners or private cabinet names. Show
+withdrawable variants/items separately from deposit readiness. Full/filtered
+statuses use the held item's exact key when provided; filters never suppress
+otherwise valid withdrawal quantities. Without a probe, no-writable-room means
+all writable slots lack empty/partial stacks. In-use providers and slot-locked
+container stacks are also removed from normal usable-stock listing, aligning
+with actual withdrawal paths. Settings details follow naming authority.
+
+Build evidence: 421 automated checks pass, including session history bounds,
+reconnection, incomplete membership, reset, and disconnected graph projection.
+All native UI/provider ACL/in-use/power tests and actual co-op are still pending.
+Next M1 increments: container aliases and aggregate transfer results. M0 gates
+remain open and no M2 bulk transfer feature has started.

@@ -74,7 +74,7 @@ namespace RefinedStorageControl.Game.Topology
             return view;
         }
 
-        private static bool MayRename(PlatformUserIdentifierAbs user, Vector3i pos, NodeKind kind, out string reason)
+        internal static bool MayRename(PlatformUserIdentifierAbs user, Vector3i pos, NodeKind kind, out string reason)
         {
             reason = "Renaming requires native build permission at this device.";
             var manager = GameManager.Instance;

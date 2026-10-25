@@ -286,3 +286,49 @@ VIS-03 (terminal Network panel), container aliases under VIS-02, provider detail
 under VIS-04 and VIS-05 transfer summaries are still open. RM-A01/RM-A02 are
 partially covered here; RM-A03 is not implemented by this increment. Use
 [M1-TEST-GUIDE.md](M1-TEST-GUIDE.md) for the exact steps.
+
+### M1 second increment: terminal Network panel
+
+Authorized by "commit and continue" after the first increment. The terminal now
+has Storage, Craft and Network tabs. VIS-03 is implemented as manually refreshed,
+six-row pages for Devices and Providers, plus Disconnected session history.
+History contains only public node kind/position, never cached private names or
+stock. It lasts until the terminal closes. Complete membership observations
+identify missing devices; incomplete observations cannot infer new removals.
+The UI reports truncation after 512 device identities and suppresses provider
+diagnostics on larger components rather than claiming completeness. This is a
+presentation bound, not the unresolved F12 transfer cap or a performance result.
+
+VIS-04 provider rows report separately labeled variants and quantities that can
+be withdrawn. Provider totals include restricted providers; their stock stays
+hidden. Enumeration shares the routing service's deduplication/serving-interface
+order. Read only the requested provider page, with current native/disk access,
+in-use and network availability checks before inspecting contents. A disk with
+Deposit but no Withdraw can receive a routing probe but reveals no contents,
+capacity, owner or private cabinet alias. Provider priority/filter details use
+the first increment's inspection/naming authority.
+
+VIS-06 diagnostics distinguish connection/power/path failures, access denial,
+native in-use state, active deposit filters, filter rejection of the held item,
+and no writable room. Holding an item and refreshing probes its exact variant;
+without a held item, physical fullness means no writable empty slot or room in
+an existing stack. Filters affect deposits only; valid withdrawal quantities
+remain visible when a deposit filter rejects the probe. Withdraw counts exclude
+slot-locked stacks and missing item types. Normal stock listing now also excludes
+in-use providers and slot-locked container stacks, matching transfer eligibility.
+
+The Network tab pauses terminal stock/recipe polling; diagnostics add no periodic
+inventory queries. Snapshots can become stale until Refresh. Queries revalidate
+terminal type, loaded position, sender identity and 8-block reach. Late/closed-
+session replies are ignored. No diagnostics action moves items or grants access.
+
+Acceptance extensions (runtime pending): RM-A01 now includes tabs, six-row paging,
+break/restore history within one opening, outage diagnostics without stock and
+incomplete membership without false disconnection. RM-A02 adds current permission
+redaction on refreshed provider pages, separate Deposit-only disk checks and
+no private aliases in disconnected history. Verify ordinary storage excludes an
+in-use container and slot-locked stacks. Test held-item rejection/fullness while
+withdrawals remain usable under a deposit filter. Actual remote-client checks
+and benchmark measurements remain open; automated evidence is 421 checks plus
+compile/XML validation. Container aliases and VIS-05 aggregate transfer results
+remain unimplemented; RM-A03 remains pending.

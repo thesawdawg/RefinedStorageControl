@@ -169,6 +169,10 @@ namespace RefinedStorageControl.Core
             return members;
         }
 
+        // Read-only diagnostics also need components with zero/multiple controllers.
+        public IReadOnlyList<NodeId> ComponentMembers(NodeId member) =>
+            _nodes.ContainsKey(member) ? ComponentOf(member).OrderBy(n => n).ToArray() : Array.Empty<NodeId>();
+
         private int CountControllers(HashSet<NodeId> component)
         {
             int count = 0;

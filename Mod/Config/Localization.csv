@@ -73,3 +73,9 @@ rscDeviceNameHint,UI,Window,,,Device name (1-40 characters)
 rscRenameDevice,UI,Window,,,Rename
 rscDefaultName,UI,Window,,,Default name
 rscRefreshDevice,UI,Window,,,Refresh status
+rscTabStorage,UI,Window,,,Storage
+rscTabCraft,UI,Window,,,Craft
+rscTabNetwork,UI,Window,,,Network
+rscDiagDevices,UI,Window,,,Devices
+rscDiagProviders,UI,Window,,,Providers
+rscDiagMissing,UI,Window,,,Disconnected

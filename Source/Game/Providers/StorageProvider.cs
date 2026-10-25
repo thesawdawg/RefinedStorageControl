@@ -47,6 +47,7 @@ namespace RefinedStorageControl.Game.Providers
     {
         private readonly ContainerProvider _container;
         private readonly NodeId _interface;
+        internal ContainerProvider Container => _container;
         private List<StackPlacement.Placement> _plan;
 
         public ContainerStorage(ContainerProvider container, NodeId iface)
@@ -119,6 +120,7 @@ namespace RefinedStorageControl.Game.Providers
             var seen = new HashSet<ItemKey>();
             for (int i = 0; i < _container.Grid.Length; i++)
             {
+                if (_container.SlotLocked(i)) continue;
                 var stack = _container.Grid[i];
                 if (GridEndpoint.IsEmpty(stack))
                     continue;
@@ -141,6 +143,8 @@ namespace RefinedStorageControl.Game.Providers
         private readonly DiskRecord _disk;
         private readonly NodeId _cabinet;
         private readonly long _sortKey;
+        internal DiskRecord Record => _disk;
+        internal int Slot { get; }
         private (ItemKey key, int count)? _plan;
 
         public DiskStorage(DiskStore store, DiskRecord disk, NodeId cabinet, int slot)
@@ -148,6 +152,7 @@ namespace RefinedStorageControl.Game.Providers
             _store = store;
             _disk = disk;
             _cabinet = cabinet;
+            Slot = slot;
             _sortKey = cabinet.Value * DiskStore.CabinetSlots + slot; // fixed order: cabinet, then slot
         }
 

@@ -28,6 +28,8 @@ namespace RefinedStorageControl.Game.UI
         private static Vector3i _pendingPos;
 
         private ITerminalBackend _backend;
+        private NetworkPanelSession _network;
+        private bool _networkMode;
         private XUiC_RscCell[] _netCells = new XUiC_RscCell[0];
         private XUiC_RscCell[] _bagCells = new XUiC_RscCell[0];
         private XUiC_TextInput _search;
@@ -94,15 +96,15 @@ namespace RefinedStorageControl.Game.UI
                 _markFavorites = !_markFavorites;
                 RefreshBindings();
             });
-            Button("btnMode", () =>
-            {
-                _crafting = !_crafting;
-                _netPage = 0;
-                if (_crafting)
-                    Guard(ListRecipes);
-                ApplySearch();
-                RefreshBindings();
-            });
+            Button("btnTabStorage", () => SelectMode(0));
+            Button("btnTabCraft", () => SelectMode(1));
+            Button("btnTabNetwork", () => SelectMode(2));
+            Button("btnDiagDevices", () => Guard(() => _network.Select(0)));
+            Button("btnDiagProviders", () => Guard(() => _network.Select(1)));
+            Button("btnDiagMissing", () => Guard(() => _network.Select(2)));
+            Button("btnDiagRefresh", () => Guard(_network.Refresh));
+            Button("btnDiagPrev", () => Guard(() => _network.Move(-1)));
+            Button("btnDiagNext", () => Guard(() => _network.Move(1)));
             Button("btnCraftLess", () => SetAmount(_amount - 1));
             Button("btnCraftMore", () => SetAmount(_amount + 1));
             Button("btnCraftMax", () => SetAmount(Math.Max(1, Selected()?.Max ?? 1)));
@@ -128,6 +130,9 @@ namespace RefinedStorageControl.Game.UI
             _backend = ConnectionManager.Instance.IsServer
                 ? (ITerminalBackend)new HostTerminalBackend(Player)
                 : new ClientTerminalBackend();
+            _networkMode = false;
+            _network = new NetworkPanelSession(Player, _pendingPos, RefreshBindings);
+            Guard(_network.Refresh);
             _netPage = 0;
             _bagPage = 0;
             _seenVersion = -1;
@@ -150,12 +155,13 @@ namespace RefinedStorageControl.Game.UI
         {
             base.OnClose();
             _backend?.Close();
+            _network?.Close();
         }
 
         public override void Update(float _dt)
         {
             base.Update(_dt);
-            if (_backend == null || !IsOpen)
+            if (_backend == null || !IsOpen || _networkMode)
                 return;
             _refreshIn -= _dt;
             if (_refreshIn <= 0f)
@@ -166,6 +172,25 @@ namespace RefinedStorageControl.Game.UI
             if (_crafting)
                 Guard(() => TickCrafting(_dt));
             Guard(Sync);
+        }
+
+        private void SelectMode(int mode)
+        {
+            _networkMode = mode == 2;
+            _crafting = mode == 1;
+            _netPage = 0;
+            if (_networkMode) Guard(_network.Refresh);
+            else
+            {
+                // Wait for a fresh projection after leaving diagnostics.
+                _shown.Clear(); _shownOptions.Clear(); ShowNet();
+                _seenVersion = _backend.Version;
+                _seenCraftVersion = _craft.Version;
+                Guard(_backend.Refresh);
+                if (_crafting) Guard(ListRecipes);
+                Guard(Sync);
+            }
+            RefreshBindings();
         }
 
         // Recipe counts change as storage and requests change: list again every
@@ -361,6 +386,7 @@ namespace RefinedStorageControl.Game.UI
 
         private void NetClicked(XUiC_RscCell cell, int button)
         {
+            if (_networkMode) return;
             if (_crafting)
             {
                 if (cell.Index >= _shownOptions.Count)
@@ -392,6 +418,7 @@ namespace RefinedStorageControl.Game.UI
 
         private void BagClicked(XUiC_RscCell cell, int button)
         {
+            if (_networkMode) return;
             var bag = Bag;
             if (button != 0 || cell.Index >= bag.Grid.Length || bag.SlotLocked(cell.Index))
                 return;
@@ -402,6 +429,7 @@ namespace RefinedStorageControl.Game.UI
 
         private void StoreMany(bool matchingOnly)
         {
+            if (_networkMode) return;
             var bag = Bag;
             var stored = new HashSet<ItemKey>();
             foreach (var e in _backend.Entries)
@@ -420,8 +448,14 @@ namespace RefinedStorageControl.Game.UI
 
         public override bool GetBindingValueInternal(ref string value, string bindingName)
         {
+            if (bindingName.StartsWith("diagrow") && int.TryParse(bindingName.Substring(7), out int row) && row >= 0 && row < 6)
+            { value = _network?.Row(row) ?? ""; return true; }
             switch (bindingName)
             {
+                case "networkmode": value = _networkMode.ToString(); return true;
+                case "inventorymode": value = (!_networkMode).ToString(); return true;
+                case "diagsummary": value = _network?.Summary ?? ""; return true;
+                case "diagpage": value = _network?.Paging ?? ""; return true;
                 case "title":
                     value = Localization.Get("rscTerminalTitle");
                     return true;

@@ -13,8 +13,8 @@ do not replace the verification work below or authorize P5 automation.
 - [x] Saved device labels, native claim checks and all-installed-disk Configure check for cabinets; v1 node-file migration and removal cleanup.
 - [ ] Host gameplay and real co-op verification: [M1-TEST-GUIDE.md](M1-TEST-GUIDE.md).
 - [ ] Attached-container display aliases with native authority and removal lifecycle.
-- [ ] Terminal Network panel, bounded provider rows and per-session disconnected history.
-- [ ] Permission-aware provider details and actionable full/filtered/in-use/locked reasons.
+- [x] Terminal Network tab, six-row device/provider pages and bounded per-session disconnected history (built; gameplay pending).
+- [x] Permission-aware provider counts/settings and held-item full/filter probes with in-use/locked/outage reasons (built; gameplay and benchmark pending).
 - [ ] One accurate transfer summary per action, including mixed results/destinations.
 - [ ] M0 in-flight-stack loss resolution and actual co-op/benchmark gates before M2 bulk flows.
 

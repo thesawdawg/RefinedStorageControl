@@ -68,7 +68,7 @@ namespace RefinedStorageControl.Game.Providers
                 return false;
             var byKey = new Dictionary<ItemKey, Entry>();
             foreach (var p in net.Providers)
-                if (p.CanView(user))
+                if (p.CanView(user) && !p.InUse)
                     p.AddEntries(byKey);
             entries = new List<Entry>(byKey.Values);
             entries.Sort((a, b) =>
@@ -324,7 +324,7 @@ namespace RefinedStorageControl.Game.Providers
         // in fixed position order; Members is sorted), plus every installed disk
         // when the network is advanced (PROG-05: disks need the powered tier;
         // power itself was checked in TryResolveNetwork).
-        private static List<StorageProvider> CollectProviders(World world, NetworkRegistry registry, NodeId controller,
+        internal static List<StorageProvider> CollectProviders(World world, NetworkRegistry registry, NodeId controller,
             ControllerTier tier)
         {
             var providers = new List<StorageProvider>();

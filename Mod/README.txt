@@ -51,3 +51,11 @@ or connections. Rename requires native build/claim permission; a cabinet also
 requires Configure on every installed disk. Default name clears the label.
 Names save with the world and clear when the device is removed or destroyed.
 The node save format upgrades to v2; back up the whole save before downgrading.
+
+Terminal Network tab (experimental M1)
+Use Network -> Devices, Providers or Disconnected. Refresh status after changing
+power, connections or permissions. Hold an item before opening/refreshing to probe
+its deposit filter and room. Counts are withdrawable variants/items, not slots.
+Restricted, in-use and unavailable providers hide their contents. Deposit filters
+do not prevent permitted withdrawals. Pages show six rows; disconnected history
+is public device type/position only and clears when the terminal closes.
