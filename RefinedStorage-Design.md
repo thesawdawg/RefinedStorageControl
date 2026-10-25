@@ -443,3 +443,35 @@ These are refinements, not another round of the original 36 questions. Accepted 
 - [ ] Selected three-player scale profile works within measured budgets; six-player support is verified separately.
 
 Validation status: documentation, installed XML, and selected assembly methods inspected. No runtime prototype, playtest, or implementation tests have run.
+
+## M1 first increment: inspection and device names (October 24, 2026)
+
+The owner requested work on the other roadmap improvements after confirming
+conduit placement/model fixes. Start M1 on design/storage-conduits with local
+inspection and names; do not call M0 closed or start bulk restock mutations.
+The naming recommendation is adopted for this increment: native build/claim
+permission at the block, plus Configure on every installed disk for cabinets.
+In unclaimed space vanilla allows building; naming does not establish ownership.
+An empty cabinet requires the same native permission and no disk grant.
+
+Use an Inspect window for all six RSC roles. Keep normal terminal/interface/
+cabinet E actions and add hold-E Inspect. Show current host topology/controller,
+node-role counts, conduit capped faces and actionable readiness/power reasons.
+No inventory read is necessary. Refresh explicitly instead of adding an unmeasured
+polling loop. Snapshots may become stale; every rename checks current reach,
+block and authority. Remote reply sequence IDs prevent late replies crossing
+windows or overwriting a newer refresh. Renaming only alters presentation.
+
+NodeConfig gains Label and WithRouting/WithLabel operations. nodes.dat v2 adds
+one string per node; v1 remains readable. Existing host/client/console routing
+writers preserve the host label. All removal paths clear labels while preserving
+previous routing destruction rules. Back up before downgrading to an older DLL.
+Cabinet labels are redacted unless the viewer may configure every installed disk.
+No container alias or private contents/owner data is included in this projection.
+
+Built and tested: 411 pure checks, mod compile and XML validation. Tests cover
+name normalization/rejection, name-only configs, reset/routing preservation,
+v1-to-v2 migration and duplicate default-entry rejection. Native UI, permissions,
+save lifecycle and real co-op need gameplay verification; follow M1-TEST-GUIDE.md.
+M1 is partial: terminal Network panel/session history, attached-container aliases,
+provider-specific diagnostics and aggregate transfer results remain next.

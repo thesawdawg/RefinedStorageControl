@@ -69,3 +69,7 @@ blockcommand_rsc_face5,UI,UI,,,Toggle south port (-Z)
 blockcommand_rsc_previewConduits,UI,UI,,,Preview conduit conversion
 blockcommand_rsc_convertConduits,UI,UI,,,Confirm world conversion (backup first)
 rscPromptInspect,UI,UI,,,{0} Inspect {1} (hold for options)
+rscDeviceNameHint,UI,Window,,,Device name (1-40 characters)
+rscRenameDevice,UI,Window,,,Rename
+rscDefaultName,UI,Window,,,Default name
+rscRefreshDevice,UI,Window,,,Refresh status

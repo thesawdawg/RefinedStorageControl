@@ -133,7 +133,7 @@ namespace RefinedStorageControl.Game.Providers
                 return;
             }
             var store = Persistence.NodeConfigFile.Store;
-            store.Set(Key(pos), new NodeConfig(priority, store.Get(Key(pos)).Filter));
+            store.Set(Key(pos), store.Get(Key(pos)).WithRouting(priority, store.Get(Key(pos)).Filter));
             Say("interface " + pos + " priority=" + priority);
         }
 
@@ -166,7 +166,7 @@ namespace RefinedStorageControl.Game.Providers
                 }
             var store = Persistence.NodeConfigFile.Store;
             var filter = new ItemFilter(filterMode, names);
-            store.Set(Key(pos), new NodeConfig(store.Get(Key(pos)).Priority, filter));
+            store.Set(Key(pos), store.Get(Key(pos)).WithRouting(store.Get(Key(pos)).Priority, filter));
             Say("interface " + pos + " filter=" + Describe(filter));
         }
 

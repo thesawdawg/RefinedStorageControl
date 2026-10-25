@@ -14,7 +14,6 @@ namespace RefinedStorageControl.Game.Blocks
     {
         private const string OpenCommand = "rsc_open";
 
-        private BlockActivationCommand[] _commands;
 
         public override void OnBlockAdded(WorldBase world, Chunk chunk, Vector3i pos, BlockValue value, PlatformUserIdentifierAbs addedBy)
         {
@@ -87,29 +86,20 @@ namespace RefinedStorageControl.Game.Blocks
             Vector3i _blockPos, EntityAlive _entityFocusing)
         {
             var inherited = base.GetBlockActivationCommands(_world, _blockValue, _blockPos, _entityFocusing);
-            if (RscBlocks.TryGetRole(this, out var role, out _) && (role == NodeKind.Conduit || role == NodeKind.Controller || role == NodeKind.Hub))
+            if (!RscBlocks.TryGetRole(this, out var role, out _)) return inherited;
+            var list = new System.Collections.Generic.List<BlockActivationCommand>();
+            if (Opens(out var kind))
+                list.Add(new BlockActivationCommand(OpenCommand, kind == NodeKind.Terminal ? "hand" : "tool", true));
+            list.Add(new BlockActivationCommand("rsc_inspect", "hand", true));
+            if (role == NodeKind.Conduit)
+                for (int f = 0; f < 6; f++) list.Add(new BlockActivationCommand("rsc_face" + f, "tool", true));
+            if (role == NodeKind.Controller)
             {
-                var list = new System.Collections.Generic.List<BlockActivationCommand>
-                { new BlockActivationCommand("rsc_inspect", "hand", true) };
-                if (role == NodeKind.Conduit)
-                    for (int f = 0; f < 6; f++)
-                        list.Add(new BlockActivationCommand("rsc_face" + f, "tool", true));
-                if (role == NodeKind.Controller)
-                {
-                    list.Add(new BlockActivationCommand("rsc_previewConduits", "tool", true));
-                    list.Add(new BlockActivationCommand("rsc_convertConduits", "tool", true));
-                }
-                list.AddRange(inherited);
-                return list.ToArray();
+                list.Add(new BlockActivationCommand("rsc_previewConduits", "tool", true));
+                list.Add(new BlockActivationCommand("rsc_convertConduits", "tool", true));
             }
-            if (!Opens(out var kind))
-                return inherited;
-            if (_commands == null || _commands.Length != inherited.Length + 1)
-                _commands = new BlockActivationCommand[inherited.Length + 1];
-            _commands[0] = new BlockActivationCommand(OpenCommand, kind == NodeKind.Terminal ? "hand" : "tool", true);
-            for (int i = 0; i < inherited.Length; i++)
-                _commands[i + 1] = inherited[i];
-            return _commands;
+            list.AddRange(inherited);
+            return list.ToArray();
         }
 
         public override string GetActivationText(WorldBase _world, BlockValue _blockValue, Vector3i _blockPos,
@@ -130,7 +120,12 @@ namespace RefinedStorageControl.Game.Blocks
         public override bool OnBlockActivated(string _commandName, WorldBase _world, Vector3i _blockPos,
             BlockValue _blockValue, EntityPlayerLocal _player)
         {
-            if (_commandName.StartsWith("rsc_face") || _commandName == "rsc_inspect" || _commandName == "rsc_previewConduits" || _commandName == "rsc_convertConduits")
+            if (_commandName == "rsc_inspect")
+            {
+                UI.XUiC_RscInspect.Open(_player, _blockPos);
+                return true;
+            }
+            if (_commandName.StartsWith("rsc_face") || _commandName == "rsc_previewConduits" || _commandName == "rsc_convertConduits")
             {
                 Net.ConduitActions.Request(_player, _blockPos, _commandName, _blockValue.meta2and1);
                 return true;

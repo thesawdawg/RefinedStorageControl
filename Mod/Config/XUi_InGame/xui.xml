@@ -9,5 +9,8 @@
     <window_group name="rscCabinet" close_compass_on_open="true">
       <window name="windowRscCabinet" />
     </window_group>
+    <window_group name="rscInspect" close_compass_on_open="true">
+      <window name="windowRscInspect" />
+    </window_group>
   </append>
 </configs>

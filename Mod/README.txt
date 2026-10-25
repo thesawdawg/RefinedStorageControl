@@ -43,3 +43,11 @@ UNINSTALL
   into ordinary containers first, then delete this folder.
 
 Harmony (0Harmony.dll) is included under its own license: Harmony-LICENSE.txt.
+
+Device inspection and names (experimental M1 increment)
+E on a controller, relay or conduit opens Inspect. Hold E on a terminal,
+interface or cabinet and select Inspect. Use Refresh status after changing power
+or connections. Rename requires native build/claim permission; a cabinet also
+requires Configure on every installed disk. Default name clears the label.
+Names save with the world and clear when the device is removed or destroyed.
+The node save format upgrades to v2; back up the whole save before downgrading.

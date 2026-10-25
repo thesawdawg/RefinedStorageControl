@@ -32,6 +32,14 @@ co-op and scale validation remain open.
 
 Known gaps already accepted are listed under "Known gap" in [RefinedStorage-Design.md](RefinedStorage-Design.md).
 
+### M1 work started on the conduit branch
+
+All-device Inspect and persistent device names are built (411 automated checks).
+This is the first M1 increment, not completion of M1 or M0. Test with
+[M1-TEST-GUIDE.md](M1-TEST-GUIDE.md). Next: container aliases, terminal Network
+panel/session history, provider diagnostics and transfer summaries. nodes.dat now
+writes v2; v1 loads unnamed. Keep a whole-save backup before downgrading the DLL.
+
 ## 2. Prerequisites
 
 | Tool | Version used | Needed for |

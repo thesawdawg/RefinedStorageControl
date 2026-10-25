@@ -253,3 +253,36 @@ Original F identifiers are preserved from the design. F12 makes existing unresol
 | F12 | Accounting, fairness and the technical cap decided October 23, 2026 (PROG-04/06). Still open: measured CPU/memory/traffic budgets and the final cap value | P4 benchmark |
 
 Pending proposals must not silently become approved behavior. Record resolutions in the design and update this specification and the affected acceptance scenario together.
+
+## Post-alpha M1: device inspection and names (first increment)
+
+Authorized October 24, 2026 by the owner's request to start roadmap improvements.
+This increment implements local inspection and device labels on the current
+conduit branch. The rest of M1 remains open; M0 runtime gates are not waived.
+
+| ID | Requirement and implementation status |
+|---|---|
+| VIS-01 | Every RSC block offers Inspect. Controllers, relays and conduits open it with E; interfaces, terminals and cabinets retain their usual E action and offer Inspect through hold-E. Show the local network state, controller and connected-device summary. Relays never become storage interfaces. Built; runtime checks pending. |
+| VIS-02 | Device labels are optional, trimmed 1-40 UTF-16 characters, with control, invisible-format and markup characters rejected. Duplicates are allowed. Default is localized block name and coordinates. Native build/claim permission is required to rename; unclaimed devices follow vanilla build permissions, not invented ownership. Cabinet renaming additionally needs Configure on every installed disk, including the host. Cabinet custom labels are hidden without this authority. Attached-container aliases remain unimplemented. |
+| VIS-04 | Inspect shows controller location/name and device counts. The inspected interface/cabinet's deposit priority, filter mode and filter-name count appear only to users meeting its naming authority. No provider stock, owners or allowlist entries are read by this window. Provider status/count/quantity views remain open. |
+| VIS-06 | Inspect remains usable during disconnection, conflict, unavailable paths and power failure, with an actionable status and explicit Refresh. Requests are host-validated within 8 blocks; rename authority is checked again on every mutation. Status snapshots grant no inventory access. Detailed transfer rejection reporting remains open. |
+
+Persist labels in nodes.dat format v2; v1 loads unnamed with routing unchanged.
+Routing edits preserve labels. Pickup, destruction and other node removal clear
+labels even when existing destruction rules retain routing settings. Labels
+establish neither identity nor ownership. The file upgrade is forward-only:
+back up the whole save before trying an older DLL, which cannot read v2.
+Refresh is manual; no new polling or global world scan is introduced. Co-op
+requests use the sender's server identity, and clients ignore replies from older
+requests or closed inspection windows. All participating installations need the
+same updated DLL and XUi files.
+
+| Acceptance | Scenario | Status |
+|---|---|---|
+| RM-A01 (first increment) | Inspect every block type, unwired legacy devices, a disconnected conduit branch and a powered advanced network. Cut power, refresh and verify the reason; terminal storage must remain denied. Exercise an unavailable path and a conflict on a disposable test save where available. | Automated compile only; gameplay pending |
+| RM-A02 (device labels) | Rename, reset, change routing, save/reload, revoke native build permission and cabinet Configure, then retry Rename. Try invalid names and duplicate names. Remove/destroy and replace a device; its label must not return. In co-op, switch rapidly between devices and confirm replies never cross windows. | Validation/migration unit checks passed; host and real co-op pending |
+
+VIS-03 (terminal Network panel), container aliases under VIS-02, provider detail
+under VIS-04 and VIS-05 transfer summaries are still open. RM-A01/RM-A02 are
+partially covered here; RM-A03 is not implemented by this increment. Use
+[M1-TEST-GUIDE.md](M1-TEST-GUIDE.md) for the exact steps.

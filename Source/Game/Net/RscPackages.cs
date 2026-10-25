@@ -391,7 +391,7 @@ namespace RefinedStorageControl.Game.Net
                 && System.Enum.IsDefined(typeof(FilterMode), _mode))
             {
                 _names.RemoveAll(n => ItemClass.GetItemClass(n) == null);
-                NodeConfigFile.Store.Set(key, new NodeConfig(_priority, new ItemFilter(_mode, _names)));
+                NodeConfigFile.Store.Set(key, NodeConfigFile.Store.Get(key).WithRouting(_priority, new ItemFilter(_mode, _names)));
             }
             int containers = TransferService.ContainersAround(_world, _pos).Count;
             Sender.SendPackage(NetPackageManager.GetPackage<NetPackageRscInterfaceState>()

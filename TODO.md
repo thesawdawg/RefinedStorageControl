@@ -7,6 +7,17 @@ Post-alpha feature proposals and detailed acceptance criteria are in
 presets, keep-stock planning, co-op supply requests and Drone Re-Supply. These proposed milestones
 do not replace the verification work below or authorize P5 automation.
 
+## M1 - network visibility (started)
+
+- [x] Inspect window on every RSC block, controller/location/node summary and outage reasons.
+- [x] Saved device labels, native claim checks and all-installed-disk Configure check for cabinets; v1 node-file migration and removal cleanup.
+- [ ] Host gameplay and real co-op verification: [M1-TEST-GUIDE.md](M1-TEST-GUIDE.md).
+- [ ] Attached-container display aliases with native authority and removal lifecycle.
+- [ ] Terminal Network panel, bounded provider rows and per-session disconnected history.
+- [ ] Permission-aware provider details and actionable full/filtered/in-use/locked reasons.
+- [ ] One accurate transfer summary per action, including mixed results/destinations.
+- [ ] M0 in-flight-stack loss resolution and actual co-op/benchmark gates before M2 bulk flows.
+
 ## Roadmap
 
 Experimental connection-system work: `design/storage-conduits` implements the

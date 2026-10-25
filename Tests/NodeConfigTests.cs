@@ -53,6 +53,48 @@ internal static class NodeConfigTests
         badPriority[12 + 8] = 200; // first node's priority (key -5 sorts first)
         Reject<InvalidDataException>(() => Read(badPriority), "Out-of-range priorities must be rejected.");
         Check(RoundTrip(new NodeConfigStore()).Count == 0, "An empty store must round trip.");
+        Check(RefinedStorageControl.View.DeviceNames.TryNormalize("  Horde Base  ", out var label) && label == "Horde Base",
+            "Device names are trimmed.");
+        foreach (string invalid in new[] { "", "   ", new string('x', 41), "[FF0000]Hidden", "<b>Hidden</b>", "{binding}", "a\nb", "\nname", "a\u200bb" })
+            Check(!RefinedStorageControl.View.DeviceNames.TryNormalize(invalid, out _), "Reject empty, long, markup and invisible names.");
+        Check(RefinedStorageControl.View.DeviceNames.TryNormalize(new string('x', 40), out _), "Forty characters are allowed.");
+        var named = new NodeConfigStore();
+        named.Set(11, NodeConfig.Default.WithLabel("Workshop"));
+        Check(named.Count == 1 && !named.Get(11).IsDefault, "A label alone keeps a config entry.");
+        var namedLoaded = RoundTrip(named);
+        Check(namedLoaded.Get(11).Label == "Workshop" && !namedLoaded.Dirty, "Labels survive save/reload.");
+        var updated = namedLoaded.Get(11).WithRouting(3, new ItemFilter(FilterMode.Allow, new[] { "wood" }));
+        Check(updated.Label == "Workshop" && updated.Priority == 3 && updated.Filter.Accepts("wood"),
+            "Routing edits preserve names.");
+        Check(updated.WithLabel("").Priority == 3 && updated.WithLabel("").Filter.Mode == FilterMode.Allow,
+            "Resetting a name preserves routing settings.");
+        namedLoaded.Set(11, namedLoaded.Get(11).WithLabel(""));
+        Check(namedLoaded.Count == 0, "Resetting a name-only node removes its default entry.");
+        Reject<ArgumentException>(() => NodeConfig.Default.WithLabel("[bad]"), "Invalid labels cannot enter the store.");
+        var legacy = Read(LegacyBytes(false));
+        Check(legacy.Get(99).Priority == 7 && legacy.Get(99).Label == "" && !legacy.Dirty,
+            "Version 1 loads routing unchanged and unnamed.");
+        Check(RoundTrip(legacy).Get(99).Priority == 7, "Legacy settings migrate to version 2.");
+        Reject<InvalidDataException>(() => Read(LegacyBytes(true)), "Duplicate default entries are rejected too.");
+    }
+
+    private static byte[] LegacyBytes(bool duplicateDefaults)
+    {
+        using (var stream = new MemoryStream())
+        {
+            using (var writer = new BinaryWriter(stream))
+            {
+                writer.Write(new byte[] { (byte)'R', (byte)'S', (byte)'C', (byte)'N' });
+                writer.Write(1);
+                writer.Write(duplicateDefaults ? 2 : 1);
+                for (int i = 0; i < (duplicateDefaults ? 2 : 1); i++)
+                {
+                    writer.Write(99L); writer.Write(duplicateDefaults ? 50 : 7);
+                    writer.Write((int)FilterMode.None); writer.Write(0);
+                }
+            }
+            return stream.ToArray();
+        }
     }
 
     private static byte[] Bytes(NodeConfigStore store)

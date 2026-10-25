@@ -83,6 +83,12 @@ namespace RefinedStorageControl.Game.Persistence
                 RscLog.Event("block", "settings cleared for removed block at " + pos);
                 return;
             }
+            // Names never survive removal/replacement, even when routing settings do.
+            if (config.Label.Length > 0)
+            {
+                config = config.WithLabel("");
+                store.Set(key, config);
+            }
             if (config.Filter.Mode != FilterMode.None && DestructionRules.LosesFilter(Config.RscSettings.Current.FilterLossChance, Roll))
             {
                 store.Set(key, new NodeConfig(config.Priority, ItemFilter.None));

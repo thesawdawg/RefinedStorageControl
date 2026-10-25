@@ -185,5 +185,23 @@
       </rect>
     </window>
 
+    <window name="windowRscInspect" width="620" height="520" pos="-310,260" anchor="Center" depth="16" cursor_area="true"
+            controller="RefinedStorageControl.Game.UI.RscInspect, RefinedStorageControl">
+      <rect name="header" height="43" depth="1">
+        <headerbg />
+        <label style="header.name" text="{title}" width="580" />
+      </rect>
+      <rect name="content" pos="0,-46" height="474" depth="1">
+        <sprite depth="0" color="[darkGrey]" type="sliced" width="620" height="474" />
+        <label depth="3" pos="12,-10" width="596" height="64" font_size="22" text="{devicestatus}" />
+        <label depth="3" pos="12,-82" width="596" height="218" font_size="20" text="{details}" />
+        <label depth="3" pos="12,-306" width="596" height="24" font_size="20" text_key="rscDeviceNameHint" visible="{canrename}" />
+        <textfield name="deviceName" depth="3" pos="12,-338" width="320" height="32" visible="{canrename}" />
+        <simplebutton name="btnRename" depth="3" pos="344,-354" width="120" height="32" font_size="20" caption_key="rscRenameDevice" visible="{canrename}" />
+        <simplebutton name="btnDefaultName" depth="3" pos="474,-354" width="132" height="32" font_size="20" caption_key="rscDefaultName" visible="{canrename}" />
+        <label depth="3" pos="12,-386" width="596" height="44" font_size="18" text="{message}" />
+        <simplebutton name="btnRefresh" depth="3" pos="12,-450" width="180" height="30" font_size="20" caption_key="rscRefreshDevice" />
+      </rect>
+    </window>
   </append>
 </configs>

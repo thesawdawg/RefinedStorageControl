@@ -348,7 +348,7 @@ namespace RefinedStorageControl.Game.UI
 
         public void Apply(NodeConfig config)
         {
-            NodeConfigFile.Store.Set(Key, config);
+            NodeConfigFile.Store.Set(Key, NodeConfigFile.Store.Get(Key).WithRouting(config.Priority, config.Filter));
             Version++;
         }
     }

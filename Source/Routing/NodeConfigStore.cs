@@ -10,20 +10,25 @@ namespace RefinedStorageControl.Routing
     // packed block position. A node with default settings has no entry.
     public sealed class NodeConfig
     {
-        public NodeConfig(int priority, ItemFilter filter)
+        public NodeConfig(int priority, ItemFilter filter, string label = "")
         {
             if (priority < ProviderRouting.MinPriority || priority > ProviderRouting.MaxPriority)
                 throw new ArgumentOutOfRangeException(nameof(priority), priority, "Priority must be 0-100.");
             Priority = priority;
             Filter = filter ?? ItemFilter.None;
+            Label = View.DeviceNames.ValidateStored(label);
         }
 
         public static readonly NodeConfig Default = new NodeConfig(ProviderRouting.DefaultPriority, ItemFilter.None);
 
         public int Priority { get; }
         public ItemFilter Filter { get; }
+        public string Label { get; }
 
-        public bool IsDefault => Priority == ProviderRouting.DefaultPriority && Filter.Mode == FilterMode.None;
+        public NodeConfig WithLabel(string label) => new NodeConfig(Priority, Filter, label);
+        public NodeConfig WithRouting(int priority, ItemFilter filter) => new NodeConfig(priority, filter, Label);
+
+        public bool IsDefault => Priority == ProviderRouting.DefaultPriority && Filter.Mode == FilterMode.None && Label.Length == 0;
     }
 
     public sealed class NodeConfigStore
@@ -62,14 +67,14 @@ namespace RefinedStorageControl.Routing
         public IEnumerable<KeyValuePair<long, NodeConfig>> Entries => _configs;
     }
 
-    // Binary format v1, little-endian via BinaryWriter/BinaryReader:
+    // Binary format v2 (v1 reads with an empty label), little-endian:
     //   "RSCN" magic, int32 version, int32 count,
     //   per node { int64 key, int32 priority, int32 filterMode,
-    //              int32 nameCount, per name { string } }.
+    //              int32 nameCount, per name { string }, string label }.
     // Nodes and names are written sorted, so equal stores give identical bytes.
     public static class NodeConfigSerializer
     {
-        public const int CurrentVersion = 1;
+        public const int CurrentVersion = 2;
 
         private const int MaxNodes = 1 << 20;
         private const int MaxNames = 4096;
@@ -95,6 +100,7 @@ namespace RefinedStorageControl.Routing
                 writer.Write(names.Count);
                 foreach (var name in names)
                     writer.Write(name);
+                writer.Write(entry.Value.Label);
             }
         }
 
@@ -108,13 +114,14 @@ namespace RefinedStorageControl.Routing
                 if (magic.Length != Magic.Length || !magic.SequenceEqual(Magic))
                     throw new InvalidDataException("Bad node config magic.");
                 int version = reader.ReadInt32();
-                if (version != CurrentVersion)
+                if (version != 1 && version != CurrentVersion)
                     throw new InvalidDataException("Unknown node config version: " + version);
                 int count = reader.ReadInt32();
                 if (count < 0 || count > MaxNodes)
                     throw new InvalidDataException("Invalid node count: " + count);
 
                 var store = new NodeConfigStore();
+                var seen = new HashSet<long>();
                 for (int i = 0; i < count; i++)
                 {
                     long key = reader.ReadInt64();
@@ -130,9 +137,12 @@ namespace RefinedStorageControl.Routing
                     var names = new List<string>(nameCount);
                     for (int n = 0; n < nameCount; n++)
                         names.Add(reader.ReadString());
-                    if (store.Get(key) != NodeConfig.Default)
+                    if (!seen.Add(key))
                         throw new InvalidDataException("Duplicate node key: " + key);
-                    store.Set(key, new NodeConfig(priority, new ItemFilter((FilterMode)mode, names)));
+                    string label = version >= 2 ? reader.ReadString() : "";
+                    if (label.Length > 0 && !View.DeviceNames.TryNormalize(label, out _))
+                        throw new InvalidDataException("Invalid device label.");
+                    store.Set(key, new NodeConfig(priority, new ItemFilter((FilterMode)mode, names), label));
                 }
                 store.Dirty = false;
                 return store;

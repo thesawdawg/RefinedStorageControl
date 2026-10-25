@@ -67,6 +67,14 @@ availability does not imply every deferred acceptance scenario passed.
 
 ## M1: network visibility and names
 
+Implementation started October 24, 2026 on `design/storage-conduits` at the
+owner's request. The first increment adds all-device Inspect and saved device
+names with native/cabinet naming authority. See SPECS VIS-01/02/04/06 and
+[M1-TEST-GUIDE.md](M1-TEST-GUIDE.md). This is partial M1, awaiting gameplay
+verification; container aliases, the terminal Network panel, provider diagnostics
+and transfer summaries remain open. M0 acceptance and M2 safety gates remain open.
+
+
 | ID | Proposed requirement |
 |---|---|
 | VIS-01 | Add an Inspect action to every RSC device. A relay shows its connected controller, network state and branch summary; it remains a wiring device and does not acquire storage-interface behavior. |
