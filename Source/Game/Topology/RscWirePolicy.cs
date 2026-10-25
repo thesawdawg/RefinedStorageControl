@@ -17,6 +17,14 @@ namespace RefinedStorageControl.Game.Topology
             NodeKind? parentKind = RscBlocks.TryGetRole(world.GetBlock(newParentPos).Block, out var pk, out _) ? pk : (NodeKind?)null;
             if (!childKind.HasValue && !parentKind.HasValue)
                 return (true, "not an RSC wire", null);
+            if (childKind == NodeKind.Conduit || parentKind == NodeKind.Conduit)
+                return (false, "conduits never accept vanilla wires", "rscWireUseConduit");
+            if (ConnectionMode.Conduits)
+            {
+                if (childKind == NodeKind.Controller && !parentKind.HasValue)
+                    return (true, "controller on vanilla power", null);
+                return (false, "use storage conduit between RSC devices", "rscWireUseConduit");
+            }
 
             switch (NetworkRegistry.EvaluateWireKinds(childKind, parentKind))
             {

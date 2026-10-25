@@ -4,6 +4,16 @@ How to set up a new machine, build, test, change the art, and pick the work back
 
 ## 1. Where things stand (October 24, 2026)
 
+**Experimental branch `design/storage-conduits`:** new worlds use placed conduit;
+old RSC saves stay in wire mode until explicit host conversion. See
+[CONDUIT-TEST-GUIDE.md](CONDUIT-TEST-GUIDE.md) and SPECS CON-01..10. The source and
+bundle are built, but gameplay/power/migration/co-op checks are still pending.
+Connection mode lives in `<save>/RefinedStorageControl/connections.dat`; native
+conduit block metadata stores capped faces. Include both in whole-save backups.
+The owner confirmed the vertical-placement and flush-model fixes in game on
+October 24, 2026; the latest build passed 391 automated checks. Power, migration,
+co-op and scale validation remain open.
+
 | Phase | State |
 |---|---|
 | P0 feasibility | Closed. [P0-FINDINGS.md](P0-FINDINGS.md) |
@@ -110,6 +120,12 @@ See [AGENTS.md](AGENTS.md) for the folder map. The rules that matter most:
 - Test guides (`P2-TEST-GUIDE.md`, `P3-TEST-GUIDE.md`) are what the owner follows in game; write one for each new feature set.
 
 ## 7. Art pipeline
+
+The current visual direction is salvaged workshop equipment: analog controls,
+rusted steel, repair cables and worn labels. See [Art/ART-DIRECTION.md](Art/ART-DIRECTION.md)
+for component identities, export constraints and the in-game review checklist.
+Geometry lives in `Tools/Art/rsc_salvage.py`; `rsc_art.py` supplies shared
+helpers, validates block bounds and renders/exports the assets.
 
 1. `Tools/Art/rsc_art.py` builds every model from primitives in Blender, so there are no hand-edited `.blend` files to merge. Colours: dark steel case and one accent per component (see the `BLOCKS` and `DISK_TIERS` tables). It writes:
    - `Mod/UIAtlases/ItemIconAtlas/<name>.png`: 160×160 icons (shipped; blocks and items use `CustomIcon=<name>`)

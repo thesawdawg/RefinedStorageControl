@@ -6,11 +6,16 @@ Centralized storage access is the primary goal. v1 covers wired physical storage
 
 ## Status
 
+On experimental branch `design/storage-conduits`, new worlds connect devices
+using placed **Storage Conduit**. Existing RSC saves keep vanilla data wires
+until explicit host conversion. See [CONDUIT-TEST-GUIDE.md](CONDUIT-TEST-GUIDE.md)
+before testing or converting; native power and co-op validation are pending.
+
 P1 (physical storage), P2 (digital disks) and P3 (terminal crafting) are built and host-tested in game; co-op and the full acceptance run are still to do. P4 (verification and release preparation) is in progress. Blocks have their own icons and models (built with Blender and Unity; not yet checked in game).
 
 ## What it does
 
-- **Network:** a controller, hubs, interfaces, terminals and drive cabinets joined with the vanilla wire tool. A simple controller needs no power and moves 2 stacks per second; an advanced controller needs power, moves 20 per second and enables disks.
+- **Network:** on this branch, new worlds join controllers, interfaces, terminals and cabinets through face-connected Storage Conduit. Vanilla wires supply advanced controllers; existing worlds retain legacy wiring until converted. A simple controller needs no power and moves 2 stacks per second; an advanced controller needs power, moves 20 per second and enables disks.
 - **Physical storage:** any player-placed container touching an interface joins the network, with its normal lock and access rules. Interfaces have a priority and a deposit filter.
 - **Digital storage:** disks from 1k to 1m items go into drive cabinets, with an owner and a per-player access list (deposit, withdraw, craft, configure).
 - **Terminal:** search, categories, sorting and favorites; take and store from one window.

@@ -62,6 +62,7 @@ namespace RefinedStorageControl.Game.Providers
         {
             try
             {
+                Topology.ConduitVisuals.Tick();
                 if (ConnectionManager.Instance.IsServer)
                 {
                     TransferQueue.Tick();

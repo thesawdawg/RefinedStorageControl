@@ -89,6 +89,7 @@ namespace RefinedStorageControl.Game.Crafting
         private static double Now => Time.realtimeSinceStartupAsDouble;
 
         private static CraftJobStore Jobs => CraftFile.Store;
+        internal static bool HasActiveWork => Pending.Count > 0 || (Jobs?.Count ?? 0) > 0;
 
         public static void Reset()
         {

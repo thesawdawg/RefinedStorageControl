@@ -4,6 +4,17 @@ Refined Storage Control - 7 Days to Die 3.3.0 b18
 A wired storage network: reach every connected container and storage disk
 from one terminal, and craft at connected workbenches, forges and campfires.
 
+EXPERIMENTAL CONDUIT BRANCH
+- New RSC worlds use placed Storage Conduit between devices. Devices that merely
+  touch do not connect. An interface still must touch the storage or station.
+- Use vanilla electrical wires only from power sources to controllers.
+- E inspects a controller/relay/conduit; hold E on conduit to cap/open a face.
+- Existing RSC saves stay in legacy wire mode. Back up the whole save before
+  host-only Preview/Confirm conversion actions on a controller. Build conduit
+  paths first, finish terminal work and load all bases before conversion.
+- Unloaded/uncertain conduit paths block access; no new chunk keepalive is added.
+- Gameplay power/co-op/migration/performance verification is pending.
+
 INSTALL
 - Start the game without EasyAntiCheat (EAC must be off).
 - Copy this RefinedStorageControl folder into <7 Days To Die>/Mods/.
@@ -18,7 +29,7 @@ SETTINGS
 
 YOUR DATA
 - Saved next to the world: <save folder>/RefinedStorageControl/
-  (disks.dat, nodes.dat, jobs.dat, journal.log). Back up the whole save
+  (connections.dat, disks.dat, nodes.dat, jobs.dat, journal.log). Back up the whole save
   folder with the game closed.
 - "rsc disk export <id|all>" writes a readable list of a disk's contents.
 - "rsc journal" shows recent transfers, disk and crafting events.

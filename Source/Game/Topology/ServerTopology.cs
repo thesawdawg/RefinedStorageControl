@@ -10,6 +10,8 @@ namespace RefinedStorageControl.Game.Topology
     {
         public static NetworkRegistry Snapshot()
         {
+            if (ConnectionMode.Conduits)
+                return ConduitTopology.Snapshot();
             var registry = new NetworkRegistry();
             var pm = PowerManager.Instance;
             var world = GameManager.Instance.World;
@@ -22,6 +24,7 @@ namespace RefinedStorageControl.Game.Topology
                 var block = world.GetBlock(item.Position).Block;
                 if (!RscBlocks.TryGetRole(block, out var kind, out var tier))
                     continue;
+                if (kind == NodeKind.Conduit) continue; // inert until explicit world conversion
                 registry.AddNode(RscBlocks.ToNodeId(item.Position), kind, tier);
                 nodes.Add(item.Position);
             }

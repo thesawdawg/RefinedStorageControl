@@ -56,3 +56,16 @@ rscHubDesc,blocks,Block,,,"Branches a storage network's wiring. Uses no power."
 rscInterfaceDesc,blocks,Block,,,"Connects the containers and crafting stations touching it to the network. Set its priority and filter with E."
 rscTerminalDesc,blocks,Block,,,"Browse, store, take and craft with everything on the network."
 rscDriveCabinetDesc,blocks,Block,,,"Holds up to six storage disks on a powered network. Destroying it can lose disks."
+rscConduit,blocks,Block,,,Storage Conduit
+rscConduitDesc,blocks,Block,,,Salvaged cable tray. Place a continuous face-connected path between RSC devices. Hold E to inspect or cap a world-axis face. Vanilla power connects only to the controller.
+rscWireUseConduit,UI,UI,,,Use Storage Conduit between RSC devices. Vanilla electrical wires connect only to a controller.
+blockcommand_rsc_inspect,UI,UI,,,Inspect network
+blockcommand_rsc_face0,UI,UI,,,Toggle east port (+X)
+blockcommand_rsc_face1,UI,UI,,,Toggle west port (-X)
+blockcommand_rsc_face2,UI,UI,,,Toggle upper port (+Y)
+blockcommand_rsc_face3,UI,UI,,,Toggle lower port (-Y)
+blockcommand_rsc_face4,UI,UI,,,Toggle north port (+Z)
+blockcommand_rsc_face5,UI,UI,,,Toggle south port (-Z)
+blockcommand_rsc_previewConduits,UI,UI,,,Preview conduit conversion
+blockcommand_rsc_convertConduits,UI,UI,,,Confirm world conversion (backup first)
+rscPromptInspect,UI,UI,,,{0} Inspect {1} (hold for options)

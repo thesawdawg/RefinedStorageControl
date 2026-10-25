@@ -257,6 +257,11 @@ namespace RefinedStorageControl.Game.Providers
         internal static bool TryResolveNetwork(Vector3i nodePos, out Network net, out string reason)
         {
             net = null;
+            if (!Topology.ConnectionMode.Ready)
+            {
+                reason = "world connection mode is not ready; restore connections.dat if unreadable";
+                return false;
+            }
             var world = GameManager.Instance.World;
             if (world == null)
             {
@@ -274,23 +279,28 @@ namespace RefinedStorageControl.Game.Providers
             // connects it, so a never-wired block is simply not in the registry.
             if (!registry.Contains(nodeId))
             {
-                reason = "not wired to a storage controller";
+                reason = "not connected to a storage controller";
                 return false;
             }
             var status = registry.GetStatus(nodeId);
             if (status.State != NodeState.Connected || !status.Controller.HasValue)
             {
                 reason = status.State == NodeState.Conflict
-                    ? "network has more than one controller; remove a wire"
+                    ? "network has more than one controller; disconnect the bridge"
                     : "not connected to a controller";
                 return false;
             }
             var controller = status.Controller.Value;
             var tier = registry.TierOf(controller) ?? ControllerTier.Simple;
+            if (Topology.ConnectionMode.Conduits && !Topology.ConduitTopology.Complete(controller))
+            {
+                reason = "conduit path is not fully loaded; move closer to the unloaded branch";
+                return false;
+            }
             if (tier == ControllerTier.Advanced)
             {
                 var item = ServerTopology.PowerItemAt(RscBlocks.FromNodeId(controller));
-                if (item == null || !item.IsPowered)
+                if (Topology.ConnectionMode.Conduits ? !Topology.ConduitTopology.Powered(controller) : item == null || !item.IsPowered)
                 {
                     reason = "network has no power";
                     return false;

@@ -26,6 +26,7 @@ namespace RefinedStorageControl.Game
 
         private static void OnGameStartDone(ref ModEvents.SGameStartDoneData data)
         {
+            Topology.ConnectionMode.Load();
             Persistence.NodeConfigFile.Load();
             Persistence.DiskFile.Load();
             Persistence.CraftFile.Load();
@@ -41,7 +42,11 @@ namespace RefinedStorageControl.Game
             RscJournal.Close();
             Providers.NetCommands.Reset();
             Net.ClientSession.Reset();
+            Net.ConduitActions.Reset();
             Persistence.RemovalHooks.Reset();
+            Topology.ConduitTopology.Reset();
+            Topology.ConduitVisuals.Reset();
+            Topology.ConnectionMode.Reset();
         }
     }
 }

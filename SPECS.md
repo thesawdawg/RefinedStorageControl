@@ -195,6 +195,44 @@ Proposed, not approved: shared versioned creator-stat records, freezing effectiv
 
 Primary performance scenario: **24 storage interfaces, two terminals, two drive cabinets, three players, and one active claimed base**. This is a benchmark target, not a hard limit. Measure stored item variants separately from total item quantity. CPU, memory, response-time, and traffic budgets must be measured and agreed; no numerical performance guarantee exists yet.
 
+## Conduit branch amendment (October 24, 2026)
+
+Owner authorized implementation of [the conduit option](CONDUIT-PROPOSAL.md).
+The following requirements override native-wire topology rules NET-01/02/03/06
+for **conduit-mode worlds on `design/storage-conduits`**. Legacy worlds retain
+those existing rules until explicit conversion. Other permissions, transfers,
+crafting, persistence guarantees and open F08/F09/F12 decisions remain in force.
+
+| ID | Requirement |
+|---|---|
+| CON-01 | New RSC worlds use six-face Storage Conduit adjacency. Conduit joins conduit or an RSC device; touching devices alone and diagonal neighbors do not connect. One voxel per conduit; corners/junctions are automatic. |
+| CON-02 | One controller serves a usable component; loops deduplicate membership. Normal local placement and port opening reject controller conflicts. A conflict from a remote placement race or externally edited save denies access without destroying blocks, deleting inventory or manufacturing refunds. |
+| CON-03 | Conduit face caps use six world-axis bits in native saved/replicated block metadata. Host validates reach, current mask, native build/claim authority and conflict checks. Closing a face remains possible to repair Conflict. |
+| CON-04 | Vanilla wires supply controllers only; conduit and other RSC devices reject native data wires in conduit mode. Devices retain identifiers and existing pickup/destruction semantics. |
+| CON-05 | Native advanced-controller demand equals its base plus connected device watts (current default example 10+2+3+5=20 W). Demand updates invalidate availability until native allocation; no downstream native loads are charged twice. Simple networks remain unpowered; conduits and relays add zero watts. |
+| CON-06 | Every transfer/dispatch uses the current host graph, permissions and power. Unknown frontier chunks deny access. This first implementation requires loaded paths and creates no new chunk keepalive. Native crafting outage rules remain unchanged. |
+| CON-07 | Save the host-selected connection mode in versioned connections.dat, with backup recovery. Existing RSC data without a mode marker selects legacy. Unrecoverable markers block access rather than silently selecting another mode. Clients receive the server's mode. |
+| CON-08 | Host conversion requires UI preflight plus explicit confirmation, no pending/dispatched terminal work, valid conduit components, connected loaded devices and no known unloaded native RSC devices. Persist mode before idempotent native-data-wire cleanup. Preserve vanilla electrical inputs and item/disk identity. Whole-save backup restoration is the rollback path; crash-atomic conversion is not promised. |
+| CON-09 | Expose network state/demand via E inspection on controller, relay and conduit; expose face toggles and conversion through hold-E actions. A workbench recipe yields four conduit from 2 forged iron, 1 electrical part and 2 scrap polymers as provisional branch balance. |
+| CON-10 | Index loaded RSC blocks through lifecycle callbacks and cache adjacency until invalidated. Stress 100/500/1,000 segments before claiming a supported scale. Never-wired unloaded devices cannot be discovered by this first loaded index; migration guidance must disclose that limitation. |
+| CON-11 | RSC blocks use centered full-voxel root colliders and explicitly enable native structural support for six-face placement, including vertical conduit runs. Controllers, interface, terminal and cabinet occupy a 1x1x1 rendered envelope with face-centered receiving pads; conduit ends meet those voxel planes exactly. Preserve worn materials and native structural limits. The relay keeps its compact decorative shape. |
+
+| ID | Branch acceptance scenario | Requirements |
+|---|---|---|
+| A16 | Build a simple controller/conduit/interface/chest/terminal arrangement and transfer with no native data wires. Device adjacency alone does not connect. | CON-01/04 |
+| A17 | Cap world-axis faces across rotations and save/reload; stale duplicate cap requests cannot toggle twice. Claimed-block changes enforce native authority. | CON-03/07 |
+| A18 | Break one side of a loop, then its final path; connectivity and access change correctly without duplicate membership/budgets. | CON-01/02/06 |
+| A19 | Attempt a two-controller bridge locally and concurrently from actual remote clients; rejected or forced-conflict components never provide access or generate refunds. | CON-02 |
+| A20 | Verify real generator/battery/solar demand at 20 W, then 22 W after adding an interface, and below/above available supply. Demand changes invalidate old allocation. | CON-05 |
+| A21 | Unload a path/frontier and reload it: deny uncertain access, then restore valid access; no permanent observer appears. Repeat crafting outage cases. | CON-06 |
+| A22 | Convert a backed-up legacy world after preflight; preserve IDs and native supply wire, remove old RSC data wires, save/reload without double charging. Refuse active jobs/conflicts/known unloaded devices. | CON-07/08/10 |
+| A23 | Damage, aim at, rotate and pick up conduit/junction models; arms/caps match topology. Stack supported vertical risers and branch from every face of every device and conduit; root colliders are exactly one centered voxel and main housings/ports join flush, including upper/lower faces. | CON-01/03/09/11 |
+| A24 | Benchmark actual 100/500/1,000-segment runs with the existing provider scenario and real co-op. Pure graph tests alone establish no performance guarantee. | CON-10 |
+
+Gameplay status: these branch scenarios are **awaiting in-game verification**.
+Follow [CONDUIT-TEST-GUIDE.md](CONDUIT-TEST-GUIDE.md); do not mark baseline A01-A15
+or native power/migration acceptance passed from compile/unit-test results.
+
 ## 12. Open decisions
 
 Original F identifiers are preserved from the design. F12 makes existing unresolved transfer-accounting details explicit; it adds no confirmed feature.

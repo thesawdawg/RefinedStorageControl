@@ -6,8 +6,24 @@
        Class keeps the vanilla powered tile entity and adds the E action for
        terminals and interfaces. -->
   <append xpath="/blocks">
+    <block name="rscConduit">
+      <property name="Extends" value="electricwirerelay" />
+      <!-- RSC is a six-face voxel network, not a non-supporting wall relay. -->
+      <property name="StabilitySupport" value="true" />
+      <property name="HandleFace" value="None" />
+      <property name="DescriptionKey" value="rscConduitDesc" />
+      <property name="Class" value="RefinedStorageControl.Game.Blocks.RscNode, RefinedStorageControl" />
+      <property name="Model" value="#@modfolder:Resources/rsc.unity3d?Assets/RSC/Prefabs/rscConduit.prefab" />
+      <property name="CustomIcon" value="rscConduit" />
+      <property name="CreativeMode" value="Player" />
+      <property name="RequiredPower" value="0" />
+      <property name="RscRole" value="Conduit" />
+    </block>
     <block name="rscControllerSimple">
       <property name="Extends" value="electricwirerelay" />
+      <!-- RSC is a six-face voxel network, not a non-supporting wall relay. -->
+      <property name="StabilitySupport" value="true" />
+      <property name="HandleFace" value="None" />
       <property name="DescriptionKey" value="rscControllerSimpleDesc" />
       <property name="Class" value="RefinedStorageControl.Game.Blocks.RscNode, RefinedStorageControl" />
       <property name="Model" value="#@modfolder:Resources/rsc.unity3d?Assets/RSC/Prefabs/rscControllerSimple.prefab" />
@@ -19,6 +35,9 @@
     </block>
     <block name="rscControllerAdvanced">
       <property name="Extends" value="electricwirerelay" />
+      <!-- RSC is a six-face voxel network, not a non-supporting wall relay. -->
+      <property name="StabilitySupport" value="true" />
+      <property name="HandleFace" value="None" />
       <property name="DescriptionKey" value="rscControllerAdvancedDesc" />
       <property name="Class" value="RefinedStorageControl.Game.Blocks.RscNode, RefinedStorageControl" />
       <property name="Model" value="#@modfolder:Resources/rsc.unity3d?Assets/RSC/Prefabs/rscControllerAdvanced.prefab" />
@@ -30,6 +49,9 @@
     </block>
     <block name="rscHub">
       <property name="Extends" value="electricwirerelay" />
+      <!-- RSC is a six-face voxel network, not a non-supporting wall relay. -->
+      <property name="StabilitySupport" value="true" />
+      <property name="HandleFace" value="None" />
       <property name="DescriptionKey" value="rscHubDesc" />
       <property name="Class" value="RefinedStorageControl.Game.Blocks.RscNode, RefinedStorageControl" />
       <property name="Model" value="#@modfolder:Resources/rsc.unity3d?Assets/RSC/Prefabs/rscHub.prefab" />
@@ -40,6 +62,9 @@
     </block>
     <block name="rscInterface">
       <property name="Extends" value="electricwirerelay" />
+      <!-- RSC is a six-face voxel network, not a non-supporting wall relay. -->
+      <property name="StabilitySupport" value="true" />
+      <property name="HandleFace" value="None" />
       <property name="DescriptionKey" value="rscInterfaceDesc" />
       <property name="Class" value="RefinedStorageControl.Game.Blocks.RscNode, RefinedStorageControl" />
       <property name="Model" value="#@modfolder:Resources/rsc.unity3d?Assets/RSC/Prefabs/rscInterface.prefab" />
@@ -50,6 +75,9 @@
     </block>
     <block name="rscTerminal">
       <property name="Extends" value="electricwirerelay" />
+      <!-- RSC is a six-face voxel network, not a non-supporting wall relay. -->
+      <property name="StabilitySupport" value="true" />
+      <property name="HandleFace" value="None" />
       <property name="DescriptionKey" value="rscTerminalDesc" />
       <property name="Class" value="RefinedStorageControl.Game.Blocks.RscNode, RefinedStorageControl" />
       <property name="Model" value="#@modfolder:Resources/rsc.unity3d?Assets/RSC/Prefabs/rscTerminal.prefab" />
@@ -60,6 +88,9 @@
     </block>
     <block name="rscDriveCabinet">
       <property name="Extends" value="electricwirerelay" />
+      <!-- RSC is a six-face voxel network, not a non-supporting wall relay. -->
+      <property name="StabilitySupport" value="true" />
+      <property name="HandleFace" value="None" />
       <property name="DescriptionKey" value="rscDriveCabinetDesc" />
       <property name="Class" value="RefinedStorageControl.Game.Blocks.RscNode, RefinedStorageControl" />
       <property name="Model" value="#@modfolder:Resources/rsc.unity3d?Assets/RSC/Prefabs/rscDriveCabinet.prefab" />

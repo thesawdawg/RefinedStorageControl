@@ -23,3 +23,6 @@
 
 # Blender backup copies
 *.blend1
+
+# Blender Python helper imports
+__pycache__/

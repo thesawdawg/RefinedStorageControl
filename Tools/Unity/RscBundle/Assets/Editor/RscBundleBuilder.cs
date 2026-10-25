@@ -31,7 +31,7 @@ public static class RscBundleBuilder
 
     private static readonly string[] Blocks =
     {
-        "rscControllerSimple", "rscControllerAdvanced", "rscHub", "rscInterface", "rscTerminal", "rscDriveCabinet"
+        "rscControllerSimple", "rscControllerAdvanced", "rscHub", "rscInterface", "rscTerminal", "rscDriveCabinet", "rscConduit"
     };
 
     // Emission is toned down from the Blender renders: the game adds its own
@@ -125,8 +125,12 @@ public static class RscBundleBuilder
         // centred on x/z, whatever the exporter's pivot. Taller parts stick
         // out at the top only.
         var bounds = Bounds(model);
-        model.transform.localPosition -= new Vector3(bounds.center.x, bounds.min.y + 0.5f, bounds.center.z);
+        bool voxelModel = name != "rscHub";
+        model.transform.localPosition -= voxelModel ? bounds.center
+            : new Vector3(bounds.center.x, bounds.min.y + 0.5f, bounds.center.z);
         bounds = Bounds(model);
+        if (voxelModel && (bounds.size - Vector3.one).sqrMagnitude > 0.000001f)
+            throw new Exception(name + " must have a 1x1x1 voxel envelope; got " + bounds.size.ToString("F6"));
 
         // The collider must sit on the prefab root: a hit is traced back to its
         // block by comparing the hit transform (or its RootTransformRefParent
@@ -134,9 +138,11 @@ public static class RscBundleBuilder
         rootGo.tag = BlockTag;
         rootGo.layer = 0;
         var box = rootGo.AddComponent<BoxCollider>();
-        var size = new Vector3(Mathf.Min(bounds.size.x, 1f), Mathf.Min(bounds.size.y, 1f), Mathf.Min(bounds.size.z, 1f));
-        box.size = size;
-        box.center = new Vector3(0f, size.y / 2f - 0.5f, 0f);
+        // Use voxel targeting/placement faces, not the inset decorative mesh.
+        // A short collider's upper face caused vertical adjacency failures.
+        box.size = Vector3.one;
+        box.center = Vector3.zero;
+        ValidateConnectionFaces(name, rootGo, model);
 
         var wire = new GameObject("WireOffset");
         wire.transform.SetParent(rootGo.transform, false);
@@ -159,13 +165,43 @@ public static class RscBundleBuilder
         return b;
     }
 
+    private static void ValidateConnectionFaces(string name, GameObject root, GameObject model)
+    {
+        var collider = root.GetComponent<BoxCollider>();
+        if (collider.center != Vector3.zero || collider.size != Vector3.one)
+            throw new Exception(name + " needs centered six-face voxel collision");
+        if (name == "rscHub") return; // compact decorative mesh; full voxel targeting
+        int faces = 0;
+        foreach (var renderer in model.GetComponentsInChildren<Renderer>())
+        {
+            bool port = renderer.name.StartsWith("receiver_face", StringComparison.Ordinal);
+            bool end = renderer.name.StartsWith("conduit_arm", StringComparison.Ordinal)
+                && renderer.name.Contains("_tray");
+            if (!port && !end) continue;
+            var center = renderer.bounds.center - root.transform.position;
+            int axis = Mathf.Abs(center.x) >= Mathf.Abs(center.y)
+                ? (Mathf.Abs(center.x) >= Mathf.Abs(center.z) ? 0 : 2)
+                : (Mathf.Abs(center.y) >= Mathf.Abs(center.z) ? 1 : 2);
+            float boundary = Mathf.Abs(center[axis]) + renderer.bounds.extents[axis];
+            var tangent = center;
+            tangent[axis] = 0;
+            if (Mathf.Abs(boundary - 0.5f) > 0.0001f || tangent.sqrMagnitude > 0.00000001f)
+                throw new Exception(name + ": connection face does not meet voxel plane: " + renderer.name);
+            faces |= 1 << (axis * 2 + (center[axis] > 0 ? 0 : 1));
+        }
+        if (faces != 63) throw new Exception(name + " is missing a flush connection face; mask=" + faces);
+        Debug.Log("[RSC] verified six flush voxel faces and centered collider: " + name);
+    }
+
     // Materials are rebuilt from the Blender material names, so the look is
     // defined in one place (rsc_art.py) and survives the FBX round trip.
     private static readonly Dictionary<string, Material> Made = new Dictionary<string, Material>();
 
     private static Material MaterialFor(string sourceName)
     {
-        string name = Regex.Replace(sourceName, @"(\.\d+)?( \(Instance\))?$", "");
+        // Blender duplicate suffixes are .001, .002, etc. Do not strip the
+        // decimal roughness/emission values encoded in material names.
+        string name = Regex.Replace(sourceName, @"(\.\d{3})?( \(Instance\))?$", "");
         if (Made.TryGetValue(name, out var m))
             return m;
 
@@ -174,7 +210,14 @@ public static class RscBundleBuilder
         Color? emission = null;
         var glow = Regex.Match(name, @"^rsc_glow_([0-9A-Fa-f]{6})_([0-9.]+)$");
         var accent = Regex.Match(name, @"^rsc_accent_([0-9A-Fa-f]{6})$");
-        if (glow.Success)
+        var worn = Regex.Match(name, @"^rsc_worn_([0-9A-Fa-f]{6})_([0-9.]+)_([0-9.]+)$");
+        if (worn.Success)
+        {
+            color = Hex(worn.Groups[1].Value);
+            metallic = float.Parse(worn.Groups[2].Value, CultureInfo.InvariantCulture);
+            smoothness = 1f - float.Parse(worn.Groups[3].Value, CultureInfo.InvariantCulture);
+        }
+        else if (glow.Success)
         {
             color = Hex(glow.Groups[1].Value);
             metallic = 0f;

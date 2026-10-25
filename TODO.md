@@ -9,6 +9,12 @@ do not replace the verification work below or authorize P5 automation.
 
 ## Roadmap
 
+Experimental connection-system work: `design/storage-conduits` implements the
+[conduit proposal](CONDUIT-PROPOSAL.md). Pure graph tests, native power integration,
+models, host conversion UI and saved mode are built. In-game A16-A24, conversion
+on a save copy, real co-op and performance checks remain open; follow the
+[conduit test guide](CONDUIT-TEST-GUIDE.md).
+
 | Stage | Outcome | Dependency |
 |---|---|---|
 | P0 | Prove the native integrations and recovery approach | First |

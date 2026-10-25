@@ -21,6 +21,7 @@ namespace RefinedStorageControl.Core
         private readonly Dictionary<NodeId, HashSet<NodeId>> _links = new Dictionary<NodeId, HashSet<NodeId>>();
 
         public int NodeCount => _nodes.Count;
+        public IEnumerable<NodeId> Nodes => _nodes.Keys;
 
         public void AddNode(NodeId id, NodeKind kind, ControllerTier? tier = null)
         {

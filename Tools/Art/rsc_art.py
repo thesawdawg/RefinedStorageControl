@@ -8,11 +8,11 @@ Outputs:
     Mod/UIAtlases/ItemIconAtlas/<name>.png   160x160 inventory icons (shipped)
     Art/Renders/<name>.png                   512x512 previews
     Art/Renders/lineup.png                   every model side by side
-    Art/Models/<name>.fbx                    meshes for a later Unity bundle
+    Art/Models/<name>.fbx                    meshes for the Unity bundle
     Art/rsc_models.blend                     the whole scene
 
-Every model is built from primitives here, so changing a colour or a part
-and re-running the script regenerates everything. Blocks are 1 x 1 x 1 m,
+Export/render helpers live here; salvaged-equipment geometry lives in
+rsc_salvage.py. Re-running regenerates everything. Blocks fit 1 x 1 x 1 m,
 centred on x/y, standing on z = 0, front facing -Y (the game's convention
 for a block's front once imported into Unity is set up there).
 """
@@ -22,7 +22,7 @@ import os
 import sys
 
 import bpy
-from mathutils import Matrix, Vector
+from mathutils import Vector
 
 ARGS = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 ROOT = os.path.abspath(ARGS[0]) if ARGS else os.getcwd()
@@ -62,31 +62,6 @@ def material(name, color, metallic=0.7, roughness=0.38, emission=None, strength=
         bsdf.inputs["Emission Strength"].default_value = strength
     MATERIALS[name] = m
     return m
-
-
-def body_mat():
-    return material("rsc_body", srgb("23272E"), metallic=0.75, roughness=0.42)
-
-
-def panel_mat():
-    return material("rsc_panel", srgb("3A4049"), metallic=0.7, roughness=0.5)
-
-
-def trim_mat():
-    return material("rsc_trim", srgb("9AA3AD"), metallic=0.95, roughness=0.25)
-
-
-def recess_mat():
-    return material("rsc_recess", srgb("0C0E11"), metallic=0.3, roughness=0.6)
-
-
-def glow_mat(hex_color, strength=2.5):
-    c = srgb(hex_color)
-    return material("rsc_glow_%s_%g" % (hex_color, strength), c, metallic=0.0, roughness=0.3, emission=c, strength=strength)
-
-
-def accent_mat(hex_color):
-    return material("rsc_accent_" + hex_color, srgb(hex_color), metallic=0.4, roughness=0.35)
 
 
 def link(obj, parent):
@@ -154,151 +129,11 @@ def root(name):
     return e
 
 
-def frame_shell(parent, prefix, face, center, width, height, thickness, mat):
-    """Four bars forming a rectangular frame on the -Y (front) or +X (side) face."""
-    cx, cy, cz = center
-    half_w, half_h = width / 2, height / 2
-    if face == "front":
-        box(parent, prefix + "_t", (width, thickness, thickness), (cx, cy, cz + half_h), mat, 0.004)
-        box(parent, prefix + "_b", (width, thickness, thickness), (cx, cy, cz - half_h), mat, 0.004)
-        box(parent, prefix + "_l", (thickness, thickness, height), (cx - half_w, cy, cz), mat, 0.004)
-        box(parent, prefix + "_r", (thickness, thickness, height), (cx + half_w, cy, cz), mat, 0.004)
-    else:
-        box(parent, prefix + "_t", (thickness, width, thickness), (cx, cy, cz + half_h), mat, 0.004)
-        box(parent, prefix + "_b", (thickness, width, thickness), (cx, cy, cz - half_h), mat, 0.004)
-        box(parent, prefix + "_l", (thickness, thickness, height), (cx, cy - half_w, cz), mat, 0.004)
-        box(parent, prefix + "_r", (thickness, thickness, height), (cx, cy + half_w, cz), mat, 0.004)
-
-
-def chassis(parent, prefix, height=0.92):
-    """Shared body: a bevelled dark case with steel corner posts and a top cap."""
-    box(parent, prefix + "_case", (0.9, 0.9, height), (0, 0, height / 2), body_mat(), 0.03)
-    for sx in (-1, 1):
-        for sy in (-1, 1):
-            box(parent, prefix + "_post", (0.08, 0.08, height + 0.02), (sx * 0.44, sy * 0.44, height / 2 + 0.01),
-                trim_mat(), 0.012)
-    box(parent, prefix + "_cap", (0.82, 0.82, 0.04), (0, 0, height + 0.01), panel_mat(), 0.01)
-
-
-def side_vents(parent, prefix, count=5, z0=0.25, step=0.1, accent=None):
-    for i in range(count):
-        z = z0 + i * step
-        box(parent, prefix + "_vent%d" % i, (0.02, 0.56, 0.035), (0.455, 0, z), recess_mat(), 0.004)
-    if accent:
-        box(parent, prefix + "_sidestrip", (0.012, 0.6, 0.03), (0.462, 0, z0 - 0.08), glow_mat(accent, 2.5), 0.003)
-
-
 # ---------------------------------------------------------------- models
-
-def controller(name, accent, advanced):
-    r = root(name)
-    chassis(r, name)
-    # Front panel with the glowing core.
-    box(r, name + "_panel", (0.7, 0.04, 0.72), (0, -0.455, 0.47), panel_mat(), 0.01)
-    torus(r, name + "_ring", 0.22, 0.035, (0, -0.48, 0.52), trim_mat(), rot=(math.radians(90), 0, 0))
-    cylinder(r, name + "_core", 0.19, 0.04, (0, -0.48, 0.52), glow_mat(accent, 3.0 if advanced else 2.2),
-             rot=(math.radians(90), 0, 0))
-    cylinder(r, name + "_coreeye", 0.07, 0.05, (0, -0.495, 0.52), recess_mat(), rot=(math.radians(90), 0, 0))
-    # Status lights under the core.
-    for i in range(3 if advanced else 2):
-        x = (i - (1 if advanced else 0.5)) * 0.12
-        box(r, name + "_led%d" % i, (0.07, 0.02, 0.025), (x, -0.48, 0.2), glow_mat(accent, 2.5), 0.004)
-    side_vents(r, name, accent=accent)
-    if advanced:
-        # Power coil on top and cooling fins on the side.
-        cylinder(r, name + "_coil", 0.16, 0.12, (0, 0, 1.0), trim_mat())
-        for i in range(3):
-            torus(r, name + "_band%d" % i, 0.165, 0.012, (0, 0, 0.96 + i * 0.04), glow_mat(accent, 3.0))
-        for i in range(4):
-            box(r, name + "_fin%d" % i, (0.06, 0.02, 0.6), (0.48, -0.24 + i * 0.16, 0.5), trim_mat(), 0.006)
-    return r
-
-
-def relay(name, accent):
-    r = root(name)
-    box(r, name + "_base", (0.6, 0.6, 0.06), (0, 0, 0.03), panel_mat(), 0.012)
-    box(r, name + "_hub", (0.42, 0.42, 0.42), (0, 0, 0.5), body_mat(), 0.035)
-    # Connectors on every face but the base, with glowing collars.
-    dirs = [((1, 0, 0), (0, math.radians(90), 0)), ((-1, 0, 0), (0, math.radians(90), 0)),
-            ((0, 1, 0), (math.radians(90), 0, 0)), ((0, -1, 0), (math.radians(90), 0, 0)),
-            ((0, 0, 1), (0, 0, 0))]
-    for i, (d, rot) in enumerate(dirs):
-        c = Vector((0, 0, 0.5)) + Vector(d) * 0.3
-        cylinder(r, name + "_plug%d" % i, 0.075, 0.2, tuple(c), trim_mat(), rot=rot)
-        collar = Vector((0, 0, 0.5)) + Vector(d) * 0.24
-        cylinder(r, name + "_collar%d" % i, 0.095, 0.03, tuple(collar), glow_mat(accent, 2.5), rot=rot)
-    box(r, name + "_stem", (0.14, 0.14, 0.26), (0, 0, 0.18), trim_mat(), 0.01)
-    return r
-
-
-def interface(name, accent):
-    r = root(name)
-    chassis(r, name)
-    for face, center in (("front", (0, -0.465, 0.47)), ("side", (0.465, 0, 0.47))):
-        frame_shell(r, name + "_" + face + "frame", face, center, 0.64, 0.64, 0.045, glow_mat(accent, 2.0))
-        # A 3x3 grid of sockets.
-        for i in range(3):
-            for j in range(3):
-                off_a = (i - 1) * 0.18
-                off_z = (j - 1) * 0.18
-                if face == "front":
-                    box(r, "%s_sock%d%d_f" % (name, i, j), (0.13, 0.03, 0.13),
-                        (off_a, -0.455, 0.47 + off_z), recess_mat(), 0.006)
-                else:
-                    box(r, "%s_sock%d%d_s" % (name, i, j), (0.03, 0.13, 0.13),
-                        (0.455, off_a, 0.47 + off_z), recess_mat(), 0.006)
-    box(r, name + "_topplate", (0.5, 0.5, 0.02), (0, 0, 0.962), accent_mat(accent), 0.006)  # sits on the cap (top 0.95)
-    return r
-
-
-def terminal(name, accent):
-    r = root(name)
-    # Pedestal.
-    box(r, name + "_base", (0.9, 0.9, 0.5), (0, 0, 0.25), body_mat(), 0.03)
-    for sx in (-1, 1):
-        for sy in (-1, 1):
-            box(r, name + "_post", (0.08, 0.08, 0.52), (sx * 0.44, sy * 0.44, 0.26), trim_mat(), 0.012)
-    # Keyboard deck.
-    box(r, name + "_deck", (0.76, 0.3, 0.04), (0, -0.25, 0.52), panel_mat(), 0.01,
-        rot=(math.radians(-12), 0, 0))
-    for i in range(4):
-        box(r, name + "_keys%d" % i, (0.64, 0.035, 0.012), (0, -0.33 + i * 0.055, 0.535 + i * 0.012),
-            recess_mat(), 0.003, rot=(math.radians(-12), 0, 0))
-    # Tilted screen housing with a glowing item grid.
-    tilt = math.radians(-18)
-    housing_center = Vector((0, 0.12, 0.78))
-    rot = Matrix.Rotation(tilt, 3, "X")
-    box(r, name + "_housing", (0.84, 0.12, 0.54), tuple(housing_center), body_mat(), 0.025, rot=(tilt, 0, 0))
-    screen_center = housing_center + rot @ Vector((0, -0.065, 0))
-    box(r, name + "_screen", (0.72, 0.01, 0.44), tuple(screen_center), glow_mat(accent, 2.2), 0.0,
-        rot=(tilt, 0, 0))
-    for i in range(4):
-        for j in range(3):
-            local = Vector(((i - 1.5) * 0.16, -0.075, (j - 1) * 0.13))
-            box(r, "%s_cell%d%d" % (name, i, j), (0.12, 0.008, 0.1), tuple(housing_center + rot @ local),
-                material("rsc_screencell", srgb("0F2A12"), metallic=0.0, roughness=0.5,
-                         emission=srgb("1E6B24"), strength=1.0), 0.0, rot=(tilt, 0, 0))
-    return r
-
-
-def drive_cabinet(name, accent):
-    r = root(name)
-    chassis(r, name)
-    box(r, name + "_face", (0.76, 0.03, 0.8), (0, -0.452, 0.47), panel_mat(), 0.01)
-    # Six drive bays, two columns of three.
-    for col in range(2):
-        for row in range(3):
-            x = (col - 0.5) * 0.34
-            z = 0.22 + row * 0.25
-            box(r, "%s_bay%d%d" % (name, col, row), (0.3, 0.03, 0.2), (x, -0.462, z), recess_mat(), 0.006)
-            box(r, "%s_drive%d%d" % (name, col, row), (0.26, 0.03, 0.16), (x, -0.47, z), body_mat(), 0.008)
-            box(r, "%s_handle%d%d" % (name, col, row), (0.16, 0.02, 0.025), (x, -0.487, z - 0.04), trim_mat(), 0.004)
-            box(r, "%s_led%d%d" % (name, col, row), (0.05, 0.02, 0.05), (x + 0.085, -0.487, z + 0.035),
-                glow_mat(accent, 3.0), 0.004)
-    side_vents(r, name, count=6, z0=0.2, step=0.1, accent=accent)
-    box(r, name + "_topplate", (0.5, 0.5, 0.02), (0, 0, 0.962), accent_mat(accent), 0.006)  # sits on the cap (top 0.95)
-    box(r, name + "_trim", (0.76, 0.035, 0.03), (0, -0.47, 0.88), glow_mat(accent, 2.5), 0.004)
-    return r
+# Keep helpers/export in this module; salvage geometry is shared by all assets.
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import rsc_salvage as salvage
+salvage.configure(globals())
 
 
 DISK_TIERS = [
@@ -311,28 +146,14 @@ DISK_TIERS = [
 ]
 
 
-def disk(name, label, accent):
-    """A drive cartridge standing upright: the label faces -Y."""
-    r = root(name)
-    box(r, name + "_shell", (0.62, 0.11, 0.44), (0, 0, 0.22), body_mat(), 0.02)
-    box(r, name + "_label", (0.5, 0.02, 0.2), (0, -0.056, 0.27), accent_mat(accent), 0.006)
-    text(r, name + "_text", label, 0.13, (0, -0.07, 0.27), material("rsc_labeltext", srgb("101214"), 0.0, 0.5))
-    box(r, name + "_stripe", (0.5, 0.02, 0.025), (0, -0.056, 0.115), glow_mat(accent, 2.5), 0.004)
-    box(r, name + "_grip", (0.12, 0.13, 0.05), (0.22, 0, 0.42), trim_mat(), 0.01)
-    # Gold contacts along the bottom edge.
-    for i in range(7):
-        box(r, name + "_pin%d" % i, (0.035, 0.08, 0.02), (-0.18 + i * 0.06, 0, 0.012),
-            material("rsc_gold", srgb("D6A53A"), 1.0, 0.25), 0.003)
-    return r
-
-
 BLOCKS = [
-    ("rscControllerSimple", lambda n: controller(n, "4AB0E2", advanced=False)),
-    ("rscControllerAdvanced", lambda n: controller(n, "3355FF", advanced=True)),
-    ("rscHub", lambda n: relay(n, "40C0C0")),
-    ("rscInterface", lambda n: interface(n, "E0A040")),
-    ("rscTerminal", lambda n: terminal(n, "60D060")),
-    ("rscDriveCabinet", lambda n: drive_cabinet(n, "C060C0")),
+    ("rscControllerSimple", lambda n: salvage.controller(n, "4AB0E2", advanced=False)),
+    ("rscControllerAdvanced", lambda n: salvage.controller(n, "3355FF", advanced=True)),
+    ("rscHub", lambda n: salvage.relay(n, "40C0C0")),
+    ("rscInterface", lambda n: salvage.interface(n, "E0A040")),
+    ("rscTerminal", lambda n: salvage.terminal(n, "60D060")),
+    ("rscDriveCabinet", lambda n: salvage.drive_cabinet(n, "C060C0")),
+    ("rscConduit", lambda n: salvage.conduit(n, "587B8B")),
 ]
 
 
@@ -445,12 +266,36 @@ def export_fbx(r):
     for o in hierarchy(r):
         o.select_set(True)
     bpy.context.view_layer.objects.active = r
-    try:
-        bpy.ops.export_scene.fbx(filepath=os.path.join(MODEL_DIR, r.name + ".fbx"), use_selection=True,
+    bpy.ops.export_scene.fbx(filepath=os.path.join(MODEL_DIR, r.name + ".fbx"), use_selection=True,
                                  apply_unit_scale=True, use_mesh_modifiers=True, object_types={"EMPTY", "MESH"},
                                  bake_space_transform=True, apply_scale_options="FBX_SCALE_ALL")
-    except Exception as e:  # the exporter is an add-on; icons matter more than FBX
-        print("[rsc_art] FBX export skipped for %s: %s" % (r.name, e))
+
+
+def validate_models(roots):
+    """Fail before replacing exports if block bounds or mesh geometry regress."""
+    depsgraph = bpy.context.evaluated_depsgraph_get()
+    bpy.context.view_layer.update()
+    for r in roots:
+        points = world_points(hierarchy(r))
+        lo = Vector(tuple(min(p[i] for p in points) for i in range(3)))
+        hi = Vector(tuple(max(p[i] for p in points) for i in range(3)))
+        if r.name in {name for name, _ in BLOCKS}:
+            assert lo.x >= -0.500001 and hi.x <= 0.500001, (r.name, 'X bounds', lo, hi)
+            assert lo.y >= -0.500001 and hi.y <= 0.500001, (r.name, 'Y bounds', lo, hi)
+            assert lo.z >= -0.001 and hi.z <= 1.001, (r.name, 'Z bounds', lo, hi)
+            if r.name != 'rscHub':
+                assert (lo - Vector((-0.5, -0.5, 0))).length < 0.00001, (r.name, 'voxel minimum', lo)
+                assert (hi - Vector((0.5, 0.5, 1))).length < 0.00001, (r.name, 'voxel maximum', hi)
+        triangles = 0
+        for o in hierarchy(r):
+            if o.type != 'MESH':
+                continue
+            ev = o.evaluated_get(depsgraph)
+            mesh = ev.to_mesh()
+            mesh.calc_loop_triangles()
+            triangles += len(mesh.loop_triangles)
+            ev.to_mesh_clear()
+        print('[rsc_art] checked %s: %d triangles, bounds %s to %s' % (r.name, triangles, lo, hi))
 
 
 def main():
@@ -461,7 +306,7 @@ def main():
     for name, build in BLOCKS:
         roots.append(build(name))
     for name, label, accent in DISK_TIERS:
-        roots.append(disk(name, label, accent))
+        roots.append(salvage.disk(name, label, accent))
 
     # Fonts become meshes so they export and bound correctly.
     for r in roots:
@@ -472,6 +317,7 @@ def main():
                 bpy.context.view_layer.objects.active = o
                 bpy.ops.object.convert(target="MESH")
 
+    validate_models(roots)
     if not LINEUP_ONLY:
         for r in roots:
             show_only([r], roots)
@@ -498,9 +344,7 @@ def main():
     scene.render.resolution_y = 1080
     frame_camera(cam, [o for r in roots for o in hierarchy(r)], margin=1.04, aspect=1920 / 1080)
     render(os.path.join(RENDER_DIR, "lineup.png"))
-    for r in roots:
-        r.location = (0, 0, 0)
-
+    # Exports above use origin-centred roots; save an inspectable lineup scene.
     os.makedirs(os.path.dirname(BLEND_PATH), exist_ok=True)
     bpy.ops.wm.save_as_mainfile(filepath=BLEND_PATH)
     print("[rsc_art] done")

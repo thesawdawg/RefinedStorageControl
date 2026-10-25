@@ -382,6 +382,41 @@ Accepted by the project owner. All numbers are configurable defaults to tune aft
 
 ## Remaining decisions
 
+### Conduit branch decision (October 24, 2026)
+
+The owner authorized implementing [CONDUIT-PROPOSAL.md](CONDUIT-PROPOSAL.md)
+on `design/storage-conduits`. New worlds use one-voxel adaptive salvage cable
+trays with six-face adjacency, world-axis capping and loop support. Mere device
+adjacency never connects. Relay IDs remain as optional junction/inspection nodes.
+Advanced controllers retain vanilla power inputs and take their component's
+aggregate native load; RSC data wires are removed in conduit mode. Simple-tier
+transfer behavior and existing storage/crafting/access rules remain unchanged.
+
+Existing RSC saves select legacy mode until explicit local-host conversion.
+Connection mode is persisted before idempotent native-wire cleanup; no disks or
+inventory are recreated. Preview/confirmation requires finished terminal work,
+loaded known networks and a valid conduit graph. Whole-save backup rollback is
+required. Never-wired unloaded devices cannot be enumerated by the loaded index.
+
+The first integration uses loaded-node indexing and denies uncertain chunk
+frontiers; it adds no keepalive. Normal local conflict placement/face enabling is
+rejected. Concurrent native placement can still create Conflict; it is retained
+and denies access rather than refunding/destroying blocks. Recipe costs are
+provisional. Native power allocation, co-op, migration and performance remain
+runtime acceptance gates: see SPECS CON-01..10/A16..A24 and the test guide.
+
+This changes the branch's connection system; it does not approve automation,
+wireless scope or close F08/F09/F12. The salvage art changes that preceded this
+branch are retained. No public release or push is implied.
+
+Owner-requested placement/fit correction (October 24, 2026): override inherited
+relay `StabilitySupport=false` and `HandleFace=Bottom` on RSC blocks. Use centered
+1x1x1 root colliders for all six placement faces. Main controller/interface/
+terminal/cabinet housings now have exact voxel envelopes and six face-centered
+receiving pads; conduit arms reach each boundary. Keep native structural limits,
+compact relay art, item IDs and the existing six-face data graph. Blender checks
+voxel bounds and Unity validates six flush connector faces before building.
+
 These are refinements, not another round of the original 36 questions. Accepted choices above stay accepted.
 
 - **F08 - Creator stats for v2:** persistent progression only, or temporary buffs too? Who receives XP? What happens if the creator's saved profile becomes unavailable?

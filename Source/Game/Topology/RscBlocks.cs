@@ -25,6 +25,7 @@ namespace RefinedStorageControl.Game.Topology
                 case "Interface": kind = NodeKind.Interface; return true;
                 case "Terminal": kind = NodeKind.Terminal; return true;
                 case "DriveCabinet": kind = NodeKind.DriveCabinet; return true;
+                case "Conduit": kind = NodeKind.Conduit; return true;
                 default: return false;
             }
         }

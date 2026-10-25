@@ -19,7 +19,7 @@ if (-not $SkipBlender) {
     $blender = Get-ChildItem 'C:\Program Files\Blender Foundation\Blender*\blender.exe' -ErrorAction SilentlyContinue |
         Sort-Object FullName -Descending | Select-Object -First 1 -ExpandProperty FullName
     if (-not $blender) { throw 'Blender not found; run with -SkipBlender to reuse Art/Models.' }
-    & $blender -b --factory-startup -P (Join-Path $repo 'Tools\Art\rsc_art.py') -- $repo | Out-Null
+    & $blender -b --factory-startup --python-exit-code 1 -P (Join-Path $repo 'Tools\Art\rsc_art.py') -- $repo | Out-Null
     if ($LASTEXITCODE -ne 0) { throw 'Blender export failed.' }
 }
 

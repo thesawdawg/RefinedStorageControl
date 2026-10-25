@@ -7,6 +7,13 @@ the detailed defaults below remain proposals until accepted for implementation.
 
 ## Product direction and boundaries
 
+Connection-system exploration: [CONDUIT-PROPOSAL.md](CONDUIT-PROPOSAL.md)
+describes replacing RSC-to-RSC vanilla wires with placed salvage cable trays on
+`design/storage-conduits`. Implementation was authorized October 24, 2026;
+the branch is built and awaiting gameplay checks. See SPECS CON-01..10 and the
+[conduit test guide](CONDUIT-TEST-GUIDE.md). This connection-system work is separate
+from the M0-M6 product milestones below.
+
 Help players find supplies, understand their network, prepare for an activity,
 and coordinate base projects. Preserve centralized access to physical and digital
 storage as the core experience.
