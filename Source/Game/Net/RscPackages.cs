@@ -204,7 +204,7 @@ namespace RefinedStorageControl.Game.Net
         {
             if (!ConnectionManager.Instance.IsServer)
                 return;
-            if (!TerminalRequestGuard.TryBegin(Sender, _epoch, _requestId)) return;
+            if (!TerminalRequestGuard.TryBegin(Sender, _epoch, _requestId, "Take", _pos, _count, _key, "room=" + _room)) return;
             ItemValue taken = null;
             int moved = 0;
             TransferReceipt receipt = null;
@@ -222,6 +222,7 @@ namespace RefinedStorageControl.Game.Net
                     ? "Took " + moved + " " + taken.ItemClass.GetLocalizedItemName() + (result.Reason != null ? " (" + result.Reason + ")" : "")
                     : result.Reason;
             }
+            if (!TransferRecoveryFile.Complete(Sender, _epoch, _requestId, "Take", _pos, moved, moved, taken, message)) return;
             RscLog.Event("terminal-receipt", _epoch.ToString("N") + "/" + _requestId + " take requested=" + _count
                 + " moved=" + moved + " for=" + Sender.InternalId.CombinedString);
             Sender.SendPackage(NetPackageManager.GetPackage<NetPackageRscGive>().Setup(taken, moved, message, _requestId, false, receipt ?? new TransferReceipt(System.Math.Max(0, _count), 0, message), _epoch));
@@ -273,7 +274,8 @@ namespace RefinedStorageControl.Game.Net
         {
             if (!ConnectionManager.Instance.IsServer)
                 return;
-            if (!TerminalRequestGuard.TryBegin(Sender, _epoch, _requestId)) return;
+            if (!TerminalRequestGuard.TryBegin(Sender, _epoch, _requestId, "Store", _pos, _count,
+                _item == null || _item.IsEmpty() ? (ItemKey?)null : ItemKeys.FromItemValue(_item), "")) return;
             // Malformed uploads never reach routing. Valid clients send one real stack.
             if (_count <= 0 || _item == null || _item.IsEmpty() || _item.ItemClass == null)
             { RscLog.Warning("Rejected invalid terminal store payload."); return; }
@@ -290,6 +292,8 @@ namespace RefinedStorageControl.Game.Net
                 message = result.Reason;
             }
             // Everything not accepted goes straight back to the client.
+            if (!TransferRecoveryFile.Complete(Sender, _epoch, _requestId, "Store", _pos, accepted, _count - accepted,
+                _count > accepted ? _item : null, "budget=" + budget + "; " + message)) return;
             RscLog.Event("terminal-receipt", _epoch.ToString("N") + "/" + _requestId + " store requested=" + _count
                 + " accepted=" + accepted + " returned=" + (_count - accepted) + " budget=" + budget
                 + " for=" + Sender.InternalId.CombinedString);

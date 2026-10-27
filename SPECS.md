@@ -104,6 +104,8 @@ Network conflicts (F02) and transfer accounting/fairness (F12) were decided Octo
 | XFER-02 | Before adding terminal reply items, match the pending epoch/id, original requested count, exact item key and conservation totals. Store acceptance plus returned quantity must equal original demand; withdrawal delivery must equal committed moved quantity. A budget return requires zero accepted units. Consume reply authority once before insertion/drop. Reject duplicate, unsolicited, malformed and prior-session terminal replies without touching inventory. UI closure does not revoke delivery of an already pending valid return; stale results do not attach to a newly opened terminal. |
 | XFER-03 | A validated terminal reply received while the local player is unavailable is held once in memory and retried when the player exists in the same session. This is not durable escrow or reconnect recovery. No speculative timeout refund/retry is allowed: an unanswered request may already be committed. Log unresolved request identities at shutdown for reconciliation. Cross-disconnect/restart recovery for terminal items and cabinet disks remains open M0 work. |
 | XFER-04 | Cabinet Insert/Remove/SetPermissions/Transfer share the terminal connection epoch and request-id sequence, with one pending mutation across cabinet and terminal actions. Every mutation returns one correlated cabinet acknowledgement, including success with no item. A refused Insert returns exactly the original disk; successful Remove returns the selected disk identity; metadata edits and rejected removals return no item. Validate and consume delivery once before insertion/drop. Native slot locks prevent insertion from locked backpack slots. Non-insert mutations carry the selected disk identity, rechecked against the current slot before mutation and current ACL checks. Disk identity in the view is supplied only with Configure authority. Same-session missing-player deferral and stale-window result suppression apply to cabinets too. |
+| XFER-05 | Before a remote terminal/cabinet mutation, append and durably flush a world-bound intent to transfers.dat; append and flush its observed outcome before sending the item/result reply. Restore user+epoch request high-water marks from the complete log on host load. Never automatically replay a recorded request or infer item ownership from an intent/outcome alone. Incomplete/corrupt/mismatched logs disable remote mutations without overwriting history or loading an older file. RecoveryFileMb bounds growth (default 64 MB, configurable 4-1024); reserve request/outcome space and stop new uploads near the cap without rotating tombstones. |
+| XFER-06 | Clients query host recovery readiness/world id before starting terminal or cabinet mutations, with a three-second heartbeat while using those windows/pending work and a six-second freshness limit. Unavailable/stale readiness leaves unsent backpack sources untouched. A failure after upload can remain uncertain: do not synthesize a refund or clear pending delivery. Read-only inventories/inspection and direct host UI remain available. Local host rsc recovery inspects bounded recent evidence without granting remote players access to another player's records. |
 | ROUTE-01 | Apply provider eligibility and configured filters before destination selection. Exclude inaccessible/disconnected providers and advanced providers lacking power. |
 | ROUTE-02 | Give each storage interface/provider a configurable integer priority from **0 to 100**, **default 50**, with lower numbers preferred for deposits. Implement priority fields/configuration under **RSC-02**. |
 | ROUTE-03 | Deposits: lowest priority number first; within equal priority, prefer a provider already holding the exact item; remaining ties use a fixed node-position order. Withdrawals: highest priority number (least preferred) first, with the same fixed tie order. |
@@ -466,3 +468,43 @@ cabinet slot projection changed; update/restart every peer together. Save format
 are unchanged. Pure tests cover all reply outcomes, replacement disks, duplicate
 requests/deliveries and simulated single-disk conservation. Actual host/co-op,
 fault-injection and disconnect/restart acceptance remain pending.
+
+### M0 durable host transfer evidence (October 26, 2026)
+
+XFER-05/06 are built as the next recovery foundation. transfers.dat is a separate
+append-only RSCR v1 log, not the rotating journal.log and not an item escrow.
+Header: int32 magic 0x52435352, int32 version 1, 16-byte DiskStore.WorldId. Frames
+contain int32 payload size, payload and 32-byte SHA256(previous digest + payload),
+starting with SHA256(header). Payload: BinaryWriter user string, 16-byte epoch,
+int64 request id, bool outcome, operation string, int32 evidence length and bytes.
+Evidence v1 stores int32 version, x/y/z, two integer quantities, length-prefixed
+canonical item key bytes and a detail string (slot/disk/target/grants or reason).
+Intent quantities mean original requested/zero; outcome quantities mean moved
+(or cabinet success=1)/returned. No native player-save delivery acknowledgement is
+implied. At most 1 MiB evidence is accepted per record; recent inspection is
+bounded to 32 rows. File-size bounds also bound retained replay state.
+
+FileStream.Flush(true) completes before a host mutation/result send is authorized.
+The ordinary World.Save wrapper does not rewrite this file. Duplicate outcomes,
+old requests, another operation's outcome and a later request in an unresolved
+same-user/epoch sequence are rejected. New epochs do not rerun old intent records.
+A write/flush failure disables the recovery writer; observed mutations with an
+unwritten outcome remain uncertain and produce no speculative item reply.
+
+The new readiness packages expose no player records or stock. Every peer must
+update/restart together. If no ready response is available, client action status
+explains the pause. A readiness response is not a reservation: IO failure between
+check/upload/commit can still leave an unanswered pending transfer. This slice
+therefore does not close the disconnect/restart item-loss gate, implement client
+outboxes, prove native save atomicity or authorize automatic reconciliation.
+Outcome evidence records a host observation, not guaranteed persisted provider
+state or client delivery. All native fault/co-op and performance acceptance is
+still pending. Each intent/outcome adds a durable disk flush; benchmark this cost.
+
+Do not delete/rotate transfers.dat to clear a pause, restore it independently of
+player/world/RSC state, or substitute an older .bak. Preserve corrupt/partial
+files and restore a whole-save backup for recovery. If only the configured size
+limit is reached, preserve history, raise RecoveryFileMb and restart the host.
+Checksums detect altered/incomplete frames, not external rollback to an earlier
+valid prefix or manual deletion of history. Client IDs are still a vanilla-trust
+protocol; a malicious client choosing new IDs is outside the replay guarantee.

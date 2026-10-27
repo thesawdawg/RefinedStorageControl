@@ -31,4 +31,7 @@
        kept in memory (100-100000) and file size before it rotates (64-65536 KB). -->
   <setting name="JournalLines" value="2000" />
   <setting name="JournalFileKb" value="1024" />
+  <!-- Append-only recovery evidence cap (4-1024 MB). Never auto-rotated.
+       If full, preserve the file, increase this limit and restart the host. -->
+  <setting name="RecoveryFileMb" value="64" />
 </settings>

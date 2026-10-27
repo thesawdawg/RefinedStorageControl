@@ -38,6 +38,8 @@ stations. Targets game 3.3.0; managed assembly references come from
       transfer service, and `rsc net` commands.
     - `Source/Game/Persistence/` — RSC save files (`nodes.dat`, `disks.dat`,
       `jobs.dat`, `aliases.dat` via `RscSaveFile`) and the save/removal hooks.
+      `transfers.dat` uses a dedicated append-only, durably flushed recovery log;
+      never rotate/delete it or replace it with an older per-file backup.
     - `Source/Game/Blocks/` — `BlockRscNode` (E action for terminals,
       interfaces and drive cabinets; pickup/destruction hooks; sets the
       `T_Block` tag on bundled models; keeps the vanilla powered tile entity).

@@ -17,6 +17,7 @@ namespace RefinedStorageControl.Game
             Providers.DiskCommands.Usage + "\n" +
             Crafting.CraftCommands.Usage + "\n" +
             "rsc journal [lines] [text] - recent transfers, disk, crafting and admin events (default 30), optionally only lines containing text\n" +
+            "rsc recovery - host-local read-only recovery status/recent records\n" +
             "rsc settings - the values in use from Settings.xml\n" +
             "rsc proto <look|power|container|move|disk|station|queue|net|observe|unobserve|observers> - P0 prototypes (host only)";
 
@@ -38,6 +39,10 @@ namespace RefinedStorageControl.Game
                         return;
                     case "journal":
                         Journal(_params);
+                        return;
+                    case "recovery":
+                        if (ConnectionManager.Instance.IsServer && _senderInfo.IsLocalGame) Persistence.TransferRecoveryFile.Inspect();
+                        else SdtdConsole.Instance.Output("[RSC recovery] Host-local inspection only.");
                         return;
                     case "settings":
                         foreach (var pair in Config.RscSettings.Current.Values())

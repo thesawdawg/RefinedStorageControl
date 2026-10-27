@@ -38,6 +38,7 @@ namespace RefinedStorageControl.Config
         // SAVE-03 journal: lines kept in memory and the file size before rotating.
         public int JournalLines { get; private set; } = 2000;
         public int JournalFileKb { get; private set; } = 1024;
+        public int RecoveryFileMb { get; private set; } = 64;
 
         public static RscSettings Current { get; set; } = new RscSettings();
 
@@ -52,7 +53,8 @@ namespace RefinedStorageControl.Config
             Int("MaxCraftsPerRequest", 1, 9999, (s, v) => s.MaxCraftsPerRequest = (int)v, s => s.MaxCraftsPerRequest),
             Real("DropLifetimeSeconds", 60, 86400, (s, v) => s.DropLifetimeSeconds = v, s => s.DropLifetimeSeconds),
             Int("JournalLines", 100, 100000, (s, v) => s.JournalLines = (int)v, s => s.JournalLines),
-            Int("JournalFileKb", 64, 65536, (s, v) => s.JournalFileKb = (int)v, s => s.JournalFileKb)
+            Int("JournalFileKb", 64, 65536, (s, v) => s.JournalFileKb = (int)v, s => s.JournalFileKb),
+            Int("RecoveryFileMb", 4, 1024, (s, v) => s.RecoveryFileMb = (int)v, s => s.RecoveryFileMb)
         };
 
         public static IEnumerable<string> Names

@@ -65,9 +65,16 @@ Selected disk ids prevent stale slot edits/removals, and backpack locks prevent
 insertion. Cabinet request/state and slot-view schemas changed too: all peers
 must update/restart together. In-flight disconnect/restart recovery remains open.
 The journal correlates client request ids with host outcomes; it is not a durable
-transaction log. The latest build/package/dev install passes 528 automated checks (terminal plus
-cabinet protocols); native acceptance remains pending in M0-TEST-GUIDE.md.
-Next work is durable recovery design and native fault tests,
+transaction log. The latest build/package/dev install passes 560 automated checks (terminal/cabinet protocols plus recovery stream failures); native acceptance remains pending in M0-TEST-GUIDE.md.
+New `<save>/RefinedStorageControl/transfers.dat` durably records remote mutation
+intents/outcomes and restores replay rejection on host load. It is append-only,
+world-bound, checked and never rotated. Include it in whole-save backups; do not
+delete it or restore it alone. `RecoveryFileMb` (default 64; 4-1024 MB) sets its cap;
+if full, preserve it, raise the cap and restart. Corrupt/incomplete files are
+preserved and pause remote mutations. Clients check recovery readiness before
+source removal. Read-only host-local `rsc recovery` prints recent evidence; there
+is no automatic refund/replay. All peers need the new readiness packages.
+Next work is durable client removal/delivery proof, escrow and native fault tests,
 followed by co-op/benchmark acceptance before M2.
 
 ## 2. Prerequisites
@@ -131,7 +138,7 @@ verification. The label names the archive; it does not change `Mod/ModInfo.xml`
 or assembly versions. Update those separately when required. Packaging uses the
 committed model bundle, does not install into the game, and does not upload to Nexus.
 
-**Where the mod keeps world data:** `%AppData%\7DaysToDie\Saves\<world>\<save>\RefinedStorageControl\` (`nodes.dat`, `disks.dat`, `jobs.dat`, `aliases.dat`, `journal.log`, `export/`).
+**Where the mod keeps world data:** `%AppData%\7DaysToDie\Saves\<world>\<save>\RefinedStorageControl\` (`nodes.dat`, `disks.dat`, `jobs.dat`, `aliases.dat`, `transfers.dat`, `journal.log`, `export/`).
 
 **After a rename of block names**, old worlds lose those blocks; use a new world (ENV-04 allows it).
 

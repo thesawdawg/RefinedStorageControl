@@ -628,3 +628,37 @@ current disk ACLs. No new build permission is imposed on cabinet insert/remove;
 existing ownership/allowlist rules remain authoritative. This is session-scoped
 replay protection; disconnect/restart reconciliation and actual native transport
 acceptance remain open before M2. Pure tests are protocol simulations only.
+
+
+### M0 follow-up: durable intent/outcome evidence (October 26, 2026)
+
+Native PlayerDataFile snapshots bag and buff data in one player record, but
+NetPackagePlayerInventory updates bag/inventory snapshots separately, and RSC
+provider/world files have their own save boundaries. This remains insufficient
+evidence for automatic cross-disconnect refunds. The next foundation is a durable
+host request history, not a guess about current item ownership.
+
+TransferRecoveryLog is pure stream logic: world-bound header, chained SHA256
+frames, strict intent/outcome ordering, restored user+epoch high-water marks and
+bounded recent inspection. TransferRecoveryFile owns the game FileStream and
+calls Flush(true) for each append. Intent is flushed before all remote terminal
+and cabinet mutations; observed outcome is flushed before sending the existing
+correlated response. Requests already in history are never executed again, even
+on a fresh connection/host restart. Intent-only rows remain uncertain; no loader
+replays inventory. Corrupt or incomplete logs are preserved and fail closed.
+
+Readiness/world-id packages pause new client uploads before source removal when
+recovery storage is unavailable or stale. Periodic health checks are not prepare
+reservations and cannot prevent every mid-upload IO failure. Such pending work
+remains unresolved. Read-only host-local rsc recovery prints recent identities,
+quantities and evidence metadata. It has no refund, replay or erase action.
+RecoveryFileMb defaults to 64 (4-1024 MB), with request/outcome capacity reserved;
+no log rotation/eviction removes replay tombstones. Raise the cap and restart if
+full; never delete history to resume. Whole-save backup consistency still applies.
+
+This increment leaves durable client-side removal/delivery proof, escrow and
+native atomic reconciliation open. Automated stream tests cover restarts,
+replays, partial frames, corruption, world mismatch, size caps and write/flush
+failures; they do not prove native co-op or persistence acceptance. Added disk
+flush overhead is explicitly part of the pending benchmark. Direct host actions
+retain their prior path; the new log wraps remote mutations only.

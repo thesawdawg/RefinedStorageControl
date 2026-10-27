@@ -83,3 +83,12 @@ reconciliation; do not assume automatic recovery. Cabinet mutations now share
 request replay protection and use a single correlated result with any returned
 disk. Selected disk identities protect against stale slot actions. Update/restart
 all peers together. Preserve host/client logs if an in-flight disconnect occurs.
+
+Transfer recovery evidence: the host appends remote request intents/outcomes to
+<save>/RefinedStorageControl/transfers.dat and flushes them before mutation/reply.
+Clients pause new uploads when host recovery storage is unavailable. This is NOT
+automatic item recovery: disconnected transfers can remain uncertain. Back up the
+whole save including transfers.dat; do not delete/rotate or restore it alone.
+If only its size cap is reached, preserve it, increase RecoveryFileMb in Settings.xml
+and restart. Corrupt/incomplete logs require whole-save recovery/reconciliation.
+Host-local F1: rsc recovery prints recent read-only evidence, never replays items.

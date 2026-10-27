@@ -157,3 +157,51 @@ These guards are in memory. Disconnect/restart escrow and automatic reconciliati
 remain OPEN for both terminal items and disks. Keep the disposable-world failure
 captures from the preceding section; do not infer that replay tests close the
 native persistence gap. M2 remains gated on that work and real co-op acceptance.
+
+## Durable host evidence and readiness
+
+This slice adds `<save>/RefinedStorageControl/transfers.dat` (RSCR v1). It preserves
+request intents/outcomes and replay boundaries across host restarts. It does not
+restore items or prove that native backpack/provider saves committed together.
+Update/restart every peer; new recovery-readiness packages are required.
+
+1. Back up the complete test save. Join with an independent client, open a
+   terminal/cabinet and wait for the recovery-readiness check. If an immediate
+   click says it is checking host recovery storage, wait a few seconds and retry;
+   no backpack item should have been removed by that paused click.
+2. Deposit and withdraw items, insert/remove a disk, and change an allowlist.
+   Confirm ordinary counts and action results, then save/restart the host. On the
+   host F1, `rsc recovery` reports recent intent/outcome pairs with the same
+   epoch/id as client logs. Original requests/quantities and cabinet slot details
+   should survive restart. This command is read-only and host-local.
+3. Developer fault injection: replay a captured old request on a fresh connection
+   and after host restart. Its recorded user/epoch/id must not mutate storage or
+   deliver an extra item. Capture an intent with no outcome by interrupting before
+   mutation or before outcome logging. Loading it must never replay inventory;
+   the same epoch cannot advance past that uncertain request.
+4. On separate disposable save copies with the game CLOSED, alter a byte or
+   truncate part of the final recovery frame. Restart: the host must preserve the
+   file, report its error, and refuse remote mutations. An existing empty file or
+   a log copied from another world must also be refused. Read-only inventories
+   and inspection remain available. Client action status explains the pause and
+   unsent backpack disks/stacks remain untouched. Restore the whole test backup
+   to continue; do not delete the log or substitute an older per-file backup.
+5. Developer-controlled write/flush failure during intent/outcome appends must
+   disable further remote mutations. A failure before intent success permits no
+   host mutation; a failure after native mutation but before recorded outcome
+   stays uncertain. No automatic refund or guessed delivery is permitted. Keep
+   all player/world/RSC files and both logs for comparison.
+6. Test near the configured `RecoveryFileMb` cap using a prepared log or test
+   harness. New client mutations pause while existing history remains intact.
+   With the host closed, increase the setting (4-1024 MB, default 64), restart,
+   and verify normal readiness resumes. Never delete/rotate history to resume.
+7. Include the extra durable flush cost in the pending three-player benchmark:
+   each remote mutation adds an intent flush and outcome flush. Pure stream tests
+   do not establish acceptable native game latency or actual disk durability.
+
+Readiness is a precheck, not a reserved transaction. IO failure after the source
+was uploaded can still leave a pending transfer uncertain. An outcome proves a
+host observation, not saved provider state or client delivery. Client durable
+removal/delivery evidence, ownership reconciliation/escrow and actual co-op/crash
+acceptance remain open. Checksums reject incomplete/altered frames; they cannot
+detect external rollback to an older complete log prefix or manual log deletion.

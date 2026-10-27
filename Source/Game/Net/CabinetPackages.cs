@@ -78,7 +78,9 @@ namespace RefinedStorageControl.Game.Net
                 return;
             if (Sender == null || !Enum.IsDefined(typeof(CabinetAction), _action)) return;
             bool mutation = _action != CabinetAction.Query;
-            if (mutation && !TerminalRequestGuard.TryBegin(Sender, _epoch, _requestId)) return;
+            if (mutation && !TerminalRequestGuard.TryBegin(Sender, _epoch, _requestId, "Cabinet" + _action, _pos, 1,
+                _item == null || _item.IsEmpty() ? (Storage.ItemKey?)null : ItemKeys.FromItemValue(_item),
+                "slot=" + _slot + ";disk=" + _disk.ToString("N") + ";target=" + _target + ";perms=" + (int)_perms)) return;
             if (!mutation && (_item != null || _requestId != 0 || _epoch != Guid.Empty)) return;
             if (mutation && (_action == CabinetAction.Insert ? _item == null || !DiskItems.TryGetTier(_item, out _) : _item != null)) return;
             string message = null;
@@ -110,6 +112,8 @@ namespace RefinedStorageControl.Game.Net
                         break;
                 }
             }
+            if (mutation && !TransferRecoveryFile.Complete(Sender, _epoch, _requestId, "Cabinet" + _action, _pos,
+                message == null ? 1 : 0, giveBack == null ? 0 : 1, giveBack, message)) return;
             var view = authorized ? CabinetService.BuildView(user, _pos) : new CabinetView { Error = message };
             if (mutation) RscLog.Event("cabinet-receipt", _epoch.ToString("N") + "/" + _requestId
                 + " " + _action + " success=" + (message == null) + " returned=" + (giveBack != null)

@@ -59,6 +59,30 @@ namespace RefinedStorageControl.Game.Net
         }
         private static DeferredReply _deferredReply;
         private static float _nextAttempt;
+        private static bool _recoveryReady;
+        private static Guid _recoveryWorld;
+        private static double _recoveryAt, _nextRecoveryQuery;
+        private static string _recoveryError = "Checking host recovery storage; try again shortly.";
+
+        public static void OnRecoveryState(bool ready, Guid world, string error)
+        {
+            if (_recoveryWorld != Guid.Empty && world != _recoveryWorld)
+            { _recoveryReady = false; _recoveryError = "Host world identity changed; reconnect before transferring items."; return; }
+            _recoveryWorld = world;
+            _recoveryReady = ready && world != Guid.Empty && string.IsNullOrEmpty(error);
+            _recoveryAt = Time.realtimeSinceStartupAsDouble;
+            _recoveryError = _recoveryReady ? null : (string.IsNullOrEmpty(error) ? "Host recovery storage is unavailable." : error);
+            if (!_recoveryReady) { Status = _recoveryError; CabinetStatus = _recoveryError; }
+        }
+
+        private static bool RequireRecovery()
+        {
+            if (_recoveryReady && Time.realtimeSinceStartupAsDouble - _recoveryAt <= 6) return true;
+            Status = CabinetStatus = _recoveryError ?? "Checking host recovery storage; try again shortly.";
+            TransferDetails = "";
+            return false;
+        }
+
 
         public static int Pending => StoreQueue.Count + (_replyGuard != null && !_replyGuard.Consumed ? 1 : 0) + (_cabinetFlight != null ? 1 : 0);
 
@@ -100,6 +124,7 @@ namespace RefinedStorageControl.Game.Net
             var player = Player;
             if (!TerminalPos.HasValue || player == null || Pending > 0)
                 return;
+            if (!RequireRecovery()) return;
             int room = new BagEndpoint(player).RoomFor(entry.Key, entry.Sample.ItemClass.MaxCount);
             if (room <= 0)
             {
@@ -117,7 +142,7 @@ namespace RefinedStorageControl.Game.Net
 
         public static void Store(IEnumerable<(int slot, ItemKey key)> slots)
         {
-            if (Pending > 0 || Player == null || !TerminalPos.HasValue) return;
+            if (Pending > 0 || Player == null || !TerminalPos.HasValue || !RequireRecovery()) return;
             _batch = new TransferSummary(); _batchGeneration = _generation;
             var bag = new BagEndpoint(Player);
             int lineId = 0;
@@ -148,6 +173,12 @@ namespace RefinedStorageControl.Game.Net
         // Runs every frame on clients (GameManager.Update hook).
         public static void Tick()
         {
+            double now = Time.realtimeSinceStartupAsDouble;
+            if (Player != null && now >= _nextRecoveryQuery && (TerminalPos.HasValue || CabinetPos.HasValue || Pending > 0 || !_recoveryReady))
+            {
+                _nextRecoveryQuery = now + 3;
+                ConnectionManager.Instance.SendToServer(NetPackageManager.GetPackage<NetPackageRscRecoveryQuery>());
+            }
             if (_deferredCabinet != null && Player != null)
             {
                 var reply = _deferredCabinet; _deferredCabinet = null;
@@ -163,6 +194,7 @@ namespace RefinedStorageControl.Game.Net
             var player = Player;
             if (player == null)
                 return;
+            if (!RequireRecovery()) { CancelQueued("host recovery storage unavailable; source left untouched"); return; }
             var bag = new BagEndpoint(player);
             while (StoreQueue.Count > 0)
             {
@@ -376,7 +408,7 @@ namespace RefinedStorageControl.Game.Net
         private static bool BeginCabinet(CabinetAction action, int slot, ItemValue item, out long id, out Guid disk)
         {
             id = 0; disk = Guid.Empty;
-            if (Pending > 0 || !CabinetPos.HasValue || _nextId == long.MaxValue) return false;
+            if (Pending > 0 || !CabinetPos.HasValue || _nextId == long.MaxValue || !RequireRecovery()) return false;
             if (action != CabinetAction.Insert)
             {
                 if (slot < 0 || slot >= Cabinet.Slots.Length || Cabinet.Slots[slot].DiskId == Guid.Empty)
@@ -547,6 +579,8 @@ namespace RefinedStorageControl.Game.Net
             _cabinetFlight = null; _deferredCabinet = null;
             _inFlight = null; _replyGuard = null; _deferredReply = null; _takePending = false;
             _transferEpoch = Guid.NewGuid(); _nextId = 1; _nextAttempt = 0;
+            _recoveryReady = false; _recoveryWorld = Guid.Empty; _recoveryAt = _nextRecoveryQuery = 0;
+            _recoveryError = "Checking host recovery storage; try again shortly.";
             _batch = null; TransferDetails = "";
             Entries = new List<TransferService.Entry>();
         }
