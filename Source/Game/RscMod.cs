@@ -28,6 +28,7 @@ namespace RefinedStorageControl.Game
         {
             Topology.ConnectionMode.Load();
             Persistence.NodeConfigFile.Load();
+            Persistence.AliasFile.Load();
             Persistence.DiskFile.Load();
             Persistence.CraftFile.Load();
             RscJournal.Open();

@@ -1,9 +1,11 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using RefinedStorageControl.Core;
 using RefinedStorageControl.Game.Topology;
 using RefinedStorageControl.Routing;
 using RefinedStorageControl.Storage;
+using RefinedStorageControl.View;
 using UnityEngine;
 
 namespace RefinedStorageControl.Game.Providers
@@ -17,19 +19,22 @@ namespace RefinedStorageControl.Game.Providers
     {
         public readonly struct Result
         {
-            public Result(bool ok, int moved, int transfers, string reason, bool budgetLimited = false)
+            public Result(bool ok, int moved, int transfers, string reason, bool budgetLimited = false, IReadOnlyList<TransferDestination> routes = null)
             {
                 Ok = ok;
                 Moved = moved;
                 Transfers = transfers;
                 Reason = reason;
                 BudgetLimited = budgetLimited;
+                Routes = routes;
             }
 
             public bool Ok { get; }
             public int Moved { get; }
             public int Transfers { get; }
             public string Reason { get; }
+            public IReadOnlyList<TransferDestination> Routes { get; }
+            public TransferReceipt Receipt(int requested) => new TransferReceipt(Math.Max(0, requested), Moved, Reason, Routes);
 
             // Nothing was wrong with the request; the transfer budget was used up.
             public bool BudgetLimited { get; }
@@ -124,16 +129,28 @@ namespace RefinedStorageControl.Game.Providers
             string itemName = Name(item);
             int maxCount = item.ItemClass?.MaxCount ?? count;
             var candidates = Eligible(net, exclude, p => p.CanDeposit(user), key, holdsCheck: true, out var infos);
+            var reasons = new HashSet<string>();
+            foreach (var p in net.Providers)
+            {
+                if (exclude != null && ReferenceEquals(p.Grid, exclude)) continue;
+                if (!p.CanDeposit(user)) reasons.Add("permission denied at a provider");
+                else if (p.InUse) reasons.Add("container in use");
+                else if (p.ConfigNode.HasValue && !Persistence.NodeConfigFile.Store.Get(p.ConfigNode.Value.Value).Filter.Accepts(itemName))
+                    reasons.Add("deposit filter rejected the item");
+            }
             if (candidates.Count == 0)
-                return Result.Fail("no storage on the network accepts your items");
+                return Result.Fail(reasons.Count > 0 ? string.Join("; ", reasons) : "no connected storage providers");
 
             int remaining = count;
             var plans = new List<StorageProvider>();
+            var routes = new List<TransferDestination>();
             foreach (int i in ProviderRouting.DepositOrder(infos, itemName))
             {
                 int accepted = candidates[i].PlanDeposit(key, remaining, maxCount);
+                if (accepted < remaining) reasons.Add("matching storage full for this item");
                 if (accepted > 0)
                 {
+                    routes.Add(new TransferDestination(ProviderLabel(candidates[i], user), accepted));
                     plans.Add(candidates[i]);
                     remaining -= accepted;
                 }
@@ -142,7 +159,7 @@ namespace RefinedStorageControl.Game.Providers
             }
             int moved = count - remaining;
             if (moved == 0)
-                return Result.Fail("no room on the network for '" + itemName + "'");
+                return Result.Fail(reasons.Count > 0 ? string.Join("; ", reasons) : "no provider accepts this item");
 
             var clone = item.Clone();
             foreach (var provider in plans)
@@ -153,7 +170,7 @@ namespace RefinedStorageControl.Game.Providers
             budget.TryConsume(Now);
             RscLog.Event("transfer", "deposit " + moved + "x '" + itemName + "' from " + from + " into network "
                 + RscBlocks.FromNodeId(net.Controller) + " (" + plans.Count + " providers)");
-            return new Result(true, moved, 1, remaining > 0 ? remaining + " did not fit (network full)" : null);
+            return new Result(true, moved, 1, remaining > 0 ? string.Join("; ", reasons) : null, routes: routes);
         }
 
         // Up to one stack of the exact item into the endpoint. Each provider slot
@@ -232,13 +249,22 @@ namespace RefinedStorageControl.Game.Providers
                 }
             }
             if (sample == null)
-                return Result.Fail("item not available on the network");
+            {
+                var reasons = new HashSet<string>();
+                foreach (var provider in net.Providers)
+                    if (!provider.CanWithdraw(user)) reasons.Add("withdraw permission denied at a provider");
+                    else if (provider.InUse) reasons.Add("container in use");
+                reasons.Add("item not available in eligible storage");
+                return Result.Fail(string.Join("; ", reasons));
+            }
 
-            var touched = new HashSet<StorageProvider>();
+            var touched = new HashSet<StorageProvider>(sources.Select(src => src.provider));
+            var routes = new List<TransferDestination>();
+            foreach (var provider in touched)
+                routes.Add(new TransferDestination(ProviderLabel(provider, user), sources.Where(src => src.provider == provider).Sum(src => (long)src.take)));
             foreach (var src in sources)
             {
                 src.provider.Take(src.handle, key, src.take);
-                touched.Add(src.provider);
             }
             foreach (var provider in touched)
                 provider.MarkModified();
@@ -251,7 +277,7 @@ namespace RefinedStorageControl.Game.Providers
                 note = sources.Count >= allowance ? "stopped by transfer budget" : "network had only " + moved;
             else if (fit < wanted)
                 note = "room for only " + fit;
-            return new Result(true, moved, sources.Count, note);
+            return new Result(true, moved, sources.Count, note, routes: routes);
         }
 
         internal static bool TryResolveNetwork(Vector3i nodePos, out Network net, out string reason)
@@ -391,6 +417,16 @@ namespace RefinedStorageControl.Game.Providers
                 infos.Add(new ProviderInfo(p.SortKey, config.Priority, config.Filter, holdsCheck && p.Holds(key)));
             }
             return eligible;
+        }
+
+        private static string ProviderLabel(StorageProvider provider, PlatformUserIdentifierAbs user)
+        {
+            if (provider is ContainerStorage container) return ContainerAliasService.Label(container.Container, user);
+            var disk = (DiskStorage)provider;
+            var pos = RscBlocks.FromNodeId(provider.ConfigNode.Value);
+            string label = DeviceInspection.MayRename(user, pos, NodeKind.DriveCabinet, out _)
+                ? Persistence.NodeConfigFile.Store.Get(provider.ConfigNode.Value.Value).Label : "";
+            return (label.Length > 0 ? label : "Drive cabinet") + " " + pos + " slot " + (disk.Slot + 1);
         }
 
         private static bool CheckEndpoint(GridEndpoint endpoint, PlatformUserIdentifierAbs user, out string reason)

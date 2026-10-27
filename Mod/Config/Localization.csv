@@ -79,3 +79,7 @@ rscTabNetwork,UI,Window,,,Network
 rscDiagDevices,UI,Window,,,Devices
 rscDiagProviders,UI,Window,,,Providers
 rscDiagMissing,UI,Window,,,Disconnected
+rscContainerAliases,UI,Window,,,Container aliases
+rscBackDevice,UI,Window,,,Back to device
+rscTransferResult,UI,Window,,,Result
+rscTransferResultTitle,UI,Window,,,Last transfer result

@@ -5,6 +5,7 @@ using RefinedStorageControl.Game.Persistence;
 using RefinedStorageControl.Game.Providers;
 using RefinedStorageControl.Routing;
 using RefinedStorageControl.Storage;
+using RefinedStorageControl.View;
 
 namespace RefinedStorageControl.Game.UI
 {
@@ -19,6 +20,7 @@ namespace RefinedStorageControl.Game.UI
         List<TransferService.Entry> Entries { get; }
         string Error { get; }
         string Status { get; }
+        string TransferDetails { get; }
         int Pending { get; }
         void Take(TransferService.Entry entry, int count);
         void Store(List<(int slot, ItemKey key)> slots);
@@ -28,6 +30,8 @@ namespace RefinedStorageControl.Game.UI
     {
         private readonly EntityPlayerLocal _player;
         private Vector3i _pos;
+        private TransferSummary _batch;
+        private bool _closed;
 
         public HostTerminalBackend(EntityPlayerLocal player) => _player = player;
 
@@ -37,17 +41,20 @@ namespace RefinedStorageControl.Game.UI
         public List<TransferService.Entry> Entries { get; private set; } = new List<TransferService.Entry>();
         public string Error { get; private set; }
         public string Status { get; private set; } = "";
+        public string TransferDetails { get; private set; } = "";
         public int Pending => TransferQueue.PendingFor(User);
 
         public void Open(Vector3i pos)
         {
             _pos = pos;
-            Status = "";
+            _closed = false;
+            Status = ""; TransferDetails = "";
             Refresh();
         }
 
         public void Close()
         {
+            _closed = true;
         }
 
         public void Refresh()
@@ -67,20 +74,39 @@ namespace RefinedStorageControl.Game.UI
 
         public void Take(TransferService.Entry entry, int count)
         {
+            if (_batch != null && !_batch.Complete) return;
             var result = TransferService.Withdraw(User, _pos, entry.Key, count, new BagEndpoint(_player));
-            Status = result.Ok
-                ? "Took " + result.Moved + " " + entry.Sample.ItemClass.GetLocalizedItemName()
-                  + (result.Reason != null ? " (" + result.Reason + ")" : "")
-                : result.Reason;
+            var summary = result.Receipt(count).Summary();
+            Status = summary.Caption("Took");
+            TransferDetails = summary.Details("Took", "From") + "\nDestination: backpack";
             Refresh();
         }
 
         public void Store(List<(int slot, ItemKey key)> slots)
         {
+            if (_batch != null && !_batch.Complete) return;
             var bag = new BagEndpoint(_player);
+            var batch = _batch = new TransferSummary();
             foreach (var (slot, key) in slots)
-                TransferQueue.EnqueueDeposit(User, _pos, bag, slot, key);
-            Status = slots.Count == 0 ? "Nothing to store" : "Storing...";
+            {
+                if (slot < 0 || slot >= bag.Grid.Length || GridEndpoint.IsEmpty(bag.Grid[slot])) continue;
+                int count = bag.Grid[slot].count;
+                batch.Add(slot, count);
+                TransferQueue.EnqueueDeposit(User, _pos, bag, slot, key, count,
+                    () => !_closed && GameManager.Instance.World != null && UnityEngine.Vector3.Distance(_player.position, _pos.ToVector3() + UnityEngine.Vector3.one * .5f) <= 8
+                        && Topology.RscBlocks.TryGetRole(GameManager.Instance.World.GetBlock(_pos).Block, out var kind, out _) && kind == Core.NodeKind.Terminal,
+                    result =>
+                    {
+                        batch.Finish(slot, result.Moved, result.Reason, result.Routes);
+                        if (batch.Complete)
+                        {
+                            Status = batch.Caption("Stored");
+                            TransferDetails = batch.Details("Stored", "To");
+                        }
+                    });
+            }
+            Status = batch.Complete ? "Nothing to store" : "Storing...";
+            TransferDetails = "";
         }
     }
 
@@ -90,6 +116,7 @@ namespace RefinedStorageControl.Game.UI
         public List<TransferService.Entry> Entries => ClientSession.Entries;
         public string Error => ClientSession.Error;
         public string Status => ClientSession.Status;
+        public string TransferDetails => ClientSession.TransferDetails;
         public int Pending => ClientSession.Pending;
 
         public void Open(Vector3i pos) => ClientSession.OpenTerminal(pos);
@@ -100,7 +127,6 @@ namespace RefinedStorageControl.Game.UI
         public void Store(List<(int slot, ItemKey key)> slots)
         {
             ClientSession.Store(slots);
-            ClientSession.Status = slots.Count == 0 ? "Nothing to store" : "Storing...";
         }
     }
 

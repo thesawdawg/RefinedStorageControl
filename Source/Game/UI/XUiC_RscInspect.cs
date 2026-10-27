@@ -17,6 +17,8 @@ namespace RefinedStorageControl.Game.UI
         private DeviceInspection _view = new DeviceInspection();
         private XUiC_TextInput _name;
         private bool _setName;
+        private bool _aliases;
+        private int _aliasIndex;
 
         public static void Open(EntityPlayerLocal player, Vector3i pos)
         {
@@ -31,12 +33,15 @@ namespace RefinedStorageControl.Game.UI
             Button("btnRefresh", () => Request(0));
             Button("btnRename", () => Request(1));
             Button("btnDefaultName", () => Request(2));
+            Button("btnAliasMode", () => { _aliases = !_aliases; _aliasIndex = 0; _setName = true; Request(0); });
+            Button("btnAliasPrev", () => MoveAlias(-1));
+            Button("btnAliasNext", () => MoveAlias(1));
         }
 
         public override void OnOpen()
         {
             base.OnOpen();
-            _active = this; _pos = _pendingPos;
+            _active = this; _pos = _pendingPos; _aliases = false; _aliasIndex = 0;
             _view = new DeviceInspection { Status = "Requesting device status..." };
             if (_name != null) _name.Text = "";
             _setName = true;
@@ -57,16 +62,18 @@ namespace RefinedStorageControl.Game.UI
             if (ConnectionManager.Instance.IsServer)
             {
                 var user = GameManager.Instance.persistentPlayers?.GetPlayerDataFromEntityID(player.entityId)?.PrimaryId;
-                Accept(_request, DeviceInspection.Build(player, user, _pos, action, _name?.Text));
+                Accept(_request, _aliases ? Providers.ContainerAliasService.Build(player, user, _pos, _aliasIndex, action, _name?.Text, _view.AliasToken)
+                    : DeviceInspection.Build(player, user, _pos, action, _name?.Text));
             }
             else ConnectionManager.Instance.SendToServer(NetPackageManager.GetPackage<NetPackageRscInspect>()
-                .Setup(_pos, _request, action, _name?.Text));
+                .Setup(_pos, _request, action, _name?.Text, _aliases, _aliasIndex, _view.AliasToken));
         }
 
         internal static void Accept(int request, DeviceInspection view)
         {
             var target = _active;
             if (target == null || target._request != request) return;
+            if (target._aliases && target._view.AliasToken != view.AliasToken) target._setName = true;
             target._view = view;
             if (target._setName && target._name != null)
             { target._name.Text = view.Label; target._setName = false; }
@@ -81,9 +88,19 @@ namespace RefinedStorageControl.Game.UI
                 case "devicestatus": value = _view.Status; return true;
                 case "details": value = _view.Details; return true;
                 case "message": value = _view.Message; return true;
+                case "hasaliases": value = (_aliases || _view.AliasCount > 0).ToString(); return true;
+                case "aliaspaging": value = (_aliases && _view.AliasCount > 1).ToString(); return true;
+                case "aliasmodebtn": value = Localization.Get(_aliases ? "rscBackDevice" : "rscContainerAliases"); return true;
                 case "canrename": value = _view.CanRename.ToString(); return true;
             }
             return base.GetBindingValueInternal(ref value, bindingName);
+        }
+
+        private void MoveAlias(int delta)
+        {
+            int count = Math.Max(1, _view.AliasCount);
+            _aliasIndex = (_aliasIndex + delta + count) % count;
+            _setName = true; Request(0);
         }
 
         private void Button(string id, Action action)

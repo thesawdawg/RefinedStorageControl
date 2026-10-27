@@ -32,15 +32,20 @@ co-op and scale validation remain open.
 
 Known gaps already accepted are listed under "Known gap" in [RefinedStorage-Design.md](RefinedStorage-Design.md).
 
-### M1 work started on the conduit branch
+### M1 implementation complete on the conduit branch
 
-All-device Inspect, persistent device names and terminal Network diagnostics are
-built (421 automated checks).
-These are the first two M1 increments, not completion of M1 or M0. Test with
-[M1-TEST-GUIDE.md](M1-TEST-GUIDE.md). Next: container aliases and aggregate transfer summaries. The Network tab has
-six-row Devices/Providers pages, public session history, and exact held-item
-filter/room probes. Refresh explicitly; diagnostics pause stock/recipe polling. nodes.dat now
-writes v2; v1 loads unnamed. Keep a whole-save backup before downgrading the DLL.
+All-device Inspect, saved device names/container aliases, terminal Network
+diagnostics and action receipts are built (447 automated checks). Gameplay
+acceptance remains pending: [M1-TEST-GUIDE.md](M1-TEST-GUIDE.md). Container aliases:
+interface hold-E -> Inspect -> Container aliases; native storage access and build
+permission are required to edit. Transfer Result shows accepted/unmoved counts,
+destination/source quantities and mixed reasons after one action finishes.
+
+New world file: aliases.dat (RSCA v1) stores display metadata and stale-edit tokens;
+composite block add/remove clears it, unload preserves it. Include it in whole-save
+backups. nodes.dat still writes v2 and accepts v1. Every peer must update together:
+inspection/transfer package schemas changed. Next work is M0 item-loss/co-op and
+benchmark gates before M2 loadouts; M1's own UI/provider/alias playtests are open.
 
 ## 2. Prerequisites
 
@@ -103,7 +108,7 @@ verification. The label names the archive; it does not change `Mod/ModInfo.xml`
 or assembly versions. Update those separately when required. Packaging uses the
 committed model bundle, does not install into the game, and does not upload to Nexus.
 
-**Where the mod keeps world data:** `%AppData%\7DaysToDie\Saves\<world>\<save>\RefinedStorageControl\` (`nodes.dat`, `disks.dat`, `jobs.dat`, `journal.log`, `export/`).
+**Where the mod keeps world data:** `%AppData%\7DaysToDie\Saves\<world>\<save>\RefinedStorageControl\` (`nodes.dat`, `disks.dat`, `jobs.dat`, `aliases.dat`, `journal.log`, `export/`).
 
 **After a rename of block names**, old worlds lose those blocks; use a new world (ENV-04 allows it).
 

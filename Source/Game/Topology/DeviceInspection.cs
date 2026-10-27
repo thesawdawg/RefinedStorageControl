@@ -17,6 +17,8 @@ namespace RefinedStorageControl.Game.Topology
         public string Details = "";
         public string Message = "";
         public bool CanRename;
+        public int AliasCount;
+        public string AliasToken = "";
 
         public static DeviceInspection Build(EntityPlayer player, PlatformUserIdentifierAbs user, Vector3i pos,
             int action = 0, string proposed = "")
@@ -33,6 +35,7 @@ namespace RefinedStorageControl.Game.Topology
             long key = RscBlocks.ToNodeId(pos).Value;
             view.CanRename = MayRename(user, pos, kind, out string denied);
             var config = NodeConfigFile.Store.Get(key);
+            if (kind == NodeKind.Interface) view.AliasCount = Providers.TransferService.ContainersAround(world, pos).Count;
             if (action != 0)
             {
                 if (!ConnectionMode.Ready) view.Message = "World data is not ready; refresh before renaming.";

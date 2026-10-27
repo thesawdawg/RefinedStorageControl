@@ -1,8 +1,9 @@
 # M1: Inspect, device names and terminal Network diagnostics
 
-No console commands are needed. Automated evidence: 421 checks pass, mod builds,
-and XML validates. Gameplay results below are still pending. This covers the first two increments. Container aliases and aggregate transfer
-summaries remain unimplemented.
+No console commands are needed. Automated evidence: 447 checks pass, mod builds,
+and XML validates. All M1 features are implemented; host gameplay and independent
+client acceptance below are still pending. These tests do not close M0 item-loss,
+transport replay or performance gates.
 
 ## Install and setup
 
@@ -128,3 +129,76 @@ M0 item-loss/co-op/benchmark checks are still required before bulk M2 features.
 Diagnostic snapshots refresh on open/actions, not continuously. No provider
 inspection is performed per frame while Network is selected. Actual containers
 and disks remain authoritative, and every later transfer rechecks current access.
+
+## Attached-container aliases
+
+1. Hold E on an interface -> Inspect -> Container aliases. Use the arrow buttons
+   to select among its attached containers. Enter `Ammo Wall` and Rename. Open
+   the vanilla container and confirm its native name and all contents are unchanged.
+2. Open terminal -> Network -> Providers and Refresh. The accessible container
+   should show Ammo Wall plus its position. A container touching two interfaces
+   has one alias and one provider row. Rename through either interface and verify
+   both discover the same label.
+3. Test trimmed/duplicate names and rejected markup/empty/over-40-character names.
+   Default name explicitly clears the alias. Save normally, exit and reload:
+   aliases must persist. Include aliases.dat in whole-save backups.
+4. As a real client with denied native storage access, inspect the aliases and
+   provider row: the private name must be hidden. With storage access but denied
+   native build/claim permission, reading is allowed and editing is refused.
+5. Leave an alias editor open, revoke storage access or claim permission as the
+   host, then click Rename. The host must refuse and redact denied private labels.
+   Open the native container as another player; Rename should be disabled/refused
+   while it is in use. Refresh after closing it.
+6. Leave a client alias editor open and remove/replace the selected container,
+   including the same block type at the same position. Attempt Rename from the
+   stale editor: the replacement must remain unnamed. Also remove a different
+   adjacent container so selection indexes shift; stale Rename must not edit the
+   newly selected container. Refresh/select again before editing it intentionally.
+7. Unload/reload a legitimate container chunk: its alias should remain. Pick up,
+   destroy or replace the container normally: its old alias must not return.
+
+## Final transfer summaries (RM-A03)
+
+1. Prepare an Ammo container and an unfiltered Overflow container with different
+   priorities and distinct RSC aliases. Put counted stacks of several items in
+   your backpack. Use Deposit all once, wait, and compare actual inventories.
+   The final Stored / unmoved totals must equal the originally selected quantities.
+   Use Result (or hover the status) to inspect each destination quantity. There
+   must be one final action result, not a notification for every stack.
+2. Leave only partial room for an allowed item and filter out another item from
+   every destination. Repeat Deposit all. Verify actual accepted amounts, all
+   unaccepted items still in the backpack, per-destination totals, and both full
+   and filter reasons. A full preferred destination with a working fallback must
+   still permit full success. Deposit matching and single-slot deposits also
+   produce one correctly accounted result each.
+3. With a real second player, keep a destination open or lock it against the
+   depositor. Retry with no alternative destination. Expect in-use/permission
+   reasons, zero accepted quantity and no private destination alias in that denied
+   receipt. Revoking disk Deposit or losing power should also give accurate
+   zero/partial outcomes, without consuming rejected items.
+4. On a slow/simple network, queue enough stacks to exceed the shared budget.
+   Wait through retries. The final summary must count each accepted item once;
+   ordinary budget waiting must not add repeated failures or extra accepted units.
+   While it is pending, further inventory action clicks must not enqueue a second
+   bulk action or take items. Craft mode selection itself remains usable.
+5. While an action is pending, change/move/use a later source stack (another
+   inventory UI or legitimate game action may be needed). That queued line must
+   be skipped without touching its new contents and counted as unmoved from the
+   original request snapshot. Closing the terminal cancels unsent/queued lines;
+   already committed transfers stand. Reopen and verify all physical counts.
+6. Withdraw one and a full stack; verify Took/requested/unmoved counts and source
+   routes in Result. Test nearly full and completely full backpacks on host and
+   a real client. Limited room must appear as unmoved demand, not as a smaller
+   silently successful request. If the bag changes during a remote return and
+   overflow uses the existing drop path, the result must explicitly mention it.
+7. Rapidly repeat clicks, cross a budget boundary, switch tabs and reopen the
+   terminal. Reports must not double-credit a retried line or attach an old
+   deposit summary to a new terminal opening. Test live disk/claim revocation
+   during a partial action, then verify all counts and authorized labels.
+
+Receipts describe committed transfers and labels authorized at that time; they
+are historical action metadata. They are not a live inventory browser. Result
+keeps bounded details (eight named routes/reasons plus grouped overflow) while
+totals retain every requested/accepted unit. Pure receipt tests do not prove
+native packet replay safety or fix the known client disconnect loss path. Keep
+those M0 tests separate and pending until independently reproduced and resolved.

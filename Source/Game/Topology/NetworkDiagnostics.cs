@@ -140,6 +140,7 @@ namespace RefinedStorageControl.Game.Topology
                 title = "Container " + container.Container.Position;
             else title = "Disk slot " + (((DiskStorage)provider).Slot + 1) + " in " + configPos; // no disk identity, tier or owner
             if (!canView && !deposit) return title + "\nLocked / permission denied. Contents hidden.";
+            if (provider is ContainerStorage namedContainer) title = ContainerAliasService.Label(namedContainer.Container, user);
             string source = DeviceLabel(user, configPos);
             title += " via " + source;
             if (!usable) return title + "\n" + networkState + ". Contents unavailable.";

@@ -6,6 +6,7 @@ using RefinedStorageControl.Game.Providers;
 using RefinedStorageControl.Game.Topology;
 using RefinedStorageControl.Routing;
 using RefinedStorageControl.Storage;
+using RefinedStorageControl.View;
 using UnityEngine;
 using FilterMode = RefinedStorageControl.Routing.FilterMode;
 using UnityEngine.Scripting;
@@ -167,15 +168,15 @@ namespace RefinedStorageControl.Game.Net
     {
         private Vector3i _pos;
         private ItemKey? _key;
-        private int _count;
+        private int _count, _room;
 
         public override NetPackageDirection PackageDirection => NetPackageDirection.ToServer;
 
-        internal NetPackageRscTake Setup(Vector3i pos, ItemKey key, int count)
+        internal NetPackageRscTake Setup(Vector3i pos, ItemKey key, int count, int room)
         {
             _pos = pos;
             _key = key;
-            _count = count;
+            _count = count; _room = room;
             return this;
         }
 
@@ -183,7 +184,7 @@ namespace RefinedStorageControl.Game.Net
         {
             _pos = StreamUtils.ReadVector3i(_br);
             _key = RemoteGuard.ReadKey(_br);
-            _count = _br.ReadInt32();
+            _count = _br.ReadInt32(); _room = _br.ReadInt32();
         }
 
         public override void write(PooledBinaryWriter _bw)
@@ -191,7 +192,7 @@ namespace RefinedStorageControl.Game.Net
             base.write(_bw);
             StreamUtils.Write(_bw, _pos);
             RemoteGuard.WriteKey(_bw, _key.Value);
-            ((BinaryWriter)_bw).Write(_count);
+            ((BinaryWriter)_bw).Write(_count); ((BinaryWriter)_bw).Write(_room);
         }
 
         public override void ProcessPackage(World _world, GameManager _callbacks)
@@ -200,18 +201,22 @@ namespace RefinedStorageControl.Game.Net
                 return;
             ItemValue taken = null;
             int moved = 0;
+            TransferReceipt receipt = null;
             string message;
             if (!_key.HasValue)
                 message = "bad request";
             else if (RemoteGuard.TryAuthorize(Sender, _pos, NodeKind.Terminal, out var user, out message))
             {
-                var result = TransferService.TakeItem(user, _pos, _key.Value, _count, out taken);
+                var result = TransferService.TakeItem(user, _pos, _key.Value, System.Math.Min(_count, _room), out taken);
                 moved = result.Ok ? result.Moved : 0;
+                string reason = result.Reason;
+                if (_room < _count) reason = (reason == null ? "" : reason + "; ") + "backpack room limited the request";
+                receipt = new TransferReceipt(System.Math.Max(0, _count), moved, reason, result.Routes);
                 message = result.Ok
                     ? "Took " + moved + " " + taken.ItemClass.GetLocalizedItemName() + (result.Reason != null ? " (" + result.Reason + ")" : "")
                     : result.Reason;
             }
-            Sender.SendPackage(NetPackageManager.GetPackage<NetPackageRscGive>().Setup(taken, moved, message, -1, false));
+            Sender.SendPackage(NetPackageManager.GetPackage<NetPackageRscGive>().Setup(taken, moved, message, -1, false, receipt ?? new TransferReceipt(System.Math.Max(0, _count), 0, message)));
         }
     }
 
@@ -258,6 +263,7 @@ namespace RefinedStorageControl.Game.Net
             if (!ConnectionManager.Instance.IsServer)
                 return;
             int accepted = 0;
+            TransferReceipt receipt = null;
             bool budget = false;
             string message;
             if (RemoteGuard.TryAuthorize(Sender, _pos, NodeKind.Terminal, out var user, out message))
@@ -265,11 +271,13 @@ namespace RefinedStorageControl.Game.Net
                 var result = TransferService.DepositItem(user, _pos, _item, _count);
                 accepted = result.Ok ? result.Moved : 0;
                 budget = result.BudgetLimited;
+                receipt = result.Receipt(_count);
                 message = result.Reason;
             }
             // Everything not accepted goes straight back to the client.
             Sender.SendPackage(NetPackageManager.GetPackage<NetPackageRscGive>()
-                .Setup(_item, _count - accepted, message, _requestId, budget));
+                .Setup(_item, _count - accepted, message, _requestId, budget,
+                    receipt ?? new TransferReceipt(System.Math.Max(0, _count), 0, message)));
         }
     }
 
@@ -283,16 +291,18 @@ namespace RefinedStorageControl.Game.Net
         private string _message;
         private int _requestId; // -1 for takes
         private bool _budgetLimited;
+        private TransferReceipt _receipt;
 
         public override NetPackageDirection PackageDirection => NetPackageDirection.ToClient;
 
-        internal NetPackageRscGive Setup(ItemValue item, int count, string message, int requestId, bool budgetLimited)
+        internal NetPackageRscGive Setup(ItemValue item, int count, string message, int requestId, bool budgetLimited, TransferReceipt receipt = null)
         {
             _item = item;
             _count = item == null ? 0 : count;
             _message = message;
             _requestId = requestId;
             _budgetLimited = budgetLimited;
+            _receipt = receipt;
             return this;
         }
 
@@ -308,6 +318,7 @@ namespace RefinedStorageControl.Game.Net
             _message = _br.ReadBoolean() ? _br.ReadString() : null;
             _requestId = _br.ReadInt32();
             _budgetLimited = _br.ReadBoolean();
+            _receipt = _br.ReadBoolean() ? TransferReceipt.Read(_br) : null;
         }
 
         public override void write(PooledBinaryWriter _bw)
@@ -321,10 +332,12 @@ namespace RefinedStorageControl.Game.Net
                 ((BinaryWriter)_bw).Write(_message);
             ((BinaryWriter)_bw).Write(_requestId);
             ((BinaryWriter)_bw).Write(_budgetLimited);
+            ((BinaryWriter)_bw).Write(_receipt != null);
+            _receipt?.Write((BinaryWriter)_bw);
         }
 
         public override void ProcessPackage(World _world, GameManager _callbacks) =>
-            ClientSession.OnGive(_item, _count, _message, _requestId, _budgetLimited);
+            ClientSession.OnGive(_item, _count, _message, _requestId, _budgetLimited, _receipt);
     }
 
     // Client -> server: read (set = false) or change (set = true) interface settings.

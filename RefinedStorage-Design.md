@@ -507,3 +507,48 @@ reconnection, incomplete membership, reset, and disconnected graph projection.
 All native UI/provider ACL/in-use/power tests and actual co-op are still pending.
 Next M1 increments: container aliases and aggregate transfer results. M0 gates
 remain open and no M2 bulk transfer feature has started.
+
+## M1 implementation complete: final increment
+
+The owner requested "finish m1". All VIS requirements are now built, with runtime
+acceptance still pending. Container aliases are edited through the attached
+interface's Inspect window and share the device name validator. Native storage
+access controls disclosure; storage access plus native build permission and no
+native in-use lock control editing. Every request checks current interface role,
+reach, adjacency and authority on the host. Native container names remain untouched.
+
+Use a separate aliases.dat (RSCA v1) rather than storing labels in vanilla tile
+entities or mixing them with device routing configs. Position/block name locate
+a record; a persisted random edit token and native composite add/remove hooks
+keep stale editors and replacement blocks from inheriting it. Unload preserves
+aliases. Resolve multi-block containers through the existing provider adapter;
+shared-interface discovery still uses one physical provider. Keep the existing
+whole-save/cross-file crash limitation explicit; these tokens are not M5/M6
+transport or durable controller identities.
+
+Terminal transfers now produce host-derived receipts. Bulk requests capture each
+selected stack's count/key and wait/retry within the existing budgets. A source
+changed before its turn is skipped and counted as unmoved; closing or leaving
+reach cancels queued host work, and the client cancels unsent lines. Return paths
+remain unchanged, including the known M0 in-flight disconnect gap. A returned
+budget-limited stack is retried only if its original slot still holds the exact
+expected stack/count; otherwise finish that line as unmoved. No other inventory
+action starts during a pending deposit. No automated inventory retries are added
+beyond the pre-existing budget retry path.
+
+Pure TransferSummary owns counts and bounded metadata only. It credits a line
+once, keeps requested/moved/unmoved totals and groups routes/reasons. TransferReceipt
+carries actual host results through NetPackageRscGive. Accepted quantities come
+from committed plans, and permission-checked labels are captured at transfer time.
+Original withdrawal demand and reported backpack room are separate fields so
+partial capacity is reported honestly. Result opens a local readable window, and
+the compact status has a detailed tooltip. Reports contain historical action
+metadata and are reset on terminal opening; they never authorize another transfer.
+
+Core transfer refusal reasons now distinguish filters, full matching storage,
+permissions and native container use. Normal full fallback routing still works.
+No pattern automation, loadouts, route redistribution or new transfer cap is added.
+All network peers need this DLL/XML set because inspection and item-feedback
+package schemas changed. Automated evidence: 447 tests plus compile/XML checks;
+native UI, save lifecycle, permission revocation and real-client tests remain
+pending. M1 implementation is complete; M1 acceptance and M0 gates are open.

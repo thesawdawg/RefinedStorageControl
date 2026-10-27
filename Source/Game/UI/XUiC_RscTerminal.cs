@@ -99,6 +99,7 @@ namespace RefinedStorageControl.Game.UI
             Button("btnTabStorage", () => SelectMode(0));
             Button("btnTabCraft", () => SelectMode(1));
             Button("btnTabNetwork", () => SelectMode(2));
+            Button("btnTransferResult", () => XUiC_RscTransferResult.Open(Player, _backend.TransferDetails));
             Button("btnDiagDevices", () => Guard(() => _network.Select(0)));
             Button("btnDiagProviders", () => Guard(() => _network.Select(1)));
             Button("btnDiagMissing", () => Guard(() => _network.Select(2)));
@@ -387,6 +388,7 @@ namespace RefinedStorageControl.Game.UI
         private void NetClicked(XUiC_RscCell cell, int button)
         {
             if (_networkMode) return;
+            if (!_crafting && _backend.Pending > 0) return;
             if (_crafting)
             {
                 if (cell.Index >= _shownOptions.Count)
@@ -419,6 +421,7 @@ namespace RefinedStorageControl.Game.UI
         private void BagClicked(XUiC_RscCell cell, int button)
         {
             if (_networkMode) return;
+            if (_backend.Pending > 0) return;
             var bag = Bag;
             if (button != 0 || cell.Index >= bag.Grid.Length || bag.SlotLocked(cell.Index))
                 return;
@@ -430,6 +433,7 @@ namespace RefinedStorageControl.Game.UI
         private void StoreMany(bool matchingOnly)
         {
             if (_networkMode) return;
+            if (_backend.Pending > 0) return;
             var bag = Bag;
             var stored = new HashSet<ItemKey>();
             foreach (var e in _backend.Entries)
@@ -452,6 +456,8 @@ namespace RefinedStorageControl.Game.UI
             { value = _network?.Row(row) ?? ""; return true; }
             switch (bindingName)
             {
+                case "transferdetails": value = _backend?.TransferDetails ?? ""; return true;
+                case "hastransferresult": value = (_backend != null && _backend.Pending == 0 && !string.IsNullOrEmpty(_backend.TransferDetails)).ToString(); return true;
                 case "networkmode": value = _networkMode.ToString(); return true;
                 case "inventorymode": value = (!_networkMode).ToString(); return true;
                 case "diagsummary": value = _network?.Summary ?? ""; return true;
@@ -466,6 +472,8 @@ namespace RefinedStorageControl.Game.UI
                         return true;
                     }
                     int pending = _backend.Pending;
+                    if (!_crafting && pending == 0 && !string.IsNullOrEmpty(_backend.TransferDetails))
+                    { value = _backend.Status; return true; }
                     if (_crafting && _craft != null)
                         value = _craft.Error ?? _craft.Status ?? _backend.Status ?? "";
                     else

@@ -263,7 +263,7 @@ conduit branch. The rest of M1 remains open; M0 runtime gates are not waived.
 | ID | Requirement and implementation status |
 |---|---|
 | VIS-01 | Every RSC block offers Inspect. Controllers, relays and conduits open it with E; interfaces, terminals and cabinets retain their usual E action and offer Inspect through hold-E. Show the local network state, controller and connected-device summary. Relays never become storage interfaces. Built; runtime checks pending. |
-| VIS-02 | Device labels are optional, trimmed 1-40 UTF-16 characters, with control, invisible-format and markup characters rejected. Duplicates are allowed. Default is localized block name and coordinates. Native build/claim permission is required to rename; unclaimed devices follow vanilla build permissions, not invented ownership. Cabinet renaming additionally needs Configure on every installed disk, including the host. Cabinet custom labels are hidden without this authority. Attached-container aliases remain unimplemented. |
+| VIS-02 | Device labels are optional, trimmed 1-40 UTF-16 characters, with control, invisible-format and markup characters rejected. Duplicates are allowed. Default is localized block name and coordinates. Native build/claim permission is required to rename; unclaimed devices follow vanilla build permissions, not invented ownership. Cabinet renaming additionally needs Configure on every installed disk, including the host. Cabinet custom labels are hidden without this authority. Attached-container aliases are implemented in the final M1 increment below. |
 | VIS-04 | Inspect shows controller location/name and device counts. The inspected interface/cabinet's deposit priority, filter mode and filter-name count appear only to users meeting its naming authority. No provider stock, owners or allowlist entries are read by this window. Provider status/count/quantity views remain open. |
 | VIS-06 | Inspect remains usable during disconnection, conflict, unavailable paths and power failure, with an actionable status and explicit Refresh. Requests are host-validated within 8 blocks; rename authority is checked again on every mutation. Status snapshots grant no inventory access. Detailed transfer rejection reporting remains open. |
 
@@ -282,8 +282,8 @@ same updated DLL and XUi files.
 | RM-A01 (first increment) | Inspect every block type, unwired legacy devices, a disconnected conduit branch and a powered advanced network. Cut power, refresh and verify the reason; terminal storage must remain denied. Exercise an unavailable path and a conflict on a disposable test save where available. | Automated compile only; gameplay pending |
 | RM-A02 (device labels) | Rename, reset, change routing, save/reload, revoke native build permission and cabinet Configure, then retry Rename. Try invalid names and duplicate names. Remove/destroy and replace a device; its label must not return. In co-op, switch rapidly between devices and confirm replies never cross windows. | Validation/migration unit checks passed; host and real co-op pending |
 
-VIS-03 (terminal Network panel), container aliases under VIS-02, provider detail
-under VIS-04 and VIS-05 transfer summaries are still open. RM-A01/RM-A02 are
+At the first increment, VIS-03, container aliases, provider detail and transfer
+summaries were still open; subsequent increments below implement them. RM-A01/RM-A02 are
 partially covered here; RM-A03 is not implemented by this increment. Use
 [M1-TEST-GUIDE.md](M1-TEST-GUIDE.md) for the exact steps.
 
@@ -330,5 +330,60 @@ no private aliases in disconnected history. Verify ordinary storage excludes an
 in-use container and slot-locked stacks. Test held-item rejection/fullness while
 withdrawals remain usable under a deposit filter. Actual remote-client checks
 and benchmark measurements remain open; automated evidence is 421 checks plus
-compile/XML validation. Container aliases and VIS-05 aggregate transfer results
-remain unimplemented; RM-A03 remains pending.
+compile/XML validation. At this second increment, aliases and VIS-05 remained
+open; the final increment below implements them. RM-A03 gameplay remains pending.
+
+### M1 final increment: container aliases and action receipts
+
+Authorized by the owner's "finish m1" request. VIS-01 through VIS-06 are now
+implemented; milestone gameplay acceptance is still pending.
+
+VIS-02: Hold E at an interface -> Inspect -> Container aliases. Page through
+its attached player-placed composite containers, then Rename or Default name.
+Aliases use the existing 1-40 character/markup rules and allow duplicates. Editing
+requires current native storage access, native build/claim permission at the
+container, an available interface within 8 blocks, and a container not in native
+use. Reading a private alias requires native storage access; denied viewers see
+a generic container/location. This edits RSC presentation only, never a vanilla
+container name, inventory, ownership or routing rule. Shared containers have one
+alias regardless of how many interfaces touch them.
+
+Save aliases in versioned aliases.dat with the existing backup/recovery wrapper.
+Each record has position, block type, an edit token and a label. Native composite
+block add/remove callbacks clear records; unloading does not. Changing block type
+invalidates a stale record. A mutation carries the selected container's edit token
+so an old window cannot rename a replacement or another container after the
+adjacency list shifts. Empty labels restore defaults without inventing ownership.
+Include aliases.dat in whole-save backups. The existing non-atomic cross-file
+crash-recovery limitation remains; this is not durable dock/controller identity.
+
+VIS-05/06: Each terminal deposit click/bulk action captures requested stack counts
+and produces one final summary: accepted units and units unmoved from that
+request snapshot. Result opens bounded destination quantities and mixed reasons;
+hovering the status also shows the receipt. Withdrawals list source quantities
+and backpack destination, retaining the original requested count when backpack
+room limits the client request. Source slots changed/locked while queued are left
+untouched and counted as unmoved. Later inventory actions wait for the current
+deposit action. Closing the terminal cancels unsent/queued work; already committed
+transfers stand and any in-flight return follows the existing client protocol.
+
+Budget retries are not final failures or extra accepted transfers. Complete each
+summary line once, aggregate repeated destination labels/reasons, and bound detail
+rows to eight named routes/reasons plus grouped overflow. Counts use long totals.
+Reports use host transfer receipts, never optimistic acceptance. Destination
+labels are disclosed only with authority at transfer time; receipts are historical
+action metadata, not live inventory access. No per-stack notification is emitted.
+Failures distinguish no connected storage, filtered items, full matching storage,
+permission denial, native in-use state, network/power failure and changed source.
+A full provider that has an acceptable later fallback need not make a fully
+fulfilled action fail. Item transfer order, shared budgets and exact keys remain.
+
+Acceptance status: automated alias lifecycle/serialization, invalid name/token,
+receipt serialization, duplicate accounting, bounded details, long totals and
+mixed/cancelled/retry accounting checks pass (447 total checks). RM-A02 now includes
+alias save/reload, lock/claim revocation, native removal/replacement and stale
+edit rejection. RM-A03 now includes mixed routed deposits, partial withdrawals,
+changed queued stacks and budget retries; every result must reconcile with actual
+inventory in host and independent-client playtests. Those gameplay checks remain
+pending in M1-TEST-GUIDE.md. M0's in-flight disconnect loss/transport replay and
+performance gates are not resolved by receipt deduplication. M2 has not started.

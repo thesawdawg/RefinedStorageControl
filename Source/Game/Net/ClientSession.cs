@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using RefinedStorageControl.View;
 using RefinedStorageControl.Game.Crafting;
 using RefinedStorageControl.Game.Providers;
 using RefinedStorageControl.Routing;
@@ -20,6 +21,12 @@ namespace RefinedStorageControl.Game.Net
         {
             public int Id;
             public int Slot;
+            public StoreLine Line;
+        }
+        private sealed class StoreLine
+        {
+            public int Id, Slot, Count;
+            public ItemKey Key;
         }
 
         // Terminal
@@ -29,7 +36,10 @@ namespace RefinedStorageControl.Game.Net
         public static string Status { get; set; } = "";
         public static int Version { get; private set; }
 
-        private static readonly LinkedList<(int slot, ItemKey key)> StoreQueue = new LinkedList<(int, ItemKey)>();
+        public static string TransferDetails { get; private set; } = "";
+        private static TransferSummary _batch;
+        private static int _generation, _batchGeneration;
+        private static readonly LinkedList<StoreLine> StoreQueue = new LinkedList<StoreLine>();
         private static InFlight _inFlight;
         private static int _nextId = 1;
         private static float _nextAttempt;
@@ -48,6 +58,7 @@ namespace RefinedStorageControl.Game.Net
         public static void OpenTerminal(Vector3i pos)
         {
             TerminalPos = pos;
+            _generation++; TransferDetails = "";
             Entries = new List<TransferService.Entry>();
             Error = "Loading...";
             Status = "";
@@ -58,7 +69,7 @@ namespace RefinedStorageControl.Game.Net
         public static void CloseTerminal()
         {
             TerminalPos = null;
-            StoreQueue.Clear(); // a stack already in flight still comes back through OnGive
+            CancelQueued("action cancelled: terminal closed"); // in-flight items still return via OnGive
         }
 
         public static void RequestList()
@@ -71,22 +82,48 @@ namespace RefinedStorageControl.Game.Net
         public static void Take(TransferService.Entry entry, int count)
         {
             var player = Player;
-            if (!TerminalPos.HasValue || player == null)
+            if (!TerminalPos.HasValue || player == null || Pending > 0)
                 return;
             int room = new BagEndpoint(player).RoomFor(entry.Key, entry.Sample.ItemClass.MaxCount);
             if (room <= 0)
             {
-                Status = "Backpack is full";
+                var summary = new TransferReceipt(count, 0, "backpack is full").Summary();
+                Status = summary.Caption("Took");
+                TransferDetails = summary.Details("Took", "From") + "\nDestination: backpack";
                 return;
             }
             ConnectionManager.Instance.SendToServer(NetPackageManager.GetPackage<NetPackageRscTake>()
-                .Setup(TerminalPos.Value, entry.Key, Mathf.Min(count, room)));
+                .Setup(TerminalPos.Value, entry.Key, count, room));
         }
 
         public static void Store(IEnumerable<(int slot, ItemKey key)> slots)
         {
+            if (Pending > 0 || Player == null || !TerminalPos.HasValue) return;
+            _batch = new TransferSummary(); _batchGeneration = _generation;
+            var bag = new BagEndpoint(Player);
+            int lineId = 0;
             foreach (var s in slots)
-                StoreQueue.AddLast(s);
+            {
+                if (s.slot < 0 || s.slot >= bag.Grid.Length || GridEndpoint.IsEmpty(bag.Grid[s.slot])) continue;
+                var line = new StoreLine { Id = lineId++, Slot = s.slot, Key = s.key, Count = bag.Grid[s.slot].count };
+                _batch.Add(line.Id, line.Count); StoreQueue.AddLast(line);
+            }
+            Status = _batch.Complete ? "Nothing to store" : "Storing...";
+            TransferDetails = "";
+        }
+
+        private static void FinishLine(StoreLine line, int moved, string reason, System.Collections.Generic.IEnumerable<TransferDestination> routes = null)
+        {
+            _batch?.Finish(line.Id, moved, reason, routes);
+            if (_batch?.Complete == true && TerminalPos.HasValue && _batchGeneration == _generation)
+            { Status = _batch.Caption("Stored"); TransferDetails = _batch.Details("Stored", "To"); }
+        }
+        private static void CancelQueued(string reason)
+        {
+            while (StoreQueue.Count > 0)
+            {
+                var line = StoreQueue.First.Value; StoreQueue.RemoveFirst(); FinishLine(line, 0, reason);
+            }
         }
 
         // Runs every frame on clients (GameManager.Update hook).
@@ -100,19 +137,20 @@ namespace RefinedStorageControl.Game.Net
             var bag = new BagEndpoint(player);
             while (StoreQueue.Count > 0)
             {
-                var (slot, key) = StoreQueue.First.Value;
+                var line = StoreQueue.First.Value;
+                int slot = line.Slot;
                 StoreQueue.RemoveFirst();
-                if (slot >= bag.Grid.Length || bag.SlotLocked(slot))
-                    continue;
+                if (slot < 0 || slot >= bag.Grid.Length || bag.SlotLocked(slot))
+                { FinishLine(line, 0, "source slot changed or became locked"); continue; }
                 var current = bag.KeyAt(slot);
-                if (!current.HasValue || !current.Value.Equals(key))
-                    continue; // the player moved or used it meanwhile
+                if (!current.HasValue || !current.Value.Equals(line.Key) || bag.Grid[slot].count != line.Count)
+                { FinishLine(line, 0, "source slot changed; left untouched"); continue; }
                 var stack = bag.Grid[slot];
                 var item = stack.itemValue.Clone();
                 int count = stack.count;
                 bag.Take(slot, count);
                 bag.MarkModified();
-                _inFlight = new InFlight { Id = _nextId++, Slot = slot };
+                _inFlight = new InFlight { Id = _nextId++, Slot = slot, Line = line };
                 ConnectionManager.Instance.SendToServer(NetPackageManager.GetPackage<NetPackageRscStore>()
                     .Setup(TerminalPos.Value, _inFlight.Id, item, count));
                 return;
@@ -128,9 +166,10 @@ namespace RefinedStorageControl.Game.Net
             Version++;
         }
 
-        public static void OnGive(ItemValue item, int count, string message, int requestId, bool budgetLimited)
+        public static void OnGive(ItemValue item, int count, string message, int requestId, bool budgetLimited, TransferReceipt receipt)
         {
             var player = Player;
+            string deliveryNote = null;
             bool isStoreReply = requestId >= 0 && _inFlight != null && _inFlight.Id == requestId;
             if (player != null && item != null && count > 0)
             {
@@ -150,25 +189,38 @@ namespace RefinedStorageControl.Game.Net
                 if (left > 0)
                 {
                     Drops.Drop(item, left, player.GetPosition(), player.entityId);
-                    message = (message != null ? message + "; " : "") + left + " dropped (backpack full)";
+                    deliveryNote = left + " dropped (backpack full)";
+                    message = (message != null ? message + "; " : "") + deliveryNote;
                 }
             }
             if (isStoreReply)
             {
-                if (budgetLimited && TerminalPos.HasValue && player != null)
+                var line = _inFlight.Line;
+                bool retry = false;
+                if (budgetLimited && TerminalPos.HasValue && player != null && _batchGeneration == _generation)
                 {
-                    var key = new BagEndpoint(player).KeyAt(_inFlight.Slot);
-                    if (key.HasValue)
-                        StoreQueue.AddFirst((_inFlight.Slot, key.Value));
-                    _nextAttempt = Time.time + RetryDelay;
-                    message = null; // waiting on the budget is normal, not an error
+                    var bag = new BagEndpoint(player);
+                    var key = line.Slot >= 0 && line.Slot < bag.Grid.Length ? bag.KeyAt(line.Slot) : null;
+                    retry = key.HasValue && key.Value.Equals(line.Key) && bag.Grid[line.Slot].count == line.Count && !bag.SlotLocked(line.Slot);
+                    if (retry) { StoreQueue.AddFirst(line); _nextAttempt = Time.time + RetryDelay; }
+                }
+                if (!retry)
+                {
+                    string reason = receipt?.Reason ?? message;
+                    if (budgetLimited) reason = "budget retry cancelled: returned items moved or terminal closed";
+                    if (deliveryNote != null) reason = (reason == null ? "" : reason + "; ") + deliveryNote;
+                    FinishLine(line, receipt?.Moved ?? System.Math.Max(0, line.Count - count), reason, receipt?.Routes);
                 }
                 _inFlight = null;
             }
-            if (message != null)
-                Status = message;
-            else if (isStoreReply && !budgetLimited)
-                Status = "Stored";
+            else if (requestId < 0 && receipt != null)
+            {
+                var summary = receipt.Summary();
+                Status = summary.Caption("Took");
+                TransferDetails = summary.Details("Took", "From") + "\nDestination: backpack"
+                    + (deliveryNote == null ? "" : "\n" + deliveryNote);
+            }
+            else if (message != null) Status = message;
             RequestList();
         }
 
@@ -322,6 +374,7 @@ namespace RefinedStorageControl.Game.Net
             InterfacePos = null;
             StoreQueue.Clear();
             _inFlight = null;
+            _batch = null; TransferDetails = "";
             Entries = new List<TransferService.Entry>();
         }
     }

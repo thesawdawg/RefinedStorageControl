@@ -1,3 +1,4 @@
+using System;
 using HarmonyLib;
 using RefinedStorageControl.Routing;
 using RefinedStorageControl.Storage;
@@ -15,6 +16,9 @@ namespace RefinedStorageControl.Game.Providers
             public Vector3i NodePos;
             public GridEndpoint Source;
             public int Slot;
+            public int ExpectedCount;
+            public Func<bool> Valid;
+            public Action<TransferService.Result> Finished;
             public ItemKey Expected; // skip if the slot changed while queued
         }
 
@@ -24,15 +28,21 @@ namespace RefinedStorageControl.Game.Providers
 
         public static int PendingFor(PlatformUserIdentifierAbs user) => Pending.CountFor(user.CombinedString);
 
-        public static void EnqueueDeposit(PlatformUserIdentifierAbs user, Vector3i nodePos, GridEndpoint source, int slot, ItemKey expected)
+        public static void EnqueueDeposit(PlatformUserIdentifierAbs user, Vector3i nodePos, GridEndpoint source, int slot, ItemKey expected, int expectedCount, Func<bool> valid, Action<TransferService.Result> finished)
         {
             Pending.Enqueue(user.CombinedString, new Request
             {
-                User = user, NodePos = nodePos, Source = source, Slot = slot, Expected = expected
+                User = user, NodePos = nodePos, Source = source, Slot = slot, Expected = expected,
+                ExpectedCount = expectedCount, Valid = valid, Finished = finished
             });
         }
 
-        public static void Reset() => Pending.Clear();
+        public static void Reset()
+        {
+            while (Pending.TryDequeue(out _, out var request))
+                request.Finished(TransferService.Result.Fail("queued action cancelled"));
+            Pending.Clear();
+        }
 
         public static void Tick()
         {
@@ -40,17 +50,21 @@ namespace RefinedStorageControl.Game.Providers
                 return;
             for (int i = 0; i < MaxAttemptsPerFrame && Pending.TryDequeue(out var owner, out var request); i++)
             {
+                if (!request.Valid())
+                { request.Finished(TransferService.Result.Fail("action cancelled or terminal out of reach")); continue; }
+                if (request.Slot < 0 || request.Slot >= request.Source.Grid.Length)
+                { request.Finished(TransferService.Result.Fail("source slot is no longer available")); continue; }
                 var current = request.Source.KeyAt(request.Slot);
-                if (!current.HasValue || !current.Value.Equals(request.Expected))
-                    continue; // the player moved or used the item; nothing to do
+                if (!current.HasValue || !current.Value.Equals(request.Expected) || request.Source.Grid[request.Slot].count != request.ExpectedCount
+                    || request.Source.SlotLocked(request.Slot))
+                { request.Finished(TransferService.Result.Fail("source slot changed or became locked; left untouched")); continue; }
                 var result = TransferService.Deposit(request.User, request.NodePos, request.Source, request.Slot);
                 if (result.BudgetLimited)
                 {
                     Pending.ReturnToFront(owner, request);
                     return; // wait for the budget window; retry next frame
                 }
-                if (!result.Ok)
-                    RscLog.Out("queued deposit skipped: " + result.Reason);
+                request.Finished(result);
             }
         }
     }

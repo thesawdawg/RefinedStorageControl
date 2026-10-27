@@ -35,7 +35,7 @@ below use M identifiers to avoid changing the existing P0-P5 history.
 | Milestone | Player outcome | Depends on | Suggested release grouping |
 |---|---|---|---|
 | M0: alpha confidence | Existing items, jobs and saves remain reliable | Current alpha | Alpha maintenance |
-| M1: network visibility | Understand devices and resolve storage failures | M0 | Next feature alpha |
+| M1: network visibility | Implementation complete; gameplay acceptance pending | M0 | Next feature alpha |
 | M2: restock loadouts | Prepare supplies with one action | M1 and safe bulk transfers | Following feature alpha |
 | M3: routing presets | Quickly configure predictable storage destinations | M1 | After M2 |
 | M4: keep-stock planning | Turn shortages into explicit manual craft requests | M2 and current crafting | After M3 |
@@ -67,13 +67,12 @@ availability does not imply every deferred acceptance scenario passed.
 
 ## M1: network visibility and names
 
-Implementation started October 24, 2026 on `design/storage-conduits` at the
-owner's request. The first increment adds all-device Inspect and saved device
-names with native/cabinet naming authority. See SPECS VIS-01/02/04/06 and
-[M1-TEST-GUIDE.md](M1-TEST-GUIDE.md). The second increment adds terminal Network/device/provider pages, public
-session disconnection history and held-item routing probes. This is partial M1,
-awaiting gameplay verification; container aliases and transfer summaries remain open. M0 acceptance and M2 safety gates remain open.
-
+Implementation is complete on `design/storage-conduits`: all-device Inspect,
+saved device names and container aliases, terminal Network/provider pages,
+public disconnection history, held-item routing probes and aggregate action
+receipts. The latest build passes 447 automated checks. See SPECS VIS-01..06 and
+[M1-TEST-GUIDE.md](M1-TEST-GUIDE.md). Host gameplay and independent-client acceptance
+remain pending. M0 acceptance and M2 safety gates remain open.
 
 | ID | Proposed requirement |
 |---|---|
@@ -88,7 +87,7 @@ UI: terminal tabs for Storage, Craft and Network. Device Inspect windows offer
 Rename only when authorized. Network inspection is available locally when
 storage access is blocked; it cannot grant transfers during an outage.
 
-Proposed naming authority: native modify/ownership checks for physical devices
+Implemented naming authority: native build/claim checks for physical devices
 and aliases; cabinet names require Configure on every installed disk plus native
 device access. If a device has no reliable native modification check, disable
 renaming until that policy is explicitly resolved; do not invent ownership from

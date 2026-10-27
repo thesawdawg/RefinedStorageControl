@@ -37,7 +37,7 @@ stations. Targets game 3.3.0; managed assembly references come from
     - `Source/Game/Providers/` — vanilla container providers, the host
       transfer service, and `rsc net` commands.
     - `Source/Game/Persistence/` — RSC save files (`nodes.dat`, `disks.dat`,
-      `jobs.dat` via `RscSaveFile`) and the save/removal hooks.
+      `jobs.dat`, `aliases.dat` via `RscSaveFile`) and the save/removal hooks.
     - `Source/Game/Blocks/` — `BlockRscNode` (E action for terminals,
       interfaces and drive cabinets; pickup/destruction hooks; sets the
       `T_Block` tag on bundled models; keeps the vanilla powered tile entity).

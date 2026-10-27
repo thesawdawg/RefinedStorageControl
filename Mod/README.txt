@@ -59,3 +59,18 @@ its deposit filter and room. Counts are withdrawable variants/items, not slots.
 Restricted, in-use and unavailable providers hide their contents. Deposit filters
 do not prevent permitted withdrawals. Pages show six rows; disconnected history
 is public device type/position only and clears when the terminal closes.
+
+M1 container aliases and transfer receipts
+At an interface: hold E -> Inspect -> Container aliases. Select a connected
+container with the arrows, then Rename or Default name. Editing requires native
+storage access and build permission; close native container windows first. This
+changes only the RSC label. Locked containers hide aliases from denied players.
+Aliases persist in aliases.dat and clear on native removal/replacement.
+
+Deposits/bulk actions show one final accepted/unmoved summary. Hover the status
+or use Result for destination quantities and mixed reasons. Withdrawals show
+source quantities and backpack destination, including limited capacity. Wait for
+an active deposit before another inventory action. Changed queued slots stay
+untouched. Closing cancels pending work, while committed transfers remain done.
+All peers need this updated DLL/XML; these receipts do not fix the known
+in-flight disconnect loss path. M1 runtime and M0 co-op checks remain open.
