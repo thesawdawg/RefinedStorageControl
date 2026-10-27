@@ -6,7 +6,8 @@ namespace RefinedStorageControl.Game.Net
 {
     internal static class TerminalRequestGuard
     {
-        // ClientInfo is a transport connection, not a persistent player id. A
+        // Shared by terminal and cabinet mutations. ClientInfo is a transport
+        // connection, not a persistent player id. A
         // reconnect gets its own sequence; old connections retain their tombstone
         // while referenced, without an ever-growing per-player request cache.
         private static ConditionalWeakTable<ClientInfo, TransferRequestSequence> _connections =

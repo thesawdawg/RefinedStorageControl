@@ -102,7 +102,8 @@ Network conflicts (F02) and transfer accounting/fairness (F12) were decided Octo
 | ACCESS-04 | A disk's owner is the player who first inserts it blank into a cabinet; inserting or removing a disk never changes its owner. The owner can transfer ownership to a player already on the disk's allowlist; the host can reassign any disk by console command (covers players who left). The allowlist keeps working while the owner is offline. New allowlist entries get **deposit + withdraw**; craft and configure (which includes editing the allowlist) are granted separately (F04, decided October 23, 2026). Tracked as **RSC-01**. |
 | XFER-01 | Terminal store/take packages carry a nonempty session epoch and increasing positive 64-bit request id. A host gate bound to the authenticated transport connection admits each id at most once, before routing/budget mutation; old ids or another epoch on that connection are rejected. The client serializes terminal inventory operations, including takes. Budget store retries use a fresh id after the full prior return. |
 | XFER-02 | Before adding terminal reply items, match the pending epoch/id, original requested count, exact item key and conservation totals. Store acceptance plus returned quantity must equal original demand; withdrawal delivery must equal committed moved quantity. A budget return requires zero accepted units. Consume reply authority once before insertion/drop. Reject duplicate, unsolicited, malformed and prior-session terminal replies without touching inventory. UI closure does not revoke delivery of an already pending valid return; stale results do not attach to a newly opened terminal. |
-| XFER-03 | A validated terminal reply received while the local player is unavailable is held once in memory and retried when the player exists in the same session. This is not durable escrow or reconnect recovery. No speculative timeout refund/retry is allowed: an unanswered request may already be committed. Log unresolved request identities at shutdown for reconciliation. Cabinet disk transport and cross-disconnect/restart recovery remain open M0 work. |
+| XFER-03 | A validated terminal reply received while the local player is unavailable is held once in memory and retried when the player exists in the same session. This is not durable escrow or reconnect recovery. No speculative timeout refund/retry is allowed: an unanswered request may already be committed. Log unresolved request identities at shutdown for reconciliation. Cross-disconnect/restart recovery for terminal items and cabinet disks remains open M0 work. |
+| XFER-04 | Cabinet Insert/Remove/SetPermissions/Transfer share the terminal connection epoch and request-id sequence, with one pending mutation across cabinet and terminal actions. Every mutation returns one correlated cabinet acknowledgement, including success with no item. A refused Insert returns exactly the original disk; successful Remove returns the selected disk identity; metadata edits and rejected removals return no item. Validate and consume delivery once before insertion/drop. Native slot locks prevent insertion from locked backpack slots. Non-insert mutations carry the selected disk identity, rechecked against the current slot before mutation and current ACL checks. Disk identity in the view is supplied only with Configure authority. Same-session missing-player deferral and stale-window result suppression apply to cabinets too. |
 | ROUTE-01 | Apply provider eligibility and configured filters before destination selection. Exclude inaccessible/disconnected providers and advanced providers lacking power. |
 | ROUTE-02 | Give each storage interface/provider a configurable integer priority from **0 to 100**, **default 50**, with lower numbers preferred for deposits. Implement priority fields/configuration under **RSC-02**. |
 | ROUTE-03 | Deposits: lowest priority number first; within equal priority, prefer a provider already holding the exact item; remaining ties use a fixed node-position order. Withdrawals: highest priority number (least preferred) first, with the same fixed tie order. |
@@ -423,9 +424,8 @@ insertion, source-slot restoration, overflow drops or result updates. A budget
 refusal returns the entire original stack before a fresh attempt is sent.
 
 Packet schemas changed for Store, Take and Give: every peer must update and
-restart together. Legacy cabinet disk returns retain their existing uncorrelated
-path (negative id, empty epoch, no terminal receipt); they are explicitly outside
-this replay guarantee. No save formats changed. New terminal request/receipt log
+restart together. At this terminal increment, cabinet disk returns retained their uncorrelated
+path. The cabinet follow-up below replaces that path entirely. No save formats changed. New terminal request/receipt log
 ids correlate client sends with host outcomes; the journal remains diagnostic,
 never an executable transaction log or proof of client delivery.
 
@@ -434,8 +434,35 @@ Steam/EOS/LiteNetLib allocate ClientInfo on each connection. NetPackagePlayerInv
 updates separate PlayerDataFile inventory/bag snapshots. NetPackagePlayerData and
 GameManager.SaveLocalPlayerData persist native player data separately from RSC
 world files. These observations support connection-scoped guards, but cannot prove
-atomic player/storage recovery. Full disconnect loss, durable reconciliation,
-cabinet replay protection and actual native co-op tests remain open before M2.
+atomic player/storage recovery. Full disconnect loss, durable reconciliation and actual native co-op tests remain
+open before M2. Cabinet replay protection is implemented in the follow-up below.
 Automated tests reproduce duplicate upload/return/withdraw effects with the same
 pure guards, including partial/full/rejected transfers, stale sessions, changed
 item variants and conservation checks; they are protocol simulations.
+
+### M0 cabinet exchange protection (October 26, 2026)
+
+XFER-04 is built. Cabinet mutation requests use the same host high-water replay
+gate and client session/id allocator as terminal inventory transfers. Queries do
+not allocate mutation identities. All four mutations have a single acknowledgement
+carrying action, success, optional disk item and refreshed cabinet view. The client
+validates epoch/id/action and expected item outcome before consuming the reply.
+No cabinet uses NetPackageRscGive; uncorrelated item deliveries are rejected.
+
+Insertion reserves its exchange before removing exactly one unlocked backpack
+disk. A successful insert has no return; a rejected insert returns the exact
+original item key. Removal acknowledges either a failure with no item or success
+with the expected disk id. Metadata edits cannot deliver items. Each non-insert
+mutation rechecks selected disk id, then current permissions on the host. Host UI
+also checks its cached selection against the current slot. Missing/changed disk
+selection fails closed. Native removal constructs the disk item before uninstalling
+the record, so a missing content definition cannot consume the installed disk.
+
+Cabinet replies wait in memory while the local player is unavailable. Closing or
+reopening UI preserves delivery but suppresses stale results. There is no automatic
+refund/replay on disconnect. Cabinet request/outcome ids are logged for manual
+reconciliation; they are not durable escrow. Cabinet request/state schemas and
+cabinet slot projection changed; update/restart every peer together. Save formats
+are unchanged. Pure tests cover all reply outcomes, replacement disks, duplicate
+requests/deliveries and simulated single-disk conservation. Actual host/co-op,
+fault-injection and disconnect/restart acceptance remain pending.

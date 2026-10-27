@@ -602,3 +602,29 @@ paths, not the disconnect/restart conservation gap. Cabinet disk packages remain
 outside the new request gate and need their own follow-up. No claim that M0 or
 M2 safety gates are complete. Tests simulate the same pure guards; real co-op,
 fault injection and native persistence acceptance remain pending.
+
+
+### M0 follow-up: cabinet mutation acknowledgements (October 26, 2026)
+
+Cabinet mutations now share terminal session ids, one pending exchange and the
+host per-connection high-water replay gate. A cabinet result contains its optional
+returned disk and acknowledgement together; even a successful insertion with no
+returned disk completes exactly one pending action. The old negative-id Give
+path is removed, so arbitrary uncorrelated returns cannot add backpack items.
+
+CabinetReplyGuard validates insert refunds against the exact source item key,
+remove deliveries against the selected disk id, and metadata edits against a
+no-item outcome. It consumes once before bag insertion/drop. Queries remain
+read-only and do not advance replay state. Slot disk ids are disclosed only to
+Configure users. Requests to remove/edit/transfer bind to that id; replacing the
+disk while a UI is stale causes rejection instead of acting on the replacement.
+Host UI applies the same selection check. Source backpack locks are honored.
+Disk removal creates the portable item before uninstalling the disk record.
+
+Missing-player replies are deferred in memory; closing/reopening windows retains
+item delivery and suppresses old status/views. The new cabinet schemas require
+matching peers, with no save migration. All mutations recheck native reach and
+current disk ACLs. No new build permission is imposed on cabinet insert/remove;
+existing ownership/allowlist rules remain authoritative. This is session-scoped
+replay protection; disconnect/restart reconciliation and actual native transport
+acceptance remain open before M2. Pure tests are protocol simulations only.

@@ -60,7 +60,7 @@ namespace RefinedStorageControl.Game.Net
         private static DeferredReply _deferredReply;
         private static float _nextAttempt;
 
-        public static int Pending => StoreQueue.Count + (_replyGuard != null && !_replyGuard.Consumed ? 1 : 0);
+        public static int Pending => StoreQueue.Count + (_replyGuard != null && !_replyGuard.Consumed ? 1 : 0) + (_cabinetFlight != null ? 1 : 0);
 
         // Interface
         public static Vector3i? InterfacePos { get; private set; }
@@ -148,12 +148,17 @@ namespace RefinedStorageControl.Game.Net
         // Runs every frame on clients (GameManager.Update hook).
         public static void Tick()
         {
+            if (_deferredCabinet != null && Player != null)
+            {
+                var reply = _deferredCabinet; _deferredCabinet = null;
+                OnCabinetReply(reply.Pos, reply.Message, reply.View, reply.Epoch, reply.Id, reply.Action, reply.Success, reply.Item);
+            }
             if (_deferredReply != null && Player != null)
             {
                 var reply = _deferredReply; _deferredReply = null;
                 OnGive(reply.Item, reply.Count, reply.Message, reply.Id, reply.Budget, reply.Receipt, reply.Epoch);
             }
-            if ((_replyGuard != null && !_replyGuard.Consumed) || StoreQueue.Count == 0 || !TerminalPos.HasValue || Time.time < _nextAttempt)
+            if (_cabinetFlight != null || (_replyGuard != null && !_replyGuard.Consumed) || StoreQueue.Count == 0 || !TerminalPos.HasValue || Time.time < _nextAttempt)
                 return;
             var player = Player;
             if (player == null)
@@ -225,8 +230,7 @@ namespace RefinedStorageControl.Game.Net
                 if (!_replyGuard.TryConsume(epoch, requestId, key, count, receipt.Requested, receipt.Moved, budgetLimited)) return;
                 _deferredReply = null;
             }
-            else if (requestId != -1 || epoch != Guid.Empty || receipt != null || count < 0)
-            { RscLog.Warning("Ignored invalid legacy cabinet delivery."); return; }
+            else { RscLog.Warning("Ignored uncorrelated inventory delivery."); return; }
             string deliveryNote = null;
             bool isStoreReply = terminalReply && _inFlight != null && _inFlight.Id == requestId;
             if (player != null && item != null && count > 0)
@@ -324,6 +328,7 @@ namespace RefinedStorageControl.Game.Net
         public static void OpenCabinet(Vector3i pos)
         {
             CabinetPos = pos;
+            _cabinetGeneration++;
             Cabinet = new CabinetView { Error = "Loading..." };
             CabinetStatus = "";
             CabinetVersion++;
@@ -332,12 +337,111 @@ namespace RefinedStorageControl.Game.Net
 
         public static void CloseCabinet() => CabinetPos = null;
 
+        private static int _cabinetGeneration;
+        private sealed class CabinetFlight
+        {
+            public CabinetReplyGuard Guard;
+            public int Generation;
+            public Vector3i Pos;
+        }
+        private sealed class DeferredCabinet
+        {
+            public Vector3i Pos;
+            public string Message;
+            public CabinetView View;
+            public Guid Epoch;
+            public long Id;
+            public CabinetAction Action;
+            public bool Success;
+            public ItemValue Item;
+        }
+        private static CabinetFlight _cabinetFlight;
+        private static DeferredCabinet _deferredCabinet;
+
+        public static void InsertCabinet(int bagSlot, int preferredSlot)
+        {
+            var player = Player;
+            if (player == null || Pending > 0 || !CabinetPos.HasValue) return;
+            var bag = new BagEndpoint(player);
+            if (bagSlot < 0 || bagSlot >= bag.Grid.Length || bag.SlotLocked(bagSlot) || GridEndpoint.IsEmpty(bag.Grid[bagSlot])) return;
+            var item = bag.Grid[bagSlot].itemValue.Clone();
+            if (!DiskItems.TryGetTier(item, out _)) { CabinetStatus = "That is not a storage disk"; return; }
+            if (!BeginCabinet(CabinetAction.Insert, preferredSlot, item, out long id, out Guid disk)) return;
+            // Reserve identity BEFORE touching the source, so repeat clicks cannot remove another disk.
+            bag.Take(bagSlot, 1); bag.MarkModified();
+            ConnectionManager.Instance.SendToServer(NetPackageManager.GetPackage<NetPackageRscCabinet>()
+                .Setup(CabinetPos.Value, CabinetAction.Insert, preferredSlot, item: item, epoch: _transferEpoch, requestId: id, disk: disk));
+        }
+
+        private static bool BeginCabinet(CabinetAction action, int slot, ItemValue item, out long id, out Guid disk)
+        {
+            id = 0; disk = Guid.Empty;
+            if (Pending > 0 || !CabinetPos.HasValue || _nextId == long.MaxValue) return false;
+            if (action != CabinetAction.Insert)
+            {
+                if (slot < 0 || slot >= Cabinet.Slots.Length || Cabinet.Slots[slot].DiskId == Guid.Empty)
+                { CabinetStatus = "Configure permission and a current disk selection are required; refresh."; return false; }
+                disk = Cabinet.Slots[slot].DiskId;
+            }
+            id = _nextId++;
+            _cabinetFlight = new CabinetFlight { Pos = CabinetPos.Value, Generation = _cabinetGeneration,
+                Guard = new CabinetReplyGuard(_transferEpoch, id, (CabinetMutation)action,
+                    item == null ? (ItemKey?)null : ItemKeys.FromItemValue(item), disk) };
+            CabinetStatus = "Waiting for cabinet...";
+            RscLog.Out("cabinet request " + _transferEpoch.ToString("N") + "/" + id + " " + action);
+            return true;
+        }
+
         internal static void SendCabinet(CabinetAction action, int slot = -1, string target = null,
             Access.DigitalPermission perms = Access.DigitalPermission.None, ItemValue item = null)
         {
-            if (CabinetPos.HasValue)
-                ConnectionManager.Instance.SendToServer(NetPackageManager.GetPackage<NetPackageRscCabinet>()
-                    .Setup(CabinetPos.Value, action, slot, target, perms, item));
+            if (!CabinetPos.HasValue) return;
+            if (action == CabinetAction.Query)
+            {
+                if (_cabinetFlight == null)
+                    ConnectionManager.Instance.SendToServer(NetPackageManager.GetPackage<NetPackageRscCabinet>().Setup(CabinetPos.Value, action));
+                return;
+            }
+            // Insertion must reserve and remove exactly one backpack disk via InsertCabinet.
+            if (action == CabinetAction.Insert || !BeginCabinet(action, slot, null, out long id, out Guid disk)) return;
+            ConnectionManager.Instance.SendToServer(NetPackageManager.GetPackage<NetPackageRscCabinet>()
+                .Setup(CabinetPos.Value, action, slot, target, perms, epoch: _transferEpoch, requestId: id, disk: disk));
+        }
+
+        internal static void OnCabinetReply(Vector3i pos, string message, CabinetView view, Guid epoch, long id,
+            CabinetAction action, bool success, ItemValue item)
+        {
+            if (action == CabinetAction.Query)
+            {
+                if (epoch == Guid.Empty && id == 0 && item == null && _cabinetFlight == null) OnCabinetState(pos, message, view);
+                return;
+            }
+            var key = item != null && !item.IsEmpty() && item.ItemClass != null ? (ItemKey?)ItemKeys.FromItemValue(item) : null;
+            bool isDisk = DiskItems.TryGetTier(item, out _);
+            if (item != null && (!isDisk || !key.HasValue))
+            { RscLog.Warning("Ignored invalid cabinet item payload."); return; }
+            var disk = DiskItems.DiskId(item);
+            var flight = _cabinetFlight;
+            if (flight == null || flight.Pos != pos || !flight.Guard.Matches(epoch, id, (CabinetMutation)action, success, key, disk, isDisk))
+            { RscLog.Warning("Ignored unmatched, replayed or invalid cabinet reply."); return; }
+            var player = Player;
+            if (player == null)
+            {
+                if (_deferredCabinet == null) _deferredCabinet = new DeferredCabinet { Pos = pos, Message = message,
+                    View = view, Epoch = epoch, Id = id, Action = action, Success = success, Item = item?.Clone() };
+                return;
+            }
+            if (!flight.Guard.TryConsume(epoch, id, (CabinetMutation)action, success, key, disk, isDisk)) return;
+            // Consume delivery authority before adding/dropping the disk.
+            if (item != null)
+            {
+                int left = new BagEndpoint(player).Insert(item, 1);
+                if (left > 0) { Drops.Drop(item, left, player.GetPosition(), player.entityId); message = (message ?? "Disk returned") + "; disk dropped (backpack full)"; }
+            }
+            _cabinetFlight = null; _deferredCabinet = null;
+            if (CabinetPos == pos && flight.Generation == _cabinetGeneration)
+                OnCabinetState(pos, message ?? (success ? "Cabinet action completed" : "Cabinet action rejected"), view);
+            else if (CabinetPos.HasValue) SendCabinet(CabinetAction.Query);
         }
 
         // DISK-09 pickup check on clients: the last known "has disks" answer per
@@ -437,6 +541,10 @@ namespace RefinedStorageControl.Game.Net
             if (_replyGuard != null && !_replyGuard.Consumed)
                 RscLog.Warning("Unresolved terminal request " + _transferEpoch.ToString("N") + "/" + (_nextId - 1)
                     + " at disconnect; no automatic refund was attempted. Preserve logs/save for reconciliation.");
+            if (_cabinetFlight != null)
+                RscLog.Warning("Unresolved cabinet request " + _transferEpoch.ToString("N") + "/" + (_nextId - 1)
+                    + " at disconnect; no automatic refund was attempted.");
+            _cabinetFlight = null; _deferredCabinet = null;
             _inFlight = null; _replyGuard = null; _deferredReply = null; _takePending = false;
             _transferEpoch = Guid.NewGuid(); _nextId = 1; _nextAttempt = 0;
             _batch = null; TransferDetails = "";

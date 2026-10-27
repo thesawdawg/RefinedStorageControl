@@ -107,4 +107,53 @@ after host commit/before delivery, and after client delivery/before native save.
 Keep both logs and pre/post player/world files. Disconnect/restart recovery is
 STILL OPEN: the code logs unresolved request ids but does not automatically refund
 or replay uncertain inventory. Do not mark those cases passed based on the new
-guards. Cabinet disk requests/returns also remain outside this terminal protocol.
+guards. Cabinet mutation checks are described in the next section.
+
+## Cabinet mutation and disk delivery checks
+
+Update/restart every peer again: cabinet request/state packets and slot views now
+carry request identities and permission-checked selected disk ids. Cabinet results
+include any returned disk; cabinets no longer use the uncorrelated Give path.
+
+1. On a real client, insert a blank disk using the backpack cells in the cabinet
+   window. Expect one disk removed from the bag and one installed in the cabinet;
+   the pending action finishes even though no item is returned. Remove it and
+   confirm the same disk's contents/ownership persist. Repeat on the host.
+2. Rapidly click insert/remove while a result is pending. Only one cabinet or
+   terminal inventory mutation may be pending. Try opening a terminal and
+   depositing/withdrawing before the cabinet reply; no second transfer starts.
+   Conversely, a pending terminal transfer must block cabinet mutations before
+   another backpack disk is removed.
+3. Fill all six cabinet slots, then attempt insertion from an unlocked bag slot.
+   Expect the exact original disk returned once and the pending action cleared.
+   Repeat with an other-world disk or another valid service rejection on a test
+   save. Attempt insertion from a locked backpack slot: it stays untouched.
+4. Remove a disk without Configure, then grant it and retry. The refusal returns
+   no disk; authorized removal returns exactly one. Test allowlist edits and
+   ownership transfer too: success/failure acknowledges once without giving items.
+5. Use two authorized players to replace a disk in a selected slot while one
+   player's view is stale. Where necessary use a debugger or controlled latency
+   so periodic refresh does not update that view first. Attempt remove, permission
+   edit and ownership transfer from the stale view. The replacement must remain
+   unchanged; rejection asks for refresh. Configure-revoked users must not receive
+   a usable disk selection id in the refreshed view.
+6. Close/reopen the same cabinet or open another cabinet while a reply is pending.
+   A legitimate disk return must still arrive once. The old result must not
+   overwrite the new window's status/view. If a bag fills before removal delivery,
+   the existing overflow path drops one disk and reports it.
+7. Save/restart and verify authorized changes and disk identity/data survived.
+   No format migration should be needed. Correlate client `cabinet request` with
+   host `cabinet-receipt` log ids; a host outcome is not proof of saved delivery.
+
+Developer fault injection (still pending): replay each mutation request and its
+result before/after later actions. Duplicate blank inserts must not create extra
+records, duplicate removals must not deliver two disks, and metadata replays must
+not undo later edits. Inject wrong action/session/id, wrong refund item state,
+wrong removed disk id, or items in metadata/failure results: no delivery or pending
+completion is authorized. Temporarily remove the local player and deliver a valid
+reply twice, then restore the player: same-session deferral delivers once.
+
+These guards are in memory. Disconnect/restart escrow and automatic reconciliation
+remain OPEN for both terminal items and disks. Keep the disposable-world failure
+captures from the preceding section; do not infer that replay tests close the
+native persistence gap. M2 remains gated on that work and real co-op acceptance.

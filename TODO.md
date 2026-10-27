@@ -11,7 +11,8 @@ do not replace the verification work below or authorize P5 automation.
 
 - [x] Close routing-settings permission bypass across host UI, remote packages and player console; fail closed on unavailable disk authority (built; runtime pending).
 - [x] Add per-connection terminal request replay guard, exact-key/count-checked one-time replies and same-session missing-player deferral (built; native/co-op pending).
-- [ ] Extend recovery/replay protection to cabinet disk transport; resolve durable terminal disconnect/restart recovery before M2.
+- [x] Extend request/reply replay protection to cabinet mutations, with correlated no-item acknowledgements, selected-disk checks and locked-source refusal (built; native/co-op pending).
+- [ ] Resolve durable terminal/cabinet disconnect/restart recovery before M2.
 - [ ] Native claim/Configure revocation acceptance: [M0-TEST-GUIDE.md](M0-TEST-GUIDE.md).
 - [ ] Resolve in-flight client item loss/replay, run real co-op/contention and performance gates before M2.
 

@@ -307,14 +307,14 @@ namespace RefinedStorageControl.Game.Net
         private ItemValue _item;
         private int _count;
         private string _message;
-        private long _requestId; // -1 only for legacy cabinet delivery
+        private long _requestId; // Positive terminal request id; cabinets use their own acknowledgement.
         private Guid _epoch;
         private bool _budgetLimited;
         private TransferReceipt _receipt;
 
         public override NetPackageDirection PackageDirection => NetPackageDirection.ToClient;
 
-        internal NetPackageRscGive Setup(ItemValue item, int count, string message, long requestId, bool budgetLimited, TransferReceipt receipt = null, Guid epoch = default)
+        internal NetPackageRscGive Setup(ItemValue item, int count, string message, long requestId, bool budgetLimited, TransferReceipt receipt, Guid epoch)
         {
             _item = item;
             _count = item == null ? 0 : count;

@@ -79,5 +79,7 @@ Terminal transfer reliability: Store/Take exchanges are serialized and replies
 are matched to session/request identities and exact item quantities before
 backpack delivery. Install the same current mod on all peers and restart after
 updating. A disconnect during an in-flight transfer still requires manual
-reconciliation; do not assume automatic recovery. Cabinet disk transport is not
-yet covered by the terminal replay guard. Preserve host/client logs if this occurs.
+reconciliation; do not assume automatic recovery. Cabinet mutations now share
+request replay protection and use a single correlated result with any returned
+disk. Selected disk identities protect against stale slot actions. Update/restart
+all peers together. Preserve host/client logs if an in-flight disconnect occurs.

@@ -58,9 +58,15 @@ claim/co-op acceptance. Terminal request/reply replay guards now serialize both
 stores and takes, validate conservation before delivery and defer a reply while
 the local player is temporarily absent. Every peer must update: Store/Take/Give
 packet schemas changed (epoch plus 64-bit request ids). No save formats changed.
-In-flight disconnect/restart loss and cabinet disk replay remain unresolved.
+Cabinet mutations now share the replay sequence and one pending exchange with
+terminal inventory operations. Their single correlated acknowledgement includes
+any returned disk and updated view; the legacy uncorrelated item path is removed.
+Selected disk ids prevent stale slot edits/removals, and backpack locks prevent
+insertion. Cabinet request/state and slot-view schemas changed too: all peers
+must update/restart together. In-flight disconnect/restart recovery remains open.
 The journal correlates client request ids with host outcomes; it is not a durable
-transaction log. The latest build/package/dev install passes 497 automated checks.
+transaction log. The latest build/package/dev install passes 528 automated checks (terminal plus
+cabinet protocols); native acceptance remains pending in M0-TEST-GUIDE.md.
 Next work is durable recovery design and native fault tests,
 followed by co-op/benchmark acceptance before M2.
 

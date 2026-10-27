@@ -256,7 +256,7 @@ namespace RefinedStorageControl.Game.UI
         public void Insert(int bagSlot, int preferredSlot)
         {
             var bag = new BagEndpoint(_player);
-            if (bagSlot < 0 || bagSlot >= bag.Grid.Length || GridEndpoint.IsEmpty(bag.Grid[bagSlot]))
+            if (bagSlot < 0 || bagSlot >= bag.Grid.Length || bag.SlotLocked(bagSlot) || GridEndpoint.IsEmpty(bag.Grid[bagSlot]))
                 return;
             var item = bag.Grid[bagSlot].itemValue.Clone();
             // Validate before touching the backpack; the service only fails before
@@ -272,6 +272,7 @@ namespace RefinedStorageControl.Game.UI
 
         public void Remove(int slot)
         {
+            if (!SelectionMatches(slot)) return;
             string error = CabinetService.RemoveDisk(User, _pos, slot, out var item);
             if (error == null)
             {
@@ -282,11 +283,24 @@ namespace RefinedStorageControl.Game.UI
             Finish(error ?? "Disk removed");
         }
 
-        public void SetPermissions(int slot, string playerId, Access.DigitalPermission perms) =>
-            Finish(CabinetService.SetPermissions(User, _pos, slot, playerId, perms) ?? "");
+        public void SetPermissions(int slot, string playerId, Access.DigitalPermission perms)
+        {
+            if (SelectionMatches(slot)) Finish(CabinetService.SetPermissions(User, _pos, slot, playerId, perms) ?? "");
+        }
 
-        public void Transfer(int slot, string playerId) =>
-            Finish(CabinetService.TransferOwnership(User, _pos, slot, playerId) ?? "Ownership transferred");
+        public void Transfer(int slot, string playerId)
+        {
+            if (SelectionMatches(slot)) Finish(CabinetService.TransferOwnership(User, _pos, slot, playerId) ?? "Ownership transferred");
+        }
+
+        private bool SelectionMatches(int slot)
+        {
+            var store = DiskFile.Store;
+            if (store != null && slot >= 0 && slot < View.Slots.Length && View.Slots[slot].DiskId != System.Guid.Empty
+                && store.Slots(Topology.RscBlocks.ToNodeId(_pos).Value)[slot] == View.Slots[slot].DiskId) return true;
+            Finish("The selected disk changed or Configure access is unavailable; refresh and try again.");
+            return false;
+        }
 
         private void Finish(string status)
         {
@@ -309,23 +323,7 @@ namespace RefinedStorageControl.Game.UI
         public void Close() => ClientSession.CloseCabinet();
         public void Refresh() => ClientSession.SendCabinet(CabinetAction.Query);
 
-        public void Insert(int bagSlot, int preferredSlot)
-        {
-            var bag = new BagEndpoint(_player);
-            if (bagSlot < 0 || bagSlot >= bag.Grid.Length || GridEndpoint.IsEmpty(bag.Grid[bagSlot]))
-                return;
-            if (!DiskItems.TryGetTier(bag.Grid[bagSlot].itemValue, out _))
-            {
-                ClientSession.CabinetStatus = "That is not a storage disk";
-                return;
-            }
-            // The disk travels to the server; a refusal sends it straight back.
-            var item = bag.Grid[bagSlot].itemValue.Clone();
-            bag.Take(bagSlot, 1);
-            bag.MarkModified();
-            ClientSession.CabinetStatus = "";
-            ClientSession.SendCabinet(CabinetAction.Insert, preferredSlot, item: item);
-        }
+        public void Insert(int bagSlot, int preferredSlot) => ClientSession.InsertCabinet(bagSlot, preferredSlot);
 
         public void Remove(int slot) => ClientSession.SendCabinet(CabinetAction.Remove, slot);
 

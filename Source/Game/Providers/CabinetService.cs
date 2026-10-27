@@ -23,6 +23,7 @@ namespace RefinedStorageControl.Game.Providers
         public sealed class Slot
         {
             public bool Present;
+            public System.Guid DiskId;
             public DiskTier Tier;
             public long Used;
             public long Capacity;
@@ -47,6 +48,7 @@ namespace RefinedStorageControl.Game.Providers
                 w.Write(s.Present);
                 if (!s.Present)
                     continue;
+                w.Write(s.DiskId.ToByteArray());
                 w.Write((int)s.Tier);
                 w.Write(s.Used);
                 w.Write(s.Capacity);
@@ -69,6 +71,7 @@ namespace RefinedStorageControl.Game.Providers
                 s.Present = r.ReadBoolean();
                 if (!s.Present)
                     continue;
+                s.DiskId = new System.Guid(r.ReadBytes(16));
                 s.Tier = (DiskTier)r.ReadInt32();
                 s.Used = r.ReadInt64();
                 s.Capacity = r.ReadInt64();
@@ -159,8 +162,8 @@ namespace RefinedStorageControl.Game.Providers
                 return reason;
             if (!record.Acl.Has(Id(user), DigitalPermission.Configure))
                 return "Only the owner or players with Configure can take this disk out";
-            store.Uninstall(key, slot);
             diskItem = DiskItems.Create(record.Tier, record.Id, store.WorldId);
+            store.Uninstall(key, slot);
             RscLog.Event("disk", "disk " + record.Id.ToString("N") + " removed from " + pos + "[" + slot + "] by " + NameOf(Id(user)));
             return null;
         }
@@ -217,6 +220,7 @@ namespace RefinedStorageControl.Game.Providers
                 s.IsOwner = me == record.Acl.OwnerId;
                 s.MyPerms = s.IsOwner ? DigitalPermission.All
                     : record.Acl.Entries.TryGetValue(me ?? "", out var mine) ? mine : DigitalPermission.None;
+                s.DiskId = record.Acl.Has(me, DigitalPermission.Configure) ? record.Id : System.Guid.Empty;
                 s.Entries = record.Acl.Entries
                     .Select(e => new CabinetView.Entry { Id = e.Key, Name = NameOf(e.Key), Perms = e.Value })
                     .OrderBy(e => e.Name, System.StringComparer.CurrentCultureIgnoreCase).ToList();
