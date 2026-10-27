@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using RefinedStorageControl.View;
 using RefinedStorageControl.Game.Crafting;
@@ -19,7 +20,7 @@ namespace RefinedStorageControl.Game.Net
 
         private sealed class InFlight
         {
-            public int Id;
+            public long Id;
             public int Slot;
             public StoreLine Line;
         }
@@ -41,10 +42,25 @@ namespace RefinedStorageControl.Game.Net
         private static int _generation, _batchGeneration;
         private static readonly LinkedList<StoreLine> StoreQueue = new LinkedList<StoreLine>();
         private static InFlight _inFlight;
-        private static int _nextId = 1;
+        private static long _nextId = 1;
+        private static Guid _transferEpoch = Guid.NewGuid();
+        private static TransferReplyGuard _replyGuard;
+        private static bool _takePending;
+        private static int _takeGeneration;
+        private sealed class DeferredReply
+        {
+            public ItemValue Item;
+            public int Count;
+            public string Message;
+            public long Id;
+            public bool Budget;
+            public TransferReceipt Receipt;
+            public Guid Epoch;
+        }
+        private static DeferredReply _deferredReply;
         private static float _nextAttempt;
 
-        public static int Pending => StoreQueue.Count + (_inFlight != null ? 1 : 0);
+        public static int Pending => StoreQueue.Count + (_replyGuard != null && !_replyGuard.Consumed ? 1 : 0);
 
         // Interface
         public static Vector3i? InterfacePos { get; private set; }
@@ -92,8 +108,11 @@ namespace RefinedStorageControl.Game.Net
                 TransferDetails = summary.Details("Took", "From") + "\nDestination: backpack";
                 return;
             }
+            if (!BeginReply(entry.Key, count, false, out long requestId)) return;
+            _takePending = true; _takeGeneration = _generation;
+            Status = "Taking..."; TransferDetails = "";
             ConnectionManager.Instance.SendToServer(NetPackageManager.GetPackage<NetPackageRscTake>()
-                .Setup(TerminalPos.Value, entry.Key, count, room));
+                .Setup(TerminalPos.Value, entry.Key, count, room, _transferEpoch, requestId));
         }
 
         public static void Store(IEnumerable<(int slot, ItemKey key)> slots)
@@ -129,7 +148,12 @@ namespace RefinedStorageControl.Game.Net
         // Runs every frame on clients (GameManager.Update hook).
         public static void Tick()
         {
-            if (_inFlight != null || StoreQueue.Count == 0 || !TerminalPos.HasValue || Time.time < _nextAttempt)
+            if (_deferredReply != null && Player != null)
+            {
+                var reply = _deferredReply; _deferredReply = null;
+                OnGive(reply.Item, reply.Count, reply.Message, reply.Id, reply.Budget, reply.Receipt, reply.Epoch);
+            }
+            if ((_replyGuard != null && !_replyGuard.Consumed) || StoreQueue.Count == 0 || !TerminalPos.HasValue || Time.time < _nextAttempt)
                 return;
             var player = Player;
             if (player == null)
@@ -148,11 +172,13 @@ namespace RefinedStorageControl.Game.Net
                 var stack = bag.Grid[slot];
                 var item = stack.itemValue.Clone();
                 int count = stack.count;
+                if (!BeginReply(line.Key, count, true, out long requestId))
+                { FinishLine(line, 0, "request identity unavailable; reopen the connection"); continue; }
+                _inFlight = new InFlight { Id = requestId, Slot = slot, Line = line };
                 bag.Take(slot, count);
                 bag.MarkModified();
-                _inFlight = new InFlight { Id = _nextId++, Slot = slot, Line = line };
                 ConnectionManager.Instance.SendToServer(NetPackageManager.GetPackage<NetPackageRscStore>()
-                    .Setup(TerminalPos.Value, _inFlight.Id, item, count));
+                    .Setup(TerminalPos.Value, _inFlight.Id, item, count, _transferEpoch));
                 return;
             }
         }
@@ -166,11 +192,43 @@ namespace RefinedStorageControl.Game.Net
             Version++;
         }
 
-        public static void OnGive(ItemValue item, int count, string message, int requestId, bool budgetLimited, TransferReceipt receipt)
+        private static bool BeginReply(ItemKey key, int count, bool store, out long id)
+        {
+            id = 0;
+            if ((_replyGuard != null && !_replyGuard.Consumed) || count <= 0 || _nextId == long.MaxValue) return false;
+            id = _nextId++;
+            _replyGuard = new TransferReplyGuard(_transferEpoch, id, key, count, store);
+            RscLog.Out("terminal request " + _transferEpoch.ToString("N") + "/" + id
+                + (store ? " store " : " take ") + count + " key=" + ItemKeys.HexPrefix(key));
+            return true;
+        }
+
+        public static void OnGive(ItemValue item, int count, string message, long requestId, bool budgetLimited, TransferReceipt receipt, Guid epoch)
         {
             var player = Player;
+            bool terminalReply = requestId > 0;
+            if (terminalReply)
+            {
+                var key = item != null && !item.IsEmpty() && item.ItemClass != null ? (ItemKey?)ItemKeys.FromItemValue(item) : null;
+                if (receipt == null || _replyGuard == null
+                    || !_replyGuard.Matches(epoch, requestId, key, count, receipt.Requested, receipt.Moved, budgetLimited))
+                { RscLog.Warning("Ignored unmatched, replayed or invalid terminal transfer reply."); return; }
+                if (player == null)
+                {
+                    // A packet can arrive before the local player is available. Keep
+                    // one validated reply until delivery, rather than discarding it.
+                    if (_deferredReply == null)
+                        _deferredReply = new DeferredReply { Item = item?.Clone(), Count = count, Message = message,
+                            Id = requestId, Budget = budgetLimited, Receipt = receipt, Epoch = epoch };
+                    return;
+                }
+                if (!_replyGuard.TryConsume(epoch, requestId, key, count, receipt.Requested, receipt.Moved, budgetLimited)) return;
+                _deferredReply = null;
+            }
+            else if (requestId != -1 || epoch != Guid.Empty || receipt != null || count < 0)
+            { RscLog.Warning("Ignored invalid legacy cabinet delivery."); return; }
             string deliveryNote = null;
-            bool isStoreReply = requestId >= 0 && _inFlight != null && _inFlight.Id == requestId;
+            bool isStoreReply = terminalReply && _inFlight != null && _inFlight.Id == requestId;
             if (player != null && item != null && count > 0)
             {
                 var bag = new BagEndpoint(player);
@@ -213,12 +271,16 @@ namespace RefinedStorageControl.Game.Net
                 }
                 _inFlight = null;
             }
-            else if (requestId < 0 && receipt != null)
+            else if (terminalReply && _takePending)
             {
-                var summary = receipt.Summary();
-                Status = summary.Caption("Took");
-                TransferDetails = summary.Details("Took", "From") + "\nDestination: backpack"
-                    + (deliveryNote == null ? "" : "\n" + deliveryNote);
+                _takePending = false;
+                if (TerminalPos.HasValue && _takeGeneration == _generation)
+                {
+                    var summary = receipt.Summary();
+                    Status = summary.Caption("Took");
+                    TransferDetails = summary.Details("Took", "From") + "\nDestination: backpack"
+                        + (deliveryNote == null ? "" : "\n" + deliveryNote);
+                }
             }
             else if (message != null) Status = message;
             RequestList();
@@ -237,7 +299,7 @@ namespace RefinedStorageControl.Game.Net
         {
             if (!InterfacePos.HasValue)
                 return;
-            InterfaceConfig = config; // optimistic; the server's answer replaces it
+            InterfaceError = "Saving...";
             InterfaceVersion++;
             ConnectionManager.Instance.SendToServer(
                 NetPackageManager.GetPackage<NetPackageRscInterface>().Setup(InterfacePos.Value, config));
@@ -248,8 +310,7 @@ namespace RefinedStorageControl.Game.Net
             if (InterfacePos != pos)
                 return;
             InterfaceError = error;
-            if (config != null)
-                InterfaceConfig = config;
+            InterfaceConfig = config ?? NodeConfig.Default;
             InterfaceContainers = containers;
             InterfaceVersion++;
         }
@@ -373,7 +434,11 @@ namespace RefinedStorageControl.Game.Net
             TerminalPos = null;
             InterfacePos = null;
             StoreQueue.Clear();
-            _inFlight = null;
+            if (_replyGuard != null && !_replyGuard.Consumed)
+                RscLog.Warning("Unresolved terminal request " + _transferEpoch.ToString("N") + "/" + (_nextId - 1)
+                    + " at disconnect; no automatic refund was attempted. Preserve logs/save for reconciliation.");
+            _inFlight = null; _replyGuard = null; _deferredReply = null; _takePending = false;
+            _transferEpoch = Guid.NewGuid(); _nextId = 1; _nextAttempt = 0;
             _batch = null; TransferDetails = "";
             Entries = new List<TransferService.Entry>();
         }

@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.IO;
 using RefinedStorageControl.Core;
@@ -169,14 +170,16 @@ namespace RefinedStorageControl.Game.Net
         private Vector3i _pos;
         private ItemKey? _key;
         private int _count, _room;
+        private Guid _epoch;
+        private long _requestId;
 
         public override NetPackageDirection PackageDirection => NetPackageDirection.ToServer;
 
-        internal NetPackageRscTake Setup(Vector3i pos, ItemKey key, int count, int room)
+        internal NetPackageRscTake Setup(Vector3i pos, ItemKey key, int count, int room, Guid epoch, long requestId)
         {
             _pos = pos;
             _key = key;
-            _count = count; _room = room;
+            _count = count; _room = room; _epoch = epoch; _requestId = requestId;
             return this;
         }
 
@@ -185,6 +188,7 @@ namespace RefinedStorageControl.Game.Net
             _pos = StreamUtils.ReadVector3i(_br);
             _key = RemoteGuard.ReadKey(_br);
             _count = _br.ReadInt32(); _room = _br.ReadInt32();
+            _epoch = new Guid(_br.ReadBytes(16)); _requestId = _br.ReadInt64();
         }
 
         public override void write(PooledBinaryWriter _bw)
@@ -193,17 +197,19 @@ namespace RefinedStorageControl.Game.Net
             StreamUtils.Write(_bw, _pos);
             RemoteGuard.WriteKey(_bw, _key.Value);
             ((BinaryWriter)_bw).Write(_count); ((BinaryWriter)_bw).Write(_room);
+            ((BinaryWriter)_bw).Write(_epoch.ToByteArray()); ((BinaryWriter)_bw).Write(_requestId);
         }
 
         public override void ProcessPackage(World _world, GameManager _callbacks)
         {
             if (!ConnectionManager.Instance.IsServer)
                 return;
+            if (!TerminalRequestGuard.TryBegin(Sender, _epoch, _requestId)) return;
             ItemValue taken = null;
             int moved = 0;
             TransferReceipt receipt = null;
             string message;
-            if (!_key.HasValue)
+            if (!_key.HasValue || _count <= 0 || _room < 0)
                 message = "bad request";
             else if (RemoteGuard.TryAuthorize(Sender, _pos, NodeKind.Terminal, out var user, out message))
             {
@@ -216,7 +222,9 @@ namespace RefinedStorageControl.Game.Net
                     ? "Took " + moved + " " + taken.ItemClass.GetLocalizedItemName() + (result.Reason != null ? " (" + result.Reason + ")" : "")
                     : result.Reason;
             }
-            Sender.SendPackage(NetPackageManager.GetPackage<NetPackageRscGive>().Setup(taken, moved, message, -1, false, receipt ?? new TransferReceipt(System.Math.Max(0, _count), 0, message)));
+            RscLog.Event("terminal-receipt", _epoch.ToString("N") + "/" + _requestId + " take requested=" + _count
+                + " moved=" + moved + " for=" + Sender.InternalId.CombinedString);
+            Sender.SendPackage(NetPackageManager.GetPackage<NetPackageRscGive>().Setup(taken, moved, message, _requestId, false, receipt ?? new TransferReceipt(System.Math.Max(0, _count), 0, message), _epoch));
         }
     }
 
@@ -225,16 +233,17 @@ namespace RefinedStorageControl.Game.Net
     public class NetPackageRscStore : NetPackage
     {
         private Vector3i _pos;
-        private int _requestId;
+        private long _requestId;
+        private Guid _epoch;
         private ItemValue _item;
         private int _count;
 
         public override NetPackageDirection PackageDirection => NetPackageDirection.ToServer;
 
-        internal NetPackageRscStore Setup(Vector3i pos, int requestId, ItemValue item, int count)
+        internal NetPackageRscStore Setup(Vector3i pos, long requestId, ItemValue item, int count, Guid epoch)
         {
             _pos = pos;
-            _requestId = requestId;
+            _requestId = requestId; _epoch = epoch;
             _item = item;
             _count = count;
             return this;
@@ -243,7 +252,8 @@ namespace RefinedStorageControl.Game.Net
         public override void read(PooledBinaryReader _br)
         {
             _pos = StreamUtils.ReadVector3i(_br);
-            _requestId = _br.ReadInt32();
+            _requestId = _br.ReadInt64();
+            _epoch = new Guid(_br.ReadBytes(16));
             _item = new ItemValue();
             _item.Read(_br);
             _count = _br.ReadInt32();
@@ -254,6 +264,7 @@ namespace RefinedStorageControl.Game.Net
             base.write(_bw);
             StreamUtils.Write(_bw, _pos);
             ((BinaryWriter)_bw).Write(_requestId);
+            ((BinaryWriter)_bw).Write(_epoch.ToByteArray());
             _item.Write(_bw);
             ((BinaryWriter)_bw).Write(_count);
         }
@@ -262,6 +273,10 @@ namespace RefinedStorageControl.Game.Net
         {
             if (!ConnectionManager.Instance.IsServer)
                 return;
+            if (!TerminalRequestGuard.TryBegin(Sender, _epoch, _requestId)) return;
+            // Malformed uploads never reach routing. Valid clients send one real stack.
+            if (_count <= 0 || _item == null || _item.IsEmpty() || _item.ItemClass == null)
+            { RscLog.Warning("Rejected invalid terminal store payload."); return; }
             int accepted = 0;
             TransferReceipt receipt = null;
             bool budget = false;
@@ -275,9 +290,12 @@ namespace RefinedStorageControl.Game.Net
                 message = result.Reason;
             }
             // Everything not accepted goes straight back to the client.
+            RscLog.Event("terminal-receipt", _epoch.ToString("N") + "/" + _requestId + " store requested=" + _count
+                + " accepted=" + accepted + " returned=" + (_count - accepted) + " budget=" + budget
+                + " for=" + Sender.InternalId.CombinedString);
             Sender.SendPackage(NetPackageManager.GetPackage<NetPackageRscGive>()
                 .Setup(_item, _count - accepted, message, _requestId, budget,
-                    receipt ?? new TransferReceipt(System.Math.Max(0, _count), 0, message)));
+                    receipt ?? new TransferReceipt(System.Math.Max(0, _count), 0, message), _epoch));
         }
     }
 
@@ -289,18 +307,19 @@ namespace RefinedStorageControl.Game.Net
         private ItemValue _item;
         private int _count;
         private string _message;
-        private int _requestId; // -1 for takes
+        private long _requestId; // -1 only for legacy cabinet delivery
+        private Guid _epoch;
         private bool _budgetLimited;
         private TransferReceipt _receipt;
 
         public override NetPackageDirection PackageDirection => NetPackageDirection.ToClient;
 
-        internal NetPackageRscGive Setup(ItemValue item, int count, string message, int requestId, bool budgetLimited, TransferReceipt receipt = null)
+        internal NetPackageRscGive Setup(ItemValue item, int count, string message, long requestId, bool budgetLimited, TransferReceipt receipt = null, Guid epoch = default)
         {
             _item = item;
             _count = item == null ? 0 : count;
             _message = message;
-            _requestId = requestId;
+            _requestId = requestId; _epoch = epoch;
             _budgetLimited = budgetLimited;
             _receipt = receipt;
             return this;
@@ -316,7 +335,8 @@ namespace RefinedStorageControl.Game.Net
                 _item.Read(_br);
             }
             _message = _br.ReadBoolean() ? _br.ReadString() : null;
-            _requestId = _br.ReadInt32();
+            _requestId = _br.ReadInt64();
+            _epoch = new Guid(_br.ReadBytes(16));
             _budgetLimited = _br.ReadBoolean();
             _receipt = _br.ReadBoolean() ? TransferReceipt.Read(_br) : null;
         }
@@ -331,13 +351,17 @@ namespace RefinedStorageControl.Game.Net
             if (_message != null)
                 ((BinaryWriter)_bw).Write(_message);
             ((BinaryWriter)_bw).Write(_requestId);
+            ((BinaryWriter)_bw).Write(_epoch.ToByteArray());
             ((BinaryWriter)_bw).Write(_budgetLimited);
             ((BinaryWriter)_bw).Write(_receipt != null);
             _receipt?.Write((BinaryWriter)_bw);
         }
 
-        public override void ProcessPackage(World _world, GameManager _callbacks) =>
-            ClientSession.OnGive(_item, _count, _message, _requestId, _budgetLimited, _receipt);
+        public override void ProcessPackage(World _world, GameManager _callbacks)
+        {
+            if (!ConnectionManager.Instance.IsServer)
+                ClientSession.OnGive(_item, _count, _message, _requestId, _budgetLimited, _receipt, _epoch);
+        }
     }
 
     // Client -> server: read (set = false) or change (set = true) interface settings.
@@ -372,8 +396,9 @@ namespace RefinedStorageControl.Game.Net
             _priority = _br.ReadInt32();
             _mode = (FilterMode)_br.ReadInt32();
             int n = _br.ReadInt32();
+            if (n < 0 || n > 4096) throw new InvalidDataException("Invalid routing filter count");
             _names = new List<string>();
-            for (int i = 0; i < n && i < 4096; i++)
+            for (int i = 0; i < n; i++)
                 _names.Add(_br.ReadString());
         }
 
@@ -393,22 +418,24 @@ namespace RefinedStorageControl.Game.Net
         {
             if (!ConnectionManager.Instance.IsServer)
                 return;
-            // Interfaces and drive cabinets share these settings (priority and filter).
-            if (!RemoteGuard.TryAuthorize(Sender, _pos, new[] { NodeKind.Interface, NodeKind.DriveCabinet }, out _, out string reason))
+            if (Sender == null) return;
+            NodeConfig config = null;
+            int containers = 0;
+            if (RemoteGuard.TryAuthorize(Sender, _pos, new[] { NodeKind.Interface, NodeKind.DriveCabinet }, out var user, out string reason))
             {
-                Sender.SendPackage(NetPackageManager.GetPackage<NetPackageRscInterfaceState>().Setup(_pos, null, 0, reason));
-                return;
+                if (_set)
+                {
+                    if (_priority < ProviderRouting.MinPriority || _priority > ProviderRouting.MaxPriority
+                        || !System.Enum.IsDefined(typeof(FilterMode), _mode))
+                        reason = "Invalid routing settings; refresh and try again.";
+                    else
+                        RoutingSettingsService.TryApply(user, _pos, new NodeConfig(_priority, new ItemFilter(_mode, _names)), out reason);
+                }
+                if (reason == null || reason.Length == 0)
+                    RoutingSettingsService.TryRead(user, _pos, out config, out containers, out reason);
             }
-            long key = PositionKey.Pack(_pos.x, _pos.y, _pos.z);
-            if (_set && _priority >= ProviderRouting.MinPriority && _priority <= ProviderRouting.MaxPriority
-                && System.Enum.IsDefined(typeof(FilterMode), _mode))
-            {
-                _names.RemoveAll(n => ItemClass.GetItemClass(n) == null);
-                NodeConfigFile.Store.Set(key, NodeConfigFile.Store.Get(key).WithRouting(_priority, new ItemFilter(_mode, _names)));
-            }
-            int containers = TransferService.ContainersAround(_world, _pos).Count;
             Sender.SendPackage(NetPackageManager.GetPackage<NetPackageRscInterfaceState>()
-                .Setup(_pos, NodeConfigFile.Store.Get(key), containers, null));
+                .Setup(_pos, config, containers, reason));
         }
     }
 

@@ -74,3 +74,10 @@ an active deposit before another inventory action. Changed queued slots stay
 untouched. Closing cancels pending work, while committed transfers remain done.
 All peers need this updated DLL/XML; these receipts do not fix the known
 in-flight disconnect loss path. M1 runtime and M0 co-op checks remain open.
+
+Terminal transfer reliability: Store/Take exchanges are serialized and replies
+are matched to session/request identities and exact item quantities before
+backpack delivery. Install the same current mod on all peers and restart after
+updating. A disconnect during an in-flight transfer still requires manual
+reconciliation; do not assume automatic recovery. Cabinet disk transport is not
+yet covered by the terminal replay guard. Preserve host/client logs if this occurs.

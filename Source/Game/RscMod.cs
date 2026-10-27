@@ -43,6 +43,7 @@ namespace RefinedStorageControl.Game
             RscJournal.Close();
             Providers.NetCommands.Reset();
             Net.ClientSession.Reset();
+            Net.TerminalRequestGuard.Reset();
             Net.ConduitActions.Reset();
             Persistence.RemovalHooks.Reset();
             Topology.ConduitTopology.Reset();

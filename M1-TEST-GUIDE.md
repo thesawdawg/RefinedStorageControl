@@ -200,5 +200,7 @@ Receipts describe committed transfers and labels authorized at that time; they
 are historical action metadata. They are not a live inventory browser. Result
 keeps bounded details (eight named routes/reasons plus grouped overflow) while
 totals retain every requested/accepted unit. Pure receipt tests do not prove
-native packet replay safety or fix the known client disconnect loss path. Keep
+native packet replay safety or fix the known client disconnect loss path. The
+M0 follow-up adds terminal replay guards; follow M0-TEST-GUIDE.md for the native
+checks and remaining cabinet/disconnect limitations. Keep
 those M0 tests separate and pending until independently reproduced and resolved.

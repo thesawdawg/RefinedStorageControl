@@ -97,8 +97,12 @@ Network conflicts (F02) and transfer accounting/fairness (F12) were decided Octo
 |---|---|
 | ACCESS-01 | Physical storage follows the requesting player's current native container access. Being connected to the same network does not grant additional container permissions. Native access is followed exactly: an unlocked container is reachable by any network user, as it is in person (decided October 19, 2026). The host re-applies the native rule because the game checks it only on the client. |
 | ACCESS-02 | Filter displayed inventories per viewer and validate permissions on the host for each mutation. Permission changes invalidate later unauthorized operations. |
+| ACCESS-05 | Routing settings reads and edits require native build permission at the current, loaded interface or cabinet. Cabinet-wide settings additionally require Configure on every installed disk; missing authority data denies access. The host rechecks each request, including player console commands, and preserves device labels when applying routing changes. Host/client settings windows require reach within eight blocks; player console diagnostics retain coordinate targeting without bypassing permission checks. Settings may be edited while disconnected/unpowered once world connection data is ready. Invalid requests change nothing. |
 | ACCESS-03 | Digital storage uses an **owner plus an explicit per-player allowlist**, with separate **deposit, withdraw, craft, and configure** permissions. Inserting a disk does not make it public. |
 | ACCESS-04 | A disk's owner is the player who first inserts it blank into a cabinet; inserting or removing a disk never changes its owner. The owner can transfer ownership to a player already on the disk's allowlist; the host can reassign any disk by console command (covers players who left). The allowlist keeps working while the owner is offline. New allowlist entries get **deposit + withdraw**; craft and configure (which includes editing the allowlist) are granted separately (F04, decided October 23, 2026). Tracked as **RSC-01**. |
+| XFER-01 | Terminal store/take packages carry a nonempty session epoch and increasing positive 64-bit request id. A host gate bound to the authenticated transport connection admits each id at most once, before routing/budget mutation; old ids or another epoch on that connection are rejected. The client serializes terminal inventory operations, including takes. Budget store retries use a fresh id after the full prior return. |
+| XFER-02 | Before adding terminal reply items, match the pending epoch/id, original requested count, exact item key and conservation totals. Store acceptance plus returned quantity must equal original demand; withdrawal delivery must equal committed moved quantity. A budget return requires zero accepted units. Consume reply authority once before insertion/drop. Reject duplicate, unsolicited, malformed and prior-session terminal replies without touching inventory. UI closure does not revoke delivery of an already pending valid return; stale results do not attach to a newly opened terminal. |
+| XFER-03 | A validated terminal reply received while the local player is unavailable is held once in memory and retried when the player exists in the same session. This is not durable escrow or reconnect recovery. No speculative timeout refund/retry is allowed: an unanswered request may already be committed. Log unresolved request identities at shutdown for reconciliation. Cabinet disk transport and cross-disconnect/restart recovery remain open M0 work. |
 | ROUTE-01 | Apply provider eligibility and configured filters before destination selection. Exclude inaccessible/disconnected providers and advanced providers lacking power. |
 | ROUTE-02 | Give each storage interface/provider a configurable integer priority from **0 to 100**, **default 50**, with lower numbers preferred for deposits. Implement priority fields/configuration under **RSC-02**. |
 | ROUTE-03 | Deposits: lowest priority number first; within equal priority, prefer a provider already holding the exact item; remaining ties use a fixed node-position order. Withdrawals: highest priority number (least preferred) first, with the same fixed tie order. |
@@ -178,7 +182,7 @@ Proposed, not approved: shared versioned creator-stat records, freezing effectiv
 | ID | Scenario and expected outcome | Requirements |
 |---|---|---|
 | A01 | Multiple users contend for the final stack: accepted withdrawals never exceed available stock. Repeat with six clients. | ENV-02, ACCESS-02, SAVE-01 |
-| A02 | A user lacks or loses container/disk permission: inaccessible stock is not exposed or transferred. Test digital permissions independently. | ACCESS-01 through ACCESS-04 |
+| A02 | A user lacks or loses container/disk permission: inaccessible stock is not exposed or transferred. Test digital permissions independently. | ACCESS-01 through ACCESS-05 |
 | A03 | Deposit into a full, filtered, disconnected, or unpowered destination: unaccepted items remain at source. A filtered-out item is still visible and withdrawable from the provider that holds it. | ROUTE-01 through ROUTE-05, PWR-02 |
 | A04 | Concurrent users and deposit-matching share the simple controller's configured two-transfer/second limit: a partial stack costs one transfer, one player's bulk deposit does not starve another (round-robin), and the advanced controller is limited only by its technical cap. | PROG-04, PROG-06 |
 | A05 | Withdraw and reload a damaged, modified item: exact state is preserved and variants stay distinguishable. | UI-03, DISK-03 |
@@ -258,7 +262,8 @@ Pending proposals must not silently become approved behavior. Record resolutions
 
 Authorized October 24, 2026 by the owner's request to start roadmap improvements.
 This increment implements local inspection and device labels on the current
-conduit branch. The rest of M1 remains open; M0 runtime gates are not waived.
+conduit branch. Later sections record the remaining M1 implementation, now complete;
+M1 gameplay acceptance and M0 runtime gates remain open.
 
 | ID | Requirement and implementation status |
 |---|---|
@@ -387,3 +392,50 @@ changed queued stacks and budget retries; every result must reconcile with actua
 inventory in host and independent-client playtests. Those gameplay checks remain
 pending in M1-TEST-GUIDE.md. M0's in-flight disconnect loss/transport replay and
 performance gates are not resolved by receipt deduplication. M2 has not started.
+
+### M0 routing settings authority hardening (October 26, 2026)
+
+The shared host RoutingSettingsService now guards settings reads/writes from the
+host UI, co-op packages and player console commands. It uses the same current
+native-build and all-installed-disk Configure policy as device naming. This
+closes the previous reach-only remote mutation path. Rejected replies expose no
+settings and client views clear stale configuration instead of optimistically
+showing an unsaved change. Settings payloads with invalid priorities, filter
+modes, unknown item names or more than 4096 names are rejected without mutation.
+No save or packet schema change is introduced by this increment.
+
+Acceptance: repeat A02 with interface and cabinet routing settings, including a
+mixed-owner six-disk cabinet, Configure/claim revocation while the window is open,
+empty cabinet, outage, removed/unloaded block, and host versus real client. Repeat
+via player console priority/filter commands when console access is enabled. Denied
+edits must preserve priority/filter/label across refresh and restart. Automated ACL
+policy tests do not constitute native claim/co-op acceptance or resolve the
+separate M0 in-flight loss/replay limitation.
+
+### M0 terminal replay protection (October 26, 2026)
+
+XFER-01..03 are implemented with pure request/reply guards and thin game adapters.
+The host keeps a constant-size high-water mark per ClientInfo connection using a
+weak-key table, shared by terminal store and take handlers. Closing a window never
+resets it. The client permits one terminal inventory exchange at a time; pending
+withdrawals also block bulk-store clicks. Replies are checked before inventory
+insertion, source-slot restoration, overflow drops or result updates. A budget
+refusal returns the entire original stack before a fresh attempt is sent.
+
+Packet schemas changed for Store, Take and Give: every peer must update and
+restart together. Legacy cabinet disk returns retain their existing uncorrelated
+path (negative id, empty epoch, no terminal receipt); they are explicitly outside
+this replay guarantee. No save formats changed. New terminal request/receipt log
+ids correlate client sends with host outcomes; the journal remains diagnostic,
+never an executable transaction log or proof of client delivery.
+
+Native research: NetPackage defaults to ReliableDelivery=true and Channel=0;
+Steam/EOS/LiteNetLib allocate ClientInfo on each connection. NetPackagePlayerInventory
+updates separate PlayerDataFile inventory/bag snapshots. NetPackagePlayerData and
+GameManager.SaveLocalPlayerData persist native player data separately from RSC
+world files. These observations support connection-scoped guards, but cannot prove
+atomic player/storage recovery. Full disconnect loss, durable reconciliation,
+cabinet replay protection and actual native co-op tests remain open before M2.
+Automated tests reproduce duplicate upload/return/withdraw effects with the same
+pure guards, including partial/full/rejected transfers, stale sessions, changed
+item variants and conservation checks; they are protocol simulations.

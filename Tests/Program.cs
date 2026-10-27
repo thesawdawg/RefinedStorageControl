@@ -8,6 +8,8 @@ internal static class Program
         {
             StorageTests.Run();
             AccessTests.Run();
+            DeviceConfigurationAccessTests.Run();
+            TransferProtocolTests.Run();
             RoutingTests.Run();
             StackPlacementTests.Run();
             CoreTests.Run();

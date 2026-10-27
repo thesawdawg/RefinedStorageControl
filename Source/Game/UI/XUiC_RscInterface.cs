@@ -139,7 +139,7 @@ namespace RefinedStorageControl.Game.UI
                         : "Serves " + count + " container" + (count == 1 ? "" : "s"));
                     return true;
                 case "status":
-                    value = _status;
+                    value = _backend?.Error ?? _status;
                     return true;
             }
             return base.GetBindingValueInternal(ref value, bindingName);

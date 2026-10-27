@@ -77,24 +77,25 @@ namespace RefinedStorageControl.Game.Topology
             return view;
         }
 
-        internal static bool MayRename(PlatformUserIdentifierAbs user, Vector3i pos, NodeKind kind, out string reason)
+        internal static bool MayRename(PlatformUserIdentifierAbs user, Vector3i pos, NodeKind kind, out string reason) =>
+            MayConfigure(user, pos, kind, out reason);
+
+        internal static bool MayConfigure(PlatformUserIdentifierAbs user, Vector3i pos, NodeKind kind, out string reason)
         {
-            reason = "Renaming requires native build permission at this device.";
+            reason = "Device configuration requires native build permission at this device.";
             var manager = GameManager.Instance;
-            var profile = manager.persistentPlayers?.GetPlayerData(user);
-            if (profile == null || !manager.World.CanPlaceBlockAt(pos, profile)) return false;
+            var profile = user == null ? null : manager.persistentPlayers?.GetPlayerData(user);
+            if (profile == null || manager.World == null || !manager.World.CanPlaceBlockAt(pos, profile)) return false;
+            System.Collections.Generic.IEnumerable<DigitalAcl> disks = Array.Empty<DigitalAcl>();
             if (kind == NodeKind.DriveCabinet)
             {
-                reason = "Renaming requires Configure on every installed disk.";
+                reason = "Device configuration requires Configure on every installed disk.";
                 var store = DiskFile.Store;
                 if (store == null) return false;
-                foreach (var slot in store.Slots(RscBlocks.ToNodeId(pos).Value))
-                    if (slot.HasValue)
-                    {
-                        var disk = store.Get(slot.Value);
-                        if (disk == null || !disk.Acl.Has(user.CombinedString, DigitalPermission.Configure)) return false;
-                    }
+                disks = store.Slots(RscBlocks.ToNodeId(pos).Value)
+                    .Where(slot => slot.HasValue).Select(slot => store.Get(slot.Value)?.Acl);
             }
+            if (!DeviceConfigurationAccess.Allows(user.CombinedString, true, disks)) return false;
             reason = "";
             return true;
         }

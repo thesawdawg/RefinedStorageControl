@@ -2,7 +2,7 @@
 
 How to set up a new machine, build, test, change the art, and pick the work back up. Agents start with [AGENTS.md](AGENTS.md); this file has the details it links to.
 
-## 1. Where things stand (October 24, 2026)
+## 1. Where things stand (October 26, 2026)
 
 **Experimental branch `design/storage-conduits`:** new worlds use placed conduit;
 old RSC saves stay in wire mode until explicit host conversion. See
@@ -46,6 +46,23 @@ composite block add/remove clears it, unload preserves it. Include it in whole-s
 backups. nodes.dat still writes v2 and accepts v1. Every peer must update together:
 inspection/transfer package schemas changed. Next work is M0 item-loss/co-op and
 benchmark gates before M2 loadouts; M1's own UI/provider/alias playtests are open.
+
+### Latest M0 follow-up
+
+Routing settings now use one host authority service for UI/packages/player console:
+native build permission plus Configure on every installed cabinet disk. Denied
+reads clear client settings; edits revalidate current grants. The shared pure
+policy passes automated coverage (459 total checks); build/package/dev install
+passed on October 26, 2026. Follow [M0-TEST-GUIDE.md](M0-TEST-GUIDE.md) for native
+claim/co-op acceptance. Terminal request/reply replay guards now serialize both
+stores and takes, validate conservation before delivery and defer a reply while
+the local player is temporarily absent. Every peer must update: Store/Take/Give
+packet schemas changed (epoch plus 64-bit request ids). No save formats changed.
+In-flight disconnect/restart loss and cabinet disk replay remain unresolved.
+The journal correlates client request ids with host outcomes; it is not a durable
+transaction log. The latest build/package/dev install passes 497 automated checks.
+Next work is durable recovery design and native fault tests,
+followed by co-op/benchmark acceptance before M2.
 
 ## 2. Prerequisites
 

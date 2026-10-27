@@ -49,13 +49,13 @@ namespace RefinedStorageControl.Game.Providers
                     Withdraw(user, pos, index, count, cpos);
                     return;
                 case "config" when args.Count == 4 && TryVec(args, 1, out var pos):
-                    ShowConfig(pos);
+                    ShowConfig(user, pos);
                     return;
                 case "priority" when args.Count == 5 && TryVec(args, 1, out var pos) && TryInt(args[4], out int priority):
-                    SetPriority(pos, priority);
+                    SetPriority(user, pos, priority);
                     return;
                 case "filter" when args.Count >= 5 && TryVec(args, 1, out var pos):
-                    SetFilter(pos, args[4].ToLowerInvariant(), args.GetRange(5, args.Count - 5));
+                    SetFilter(user, pos, args[4].ToLowerInvariant(), args.GetRange(5, args.Count - 5));
                     return;
             }
             SdtdConsole.Instance.Output(Usage);
@@ -108,13 +108,10 @@ namespace RefinedStorageControl.Game.Providers
             Report(TransferService.Withdraw(user, pos, keys[index], count, dest), "withdrew");
         }
 
-        // Configuration is host-console only until the terminal UI adds its own
-        // permission checks; any player allowed to run console commands can use it.
-        private static void ShowConfig(Vector3i pos)
+        // Player console commands share the same configuration authority as the UI.
+        private static void ShowConfig(PlatformUserIdentifierAbs user, Vector3i pos)
         {
-            if (!IsInterface(pos))
-                return;
-            var config = Persistence.NodeConfigFile.Store.Get(Key(pos));
+            if (!TryConfig(user, pos, out var config)) return;
             Say("interface " + pos + " priority=" + config.Priority + " filter=" + Describe(config.Filter));
             var containers = TransferService.ContainersAround(GameManager.Instance.World, pos);
             if (containers.Count == 0)
@@ -123,24 +120,22 @@ namespace RefinedStorageControl.Game.Providers
                 Say("  serves container at " + c.Position);
         }
 
-        private static void SetPriority(Vector3i pos, int priority)
+        private static void SetPriority(PlatformUserIdentifierAbs user, Vector3i pos, int priority)
         {
-            if (!IsInterface(pos))
-                return;
+            if (!TryConfig(user, pos, out var config)) return;
             if (priority < ProviderRouting.MinPriority || priority > ProviderRouting.MaxPriority)
             {
                 Say("rejected: priority must be 0-100");
                 return;
             }
-            var store = Persistence.NodeConfigFile.Store;
-            store.Set(Key(pos), store.Get(Key(pos)).WithRouting(priority, store.Get(Key(pos)).Filter));
+            if (!RoutingSettingsService.TryApply(user, pos, config.WithRouting(priority, config.Filter), out string reason))
+            { Say("rejected: " + reason); return; }
             Say("interface " + pos + " priority=" + priority);
         }
 
-        private static void SetFilter(Vector3i pos, string mode, List<string> names)
+        private static void SetFilter(PlatformUserIdentifierAbs user, Vector3i pos, string mode, List<string> names)
         {
-            if (!IsInterface(pos))
-                return;
+            if (!TryConfig(user, pos, out var config)) return;
             FilterMode filterMode;
             switch (mode)
             {
@@ -164,23 +159,18 @@ namespace RefinedStorageControl.Game.Providers
                     Say("rejected: unknown item '" + name + "' (names are case-sensitive)");
                     return;
                 }
-            var store = Persistence.NodeConfigFile.Store;
             var filter = new ItemFilter(filterMode, names);
-            store.Set(Key(pos), store.Get(Key(pos)).WithRouting(store.Get(Key(pos)).Priority, filter));
+            if (!RoutingSettingsService.TryApply(user, pos, config.WithRouting(config.Priority, filter), out string reason))
+            { Say("rejected: " + reason); return; }
             Say("interface " + pos + " filter=" + Describe(filter));
         }
 
-        private static bool IsInterface(Vector3i pos)
+        private static bool TryConfig(PlatformUserIdentifierAbs user, Vector3i pos, out NodeConfig config)
         {
-            var block = GameManager.Instance.World.GetBlock(pos).Block;
-            if (Topology.RscBlocks.TryGetRole(block, out var kind, out _)
-                && (kind == Core.NodeKind.Interface || kind == Core.NodeKind.DriveCabinet))
-                return true;
-            Say("rejected: no storage interface or drive cabinet at " + pos);
+            if (RoutingSettingsService.TryRead(user, pos, out config, out _, out string reason)) return true;
+            Say("rejected: " + reason);
             return false;
         }
-
-        private static long Key(Vector3i pos) => Core.PositionKey.Pack(pos.x, pos.y, pos.z);
 
         private static string Describe(ItemFilter filter) =>
             filter.Mode == FilterMode.None

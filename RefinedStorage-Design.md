@@ -552,3 +552,53 @@ All network peers need this DLL/XML set because inspection and item-feedback
 package schemas changed. Automated evidence: 447 tests plus compile/XML checks;
 native UI, save lifecycle, permission revocation and real-client tests remain
 pending. M1 implementation is complete; M1 acceptance and M0 gates are open.
+
+
+### M0 follow-up: routing configuration authority (October 26, 2026)
+
+Review after M1 found that remote settings edits checked reach/role but not native
+build permission or installed disk Configure grants. The host settings backend
+and player console also wrote NodeConfigFile directly. All three now call
+RoutingSettingsService. Reading settings uses the same permission boundary as
+editing; denied responses contain no private settings. Each mutation revalidates
+loaded block role, connection-data readiness, native build access and Configure
+on every installed cabinet disk. Empty cabinets still need build access; missing
+disk records fail closed. Device names and settings share the pure
+DeviceConfigurationAccess ACL policy. Power and network connectivity do not gate
+metadata edits. Player console coordinate targeting remains available, subject to
+current permissions; host/client windows enforce eight-block reach.
+
+Validation: pure policy tests cover mixed ownership, separate grants, all six
+slots, live revocation, missing records and claim denial. The build verifies the
+game adapter compiles. Native claim behavior and real co-op remain unverified;
+see M0-TEST-GUIDE.md. This increment does not change client item transport or close
+M0's disconnect-loss/replay, contention or performance gates.
+
+
+### M0 follow-up: terminal request identity and delivery validation (October 26, 2026)
+
+The old Store handler called DepositItem on every package, and OnGive inserted
+items before checking whether a request was pending. Duplicates could therefore
+deposit or deliver twice. Store and Take now share a session epoch/increasing id
+and a host per-connection TransferRequestSequence. It retains a high-water mark
+rather than evicting old ids, so replay memory remains constant per connection.
+The client serializes both operations, and TransferReplyGuard checks exact key,
+original demand and accepted/returned conservation before consuming delivery
+once. Closed/reopened terminal windows preserve pending delivery but suppress
+stale action results. A missing local player defers one validated reply in memory.
+
+Budget refusals return zero-accepted/full-source quantities; only after that
+reply is delivered can the existing slot/count/lock validation enqueue a fresh
+id. Invalid/unmatched replies leave the pending exchange unresolved and never
+trigger an automatic refund. Client sends and host receipt outcomes now share
+log ids. These records aid manual reconciliation; they never replay inventory.
+
+The native transport defaults to reliable channel zero, and Steam/EOS/LiteNetLib
+create a new ClientInfo per connection. Native player inventory snapshots and
+world/RSC files save separately. A durable outbox alone cannot identify whether
+an unanswered request committed or whether backpack insertion was saved. This
+increment therefore closes session-scoped terminal duplicate mutation/delivery
+paths, not the disconnect/restart conservation gap. Cabinet disk packages remain
+outside the new request gate and need their own follow-up. No claim that M0 or
+M2 safety gates are complete. Tests simulate the same pure guards; real co-op,
+fault injection and native persistence acceptance remain pending.

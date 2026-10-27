@@ -349,33 +349,43 @@ namespace RefinedStorageControl.Game.UI
     internal sealed class HostInterfaceBackend : IInterfaceBackend
     {
         private Vector3i _pos;
-
-        private long Key => Core.PositionKey.Pack(_pos.x, _pos.y, _pos.z);
+        private static PlatformUserIdentifierAbs User => Platform.PlatformManager.InternalLocalUserIdentifier;
+        public NodeConfig Config { get; private set; } = NodeConfig.Default;
+        public int Containers { get; private set; }
+        public string Error { get; private set; }
+        public int Version { get; private set; }
 
         public void Open(Vector3i pos)
         {
             _pos = pos;
+            Read();
+        }
+
+        private bool InReach()
+        {
+            var player = GameManager.Instance.World?.GetPrimaryPlayer();
+            return player != null && UnityEngine.Vector3.Distance(player.position,
+                _pos.ToVector3() + UnityEngine.Vector3.one * .5f) <= 8;
+        }
+
+        private void Read()
+        {
+            string reason = "Move within 8 blocks of the device and reopen settings.";
+            NodeConfig config = null;
+            int containers = 0;
+            if (InReach()) RoutingSettingsService.TryRead(User, _pos, out config, out containers, out reason);
+            Config = config ?? NodeConfig.Default;
+            Containers = containers;
+            Error = reason;
             Version++;
         }
-
-        public NodeConfig Config => NodeConfigFile.Store.Get(Key);
-
-        public int Containers
-        {
-            get
-            {
-                var world = GameManager.Instance.World;
-                return world == null ? 0 : TransferService.ContainersAround(world, _pos).Count;
-            }
-        }
-
-        public string Error => null;
-        public int Version { get; private set; }
 
         public void Apply(NodeConfig config)
         {
-            NodeConfigFile.Store.Set(Key, NodeConfigFile.Store.Get(Key).WithRouting(config.Priority, config.Filter));
-            Version++;
+            string reason = "Move within 8 blocks of the device and reopen settings.";
+            bool applied = InReach() && RoutingSettingsService.TryApply(User, _pos, config, out reason);
+            Read();
+            if (!applied) Error = reason;
         }
     }
 
