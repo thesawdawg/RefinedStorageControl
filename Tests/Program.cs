@@ -12,6 +12,7 @@ internal static class Program
             TransferProtocolTests.Run();
             CabinetProtocolTests.Run();
             TransferRecoveryTests.Run();
+            ClientEvidenceTests.Run();
             RoutingTests.Run();
             StackPlacementTests.Run();
             CoreTests.Run();

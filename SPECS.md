@@ -106,6 +106,8 @@ Network conflicts (F02) and transfer accounting/fairness (F12) were decided Octo
 | XFER-04 | Cabinet Insert/Remove/SetPermissions/Transfer share the terminal connection epoch and request-id sequence, with one pending mutation across cabinet and terminal actions. Every mutation returns one correlated cabinet acknowledgement, including success with no item. A refused Insert returns exactly the original disk; successful Remove returns the selected disk identity; metadata edits and rejected removals return no item. Validate and consume delivery once before insertion/drop. Native slot locks prevent insertion from locked backpack slots. Non-insert mutations carry the selected disk identity, rechecked against the current slot before mutation and current ACL checks. Disk identity in the view is supplied only with Configure authority. Same-session missing-player deferral and stale-window result suppression apply to cabinets too. |
 | XFER-05 | Before a remote terminal/cabinet mutation, append and durably flush a world-bound intent to transfers.dat; append and flush its observed outcome before sending the item/result reply. Restore user+epoch request high-water marks from the complete log on host load. Never automatically replay a recorded request or infer item ownership from an intent/outcome alone. Incomplete/corrupt/mismatched logs disable remote mutations without overwriting history or loading an older file. RecoveryFileMb bounds growth (default 64 MB, configurable 4-1024); reserve request/outcome space and stop new uploads near the cap without rotating tombstones. |
 | XFER-06 | Clients query host recovery readiness/world id before starting terminal or cabinet mutations, with a three-second heartbeat while using those windows/pending work and a six-second freshness limit. Unavailable/stale readiness leaves unsent backpack sources untouched. A failure after upload can remain uncertain: do not synthesize a refund or clear pending delivery. Read-only inventories/inspection and direct host UI remain available. Local host rsc recovery inspects bounded recent evidence without granting remote players access to another player's records. |
+| XFER-07 | Clients durably record request metadata and raw native backpack bytes before source removal/send, observe the post-source backpack before upload, record a validated reply before delivery, and observe the post-delivery backpack after insertion/drop. A two-pair sequence shares host RSCR framing but lives only under local user data, scoped by world id and a SHA256 platform-user filename. Records are evidence, not native-save acknowledgements or escrow; never automatically reconstruct pending requests or refund items after reload. Failure before preparation leaves source untouched; failure after source/delivery can remain uncertain and pauses further client transfers. |
+| XFER-08 | ClientRecoveryFileMb is a separate local 8-1024 MB cap (default 64). Reserve four maximum frames before starting; preserve all history on IO/corruption/cap failures. Retain interrupted session cursors after reconnect, show a local warning/status notice, and expose bounded local-only rscrecovery inspection. An applied observation does not prove a native player save or an overflow drop persisted. A new epoch may record independent work without resuming old requests. Back up/migrate each client's evidence folder separately from the whole host save. |
 | ROUTE-01 | Apply provider eligibility and configured filters before destination selection. Exclude inaccessible/disconnected providers and advanced providers lacking power. |
 | ROUTE-02 | Give each storage interface/provider a configurable integer priority from **0 to 100**, **default 50**, with lower numbers preferred for deposits. Implement priority fields/configuration under **RSC-02**. |
 | ROUTE-03 | Deposits: lowest priority number first; within equal priority, prefer a provider already holding the exact item; remaining ties use a fixed node-position order. Withdrawals: highest priority number (least preferred) first, with the same fixed tie order. |
@@ -508,3 +510,47 @@ limit is reached, preserve history, raise RecoveryFileMb and restart the host.
 Checksums detect altered/incomplete frames, not external rollback to an earlier
 valid prefix or manual deletion of history. Client IDs are still a vanilla-trust
 protocol; a malicious client choosing new IDs is outside the replay guarantee.
+
+### M0 durable client transfer observations (October 26, 2026)
+
+XFER-07/08 are built for terminal Store/Take and cabinet Insert/Remove/permissions/
+ownership. Each machine stores its own file at
+`<user game data>/RefinedStorageControl/recovery/<world-guid>-<SHA256(platform-user)>.dat`.
+The host's transfers.dat remains unchanged; no packet or host-save schema changes.
+The shared RSCR v1 framing checks world identity and chained checksums. Client
+records are additionally checked against the current player and client operation
+tags; a host log cannot be treated as a client file. Existing corrupt/empty client
+files are preserved and pause uploads rather than being reset or replaced with
+older history. ClientRecoveryFileMb is local, independent of the host log cap.
+
+For network request n, client step 2*n-1 is operation.Send intent/outcome
+(prepared request + before-bag / source-observed bag). Step 2*n is
+operation.Deliver intent/outcome (validated reply + pre-delivery bag /
+applied-observed bag). Paired evidence uses int32 length + first bytes + int32
+length + second bytes. Request metadata v1 contains position, amount, source slot,
+canonical item key and cabinet selection/target/grants where applicable. Reply
+metadata v1 contains returned/requested/moved counts, budget or cabinet-success
+flag, and raw ItemValue bytes. Backpack blobs use Bag.Write(Persistency) with no
+seed normalization; absent-player reply snapshots are empty. Each record retains
+the existing 1 MiB evidence limit. No public inventory snapshot is transmitted.
+Two-step ids reject overflow. Four maximum frames are reserved before a source
+is touched. Total overhead is four client durable flushes per completed exchange,
+plus the existing two host flushes; include this in the pending benchmark.
+
+Source-observed does not prove packet send or native inventory persistence; a
+crash between those steps remains uncertain. Reply-observed happens after the
+existing request/key/count guard and before consumption or bag/drop mutation.
+Repeated matching observations (including missing-player deferral) do not append
+or replace the first reply; changed reply bytes are refused. Applied-observed is
+written after bag/drop handling and before a budget retry or later exchange. If
+that write fails, the in-memory reply guard is already consumed, so the same reply
+cannot add items again; new transfers pause and evidence stays unresolved. The
+terminal prioritizes recovery faults over its generic pending spinner.
+
+Reload is read-only with respect to inventories. It retains interrupted epochs,
+warns locally and never rebuilds old in-flight state. Local rscrecovery displays
+up to 32 session cursors, interrupted ones first. New sessions can record their
+own independent exchanges; that does not reconcile earlier work. Complete client
+records still do not prove provider/player/drop persistence or native save
+atomicity. Automatic ownership reconciliation, escrow, cleanup/compaction and
+real co-op/crash/performance acceptance remain open before M2.

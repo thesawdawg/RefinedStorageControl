@@ -92,3 +92,12 @@ whole save including transfers.dat; do not delete/rotate or restore it alone.
 If only its size cap is reached, preserve it, increase RecoveryFileMb in Settings.xml
 and restart. Corrupt/incomplete logs require whole-save recovery/reconciliation.
 Host-local F1: rsc recovery prints recent read-only evidence, never replays items.
+
+Clients now keep durable request/backpack/reply/application observations under
+<user game data>/RefinedStorageControl/recovery/, scoped per world/player. Include
+this folder from EACH client when backing up or migrating machines. Local F1:
+rscrecovery shows that machine's evidence; it never restores items. Interrupted
+sessions remain recorded and display a notice. ClientRecoveryFileMb is a separate
+local cap (64 MB default; 8-1024). Preserve files; increase the cap and reconnect
+if full. IO failures pause uploads. Applied observations do not prove native saves
+or overflow drops persisted; automatic disconnect recovery is still incomplete.

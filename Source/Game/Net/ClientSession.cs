@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using RefinedStorageControl.View;
 using RefinedStorageControl.Game.Crafting;
 using RefinedStorageControl.Game.Providers;
+using RefinedStorageControl.Game.Persistence;
 using RefinedStorageControl.Routing;
 using RefinedStorageControl.Storage;
 using UnityEngine;
@@ -38,6 +39,7 @@ namespace RefinedStorageControl.Game.Net
         public static int Version { get; private set; }
 
         public static string TransferDetails { get; private set; } = "";
+        public static string TransferProblem { get; private set; }
         private static TransferSummary _batch;
         private static int _generation, _batchGeneration;
         private static readonly LinkedList<StoreLine> StoreQueue = new LinkedList<StoreLine>();
@@ -59,7 +61,7 @@ namespace RefinedStorageControl.Game.Net
         }
         private static DeferredReply _deferredReply;
         private static float _nextAttempt;
-        private static bool _recoveryReady;
+        private static bool _recoveryReady, _evidenceNoticeShown;
         private static Guid _recoveryWorld;
         private static double _recoveryAt, _nextRecoveryQuery;
         private static string _recoveryError = "Checking host recovery storage; try again shortly.";
@@ -69,20 +71,37 @@ namespace RefinedStorageControl.Game.Net
             if (_recoveryWorld != Guid.Empty && world != _recoveryWorld)
             { _recoveryReady = false; _recoveryError = "Host world identity changed; reconnect before transferring items."; return; }
             _recoveryWorld = world;
+            if (world != Guid.Empty) ClientEvidenceFile.Open(world);
+            if (!_evidenceNoticeShown && ClientEvidenceFile.Notice != null)
+            { Status = CabinetStatus = ClientEvidenceFile.Notice; _evidenceNoticeShown = true; }
             _recoveryReady = ready && world != Guid.Empty && string.IsNullOrEmpty(error);
             _recoveryAt = Time.realtimeSinceStartupAsDouble;
             _recoveryError = _recoveryReady ? null : (string.IsNullOrEmpty(error) ? "Host recovery storage is unavailable." : error);
-            if (!_recoveryReady) { Status = _recoveryError; CabinetStatus = _recoveryError; }
+            TransferProblem = !_recoveryReady ? _recoveryError : !ClientEvidenceFile.CanBegin
+                ? ClientEvidenceFile.Error ?? "Client evidence near capacity; preserve it, raise ClientRecoveryFileMb and reconnect." : null;
+            if (TransferProblem != null) Status = CabinetStatus = TransferProblem;
         }
 
         private static bool RequireRecovery()
         {
-            if (_recoveryReady && Time.realtimeSinceStartupAsDouble - _recoveryAt <= 6) return true;
-            Status = CabinetStatus = _recoveryError ?? "Checking host recovery storage; try again shortly.";
+            if (_recoveryReady && Time.realtimeSinceStartupAsDouble - _recoveryAt <= 6)
+            {
+                if (ClientEvidenceFile.CanBegin) return true;
+                EvidenceFailed(); return false;
+            }
+            TransferProblem = _recoveryError ?? "Checking host recovery storage; try again shortly.";
+            Status = CabinetStatus = TransferProblem;
             TransferDetails = "";
             return false;
         }
 
+
+        private static void EvidenceFailed()
+        {
+            TransferProblem = ClientEvidenceFile.Error ?? "Client evidence near capacity; preserve it, raise ClientRecoveryFileMb and reconnect.";
+            Status = CabinetStatus = TransferProblem;
+            TransferDetails = "";
+        }
 
         public static int Pending => StoreQueue.Count + (_replyGuard != null && !_replyGuard.Consumed ? 1 : 0) + (_cabinetFlight != null ? 1 : 0);
 
@@ -101,7 +120,7 @@ namespace RefinedStorageControl.Game.Net
             _generation++; TransferDetails = "";
             Entries = new List<TransferService.Entry>();
             Error = "Loading...";
-            Status = "";
+            Status = ClientEvidenceFile.Notice ?? "";
             Version++;
             RequestList();
         }
@@ -135,6 +154,7 @@ namespace RefinedStorageControl.Game.Net
             }
             if (!BeginReply(entry.Key, count, false, out long requestId)) return;
             _takePending = true; _takeGeneration = _generation;
+            if (!ClientEvidenceFile.SourceObserved(_transferEpoch, requestId, "Take")) { EvidenceFailed(); return; }
             Status = "Taking..."; TransferDetails = "";
             ConnectionManager.Instance.SendToServer(NetPackageManager.GetPackage<NetPackageRscTake>()
                 .Setup(TerminalPos.Value, entry.Key, count, room, _transferEpoch, requestId));
@@ -209,11 +229,12 @@ namespace RefinedStorageControl.Game.Net
                 var stack = bag.Grid[slot];
                 var item = stack.itemValue.Clone();
                 int count = stack.count;
-                if (!BeginReply(line.Key, count, true, out long requestId))
+                if (!BeginReply(line.Key, count, true, out long requestId, slot))
                 { FinishLine(line, 0, "request identity unavailable; reopen the connection"); continue; }
                 _inFlight = new InFlight { Id = requestId, Slot = slot, Line = line };
                 bag.Take(slot, count);
                 bag.MarkModified();
+                if (!ClientEvidenceFile.SourceObserved(_transferEpoch, requestId, "Store")) { EvidenceFailed(); return; }
                 ConnectionManager.Instance.SendToServer(NetPackageManager.GetPackage<NetPackageRscStore>()
                     .Setup(TerminalPos.Value, _inFlight.Id, item, count, _transferEpoch));
                 return;
@@ -229,11 +250,13 @@ namespace RefinedStorageControl.Game.Net
             Version++;
         }
 
-        private static bool BeginReply(ItemKey key, int count, bool store, out long id)
+        private static bool BeginReply(ItemKey key, int count, bool store, out long id, int slot = -1)
         {
             id = 0;
-            if ((_replyGuard != null && !_replyGuard.Consumed) || count <= 0 || _nextId == long.MaxValue) return false;
+            if ((_replyGuard != null && !_replyGuard.Consumed) || count <= 0 || _nextId > long.MaxValue / 2) return false;
             id = _nextId++;
+            if (!ClientEvidenceFile.Prepare(_transferEpoch, id, store ? "Store" : "Take", TerminalPos.Value, key, count, slot, ""))
+            { EvidenceFailed(); return false; }
             _replyGuard = new TransferReplyGuard(_transferEpoch, id, key, count, store);
             RscLog.Out("terminal request " + _transferEpoch.ToString("N") + "/" + id
                 + (store ? " store " : " take ") + count + " key=" + ItemKeys.HexPrefix(key));
@@ -244,12 +267,16 @@ namespace RefinedStorageControl.Game.Net
         {
             var player = Player;
             bool terminalReply = requestId > 0;
+            bool isStoreReply = terminalReply && _inFlight != null && _inFlight.Id == requestId;
+            string operation = isStoreReply ? "Store" : "Take";
             if (terminalReply)
             {
                 var key = item != null && !item.IsEmpty() && item.ItemClass != null ? (ItemKey?)ItemKeys.FromItemValue(item) : null;
                 if (receipt == null || _replyGuard == null
                     || !_replyGuard.Matches(epoch, requestId, key, count, receipt.Requested, receipt.Moved, budgetLimited))
                 { RscLog.Warning("Ignored unmatched, replayed or invalid terminal transfer reply."); return; }
+                if (!ClientEvidenceFile.ReplyObserved(epoch, requestId, operation, item, count, receipt.Requested, receipt.Moved, budgetLimited))
+                { EvidenceFailed(); return; }
                 if (player == null)
                 {
                     // A packet can arrive before the local player is available. Keep
@@ -264,7 +291,6 @@ namespace RefinedStorageControl.Game.Net
             }
             else { RscLog.Warning("Ignored uncorrelated inventory delivery."); return; }
             string deliveryNote = null;
-            bool isStoreReply = terminalReply && _inFlight != null && _inFlight.Id == requestId;
             if (player != null && item != null && count > 0)
             {
                 var bag = new BagEndpoint(player);
@@ -287,6 +313,7 @@ namespace RefinedStorageControl.Game.Net
                     message = (message != null ? message + "; " : "") + deliveryNote;
                 }
             }
+            if (!ClientEvidenceFile.AppliedObserved(epoch, requestId, operation)) { EvidenceFailed(); return; }
             if (isStoreReply)
             {
                 var line = _inFlight.Line;
@@ -362,7 +389,7 @@ namespace RefinedStorageControl.Game.Net
             CabinetPos = pos;
             _cabinetGeneration++;
             Cabinet = new CabinetView { Error = "Loading..." };
-            CabinetStatus = "";
+            CabinetStatus = ClientEvidenceFile.Notice ?? "";
             CabinetVersion++;
             SendCabinet(CabinetAction.Query);
         }
@@ -398,17 +425,18 @@ namespace RefinedStorageControl.Game.Net
             if (bagSlot < 0 || bagSlot >= bag.Grid.Length || bag.SlotLocked(bagSlot) || GridEndpoint.IsEmpty(bag.Grid[bagSlot])) return;
             var item = bag.Grid[bagSlot].itemValue.Clone();
             if (!DiskItems.TryGetTier(item, out _)) { CabinetStatus = "That is not a storage disk"; return; }
-            if (!BeginCabinet(CabinetAction.Insert, preferredSlot, item, out long id, out Guid disk)) return;
+            if (!BeginCabinet(CabinetAction.Insert, preferredSlot, item, out long id, out Guid disk, bagSlot)) return;
             // Reserve identity BEFORE touching the source, so repeat clicks cannot remove another disk.
             bag.Take(bagSlot, 1); bag.MarkModified();
+            if (!ClientEvidenceFile.SourceObserved(_transferEpoch, id, "CabinetInsert")) { EvidenceFailed(); return; }
             ConnectionManager.Instance.SendToServer(NetPackageManager.GetPackage<NetPackageRscCabinet>()
                 .Setup(CabinetPos.Value, CabinetAction.Insert, preferredSlot, item: item, epoch: _transferEpoch, requestId: id, disk: disk));
         }
 
-        private static bool BeginCabinet(CabinetAction action, int slot, ItemValue item, out long id, out Guid disk)
+        private static bool BeginCabinet(CabinetAction action, int slot, ItemValue item, out long id, out Guid disk, int bagSlot = -1, string detail = "")
         {
             id = 0; disk = Guid.Empty;
-            if (Pending > 0 || !CabinetPos.HasValue || _nextId == long.MaxValue || !RequireRecovery()) return false;
+            if (Pending > 0 || !CabinetPos.HasValue || _nextId > long.MaxValue / 2 || !RequireRecovery()) return false;
             if (action != CabinetAction.Insert)
             {
                 if (slot < 0 || slot >= Cabinet.Slots.Length || Cabinet.Slots[slot].DiskId == Guid.Empty)
@@ -416,6 +444,10 @@ namespace RefinedStorageControl.Game.Net
                 disk = Cabinet.Slots[slot].DiskId;
             }
             id = _nextId++;
+            if (!ClientEvidenceFile.Prepare(_transferEpoch, id, "Cabinet" + action, CabinetPos.Value,
+                item == null ? (ItemKey?)null : ItemKeys.FromItemValue(item), 1, bagSlot,
+                "slot=" + slot + ";disk=" + disk.ToString("N") + ";" + detail))
+            { EvidenceFailed(); return false; }
             _cabinetFlight = new CabinetFlight { Pos = CabinetPos.Value, Generation = _cabinetGeneration,
                 Guard = new CabinetReplyGuard(_transferEpoch, id, (CabinetMutation)action,
                     item == null ? (ItemKey?)null : ItemKeys.FromItemValue(item), disk) };
@@ -435,7 +467,8 @@ namespace RefinedStorageControl.Game.Net
                 return;
             }
             // Insertion must reserve and remove exactly one backpack disk via InsertCabinet.
-            if (action == CabinetAction.Insert || !BeginCabinet(action, slot, null, out long id, out Guid disk)) return;
+            if (action == CabinetAction.Insert || !BeginCabinet(action, slot, null, out long id, out Guid disk, detail: "target=" + target + ";perms=" + (int)perms)) return;
+            if (!ClientEvidenceFile.SourceObserved(_transferEpoch, id, "Cabinet" + action)) { EvidenceFailed(); return; }
             ConnectionManager.Instance.SendToServer(NetPackageManager.GetPackage<NetPackageRscCabinet>()
                 .Setup(CabinetPos.Value, action, slot, target, perms, epoch: _transferEpoch, requestId: id, disk: disk));
         }
@@ -456,6 +489,8 @@ namespace RefinedStorageControl.Game.Net
             var flight = _cabinetFlight;
             if (flight == null || flight.Pos != pos || !flight.Guard.Matches(epoch, id, (CabinetMutation)action, success, key, disk, isDisk))
             { RscLog.Warning("Ignored unmatched, replayed or invalid cabinet reply."); return; }
+            if (!ClientEvidenceFile.ReplyObserved(epoch, id, "Cabinet" + action, item, item == null ? 0 : 1, 1, success ? 1 : 0, success))
+            { EvidenceFailed(); return; }
             var player = Player;
             if (player == null)
             {
@@ -470,6 +505,7 @@ namespace RefinedStorageControl.Game.Net
                 int left = new BagEndpoint(player).Insert(item, 1);
                 if (left > 0) { Drops.Drop(item, left, player.GetPosition(), player.entityId); message = (message ?? "Disk returned") + "; disk dropped (backpack full)"; }
             }
+            if (!ClientEvidenceFile.AppliedObserved(epoch, id, "Cabinet" + action)) { EvidenceFailed(); return; }
             _cabinetFlight = null; _deferredCabinet = null;
             if (CabinetPos == pos && flight.Generation == _cabinetGeneration)
                 OnCabinetState(pos, message ?? (success ? "Cabinet action completed" : "Cabinet action rejected"), view);
@@ -578,10 +614,11 @@ namespace RefinedStorageControl.Game.Net
                     + " at disconnect; no automatic refund was attempted.");
             _cabinetFlight = null; _deferredCabinet = null;
             _inFlight = null; _replyGuard = null; _deferredReply = null; _takePending = false;
+            ClientEvidenceFile.Close();
             _transferEpoch = Guid.NewGuid(); _nextId = 1; _nextAttempt = 0;
-            _recoveryReady = false; _recoveryWorld = Guid.Empty; _recoveryAt = _nextRecoveryQuery = 0;
+            _recoveryReady = _evidenceNoticeShown = false; _recoveryWorld = Guid.Empty; _recoveryAt = _nextRecoveryQuery = 0;
             _recoveryError = "Checking host recovery storage; try again shortly.";
-            _batch = null; TransferDetails = "";
+            _batch = null; TransferDetails = ""; TransferProblem = null;
             Entries = new List<TransferService.Entry>();
         }
     }

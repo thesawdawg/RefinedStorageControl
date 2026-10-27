@@ -40,7 +40,10 @@ namespace RefinedStorageControl.Diagnostics
         private readonly Dictionary<Tuple<string, Guid>, RecoveryRecord> _last = new Dictionary<Tuple<string, Guid>, RecoveryRecord>();
         private readonly Queue<RecoveryRecord> _recent = new Queue<RecoveryRecord>();
         public bool Faulted { get; private set; }
-        public bool CanStart => !Faulted && _stream.Length + 2L * (MaxFrame + 36) <= _limit;
+        public bool CanStart => CanReserve(2);
+        public bool CanReserve(int frames) => frames > 0 && frames <= 4 && !Faulted && _stream.Length + frames * (MaxFrame + 36L) <= _limit;
+        public IEnumerable<RecoveryRecord> Cursors => _last.Values.ToArray();
+        public RecoveryRecord Find(string user, Guid epoch) => _last.TryGetValue(Tuple.Create(user, epoch), out var record) ? record : null;
         public int RecordCount { get; private set; }
         public IEnumerable<RecoveryRecord> Recent => _recent.ToArray();
 

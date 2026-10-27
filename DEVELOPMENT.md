@@ -65,7 +65,8 @@ Selected disk ids prevent stale slot edits/removals, and backpack locks prevent
 insertion. Cabinet request/state and slot-view schemas changed too: all peers
 must update/restart together. In-flight disconnect/restart recovery remains open.
 The journal correlates client request ids with host outcomes; it is not a durable
-transaction log. The latest build/package/dev install passes 560 automated checks (terminal/cabinet protocols plus recovery stream failures); native acceptance remains pending in M0-TEST-GUIDE.md.
+transaction log. The latest build/package/dev install passes 597 automated checks (terminal/cabinet
+protocols plus host/client recovery stream failures); native acceptance remains pending in M0-TEST-GUIDE.md.
 New `<save>/RefinedStorageControl/transfers.dat` durably records remote mutation
 intents/outcomes and restores replay rejection on host load. It is append-only,
 world-bound, checked and never rotated. Include it in whole-save backups; do not
@@ -74,7 +75,16 @@ if full, preserve it, raise the cap and restart. Corrupt/incomplete files are
 preserved and pause remote mutations. Clients check recovery readiness before
 source removal. Read-only host-local `rsc recovery` prints recent evidence; there
 is no automatic refund/replay. All peers need the new readiness packages.
-Next work is durable client removal/delivery proof, escrow and native fault tests,
+Local client evidence now records prepared/source/reply/applied observations under
+`<user game data>/RefinedStorageControl/recovery/`, one file per world/player.
+Back up/copy this folder from every client machine when migrating or diagnosing
+an interrupted transfer. `ClientRecoveryFileMb` is local (64 MB default; 8-1024).
+Do not delete/rotate history to clear a pause; raise the cap and reconnect if full.
+`rscrecovery` is explicitly client-executed and inspects only that machine's
+evidence. Existing host-local `rsc recovery` still inspects host records. No automatic item restoration occurs. Each complete
+exchange now costs four client durable flushes plus two on the host.
+Next work is native save/delivery proof, ownership reconciliation/escrow, bounded
+evidence compaction and native fault tests,
 followed by co-op/benchmark acceptance before M2.
 
 ## 2. Prerequisites

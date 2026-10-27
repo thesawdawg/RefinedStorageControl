@@ -662,3 +662,36 @@ replays, partial frames, corruption, world mismatch, size caps and write/flush
 failures; they do not prove native co-op or persistence acceptance. Added disk
 flush overhead is explicitly part of the pending benchmark. Direct host actions
 retain their prior path; the new log wraps remote mutations only.
+
+
+### M0 follow-up: durable client observations (October 26, 2026)
+
+ClientTransferEvidence uses the same checked append-only stream as the host log,
+with two evidence pairs per network request. Send preparation captures request
+metadata and raw native backpack bytes before removal; its outcome captures the
+post-source backpack before sending. Delivery preparation captures the validated
+reply and current backpack (empty if the local player is absent); its outcome
+captures the post-insertion/drop backpack. Item returns are still gated by the
+in-memory session/request/key/count checks before any durable reply observation.
+Deferred observations compare reply bytes only, preserving the original snapshot
+while the backpack/player availability changes. Budget retries wait until the
+prior observation sequence completed, then get a fresh network request id.
+
+Files are local-user data, partitioned by host world GUID and platform-user hash.
+They must be copied/backed up from every client machine, separately from host
+saves. ClientRecoveryFileMb defaults to 64 (8-1024 MB); four maximum frames are
+reserved before source removal. Existing empty/corrupt files fail closed without
+fallback. IO/sequence failures pause future transfers; a failure after removal or
+delivery remains uncertain. Recovery errors take priority over the terminal's
+pending spinner. Local rscrecovery inspects bounded session cursors; interrupted
+sessions produce a local notice after reconnect. All data stays on that client.
+
+The client journal is observational evidence, not escrow or an atomic extension
+of PlayerDataFile. Source observation precedes upload, so it is not proof of send;
+applied observation follows delivery, so it is not proof of native save. Closing
+or restarting never replays old requests or refunds counts. A new epoch can
+record independent work, while interrupted old cursors remain for reconciliation.
+Automatic ownership resolution, evidence compaction, actual co-op/crash tests
+and the new four-client/two-host flush performance cost remain open before M2.
+Pure tests cover stage ordering, reload, deferred replies, changed reply refusal,
+identity isolation, capacity and each flush boundary; they are not native proof.

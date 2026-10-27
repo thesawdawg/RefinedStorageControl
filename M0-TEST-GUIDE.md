@@ -205,3 +205,59 @@ host observation, not saved provider state or client delivery. Client durable
 removal/delivery evidence, ownership reconciliation/escrow and actual co-op/crash
 acceptance remain open. Checksums reject incomplete/altered frames; they cannot
 detect external rollback to an older complete log prefix or manual log deletion.
+
+## Durable local client observations
+
+Client evidence is stored separately on EACH player's machine at
+`<user game data>/RefinedStorageControl/recovery/<world-guid>-<user-hash>.dat`.
+Copy that folder together with the complete host save and both logs when retaining
+a failure case or moving development/testing to another machine. No host save or
+network packet schema changed in this slice; matching mod versions are still
+required. Local `ClientRecoveryFileMb` defaults to 64 MB (range 8-1024).
+
+1. Join an independent client and wait for recovery readiness. Deposit/withdraw,
+   insert/remove a disk, and edit cabinet permissions. Check ordinary inventory
+   totals and results. On that client's F1, run `rscrecovery`: the latest completed
+   request should show `.Deliver observed` with the same epoch/request id as the
+   host's `rsc recovery`. The client command executes locally and displays no other
+   player's data; existing `rsc` admin command routing is unchanged.
+2. Close/reopen windows while awaiting replies and trigger simple-tier budget
+   retries. Valid returns still arrive once; each retry gets a new request and a
+   complete evidence sequence. Missing-player deferral may repeat validation but
+   must not replace or append a second reply observation.
+3. Developer fault injection: interrupt before removal, after removal/before
+   upload, after reply observation/before insertion, and after insertion/before
+   application observation. Reconnect to the same world. Preserve host/client
+   files BEFORE attempting more actions. `rscrecovery` must retain the interrupted
+   epoch and the appropriate `.Send prepared`, `.Send observed` or `.Deliver
+   prepared` cursor. Expect a local interruption notice and NO automatic item
+   restoration, resend or reconstructed pending delivery.
+4. Also interrupt after `.Deliver observed` but before the native player save.
+   That observation is not proof of saved inventory or a persisted overflow drop.
+   Record actual loaded backpack/provider/drop totals separately. This case
+   remains an ownership-reconciliation gate, not an automated pass.
+5. With the game CLOSED and using disposable copies, truncate/alter the local
+   evidence file or replace it with an empty file. Rejoin: client transfers must
+   pause without erasing evidence or removing new source stacks/disks. Read-only
+   stock and Inspect remain usable. A file for another world/player or a host
+   recovery log renamed as a client file must not be used as current client data.
+   Restore the complete captured files for further tests; do not delete history
+   just to resume uncertain inventory.
+6. Inject a write/flush failure at each of the four recording boundaries. Before
+   preparation succeeds, source stays untouched. After source change, upload must
+   not proceed without source observation. Before reply observation succeeds, no
+   delivery occurs. After insertion/drop, a failed application write must pause
+   new actions and never allow the same reply to insert again. Terminal error
+   text must remain visible instead of being hidden by the pending spinner.
+7. Near the local size cap, new exchanges pause before touching source, reserving
+   room for all four maximum frames. Preserve the file, raise the LOCAL
+   ClientRecoveryFileMb setting and reconnect. The host's RecoveryFileMb is a
+   separate setting. File history must not rotate or lose replay evidence.
+8. Include the extra four client durable flushes per complete exchange, plus two
+   host flushes, in the pending co-op performance benchmark. Stream tests do not
+   establish actual native disk latency or player-save durability.
+
+Interrupted old sessions remain inspectable; a new epoch may record independent
+work without resuming the old one. Automatic ownership resolution, escrow,
+compaction and native save/delivery proof remain OPEN before M2. Evidence neither
+grants item ownership nor substitutes for actual conservation checks.

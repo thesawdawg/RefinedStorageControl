@@ -13,7 +13,8 @@ do not replace the verification work below or authorize P5 automation.
 - [x] Add per-connection terminal request replay guard, exact-key/count-checked one-time replies and same-session missing-player deferral (built; native/co-op pending).
 - [x] Extend request/reply replay protection to cabinet mutations, with correlated no-item acknowledgements, selected-disk checks and locked-source refusal (built; native/co-op pending).
 - [x] Add append-only durable host intent/outcome evidence, restored replay boundaries, client readiness checks and host-local inspection (built; native fault/co-op pending).
-- [ ] Add durable client removal/delivery evidence and resolve terminal/cabinet disconnect/restart ownership/escrow before M2.
+- [x] Add durable local client preparation/source/reply/application evidence, per-world/player isolation, interruption notices and read-only inspection (built; native/co-op pending).
+- [ ] Resolve terminal/cabinet disconnect/restart ownership/escrow, native save proof and bounded evidence compaction before M2.
 - [ ] Native claim/Configure revocation acceptance: [M0-TEST-GUIDE.md](M0-TEST-GUIDE.md).
 - [ ] Resolve in-flight client item loss/replay, run real co-op/contention and performance gates before M2.
 

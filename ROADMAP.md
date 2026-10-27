@@ -53,7 +53,9 @@ remote packages and player console share current build/Configure validation.
 Terminal store/take request identities and reply conservation/replay guards are
 also built; same-session unavailable-player replies are deferred. Durable
 reconnect recovery is still open. A durably flushed host intent/outcome log and
-client recovery-readiness handshake are built; native fault acceptance is pending.
+client recovery-readiness handshake are built. Durable local client preparation,
+source/reply/application observations and interrupted-session inspection are also
+built; automatic reconciliation and native fault acceptance remain pending.
 Cabinet mutations now have correlated one-time
 acknowledgements and current-disk selection checks; native replay tests remain
 pending. Native runtime

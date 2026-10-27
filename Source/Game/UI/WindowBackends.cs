@@ -114,7 +114,7 @@ namespace RefinedStorageControl.Game.UI
     {
         public int Version => ClientSession.Version;
         public List<TransferService.Entry> Entries => ClientSession.Entries;
-        public string Error => ClientSession.Error;
+        public string Error => ClientSession.TransferProblem ?? ClientSession.Error;
         public string Status => ClientSession.Status;
         public string TransferDetails => ClientSession.TransferDetails;
         public int Pending => ClientSession.Pending;

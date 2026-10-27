@@ -34,4 +34,7 @@
   <!-- Append-only recovery evidence cap (4-1024 MB). Never auto-rotated.
        If full, preserve the file, increase this limit and restart the host. -->
   <setting name="RecoveryFileMb" value="64" />
+  <!-- This machine's per-world/player client evidence cap (8-1024 MB).
+       Preserve files; raise the cap and reconnect if full. -->
+  <setting name="ClientRecoveryFileMb" value="64" />
 </settings>
