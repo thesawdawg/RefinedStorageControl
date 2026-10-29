@@ -122,3 +122,11 @@ CURRENT player snapshot and does not restore items. A match is historical, not
 proof of provider/drop persistence or permission to refund. Preserve new host
 RefinedStorageControl/player-checkpoints.dat with the whole save. Updated peers
 are required together because the Recovery comparison reply schema changed.
+
+Recovery -> Resume terminal reply supports a narrow lost-reply case after client
+reconnect while the host world keeps running. It needs exact source evidence and
+an unchanged backpack; it delivers the retained original reply once and never
+repeats storage routing. Host restart, changed/rolled-back bags, uncertain delivery
+and cabinet disks are not recovered. Preserve logs; no speculative refunds.
+Both peers need this build's new resume package types. Native tests are deferred
+to the next combined milestone run at the owner's request.

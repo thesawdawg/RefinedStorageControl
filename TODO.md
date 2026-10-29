@@ -154,3 +154,14 @@ UI scale. Owner accepted this spacing change in game on October 28, 2026.
 Owner direction (October 28, 2026): defer new in-game/co-op testing until the
 next major milestone and run the accumulated checks together. Continue automated
 checks per slice. Deferred native checks remain pending, not passed.
+
+### October 28 - next recovery slice
+
+- [x] Commit native player-save readback foundation (5a39f61).
+- [x] Build guarded same-host terminal reply resume: original cached payload,
+  source-observed exact-backpack checks, disconnected original connection and
+  one-time host grant; never reroute, refund or retry a budget refusal.
+- [ ] Combined milestone native acceptance (owner deferred per-slice testing):
+  checkpoints, eligible/refused resume, lost grant, UI and regular co-op regression.
+- [ ] Cabinet reconnect delivery, host-restart/provider ownership, uncertain
+  application reconciliation and safe evidence compaction remain open before M2.

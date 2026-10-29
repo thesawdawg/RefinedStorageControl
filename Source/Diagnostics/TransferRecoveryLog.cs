@@ -38,12 +38,14 @@ namespace RefinedStorageControl.Diagnostics
         private readonly long _limit;
         private byte[] _hash;
         private readonly Dictionary<Tuple<string, Guid>, RecoveryRecord> _last = new Dictionary<Tuple<string, Guid>, RecoveryRecord>();
+        private readonly Dictionary<Tuple<string, Guid>, RecoveryRecord> _intents = new Dictionary<Tuple<string, Guid>, RecoveryRecord>();
         private readonly Queue<RecoveryRecord> _recent = new Queue<RecoveryRecord>();
         public bool Faulted { get; private set; }
         public bool CanStart => CanReserve(2);
         public bool CanReserve(int frames) => frames > 0 && frames <= 4 && !Faulted && _stream.Length + frames * (MaxFrame + 36L) <= _limit;
         public IEnumerable<RecoveryRecord> Cursors => _last.Values.ToArray();
         public RecoveryRecord Find(string user, Guid epoch) => _last.TryGetValue(Tuple.Create(user, epoch), out var record) ? record : null;
+        public RecoveryRecord FindIntent(string user, Guid epoch) => _intents.TryGetValue(Tuple.Create(user, epoch), out var record) ? record : null;
         public int RecordCount { get; private set; }
         public IEnumerable<RecoveryRecord> Recent => _recent.ToArray();
 
@@ -108,6 +110,7 @@ namespace RefinedStorageControl.Diagnostics
         private void Apply(RecoveryRecord record)
         {
             _last[Tuple.Create(record.User, record.Epoch)] = record;
+            if (!record.Outcome) _intents[Tuple.Create(record.User, record.Epoch)] = record;
             _recent.Enqueue(record); if (_recent.Count > 32) _recent.Dequeue(); RecordCount++;
         }
         private static byte[] Hash(byte[] bytes) { using (var hash = SHA256.Create()) return hash.ComputeHash(bytes); }

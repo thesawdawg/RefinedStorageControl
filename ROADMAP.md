@@ -342,3 +342,12 @@ Native player-backpack readback checkpoints are built as a manual Recovery actio
 not recovery or provider durability. Next: source/provider save boundaries and
 durable delivery ownership/reconciliation, then bounded evidence compaction and
 fault/ACL/contention/performance acceptance before M2.
+
+### October 28 live reply recovery continuation
+
+M0 now includes a built guarded same-host terminal lost-reply path: Resume terminal
+reply can deliver the original cached payload once after client reconnect only
+when durable source evidence and current backpack match. Host restarts/cabinets/
+uncertain application remain unsupported. Per owner, defer native tests until
+the next major milestone and batch the new cases together; automated checks
+continue per implementation slice. This does not close M0 or authorize M2 yet.

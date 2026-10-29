@@ -21,6 +21,8 @@ namespace RefinedStorageControl.Game.Persistence
             : _evidence.Cursors.OrderBy(r => r.Outcome && (r.Id & 1) == 0 ? 1 : 0).Take(32).ToArray();
         public static string Error { get; private set; } = "Client recovery evidence is not ready.";
         public static bool CanBegin => _evidence != null && !_blocked && _evidence.CanBegin;
+        public static TerminalResumeCandidate ResumeCandidate(Guid epoch) => _evidence != null && !_blocked
+            ? _evidence.ResumeCandidate(epoch, Backpack()) : null;
 
         public static void Open(Guid world)
         {

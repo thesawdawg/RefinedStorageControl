@@ -6,6 +6,7 @@ using RefinedStorageControl.Game.Providers;
 using RefinedStorageControl.Game.Persistence;
 using RefinedStorageControl.Routing;
 using RefinedStorageControl.Storage;
+using RefinedStorageControl.Diagnostics;
 using UnityEngine;
 
 namespace RefinedStorageControl.Game.Net
@@ -47,6 +48,9 @@ namespace RefinedStorageControl.Game.Net
         private static long _nextId = 1;
         private static Guid _transferEpoch = Guid.NewGuid();
         private static TransferReplyGuard _replyGuard;
+        private static TerminalResumeCandidate _resume;
+        private static Guid _resumeToken;
+        public static string RecoveryStatus { get; private set; } = "";
         private static bool _takePending;
         private static int _takeGeneration;
         private sealed class DeferredReply
@@ -103,7 +107,60 @@ namespace RefinedStorageControl.Game.Net
             TransferDetails = "";
         }
 
-        public static int Pending => StoreQueue.Count + (_replyGuard != null && !_replyGuard.Consumed ? 1 : 0) + (_cabinetFlight != null ? 1 : 0);
+        public static int Pending => StoreQueue.Count + (_replyGuard != null && !_replyGuard.Consumed ? 1 : 0) + (_cabinetFlight != null ? 1 : 0) + (_resume != null ? 1 : 0);
+
+        public static void ResumeTerminal(Guid epoch)
+        {
+            if (Pending > 0 || Player == null || !RequireRecovery())
+            { RecoveryStatus = "Finish the current action and wait for recovery readiness before resuming."; return; }
+            var candidate = ClientEvidenceFile.ResumeCandidate(epoch);
+            if (candidate == null || epoch == _transferEpoch)
+            { RecoveryStatus = "No safe unreplied terminal request matches the current backpack. No items changed."; return; }
+            var sample = ItemKeys.ToItemValue(candidate.Key);
+            if (sample?.ItemClass == null || new BagEndpoint(Player).RoomFor(candidate.Key, sample.ItemClass.MaxCount) < candidate.Count)
+            { RecoveryStatus = "Leave room for the full original request before resuming; recovered items will not be dropped."; return; }
+            _resume = candidate; _resumeToken = Guid.NewGuid();
+            RecoveryStatus = "Requesting the original reply from the still-running host. Do not move backpack items.";
+            ConnectionManager.Instance.SendToServer(NetPackageManager.GetPackage<NetPackageRscResumeTerminal>()
+                .Setup(_resumeToken, _recoveryWorld, epoch, candidate.Id, candidate.Operation));
+        }
+
+        public static void OnResumedTerminal(Guid token, Guid world, Guid epoch, long id, byte[] payload)
+        {
+            var candidate = _resume;
+            if (candidate == null || token != _resumeToken || world != _recoveryWorld || world != ClientEvidenceFile.WorldId
+                || epoch != candidate.Epoch || id != candidate.Id) return;
+            _resume = null; _resumeToken = Guid.Empty;
+            if (payload.Length == 0)
+            { RecoveryStatus = "Original reply unavailable or already claimed. Host restarts, connected original sessions and uncertain outcomes cannot be resumed. No refund was attempted."; return; }
+            try
+            {
+                // Re-read durable evidence and the LIVE backpack at delivery time, not just when clicked.
+                var current = Player == null ? null : ClientEvidenceFile.ResumeCandidate(epoch);
+                if (current == null || current.Id != candidate.Id || current.Operation != candidate.Operation || current.Key != candidate.Key || current.Count != candidate.Count)
+                { RecoveryStatus = "Backpack/evidence changed while waiting. Recovery stopped; the one-time host grant is now uncertain. Preserve evidence; do not refund."; return; }
+                var sample = ItemKeys.ToItemValue(candidate.Key);
+                if (sample?.ItemClass == null || new BagEndpoint(Player).RoomFor(candidate.Key, sample.ItemClass.MaxCount) < candidate.Count)
+                { RecoveryStatus = "Backpack room changed. Recovery stopped without dropping items; preserve evidence for reconciliation."; return; }
+                var reply = new NetPackageRscGive();
+                reply.ReadRecoveryPayload(payload);
+                var guard = new TransferReplyGuard(epoch, id, candidate.Key, candidate.Count, candidate.Operation == "Store");
+                if (!reply.MatchesRecovery(guard))
+                { RecoveryStatus = "Original reply failed identity/conservation checks. No items delivered; preserve both logs."; return; }
+                _replyGuard = guard;
+                _batch = null; _batchGeneration = -1; // A recovered budget refusal must never create a new store retry.
+                if (candidate.Operation == "Store")
+                    _inFlight = new InFlight { Id = id, Slot = candidate.Slot,
+                        Line = new StoreLine { Id = 0, Slot = candidate.Slot, Key = candidate.Key, Count = candidate.Count } };
+                else { _takePending = true; _takeGeneration = _generation; }
+                reply.ProcessPackage(GameManager.Instance.World, GameManager.Instance);
+                RecoveryStatus = guard.Consumed && ClientEvidenceFile.Error == null
+                    ? "Original terminal reply applied once. Storage routing was not repeated. Native save/provider durability still requires its own checks."
+                    : "Delivery could not be confirmed. Preserve evidence; no speculative refund or retry.";
+            }
+            catch (Exception e)
+            { RecoveryStatus = "Recovery failed; preserve evidence and do not retry/refund automatically."; RscLog.Warning(RecoveryStatus + " " + e.Message); }
+        }
 
         // Interface
         public static Vector3i? InterfacePos { get; private set; }
@@ -599,6 +656,8 @@ namespace RefinedStorageControl.Game.Net
 
         public static void Reset()
         {
+            if (_resume != null) RscLog.Warning("Unresolved terminal resume grant " + _resume.Epoch.ToString("N") + "/" + _resume.Id + "; no automatic retry.");
+            _resume = null; _resumeToken = Guid.Empty; RecoveryStatus = "";
             CraftOptions = new List<CraftOption>();
             _craftPending = new List<CraftPendingView>();
             CabinetPos = null;

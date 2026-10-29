@@ -605,3 +605,18 @@ never a refund. Repeated clicks, stale/newer/foreign requests, absent/corrupt/fu
 checkpoint files and failed native writes must not claim a new match. Restore
 whole-save history across host restart: a match remains historical, not an item
 entitlement. Preserve primary/backup player files unchanged by the readback code.
+
+### M0 live terminal reply resume (October 28, 2026)
+
+| ID | Requirement |
+|---|---|
+| XFER-14 | Recovery offers manual Resume terminal reply only for source-observed terminal Store/Take sessions with matching original prepare metadata and exact live post-source backpack bytes. Recheck evidence, identity, key/count and room for the full original quantity when delivering. Reject prepared/reply/application-observed, malformed, changed/rolled-back bag and cabinet cases. Never reconstruct a source snapshot or retry the original storage mutation. |
+| XFER-15 | During one host-world lifetime retain at most 256 latest authenticated user/epoch terminal replies, each at most 16 KiB, after durable outcome and before normal send. Grant the exact raw item/receipt body only to a different connection for the same user after the original connection is removed and an exact current host outcome is verified. Consume the sole grant before sending. No same/older re-cache or duplicate click/reconnect may recreate a grant. Full/oversized/absent caches leave recovery unavailable; normal sends continue. |
+| XFER-16 | Clear live reply authority at host-world load/shutdown; never rebuild it from disk evidence alone. Lost resumed delivery, changed bag, failed evidence IO and uncertain application grant no refund or repeated resume. Pending resume blocks other client inventory mutations and survives window close in memory until reply/disconnect. Apply through existing reply/conservation/evidence guards; a recovered budget refusal must not requeue a deposit. This scope does not solve cabinets, provider restart persistence, native save atomicity or safe evidence compaction. |
+
+Native acceptance for XFER-14..16 is deferred to the owner's combined milestone
+run. Automated checks establish pure eligibility, snapshot matching, metadata
+reconstruction after client-log reload, one-time grant consumption, auth/id/op
+isolation, cache bounds, quantity conservation and host-restart refusal. They
+are not Steam transport/disk-save acceptance. Existing RSCR versions and normal
+transfer packet bodies remain unchanged; both peers need the new package types.

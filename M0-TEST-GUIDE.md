@@ -386,3 +386,39 @@ persistence, guarded reconciliation/escrow and compaction remain open M0 work.
 Owner direction (October 28, 2026): defer new in-game/co-op testing until the
 next major milestone and run the accumulated checks together. Continue automated
 checks per slice. Deferred native checks remain pending, not passed.
+
+## Guarded terminal reply resume - queued for combined milestone
+
+Per owner, do not stop development for this test now. Batch it with player-save
+checkpoints, normal co-op regression and the other M0 fault tests at the next
+major milestone. Both peers need the matching new package classes/restart.
+Use test-world copies and preserve host save plus every client's recovery folder.
+
+1. Arrange a controlled lost ORIGINAL reply after the host completes a terminal
+   Store/Take, before the client can log ReplyObserved, then disconnect the client.
+   Keep the host world running. Ordinary manual timing may not hit this exact
+   phase: classify logs first; a deterministic transport-fault harness is still
+   needed for repeatable native acceptance. Do not edit recovery bytes to create it.
+2. Rejoin without changing backpack contents/locks. Open a terminal -> Recovery ->
+   Refresh. The old row must show Source observed and an exact host outcome.
+   If native player-save rollback restored the source, the bag will differ and
+   resume must refuse; this is expected, not permission to refund.
+3. With enough room for the full original quantity, choose Resume terminal reply.
+   Expect only the original withdrawn/unaccepted quantity and normal receipt.
+   Accepted stock must not be deposited or withdrawn again. Refresh shows the
+   completed application phase; total counts across bags/providers must balance.
+4. Repeat click and reconnect attempts: never a second delivery. Close Recovery
+   while waiting: an issued reply is still handled. A recovered budget refusal
+   returns items but must not initiate another deposit automatically.
+5. Host restart, original connection still registered, missing/newer/intent-only
+   host cursor, changed bag, insufficient room, reply/application-observed phase,
+   cabinet phase and full/oversized cache must refuse with no reconstructed items.
+6. Change the bag or lose the RESUMED reply after its one-time grant: stop safely,
+   report uncertainty and preserve evidence; do not grant another retry/refund.
+7. Verify the new pending-resume state prevents simultaneous terminal/cabinet
+   operations, ignores stale token/world/id responses and keeps unrelated players'
+   records private. Run normal transfer/crafting/UI cases again with recovery idle.
+
+No native acceptance is claimed by the pure tests. Cabinet reconnect/restart
+escrow and source/provider persistence remain open. Do not restore a lone older
+client evidence file to manufacture a source-observed phase.

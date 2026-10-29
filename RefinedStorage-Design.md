@@ -795,3 +795,40 @@ durability, later player saves, provider/disk save boundaries and overflow drops
 remain separate. No item ownership is inferred, no automatic refunds/replays,
 no source reconstruction or evidence compaction. Guarded reconciliation/escrow
 is still required before closing M0 or shipping M2 bulk flows.
+
+### M0 same-host terminal reconnect recovery
+
+Built after 5a39f61, with runtime acceptance deferred by the owner until the next
+major milestone. The first mutation-enabled recovery path handles only a lost
+terminal reply in a still-running host world. It does not re-execute the original
+Store/Take. Host records its outcome first, caches the exact outbound native item
+and receipt bytes, then sends the ordinary reply. Cache: 256 user/epoch entries,
+16 KiB each, no eviction/replacement by the same or older request; later legitimate
+request ids may replace that epoch's cursor. Uncached replies remain uncertain.
+
+A reconnecting player's durable latest phase must be source-observed, with the
+matching original prepare record and exact current backpack bytes. Store requires
+a changed before/after source; Take requires an unchanged source bag. Prepared,
+reply-observed, application-observed, malformed or cabinet phases do not qualify.
+Prepare metadata supplies original key/count/source slot, never refund authority.
+Source restored by native player-save rollback blocks resume. Do not restore only
+an older client evidence file independently of its corresponding player history.
+
+Manual Resume terminal reply asks only for own world/epoch/id/operation. Host
+uses transport identity, confirms its exact current outcome and that the original
+connection is gone, then consumes the one grant BEFORE returning original bytes.
+Repeated clicks/reconnects cannot obtain another grant. Both peers validate
+identity; client rechecks the backpack and enough room for the entire original
+quantity, then uses the existing durable ReplyObserved -> normal guarded delivery
+-> AppliedObserved path. Recovered budget refusals never enqueue a new deposit.
+No overflow is intentionally permitted by recovery. The ordinary terminal receipt
+codec is reused for the cached body, including exact raw item state; receipt labels
+are the player's own historical result, not a fresh inventory/provider query.
+
+A changed bag, failed resumed send, absent player, write/flush error or uncertain
+application stops safe automatic progress and preserves evidence. A second lost
+grant cannot be retried even if no new reply observation exists. Native host-world
+load/shutdown discards the cache, so a host restart cannot claim provider memory
+remained committed. This is bounded same-host recovery, not durable escrow or
+cross-file crash atomicity. Cabinet recovery, restart/provider ownership and
+compaction remain open. No user testing requested before the combined milestone.

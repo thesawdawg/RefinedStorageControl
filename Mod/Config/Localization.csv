@@ -87,3 +87,4 @@ rscRecovery,UI,Window,,false,Recovery
 rscRecoveryTitle,UI,Window,,false,Recovery evidence comparison
 
 rscCheckPlayerSave,UI,Window,,,Check player save
+rscResumeTerminal,UI,Window,,,Resume terminal reply

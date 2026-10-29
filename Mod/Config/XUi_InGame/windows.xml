@@ -255,6 +255,7 @@
         <simplebutton name="btnRecoveryPrev" depth="3" pos="12,-604" width="60" height="32" font_size="22" caption="&lt;" />
         <label depth="3" pos="82,-608" width="110" height="30" font_size="20" text="{recoverypage}" />
         <simplebutton name="btnRecoveryNext" depth="3" pos="200,-604" width="60" height="32" font_size="22" caption="&gt;" />
+        <simplebutton name="btnResumeTerminal" depth="3" pos="276,-644" width="296" height="28" font_size="18" caption_key="rscResumeTerminal" visible="{canresumeterminal}" />
         <simplebutton name="btnPlayerCheckpoint" depth="3" pos="276,-604" width="296" height="32" font_size="20" caption_key="rscCheckPlayerSave" visible="{cancheckpoint}" />
         <simplebutton name="btnRefreshRecovery" depth="3" pos="588,-604" width="160" height="32" font_size="20" caption_key="rscRefreshDevice" />
       </rect>

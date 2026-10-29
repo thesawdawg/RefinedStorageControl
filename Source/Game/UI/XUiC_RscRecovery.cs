@@ -18,11 +18,13 @@ namespace RefinedStorageControl.Game.UI
         private string _message = "";
 
         public static void Open(EntityPlayerLocal player) => LocalPlayerUI.GetUIForPlayer(player).windowManager.Open("rscRecovery", true);
+        internal static void RecoveryChanged() { if (_active != null) _active.RefreshBindings(); }
         public override void Init()
         {
             base.Init();
             Button("btnRefreshRecovery", Refresh);
             Button("btnPlayerCheckpoint", CheckPlayerSave);
+            Button("btnResumeTerminal", ResumeTerminal);
             Button("btnRecoveryPrev", () => { _page = Math.Max(0, _page - 1); RefreshBindings(); });
             Button("btnRecoveryNext", () => { _page = Math.Min(Math.Max(0, _client.Length - 1), _page + 1); RefreshBindings(); });
         }
@@ -74,6 +76,22 @@ namespace RefinedStorageControl.Game.UI
             _message = "Player-save check requested. Refresh after a moment to read the host result. Changed backpack/locks can prevent an exact match. No inventory was restored; provider and overflow-drop saves remain unproven.";
             RefreshBindings();
         }
+        private void ResumeTerminal()
+        {
+            if (ConnectionManager.Instance.IsServer || _client.Length == 0 || _world != ClientEvidenceFile.WorldId) return;
+            double now = UnityEngine.Time.realtimeSinceStartupAsDouble;
+            if (now < _nextRefresh) return;
+            _nextRefresh = now + 2;
+            var host = _host[_page];
+            var row = _client[_page];
+            if (host == null || host.State != HostRecoveryState.OutcomeRecorded || !row.Outcome || (row.Id & 1) == 0
+                || (row.Operation != "Store.Send" && row.Operation != "Take.Send")
+                || host.Operation + ".Send" != row.Operation)
+            { _message = "Refresh first: only an exact terminal outcome with no observed client reply can be resumed."; RefreshBindings(); return; }
+            try { ClientSession.ResumeTerminal(row.Epoch); }
+            catch (Exception e) { _message = "Unable to prepare recovery; no source was replayed. Preserve evidence. " + e.Message; }
+            RefreshBindings();
+        }
         internal static void Accept(Guid token, Guid world, HostRecoveryObservation[] rows)
         {
             var active = _active;
@@ -85,6 +103,9 @@ namespace RefinedStorageControl.Game.UI
         }
         public override bool GetBindingValueInternal(ref string value, string bindingName)
         {
+            if (bindingName == "canresumeterminal")
+            { value = (!ConnectionManager.Instance.IsServer && _client.Length > 0 && _client[_page].Outcome && (_client[_page].Id & 1) != 0
+                && (_client[_page].Operation == "Store.Send" || _client[_page].Operation == "Take.Send")).ToString(); return true; }
             if (bindingName == "cancheckpoint")
             { value = (!ConnectionManager.Instance.IsServer && _client.Length > 0 && _client[_page].Outcome && (_client[_page].Id & 1) == 0).ToString(); return true; }
             if (bindingName == "recoverypage") { value = _client.Length == 0 ? "0/0" : (_page + 1) + "/" + _client.Length; return true; }
@@ -93,6 +114,7 @@ namespace RefinedStorageControl.Game.UI
                 value = _message;
                 if (!ConnectionManager.Instance.IsServer && _client.Length > 0)
                     value += "\n\n" + RecoveryComparison.Describe(_client[_page], _host[_page]);
+                if (!string.IsNullOrEmpty(ClientSession.RecoveryStatus)) value += "\n\n" + ClientSession.RecoveryStatus;
                 return true;
             }
             return base.GetBindingValueInternal(ref value, bindingName);

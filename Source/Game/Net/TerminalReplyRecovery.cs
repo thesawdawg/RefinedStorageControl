@@ -1,0 +1,37 @@
+using System;
+using System.Runtime.CompilerServices;
+using RefinedStorageControl.Diagnostics;
+using RefinedStorageControl.Game.Persistence;
+
+namespace RefinedStorageControl.Game.Net
+{
+    internal static class TerminalReplyRecovery
+    {
+        private sealed class ConnectionToken { public readonly Guid Value = Guid.NewGuid(); }
+        private static ConditionalWeakTable<ClientInfo, ConnectionToken> _connections = new ConditionalWeakTable<ClientInfo, ConnectionToken>();
+        private static LiveTerminalReplies _replies = new LiveTerminalReplies();
+        private static Guid Token(ClientInfo sender) => _connections.GetValue(sender, _ => new ConnectionToken()).Value;
+        public static void Remember(ClientInfo sender, Guid epoch, long id, string operation, NetPackageRscGive reply)
+        {
+            if (sender?.InternalId == null) return;
+            try { _replies.Remember(sender.InternalId.CombinedString, epoch, id, operation, Token(sender), reply.RecoveryPayload()); }
+            catch (Exception e) { RscLog.Warning("Terminal reply is not eligible for live reconnect recovery: " + e.Message); }
+        }
+        public static byte[] Claim(ClientInfo sender, Guid world, Guid epoch, long id, string operation)
+        {
+            if (!TransferRecoveryFile.Ready || world != TransferRecoveryFile.WorldId || sender?.InternalId == null) return null;
+            string user = sender.InternalId.CombinedString;
+            var cached = _replies.Find(user, epoch);
+            if (cached == null) return null;
+            bool oldActive = false;
+            foreach (var client in ConnectionManager.Instance.Clients.List)
+                if (_connections.TryGetValue(client, out var token) && token.Value == cached.Connection) { oldActive = true; break; }
+            if (!_replies.TryClaim(user, epoch, id, operation, Token(sender), oldActive, TransferRecoveryFile.Cursor(user, epoch), out var payload)) return null;
+            RscLog.Out("Issued one live terminal reply recovery grant " + epoch.ToString("N") + "/" + id
+                + "; original mutation was not repeated. Host restart recovery remains unsupported.");
+            return payload;
+        }
+        public static void Reset()
+        { _replies = new LiveTerminalReplies(); _connections = new ConditionalWeakTable<ClientInfo, ConnectionToken>(); }
+    }
+}

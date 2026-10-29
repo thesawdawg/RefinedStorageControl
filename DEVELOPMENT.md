@@ -292,3 +292,45 @@ checks; native multiplayer checkpoint/readback acceptance remains pending.
 Owner direction (October 28, 2026): defer new in-game/co-op testing until the
 next major milestone and run the accumulated checks together. Continue automated
 checks per slice. Deferred native checks remain pending, not passed.
+
+### M0 guarded terminal reply resume (October 28, 2026)
+
+Checkpoint work committed as 5a39f61. Per owner, batch native tests at the next
+major milestone; do not treat postponed cases as passes or stop development for
+each UI/protocol slice. The next slice adds Recovery -> Resume terminal reply.
+
+Scope: a client disconnected/restarted before recording ANY reply, while the host
+world remained running. Source-observed Store/Take plus its original prepare
+metadata are reconstructed from the unchanged RSCR stream's latest intent/cursor.
+The current backpack must exactly match its recorded source snapshot, both when
+clicking and receiving, with room for the full original quantity. Source rollback,
+changed bags, reply/application observations, cabinets and uncertain host outcomes
+are refused. No old inventory snapshot is applied.
+
+Host retains exact serialized original terminal reply bodies after a flushed
+outcome and before the normal send, at most 256 user/session cursors and 16 KiB
+per reply (4 MiB payload cap). Cached payloads include raw item state and receipts;
+no provider access/routing runs on resume. Original connection must no longer be
+registered; the authenticated reconnecting user needs an exact current host
+outcome. The host retires its sole grant BEFORE sending, preventing duplicate
+clicks/delayed replies/multiple reconnects from issuing it twice. Failed resumed
+delivery is uncertain, not a new refund/retry right. Full/oversized caches simply
+leave that reply unavailable for recovery; ordinary transfer behavior is unchanged.
+
+The cache is intentionally NOT rebuilt from disk and is cleared on host-world
+load/shutdown: provider persistence is unproven across a host restart. A replay
+tombstone alone cannot authorize item reconstruction. Client validates old request
+identity/key/count and conservation, durably records reply/application via the
+existing path, and never requeues a recovered budget refusal. Closing Recovery
+does not discard an issued reply. Pending resume blocks other terminal/cabinet
+mutations until reply/disconnect; there is no speculative timeout cancellation.
+
+New resume package classes require matching peers/restart. Existing packet bodies
+and RSCR versions are unchanged. The latest intent index is rebuilt while parsing
+existing records; nothing is compacted or deleted. Current scope does not handle
+cabinet disks, missing host outcomes, host-restart recovery, lost resumed grants,
+source/provider crash atomicity, or uncertain application. Those remain M0 work.
+
+Live terminal resume slice: build/package/dev install passed 720 automated
+checks. XML control bounds/non-overlap and localization checks passed. Native
+Steam co-op and fault testing remains deferred to the combined milestone.

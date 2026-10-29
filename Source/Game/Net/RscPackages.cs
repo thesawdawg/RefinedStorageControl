@@ -225,7 +225,9 @@ namespace RefinedStorageControl.Game.Net
             if (!TransferRecoveryFile.Complete(Sender, _epoch, _requestId, "Take", _pos, moved, moved, taken, message)) return;
             RscLog.Event("terminal-receipt", _epoch.ToString("N") + "/" + _requestId + " take requested=" + _count
                 + " moved=" + moved + " for=" + Sender.InternalId.CombinedString);
-            Sender.SendPackage(NetPackageManager.GetPackage<NetPackageRscGive>().Setup(taken, moved, message, _requestId, false, receipt ?? new TransferReceipt(System.Math.Max(0, _count), 0, message), _epoch));
+            var reply = NetPackageManager.GetPackage<NetPackageRscGive>().Setup(taken, moved, message, _requestId, false, receipt ?? new TransferReceipt(System.Math.Max(0, _count), 0, message), _epoch);
+            TerminalReplyRecovery.Remember(Sender, _epoch, _requestId, "Take", reply);
+            Sender.SendPackage(reply);
         }
     }
 
@@ -297,9 +299,11 @@ namespace RefinedStorageControl.Game.Net
             RscLog.Event("terminal-receipt", _epoch.ToString("N") + "/" + _requestId + " store requested=" + _count
                 + " accepted=" + accepted + " returned=" + (_count - accepted) + " budget=" + budget
                 + " for=" + Sender.InternalId.CombinedString);
-            Sender.SendPackage(NetPackageManager.GetPackage<NetPackageRscGive>()
+            var reply = NetPackageManager.GetPackage<NetPackageRscGive>()
                 .Setup(_item, _count - accepted, message, _requestId, budget,
-                    receipt ?? new TransferReceipt(System.Math.Max(0, _count), 0, message), _epoch));
+                    receipt ?? new TransferReceipt(System.Math.Max(0, _count), 0, message), _epoch);
+            TerminalReplyRecovery.Remember(Sender, _epoch, _requestId, "Store", reply);
+            Sender.SendPackage(reply);
         }
     }
 
@@ -348,6 +352,11 @@ namespace RefinedStorageControl.Game.Net
         public override void write(PooledBinaryWriter _bw)
         {
             base.write(_bw);
+            WriteBody(_bw);
+        }
+
+        private void WriteBody(PooledBinaryWriter _bw)
+        {
             ((BinaryWriter)_bw).Write(_count);
             if (_count > 0)
                 _item.Write(_bw);
@@ -360,6 +369,28 @@ namespace RefinedStorageControl.Game.Net
             ((BinaryWriter)_bw).Write(_receipt != null);
             _receipt?.Write((BinaryWriter)_bw);
         }
+
+        internal byte[] RecoveryPayload()
+        {
+            using (var memory = new System.IO.MemoryStream())
+            {
+                using (var w = MemoryPools.poolBinaryWriter.AllocSync(_bReset: false))
+                { w.SetBaseStream(memory); WriteBody(w); }
+                return memory.ToArray();
+            }
+        }
+        internal void ReadRecoveryPayload(byte[] payload)
+        {
+            using (var memory = new System.IO.MemoryStream(payload))
+            using (var r = MemoryPools.poolBinaryReader.AllocSync(_bReset: false))
+            {
+                r.SetBaseStream(memory); read(r);
+                if (memory.Position != memory.Length) throw new System.IO.InvalidDataException("Trailing recovery reply data.");
+            }
+        }
+        internal bool MatchesRecovery(Routing.TransferReplyGuard guard) => _receipt != null && guard.Matches(_epoch, _requestId,
+            _item != null && !_item.IsEmpty() && _item.ItemClass != null ? (ItemKey?)ItemKeys.FromItemValue(_item) : null,
+            _count, _receipt.Requested, _receipt.Moved, _budgetLimited);
 
         public override void ProcessPackage(World _world, GameManager _callbacks)
         {
