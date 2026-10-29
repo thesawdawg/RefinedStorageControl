@@ -16,6 +16,20 @@ namespace RefinedStorageControl.Storage
 
         private readonly Dictionary<Guid, DiskRecord> _disks = new Dictionary<Guid, DiskRecord>();
         private readonly Dictionary<long, Guid?[]> _cabinets = new Dictionary<long, Guid?[]>();
+        // Host-memory custody only. Never serialize/reuse this as restart recovery authority.
+        private readonly Dictionary<Guid, long> _custody = new Dictionary<Guid, long>();
+        public Guid RuntimeId { get; } = Guid.NewGuid();
+        public long? CustodyVersion(Guid disk)
+        {
+            if (!_disks.ContainsKey(disk)) return null;
+            _custody.TryGetValue(disk, out long version);
+            return version == long.MaxValue ? (long?)null : version;
+        }
+        private void ChangeCustody(Guid disk)
+        {
+            _custody.TryGetValue(disk, out long version);
+            _custody[disk] = version == long.MaxValue ? version : version + 1;
+        }
 
         public DiskStore(Guid worldId)
         {
@@ -42,6 +56,7 @@ namespace RefinedStorageControl.Storage
                 throw new ArgumentException("A new disk needs an owner.", nameof(ownerId));
             var disk = new DiskRecord(Guid.NewGuid(), tier, new DigitalAcl(ownerId));
             _disks.Add(disk.Id, disk);
+            ChangeCustody(disk.Id);
             Dirty = true;
             return disk;
         }
@@ -53,7 +68,10 @@ namespace RefinedStorageControl.Storage
             if (FindCabinet(id).HasValue)
                 throw new InvalidOperationException("Remove the disk from its cabinet before destroying it.");
             if (_disks.Remove(id))
+            {
+                _custody.Remove(id);
                 Dirty = true;
+            }
         }
 
         public Guid?[] Slots(long cabinet) =>
@@ -84,6 +102,7 @@ namespace RefinedStorageControl.Storage
             if (slots[slot].HasValue)
                 throw new InvalidOperationException("The slot is occupied.");
             slots[slot] = disk;
+            ChangeCustody(disk);
             Dirty = true;
         }
 
@@ -93,6 +112,7 @@ namespace RefinedStorageControl.Storage
             if (!_cabinets.TryGetValue(cabinet, out var slots) || !slots[slot].HasValue)
                 return null;
             var disk = slots[slot];
+            ChangeCustody(disk.Value);
             slots[slot] = null;
             if (slots.All(s => !s.HasValue))
                 _cabinets.Remove(cabinet);
@@ -107,6 +127,7 @@ namespace RefinedStorageControl.Storage
             if (_cabinets.TryGetValue(cabinet, out var slots))
             {
                 removed.AddRange(slots.Where(s => s.HasValue).Select(s => s.Value));
+                foreach (var disk in removed) ChangeCustody(disk);
                 _cabinets.Remove(cabinet);
                 Dirty = true;
             }

@@ -24,7 +24,7 @@ namespace RefinedStorageControl.Game.UI
             base.Init();
             Button("btnRefreshRecovery", Refresh);
             Button("btnPlayerCheckpoint", CheckPlayerSave);
-            Button("btnResumeTerminal", ResumeTerminal);
+            Button("btnResumeReply", ResumeReply);
             Button("btnRecoveryPrev", () => { _page = Math.Max(0, _page - 1); RefreshBindings(); });
             Button("btnRecoveryNext", () => { _page = Math.Min(Math.Max(0, _client.Length - 1), _page + 1); RefreshBindings(); });
         }
@@ -76,7 +76,9 @@ namespace RefinedStorageControl.Game.UI
             _message = "Player-save check requested. Refresh after a moment to read the host result. Changed backpack/locks can prevent an exact match. No inventory was restored; provider and overflow-drop saves remain unproven.";
             RefreshBindings();
         }
-        private void ResumeTerminal()
+        private static bool SupportsResume(string operation) => operation == "Store.Send" || operation == "Take.Send"
+            || operation == "CabinetInsert.Send" || operation == "CabinetRemove.Send";
+        private void ResumeReply()
         {
             if (ConnectionManager.Instance.IsServer || _client.Length == 0 || _world != ClientEvidenceFile.WorldId) return;
             double now = UnityEngine.Time.realtimeSinceStartupAsDouble;
@@ -85,10 +87,14 @@ namespace RefinedStorageControl.Game.UI
             var host = _host[_page];
             var row = _client[_page];
             if (host == null || host.State != HostRecoveryState.OutcomeRecorded || !row.Outcome || (row.Id & 1) == 0
-                || (row.Operation != "Store.Send" && row.Operation != "Take.Send")
+                || !SupportsResume(row.Operation)
                 || host.Operation + ".Send" != row.Operation)
-            { _message = "Refresh first: only an exact terminal outcome with no observed client reply can be resumed."; RefreshBindings(); return; }
-            try { ClientSession.ResumeTerminal(row.Epoch); }
+            { _message = "Refresh first: only an exact supported exchange outcome with no observed client reply can be resumed."; RefreshBindings(); return; }
+            try
+            {
+                if (row.Operation == "CabinetInsert.Send" || row.Operation == "CabinetRemove.Send") ClientSession.ResumeCabinet(row.Epoch);
+                else ClientSession.ResumeTerminal(row.Epoch);
+            }
             catch (Exception e) { _message = "Unable to prepare recovery; no source was replayed. Preserve evidence. " + e.Message; }
             RefreshBindings();
         }
@@ -103,9 +109,9 @@ namespace RefinedStorageControl.Game.UI
         }
         public override bool GetBindingValueInternal(ref string value, string bindingName)
         {
-            if (bindingName == "canresumeterminal")
+            if (bindingName == "canresumereply")
             { value = (!ConnectionManager.Instance.IsServer && _client.Length > 0 && _client[_page].Outcome && (_client[_page].Id & 1) != 0
-                && (_client[_page].Operation == "Store.Send" || _client[_page].Operation == "Take.Send")).ToString(); return true; }
+                && SupportsResume(_client[_page].Operation)).ToString(); return true; }
             if (bindingName == "cancheckpoint")
             { value = (!ConnectionManager.Instance.IsServer && _client.Length > 0 && _client[_page].Outcome && (_client[_page].Id & 1) == 0).ToString(); return true; }
             if (bindingName == "recoverypage") { value = _client.Length == 0 ? "0/0" : (_page + 1) + "/" + _client.Length; return true; }

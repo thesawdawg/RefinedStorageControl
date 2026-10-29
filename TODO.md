@@ -165,3 +165,14 @@ checks per slice. Deferred native checks remain pending, not passed.
   checkpoints, eligible/refused resume, lost grant, UI and regular co-op regression.
 - [ ] Cabinet reconnect delivery, host-restart/provider ownership, uncertain
   application reconciliation and safe evidence compaction remain open before M2.
+
+### October 28 - cabinet reply recovery continuation
+
+- [x] Commit terminal reply resume slice (c36231f).
+- [x] Build same-host Insert/Remove reply resume with original disk selection,
+  exact bag, shared one-time grants, current-world/record/uninstalled checks and
+  per-disk custody/runtime stamps; never rerun cabinet actions or retain ACL views.
+- [ ] Combined milestone acceptance: checkpoint/terminal/cabinet recovery,
+  disk conservation/custody cycles, revoked access/privacy and regular co-op UI.
+- [ ] Next: durable host-restart delivery ownership and source/provider save
+  boundaries, uncertain application/lost-grant reconciliation, then compaction.

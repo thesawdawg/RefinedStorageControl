@@ -26,7 +26,7 @@ namespace RefinedStorageControl.Game
 
         private static void OnGameStartDone(ref ModEvents.SGameStartDoneData data)
         {
-            Net.TerminalReplyRecovery.Reset();
+            Net.LiveReplyRecovery.Reset();
             Topology.ConnectionMode.Load();
             Persistence.NodeConfigFile.Load();
             Persistence.AliasFile.Load();
@@ -47,7 +47,7 @@ namespace RefinedStorageControl.Game
             Providers.NetCommands.Reset();
             Net.ClientSession.Reset();
             Net.TerminalRequestGuard.Reset();
-            Net.TerminalReplyRecovery.Reset();
+            Net.LiveReplyRecovery.Reset();
             Persistence.TransferRecoveryFile.Close();
             Persistence.PlayerSaveCheckpointFile.Close();
             Net.ConduitActions.Reset();

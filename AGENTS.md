@@ -112,3 +112,10 @@ the whole save; never delete/rotate it to resolve a mismatch. RecoveryFileMb cap
 this separate stream. It does not establish provider/drop durability or ownership.
 The native adapter reads ONLY the primary .ttp, version 62, with no .bak fallback.
 It requests an ordinary current player snapshot; it never replays a saved bag.
+
+Live same-host recovery is shared by terminal Store/Take and cabinet Insert/Remove
+in LiveReplyCache/LiveReplyRecovery. Never serialize/reload those delivery grants.
+Cabinet envelopes exclude CabinetView and bind DiskStore.RuntimeId/CustodyVersion;
+these stamps are memory-only and must not change disk save format. In-game tests
+are deferred by the owner to the next major milestone; continue automated checks
+and append queued acceptance cases without marking native behavior passed.

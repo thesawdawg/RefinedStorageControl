@@ -24,6 +24,7 @@ namespace RefinedStorageControl.Game.Providers
         }
 
         public static Guid? DiskId(ItemValue item) => ReadGuid(item, DiskKey);
+        public static Guid? WorldId(ItemValue item) => ReadGuid(item, WorldKey);
 
         public static DiskState Describe(ItemValue item, DiskStore store, out DiskRecord record)
         {

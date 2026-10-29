@@ -23,6 +23,8 @@ namespace RefinedStorageControl.Game.Persistence
         public static bool CanBegin => _evidence != null && !_blocked && _evidence.CanBegin;
         public static TerminalResumeCandidate ResumeCandidate(Guid epoch) => _evidence != null && !_blocked
             ? _evidence.ResumeCandidate(epoch, Backpack()) : null;
+        public static CabinetResumeCandidate CabinetCandidate(Guid epoch) => _evidence != null && !_blocked
+            ? _evidence.CabinetCandidate(epoch, Backpack()) : null;
 
         public static void Open(Guid world)
         {

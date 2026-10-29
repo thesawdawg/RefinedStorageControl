@@ -47,7 +47,7 @@ internal static class TerminalResumeTests
         malformed.Prepare(epoch, 1, "Store", new byte[] { 1 }, before); malformed.SourceObserved(epoch, 1, "Store", source);
         Check(malformed.ResumeCandidate(epoch, source) == null, "Truncated metadata never establishes a recovery candidate.");
 
-        var cache = new LiveTerminalReplies(2); var payload = new byte[] { 7, 2, 9 };
+        var cache = new LiveReplyCache(2); var payload = new byte[] { 7, 2, 9 };
         var host = new RecoveryRecord("alice", epoch, 1, true, "Store", Array.Empty<byte>());
         Check(cache.Remember("alice", epoch, 1, "Store", oldConnection, payload), "A completed original reply is retained during this host lifetime.");
         payload[0] = 99;
@@ -68,18 +68,18 @@ internal static class TerminalResumeTests
             "Eligible reconnect receives exactly the retained payload, without executing routing.");
         Check(!cache.TryClaim("alice", epoch, 1, "Store", newConnection, false, host, out _), "Repeated clicks or a failed send never grant the same reply twice.");
         Check(!cache.Remember("alice", epoch, 1, "Store", oldConnection, new byte[] { 1 }), "Remember cannot reset an already consumed claim.");
-        Check(!new LiveTerminalReplies().TryClaim("alice", epoch, 1, "Store", newConnection, false, host, out _), "A restarted host never reconstructs delivery authority from its evidence log.");
+        Check(!new LiveReplyCache().TryClaim("alice", epoch, 1, "Store", newConnection, false, host, out _), "A restarted host never reconstructs delivery authority from its evidence log.");
         Check(cache.Remember("bob", Guid.NewGuid(), 1, "Take", oldConnection, new byte[] { 1 }), "Cache can hold a second authenticated session.");
         Check(!cache.Remember("carol", Guid.NewGuid(), 1, "Take", oldConnection, new byte[] { 1 }), "A full cache refuses recovery rather than evicting a claim tombstone.");
         Check(cache.Remember("alice", epoch, 2, "Store", oldConnection, new byte[] { 3 }), "Later legitimate outcomes replace a session's old cache cursor.");
         Check(!cache.TryClaim("alice", epoch, 1, "Store", newConnection, false, host, out _), "Newer retained payloads cannot masquerade as an old reply.");
         Check(!cache.Remember("alice", Guid.NewGuid(), 1, "Take", oldConnection, new byte[16385]), "Oversized replies are ineligible without affecting the original transfer.");
-        Check(!cache.Remember("alice", Guid.NewGuid(), 1, "CabinetRemove", oldConnection, new byte[] { 1 }), "Cabinet payloads cannot enter terminal recovery.");
+        Check(!cache.Remember("alice", Guid.NewGuid(), 1, "CabinetTransfer", oldConnection, new byte[] { 1 }), "Ownership mutations cannot enter reply recovery.");
 
         // Model the actual conservation boundary: host routing already accepted 6 of 10;
         // reconnect may deliver the retained 4 but cannot execute another deposit.
         int stored = 6, backpack = 0;
-        var conserved = new LiveTerminalReplies();
+        var conserved = new LiveReplyCache();
         conserved.Remember("alice", epoch, 1, "Store", oldConnection, new byte[] { 4 });
         var guard = new TransferReplyGuard(epoch, 1, new ItemKey(key), 10, true);
         if (conserved.TryClaim("alice", epoch, 1, "Store", newConnection, false, host, out var remaining)

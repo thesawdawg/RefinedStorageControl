@@ -5,7 +5,7 @@ namespace RefinedStorageControl.Diagnostics
 {
     // This cache exists only during one loaded host-world lifetime. Never load it from evidence:
     // after a host restart provider memory and persisted inventories may disagree.
-    public sealed class LiveTerminalReplies
+    public sealed class LiveReplyCache
     {
         public sealed class Reply
         {
@@ -22,10 +22,11 @@ namespace RefinedStorageControl.Diagnostics
         }
         private readonly Dictionary<Tuple<string, Guid>, Reply> _last = new Dictionary<Tuple<string, Guid>, Reply>();
         private readonly int _capacity;
-        public LiveTerminalReplies(int capacity = 256) { if (capacity < 1 || capacity > 256) throw new ArgumentOutOfRangeException(nameof(capacity)); _capacity = capacity; }
+        public LiveReplyCache(int capacity = 256) { if (capacity < 1 || capacity > 256) throw new ArgumentOutOfRangeException(nameof(capacity)); _capacity = capacity; }
+        public static bool Supports(string operation) => operation == "Store" || operation == "Take" || operation == "CabinetInsert" || operation == "CabinetRemove";
         public bool Remember(string user, Guid epoch, long id, string operation, Guid connection, byte[] payload)
         {
-            if (string.IsNullOrEmpty(user) || epoch == Guid.Empty || id <= 0 || (operation != "Store" && operation != "Take")
+            if (string.IsNullOrEmpty(user) || epoch == Guid.Empty || id <= 0 || !Supports(operation)
                 || connection == Guid.Empty || payload == null || payload.Length == 0 || payload.Length > 16384) return false;
             var key = Tuple.Create(user, epoch);
             if (_last.TryGetValue(key, out var prior)) { if (prior.Id >= id) return false; }

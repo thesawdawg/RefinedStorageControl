@@ -832,3 +832,42 @@ load/shutdown discards the cache, so a host restart cannot claim provider memory
 remained committed. This is bounded same-host recovery, not durable escrow or
 cross-file crash atomicity. Cabinet recovery, restart/provider ownership and
 compaction remain open. No user testing requested before the combined milestone.
+
+### M0 guarded cabinet reconnect exchanges
+
+After c36231f, expand same-host lost-reply recovery to cabinet Insert/Remove with
+shared bounded reply authority. The host caches only the original exchange
+position/identity/action/result/disk/message, never CabinetView or its stock/ACL/
+owner/candidate data. The envelope includes the DiskStore runtime id and disk
+custody version. All peers need the renamed generic resume package classes.
+Normal packet bodies and all save versions stay unchanged.
+
+Recovery remains manual through Recovery -> Resume reply. Source-observed
+records with the matching original prepare metadata and unchanged current
+post-source backpack qualify. Insert requires one uploaded disk key, source slot
+and changed before/after source. Remove requires no uploaded key, bag slot -1,
+unchanged source, valid cabinet slot and the nonempty selected disk id. Reject
+malformed detail fields, prepared/reply/application phases, owner/ACL operations,
+other users/worlds and newer/uncertain host outcomes. Conservative preflight and
+delivery checks require an empty unlocked backpack slot even for no-item results.
+
+Successful removal may return only the original local disk with its record still
+present and uninstalled. Current uninstalled state alone is insufficient: capture
+an in-memory custody version and advance it on every install/uninstall/cabinet
+removal. A disk installed and removed again cannot revive its old grant. Destroy
+invalidates the version; a fresh DiskStore gets a new runtime id. These are live
+authority stamps, not durable identity or proof of restart/save atomicity.
+Originally rejected blank/foreign/missing carriers return only their original
+bytes, not recreated records. A live disk destroyed since capture is refused.
+
+Consume the same single host grant before sending, preserve existing item and
+CabinetReplyGuard checks, record ReplyObserved before any insertion, then
+AppliedObserved. Insert success has no carrier, refusal returns its exact uploaded
+key, Remove success binds selected disk and world. Never call CabinetService
+mutation methods during resume. An open cabinet gets a fresh authorized query;
+its stale cached view is not applied. Closing/reopening windows cannot discard
+an issued item reply, and pending resumes block other terminal/cabinet mutations.
+
+Native tests remain deferred to the next combined milestone at the owner's
+request. Scope still excludes host restarts, source/provider save ownership,
+uncertain application/lost resumed grants, durable escrow and compaction.

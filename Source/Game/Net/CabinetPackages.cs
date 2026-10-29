@@ -118,8 +118,11 @@ namespace RefinedStorageControl.Game.Net
             if (mutation) RscLog.Event("cabinet-receipt", _epoch.ToString("N") + "/" + _requestId
                 + " " + _action + " success=" + (message == null) + " returned=" + (giveBack != null)
                 + " for=" + Sender.InternalId.CombinedString);
-            Sender.SendPackage(NetPackageManager.GetPackage<NetPackageRscCabinetState>()
-                .Setup(_pos, message, view, _epoch, _requestId, _action, message == null, giveBack));
+            var reply = NetPackageManager.GetPackage<NetPackageRscCabinetState>()
+                .Setup(_pos, message, view, _epoch, _requestId, _action, message == null, giveBack);
+            if (mutation && (_action == CabinetAction.Insert || _action == CabinetAction.Remove))
+                LiveReplyRecovery.Remember(Sender, _epoch, _requestId, "Cabinet" + _action, reply);
+            Sender.SendPackage(reply);
         }
         private bool CurrentDiskMatches()
         {
@@ -141,6 +144,8 @@ namespace RefinedStorageControl.Game.Net
         private CabinetAction _action;
         private bool _success;
         private ItemValue _item;
+        private Guid _recoveryStore;
+        private long _recoveryCustody;
 
         public override NetPackageDirection PackageDirection => NetPackageDirection.ToClient;
 
@@ -154,18 +159,29 @@ namespace RefinedStorageControl.Game.Net
 
         public override void read(PooledBinaryReader _br)
         {
+            ReadExchange(_br);
+            _view = CabinetView.Read(_br);
+        }
+
+        private void ReadExchange(PooledBinaryReader _br)
+        {
             _pos = StreamUtils.ReadVector3i(_br);
             _epoch = new Guid(_br.ReadBytes(16)); _requestId = _br.ReadInt64();
             _action = (CabinetAction)_br.ReadInt32(); _success = _br.ReadBoolean();
             _item = null;
             if (_br.ReadBoolean()) { _item = new ItemValue(); _item.Read(_br); }
             _message = _br.ReadBoolean() ? _br.ReadString() : null;
-            _view = CabinetView.Read(_br);
         }
 
         public override void write(PooledBinaryWriter _bw)
         {
             base.write(_bw);
+            WriteExchange(_bw);
+            _view.Write((BinaryWriter)_bw);
+        }
+
+        private void WriteExchange(PooledBinaryWriter _bw)
+        {
             var w = (BinaryWriter)_bw;
             StreamUtils.Write(_bw, _pos);
             ((BinaryWriter)_bw).Write(_epoch.ToByteArray()); ((BinaryWriter)_bw).Write(_requestId);
@@ -174,7 +190,55 @@ namespace RefinedStorageControl.Game.Net
             w.Write(_message != null);
             if (_message != null)
                 w.Write(_message);
-            _view.Write(w);
+        }
+
+        // Deliberately excludes CabinetView: owner/allowlist/stock must be queried with current authority.
+        internal byte[] RecoveryPayload(Storage.DiskStore store)
+        {
+            using (var memory = new MemoryStream())
+            {
+                using (var w = MemoryPools.poolBinaryWriter.AllocSync(_bReset: false))
+                {
+                    w.SetBaseStream(memory); var writer = (BinaryWriter)w;
+                    var disk = DiskItems.DiskId(_item);
+                    writer.Write(1); writer.Write((store?.RuntimeId ?? Guid.Empty).ToByteArray());
+                    writer.Write(disk.HasValue && DiskItems.WorldId(_item) == store?.WorldId ? store?.CustodyVersion(disk.Value) ?? -1 : -1);
+                    WriteExchange(w);
+                }
+                return memory.ToArray();
+            }
+        }
+        internal void ReadRecoveryPayload(byte[] payload)
+        {
+            using (var memory = new MemoryStream(payload))
+            using (var r = MemoryPools.poolBinaryReader.AllocSync(_bReset: false))
+            {
+                r.SetBaseStream(memory);
+                if (r.ReadInt32() != 1) throw new InvalidDataException("Unsupported cabinet recovery envelope.");
+                _recoveryStore = new Guid(r.ReadBytes(16)); _recoveryCustody = r.ReadInt64();
+                if (_recoveryStore == Guid.Empty || _recoveryCustody < -1) throw new InvalidDataException("Invalid cabinet custody envelope.");
+                ReadExchange(r);
+                if (memory.Position != memory.Length) throw new InvalidDataException("Trailing cabinet recovery data.");
+            }
+            _view = new CabinetView { Error = "Historical exchange recovered; refresh current cabinet access." };
+        }
+        internal bool MatchesRecovery(CabinetReplyGuard guard, Vector3i pos, Guid world)
+        {
+            bool isDisk = DiskItems.TryGetTier(_item, out _);
+            var key = _item == null || _item.IsEmpty() || _item.ItemClass == null ? (Storage.ItemKey?)null : ItemKeys.FromItemValue(_item);
+            return _pos == pos && guard.Matches(_epoch, _requestId, (CabinetMutation)_action, _success, key, DiskItems.DiskId(_item), isDisk)
+                && (_action != CabinetAction.Remove || !_success || DiskItems.WorldId(_item) == world);
+        }
+        internal bool CanRecoverDisk(Storage.DiskStore store)
+        {
+            if (store == null || store.RuntimeId != _recoveryStore) return false;
+            var disk = DiskItems.DiskId(_item);
+            bool localRecord = disk.HasValue && DiskItems.WorldId(_item) == store.WorldId && store.Get(disk.Value) != null;
+            if (disk.HasValue && DiskItems.WorldId(_item) == store.WorldId
+                && !CabinetRecoveryPolicy.CustodyAllows(_recoveryCustody, localRecord, store.CustodyVersion(disk.Value))) return false;
+            return CabinetRecoveryPolicy.MayDeliver((CabinetMutation)_action, _success, _item != null, DiskItems.TryGetTier(_item, out _),
+                disk, DiskItems.WorldId(_item), store.WorldId, disk.HasValue && store.Get(disk.Value) != null,
+                disk.HasValue && store.FindCabinet(disk.Value).HasValue);
         }
 
         public override void ProcessPackage(World _world, GameManager _callbacks)

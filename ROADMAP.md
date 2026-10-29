@@ -351,3 +351,12 @@ when durable source evidence and current backpack match. Host restarts/cabinets/
 uncertain application remain unsupported. Per owner, defer native tests until
 the next major milestone and batch the new cases together; automated checks
 continue per implementation slice. This does not close M0 or authorize M2 yet.
+
+### October 28 cabinet recovery slice
+
+Same-host lost-reply recovery now covers cabinet Insert/Remove, sharing terminal
+one-time grant limits and requiring exact backpack/disk identity plus unchanged
+live disk custody. Recovery does not retain or apply cabinet ACL/stock views.
+Host restart, uncertain application and provider-save ownership remain open;
+no M0 closure/M2 start is implied. Native checks remain queued for the owner's
+next combined major-milestone test run.

@@ -226,7 +226,7 @@ namespace RefinedStorageControl.Game.Net
             RscLog.Event("terminal-receipt", _epoch.ToString("N") + "/" + _requestId + " take requested=" + _count
                 + " moved=" + moved + " for=" + Sender.InternalId.CombinedString);
             var reply = NetPackageManager.GetPackage<NetPackageRscGive>().Setup(taken, moved, message, _requestId, false, receipt ?? new TransferReceipt(System.Math.Max(0, _count), 0, message), _epoch);
-            TerminalReplyRecovery.Remember(Sender, _epoch, _requestId, "Take", reply);
+            LiveReplyRecovery.Remember(Sender, _epoch, _requestId, "Take", reply);
             Sender.SendPackage(reply);
         }
     }
@@ -302,7 +302,7 @@ namespace RefinedStorageControl.Game.Net
             var reply = NetPackageManager.GetPackage<NetPackageRscGive>()
                 .Setup(_item, _count - accepted, message, _requestId, budget,
                     receipt ?? new TransferReceipt(System.Math.Max(0, _count), 0, message), _epoch);
-            TerminalReplyRecovery.Remember(Sender, _epoch, _requestId, "Store", reply);
+            LiveReplyRecovery.Remember(Sender, _epoch, _requestId, "Store", reply);
             Sender.SendPackage(reply);
         }
     }

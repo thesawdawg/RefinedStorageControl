@@ -422,3 +422,44 @@ Use test-world copies and preserve host save plus every client's recovery folder
 No native acceptance is claimed by the pure tests. Cabinet reconnect/restart
 escrow and source/provider persistence remain open. Do not restore a lone older
 client evidence file to manufacture a source-observed phase.
+
+## Cabinet exchange resume - queued for the combined milestone
+
+Do not test per slice: the owner deferred native acceptance until the next major
+milestone. Update both peers and restart for the generic resume package types.
+The action is now Recovery -> Resume reply for both terminal and cabinet rows.
+Native controlled loss of the ORIGINAL reply (after host outcome, before local
+ReplyObserved) needs the same transport-fault harness as the terminal cases;
+manual disconnect timing alone is not proof that the intended phase occurred.
+
+1. On a save copy, arrange lost successful/rejected Insert and Remove replies,
+   disconnect/rejoin the client while keeping the host running, preserve evidence
+   and do not alter bag items/locks. Compare the source-observed old row with its
+   exact host outcome. Leave an unlocked empty slot in the ORIGINAL snapshot.
+2. Resume reply: successful Insert acknowledges only, never creates/installs
+   another disk or resets ownership. Failed Insert returns its exact uploaded
+   disk; successful Remove returns exactly the selected disk with content/owner
+   and world binding preserved. Failed Remove acknowledges with no disk.
+3. Repeated clicks and further reconnects cannot return another carrier. Cross
+   terminal/cabinet responses must fail their operation/key/id/token guards.
+   An issued reply still completes after Recovery closes. Other RSC inventory
+   mutations stay blocked while it is pending. No overflow disk is dropped.
+4. Reinstalled, destroyed, foreign-world removal and missing-record disks must
+   refuse. Also install AND remove the selected disk again before attempting old
+   recovery: ending uninstalled must not restore the old grant. On rejected insert
+   cases, distinguish an originally missing/foreign carrier (return unchanged)
+   from a live local record destroyed/moved after the cached reply (refuse).
+5. Change bag items/locks, use a full-bag original snapshot, or let native player
+   save rollback restore an upload: refuse safely, without reconstructing sources.
+   Prepared/reply/application phases and owner/allowlist changes are unsupported.
+6. Revoke cabinet access before recovery. Only the player's original disk exchange
+   is delivered if otherwise eligible; no cached owners/allowlists/counts appear.
+   An open cabinet must query its CURRENT view and enforce current native/ACL
+   access. Replacing/removing the old cabinet must not rerun its action.
+7. Restart host, lose the RESUMED grant, change bag during wait or fail evidence
+   IO: preserve uncertainty, never refund/retry. Run terminal resume and normal
+   store/take/crafting/cabinet/UI regressions with matching peers afterward.
+
+Automated pure tests cover metadata/custody/world/state eligibility, unchanged
+save roundtrips, one-time grants and guards. Host restart/source-provider save
+ownership and automatic reconciliation remain open, with no native pass claimed.

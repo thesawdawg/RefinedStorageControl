@@ -620,3 +620,21 @@ reconstruction after client-log reload, one-time grant consumption, auth/id/op
 isolation, cache bounds, quantity conservation and host-restart refusal. They
 are not Steam transport/disk-save acceptance. Existing RSCR versions and normal
 transfer packet bodies remain unchanged; both peers need the new package types.
+
+### M0 cabinet reply resume (October 28, 2026)
+
+| ID | Requirement |
+|---|---|
+| XFER-17 | Recovery -> Resume reply supports source-observed cabinet Insert/Remove alongside terminal Store/Take. Decode original prepare metadata, exact one-item/source-slot/selected-disk/position/detail fields and unchanged live post-source bag. Reject unknown/malformed metadata, wrong source-change direction, prior reply/application observations, ownership/ACL mutations and nonmatching current host outcomes. Recheck at delivery; require an empty unlocked slot for any possible carrier, even if the original result may be no-item. |
+| XFER-18 | Retain only cabinet exchange identity/action/result/item/message, never historical CabinetView/stock/owner/allowlist/candidates. Share the existing 256-session/16 KiB reply cache and sole pre-send grant with terminal recovery. Successful remove must return the selected disk in the current world, with its record present, uninstalled and unchanged custody. Bind cabinet envelopes to the current DiskStore runtime id and per-disk custody version; create/install/uninstall/cabinet removal advances it, destroy invalidates it, exhaustion fails closed. Do not serialize these stamps or reconstruct grants after restart. |
+| XFER-19 | Resume only original acknowledgement/delivery through existing cabinet guards and durable client reply/application evidence. Successful insertion returns nothing, failed insertion returns only the exact uploaded key, successful removal returns one selected disk. Originally rejected blank/foreign/missing carriers remain unchanged and do not create records; a disk destroyed or moved since live capture cannot be reissued. Never rerun install/remove/ACL/ownership actions or apply historical cabinet views. Query any open cabinet with current authority. Host-restart/lost-grant/uncertain-application recovery remains unsupported. |
+
+Queued acceptance: controlled lost original replies for successful/rejected
+Insert/Remove, first-use blank disk ownership and exact disk identity/content
+conservation, changed/rolled-back/full/locked bags, repeated clicks/reconnects,
+installed/destroyed/install-then-remove disk states, permission revocation with
+no historical cabinet-view disclosure, window close/stale response and regular
+terminal regression. Run together at the next major milestone, not per slice.
+Generic resume package types replace terminal-only names; matching peers and
+restart are required. Normal transfer/cabinet packet bodies and save formats
+remain unchanged. Automated checks do not establish native Steam acceptance.

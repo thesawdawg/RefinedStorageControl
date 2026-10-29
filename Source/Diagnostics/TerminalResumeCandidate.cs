@@ -1,5 +1,4 @@
 using System;
-using System.IO;
 using System.Linq;
 using RefinedStorageControl.Storage;
 
@@ -22,38 +21,13 @@ namespace RefinedStorageControl.Diagnostics
         public bool Matches(byte[] bag) => bag != null && _source.SequenceEqual(bag);
         public static TerminalResumeCandidate Read(RecoveryRecord source, RecoveryRecord prepare, byte[] currentBag)
         {
-            if (source == null || prepare == null || currentBag == null || currentBag.Length == 0
-                || !source.Outcome || (source.Id & 1) == 0 || prepare.Outcome || source.Id != prepare.Id
-                || source.Epoch != prepare.Epoch || source.User != prepare.User || source.Operation != prepare.Operation
-                || (source.Operation != "Store.Send" && source.Operation != "Take.Send")
-                || !source.Evidence.SequenceEqual(currentBag)) return null;
-            try
-            {
-                using (var pair = new BinaryReader(new MemoryStream(prepare.Evidence)))
-                {
-                    int size = pair.ReadInt32();
-                    if (size <= 0 || size > pair.BaseStream.Length - pair.BaseStream.Position - 4) return null;
-                    byte[] request = pair.ReadBytes(size);
-                    int beforeSize = pair.ReadInt32();
-                    if (beforeSize <= 0 || beforeSize != pair.BaseStream.Length - pair.BaseStream.Position) return null;
-                    byte[] before = pair.ReadBytes(beforeSize);
-                    bool store = source.Operation == "Store.Send";
-                    if (store == before.SequenceEqual(currentBag)) return null;
-                    using (var r = new BinaryReader(new MemoryStream(request)))
-                    {
-                        if (r.ReadInt32() != 1) return null;
-                        var candidate = new TerminalResumeCandidate { Epoch = source.Epoch, Id = RecoveryComparison.RequestId(source),
-                            Operation = store ? "Store" : "Take", X = r.ReadInt32(), Y = r.ReadInt32(), Z = r.ReadInt32(), Count = r.ReadInt32(), Slot = r.ReadInt32() };
-                        int length = r.ReadInt32();
-                        if (length <= 0 || length > r.BaseStream.Length - r.BaseStream.Position) return null;
-                        candidate.Key = new ItemKey(r.ReadBytes(length)); r.ReadString();
-                        if (candidate.Count <= 0 || (store ? candidate.Slot < 0 : candidate.Slot != -1) || r.BaseStream.Position != r.BaseStream.Length) return null;
-                        candidate._source = (byte[])currentBag.Clone(); return candidate;
-                    }
-                }
-            }
-            catch (IOException) { return null; }
-            catch (ArgumentException) { return null; }
+            var request = SourceResumeRequest.Read(source, prepare, currentBag);
+            if (request == null || !request.Key.HasValue || (request.Operation != "Store" && request.Operation != "Take")) return null;
+            bool store = request.Operation == "Store";
+            if (request.SourceChanged != store || (store ? request.Slot < 0 : request.Slot != -1)) return null;
+            return new TerminalResumeCandidate { Epoch = request.Epoch, Id = request.Id, Operation = request.Operation,
+                X = request.X, Y = request.Y, Z = request.Z, Count = request.Count, Slot = request.Slot,
+                Key = request.Key.Value, _source = (byte[])currentBag.Clone() };
         }
     }
 }

@@ -130,3 +130,9 @@ repeats storage routing. Host restart, changed/rolled-back bags, uncertain deliv
 and cabinet disks are not recovered. Preserve logs; no speculative refunds.
 Both peers need this build's new resume package types. Native tests are deferred
 to the next combined milestone run at the owner's request.
+
+Recovery -> Resume reply now also handles original cabinet Insert/Remove replies
+while the host stays running. Exact bag/disk/custody checks prevent repeating
+exchanges or returning moved/destroyed disks. Cached replies contain no cabinet
+owner/allowlist/stock view; current cabinet access is requeried. Host-restart and
+uncertain-delivery recovery remain unsupported. Both peers must update/restart.

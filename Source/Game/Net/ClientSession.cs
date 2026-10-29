@@ -49,6 +49,7 @@ namespace RefinedStorageControl.Game.Net
         private static Guid _transferEpoch = Guid.NewGuid();
         private static TransferReplyGuard _replyGuard;
         private static TerminalResumeCandidate _resume;
+        private static CabinetResumeCandidate _cabinetResume;
         private static Guid _resumeToken;
         public static string RecoveryStatus { get; private set; } = "";
         private static bool _takePending;
@@ -107,7 +108,70 @@ namespace RefinedStorageControl.Game.Net
             TransferDetails = "";
         }
 
-        public static int Pending => StoreQueue.Count + (_replyGuard != null && !_replyGuard.Consumed ? 1 : 0) + (_cabinetFlight != null ? 1 : 0) + (_resume != null ? 1 : 0);
+        public static int Pending => StoreQueue.Count + (_replyGuard != null && !_replyGuard.Consumed ? 1 : 0) + (_cabinetFlight != null ? 1 : 0)
+            + (_resume != null || _cabinetResume != null ? 1 : 0);
+
+        private static bool HasEmptyDiskSlot()
+        {
+            if (Player == null) return false;
+            var bag = new BagEndpoint(Player);
+            for (int slot = 0; slot < bag.Grid.Length; slot++)
+                if (!bag.SlotLocked(slot) && GridEndpoint.IsEmpty(bag.Grid[slot])) return true;
+            return false;
+        }
+
+        public static void ResumeCabinet(Guid epoch)
+        {
+            if (Pending > 0 || Player == null || !RequireRecovery())
+            { RecoveryStatus = "Finish the current action and wait for recovery readiness before resuming."; return; }
+            var candidate = ClientEvidenceFile.CabinetCandidate(epoch);
+            if (candidate == null || epoch == _transferEpoch)
+            { RecoveryStatus = "No safe unreplied disk exchange matches the current backpack. No items changed."; return; }
+            if (candidate.InsertKey.HasValue && !DiskItems.TryGetTier(ItemKeys.ToItemValue(candidate.InsertKey.Value), out _))
+            { RecoveryStatus = "The original item is not an available storage disk; preserve the evidence."; return; }
+            if (!HasEmptyDiskSlot())
+            { RecoveryStatus = "The recorded backpack has no unlocked empty slot for a possible disk return. This snapshot cannot be resumed safely."; return; }
+            _cabinetResume = candidate; _resumeToken = Guid.NewGuid();
+            RecoveryStatus = "Requesting the original disk exchange reply. Do not move backpack items.";
+            ConnectionManager.Instance.SendToServer(NetPackageManager.GetPackage<NetPackageRscResumeReply>()
+                .Setup(_resumeToken, _recoveryWorld, epoch, candidate.Id, candidate.Operation));
+        }
+
+        public static void OnResumedReply(Guid token, Guid world, Guid epoch, long id, byte[] payload)
+        {
+            if (_cabinetResume != null) OnResumedCabinet(token, world, epoch, id, payload);
+            else OnResumedTerminal(token, world, epoch, id, payload);
+        }
+
+        private static void OnResumedCabinet(Guid token, Guid world, Guid epoch, long id, byte[] payload)
+        {
+            var candidate = _cabinetResume;
+            if (candidate == null || token != _resumeToken || world != _recoveryWorld || world != ClientEvidenceFile.WorldId
+                || epoch != candidate.Epoch || id != candidate.Id) return;
+            _cabinetResume = null; _resumeToken = Guid.Empty;
+            if (payload.Length == 0)
+            { RecoveryStatus = "Disk exchange reply unavailable, already claimed, or disk state changed. No cabinet action or refund was repeated."; return; }
+            try
+            {
+                var current = Player == null ? null : ClientEvidenceFile.CabinetCandidate(epoch);
+                if (current == null || current.Id != candidate.Id || current.Operation != candidate.Operation || current.InsertKey != candidate.InsertKey
+                    || current.Disk != candidate.Disk || current.X != candidate.X || current.Y != candidate.Y || current.Z != candidate.Z
+                    || current.CabinetSlot != candidate.CabinetSlot || current.SourceSlot != candidate.SourceSlot || !HasEmptyDiskSlot())
+                { RecoveryStatus = "Backpack/evidence changed while waiting. The one-time disk grant is uncertain; preserve evidence and do not refund."; return; }
+                var reply = new NetPackageRscCabinetState(); reply.ReadRecoveryPayload(payload);
+                var guard = candidate.Guard(); var pos = new Vector3i(candidate.X, candidate.Y, candidate.Z);
+                if (!reply.MatchesRecovery(guard, pos, world))
+                { RecoveryStatus = "Disk reply failed identity/world checks. No item delivered; preserve both logs."; return; }
+                // A historical result must never replace the currently authorized cabinet view.
+                _cabinetFlight = new CabinetFlight { Guard = guard, Pos = pos, Generation = -1 };
+                reply.ProcessPackage(GameManager.Instance.World, GameManager.Instance);
+                RecoveryStatus = guard.Consumed && ClientEvidenceFile.Error == null
+                    ? "Original cabinet exchange reply applied once. No install/remove was repeated; cabinet details refresh with current permissions."
+                    : "Disk delivery could not be confirmed. Preserve evidence; no speculative refund or retry.";
+            }
+            catch (Exception e)
+            { RecoveryStatus = "Disk recovery failed; preserve evidence and do not automatically retry/refund."; RscLog.Warning(RecoveryStatus + " " + e.Message); }
+        }
 
         public static void ResumeTerminal(Guid epoch)
         {
@@ -121,7 +185,7 @@ namespace RefinedStorageControl.Game.Net
             { RecoveryStatus = "Leave room for the full original request before resuming; recovered items will not be dropped."; return; }
             _resume = candidate; _resumeToken = Guid.NewGuid();
             RecoveryStatus = "Requesting the original reply from the still-running host. Do not move backpack items.";
-            ConnectionManager.Instance.SendToServer(NetPackageManager.GetPackage<NetPackageRscResumeTerminal>()
+            ConnectionManager.Instance.SendToServer(NetPackageManager.GetPackage<NetPackageRscResumeReply>()
                 .Setup(_resumeToken, _recoveryWorld, epoch, candidate.Id, candidate.Operation));
         }
 
@@ -657,6 +721,8 @@ namespace RefinedStorageControl.Game.Net
         public static void Reset()
         {
             if (_resume != null) RscLog.Warning("Unresolved terminal resume grant " + _resume.Epoch.ToString("N") + "/" + _resume.Id + "; no automatic retry.");
+            if (_cabinetResume != null) RscLog.Warning("Unresolved cabinet resume grant " + _cabinetResume.Epoch.ToString("N") + "/" + _cabinetResume.Id + "; no automatic retry.");
+            _cabinetResume = null;
             _resume = null; _resumeToken = Guid.Empty; RecoveryStatus = "";
             CraftOptions = new List<CraftOption>();
             _craftPending = new List<CraftPendingView>();

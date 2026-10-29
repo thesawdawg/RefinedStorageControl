@@ -22,6 +22,8 @@ namespace RefinedStorageControl.Diagnostics
         public RecoveryRecord[] Cursors => _log.Cursors.ToArray();
         public TerminalResumeCandidate ResumeCandidate(Guid epoch, byte[] currentBag) =>
             TerminalResumeCandidate.Read(Last(epoch), _log.FindIntent(_user, epoch), currentBag);
+        public CabinetResumeCandidate CabinetCandidate(Guid epoch, byte[] currentBag) =>
+            CabinetResumeCandidate.Read(Last(epoch), _log.FindIntent(_user, epoch), currentBag);
 
         private RecoveryRecord Last(Guid epoch) => _log.Find(_user, epoch);
         private static long Step(long id, bool delivery)

@@ -334,3 +334,51 @@ source/provider crash atomicity, or uncertain application. Those remain M0 work.
 Live terminal resume slice: build/package/dev install passed 720 automated
 checks. XML control bounds/non-overlap and localization checks passed. Native
 Steam co-op and fault testing remains deferred to the combined milestone.
+
+### M0 same-host cabinet exchange recovery (October 28, 2026)
+
+Terminal recovery slice committed as c36231f. Recovery -> Resume reply now handles
+source-observed terminal Store/Take AND cabinet Insert/Remove. Cabinet prepared
+metadata must contain exactly one original carrier/selected disk, original source
+slot and position, and the expected insert/remove detail fields. Uploaded inserts
+require a changed source bag; removes require unchanged bag and a nonempty selected
+disk id. Current backpack bytes must match at click and delivery, with an unlocked
+empty slot for any possible carrier return. This conservative rule can refuse an
+otherwise no-item acknowledgement from a full-bag snapshot; no overflow is dropped.
+
+Terminal/cabinet replies now share LiveReplyCache/LiveReplyRecovery, preserving
+the combined 256-user/epoch and 16 KiB-per-reply bounds, one-time grant and original
+connection/outcome checks. New generic resume package class names replace the
+terminal-only ones: matching peers/restart required. Normal transfer/cabinet packet
+bodies and all native/RSC save formats remain unchanged.
+
+Cabinet cache bodies exclude CabinetView entirely: no stock, owner, candidate or
+allowlist snapshot survives in the grant. They contain a v1 private envelope with
+the DiskStore runtime token and captured custody version, then the original
+position/action/result/item/message exchange. Native normal replies still include
+their authorized view. Recovered results never install the historical view; any
+open cabinet is requeried using current access/reach/ACLs. ACL/ownership mutations
+are not supported by recovery and are never replayed.
+
+Successful disk removal needs its exact original id/world, an existing record,
+and uninstalled/unchanged custody. DiskStore increments an in-memory per-disk
+version on create/install/uninstall/cabinet removal, invalidates it on destroy,
+and uses a new runtime token on every store instance. Install-then-remove cycles
+therefore invalidate old replies even if the disk ends up uninstalled again.
+Counters never wrap into authority; exhausted versions are unavailable. These
+fields are deliberately not serialized, and cached grants are never rebuilt after
+host restart. Originally rejected blank/foreign/missing carriers may return
+unchanged; a formerly live local record destroyed after capture is refused.
+
+Client uses the existing CabinetReplyGuard and durable reply/application stages.
+A successful insert resumes only its acknowledgement; a rejected insert returns
+only its exact uploaded key; a successful remove delivers one selected disk.
+No install/remove/permission change runs during recovery. Lost resumed grants,
+uncertain application and host/provider restart atomicity remain open M0 work.
+The owner deferred native tests until the next major milestone; continue building
+with automated checks and retain all queued runtime scenarios.
+
+Cabinet recovery slice validation: build/package/dev install passed 788 automated
+checks; terminal regressions and disk save roundtrip checks passed. Recovery XML
+controls fit without overlap and localization is unique. Native Steam co-op/fault
+acceptance remains deferred to the combined milestone; no native pass claimed.
