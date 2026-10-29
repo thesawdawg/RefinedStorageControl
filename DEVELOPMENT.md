@@ -256,4 +256,39 @@ corrects simplebutton template offsets, widens to 760 pixels, preserves 60-pixel
 cells, pages the backpack in four rows, and separates status from pagination.
 Variable labels shrink within their bounds. Check Storage/Crafting/Network tabs,
 long recipe/status text, next backpack page, Recovery and Result at the player
-UI scale. Native visual verification of this spacing change remains pending.
+UI scale. Owner accepted this spacing change in game on October 28, 2026.
+
+### M0 player-save readback slice (October 28, 2026)
+
+Owner confirmed the revised terminal layout in game. Real co-op spawn, storage,
+crafting and container transfer paths also passed; interruption/ACL contention and
+performance tests remain open. Manual Recovery -> Check player save now compares
+a completed client's post-application backpack digest against the actual primary
+native .ttp bag. A matched bag/file fingerprint and UTC readback time are flushed
+to separate player-checkpoints.dat (RSCR v1). Include it in whole-save backups;
+RecoveryFileMb applies independently to this stream. No format changes to the
+transfer/client logs. Comparison package schema changed; all peers must update.
+
+Only an exact authenticated host outcome and completed local observation may
+request a new checkpoint. Normal transfers add no checkpoint IO. The button sends
+a native snapshot of the CURRENT player, never replays the recorded bag. Native
+SavePlayerData can swallow save errors, so its callback alone does not count:
+read and parse ONLY primary .ttp v62; compare saved bag bytes and, on save callback,
+the submitted bag bytes. Do not use Load(), which can silently load .bak.
+
+Readback is historical, not an fsync guarantee for the native file or proof that
+providers/drops persisted. Changed bag/locks/preferences can prevent a match.
+Unavailable/malformed/full checkpoint storage pauses checkpoints only, preserves
+history and grants no recovery rights. Manual attempts are throttled to one per
+user/two seconds, with at most 128 armed-user entries per host lifetime.
+A new epoch can have separate observations; old unresolved rows are not repaired.
+Next: establish source/provider save boundaries and durable delivery ownership,
+then implement guarded reconciliation; automatic escrow/refunds remain unbuilt.
+Native checkpoint UI/save callback/restart tests are pending.
+
+Checkpoint slice validation: build/package/dev install passed 677 automated
+checks; native multiplayer checkpoint/readback acceptance remains pending.
+
+Owner direction (October 28, 2026): defer new in-game/co-op testing until the
+next major milestone and run the accumulated checks together. Continue automated
+checks per slice. Deferred native checks remain pending, not passed.

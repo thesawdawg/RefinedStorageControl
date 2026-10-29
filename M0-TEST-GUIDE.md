@@ -343,4 +343,46 @@ corrects simplebutton template offsets, widens to 760 pixels, preserves 60-pixel
 cells, pages the backpack in four rows, and separates status from pagination.
 Variable labels shrink within their bounds. Check Storage/Crafting/Network tabs,
 long recipe/status text, next backpack page, Recovery and Result at the player
-UI scale. Native visual verification of this spacing change remains pending.
+UI scale. Owner accepted this spacing change in game on October 28, 2026.
+
+## Player-save readback checkpoint (October 28, 2026)
+
+Owner accepted the terminal spacing in game. This next slice does NOT refund or
+recover interrupted items. It records whether a completed transfer's backpack
+snapshot can be read from the native primary player file. Use a backed-up test
+world. Update/restart BOTH peers: the comparison reply schema changed.
+
+1. Join as the remote player. Complete a Take or Store and leave bag items/locks
+   alone. Open Terminal -> Recovery -> Refresh; wait for the exact host outcome.
+2. On the application-observed row choose Check player save (wait two seconds
+   after Refresh if needed). It sends an ordinary CURRENT native player save,
+   with no inventory reconstruction. Wait a moment, then Refresh again. Expect
+   'Exact post-application backpack snapshot read...' as separate Player save
+   evidence. No additional items should appear or disappear.
+3. Repeat with a cabinet insertion/removal. A full-bag overflow drop is NOT
+   covered by this checkpoint, even when its backpack snapshot matches.
+4. For a NEW completed row, move/change a backpack item or lock before requesting
+   the check. Expect no exact match; changed snapshot does not imply item loss.
+   Do not reverse the change just to fabricate evidence. Never refund that row.
+5. Repeated presses cannot replace the first digest or duplicate matched records.
+   An interrupted source/reply-only row has no Check player save action. Missing
+   or newer host cursors cannot authorize a new checkpoint; Refresh explains why.
+6. Cleanly save/exit and restart the host/client. Previously matched checkpoints
+   survive as HISTORICAL observations. A later differing player save does not
+   turn that history into proof of current ownership or authorize redelivery.
+7. Preserve new <save>/RefinedStorageControl/player-checkpoints.dat together with
+   the whole host save. It uses RSCR v1 and a separate RecoveryFileMb cap. On test
+   copies only, exercise checksum/incomplete/full history or a failed native
+   player write: no NEW match may be claimed. A preexisting exact matching
+   primary file can legitimately supply historical readback even if a later
+   native write fails. Never load .bak to manufacture a match or delete history
+   to clear a pause. Logs report uncertain readback/storage errors.
+
+Automated checks verify correlation, digest immutability, replay rejection,
+world/player isolation, failure/cap behavior and restart framing. They do not
+verify native file contents/callback ordering in Steam co-op. Source/provider
+persistence, guarded reconciliation/escrow and compaction remain open M0 work.
+
+Owner direction (October 28, 2026): defer new in-game/co-op testing until the
+next major milestone and run the accumulated checks together. Continue automated
+checks per slice. Deferred native checks remain pending, not passed.

@@ -115,3 +115,10 @@ native/RSC mappings are unchanged. Update/restart both peers and retry on a comp
 save backup; character deletion/reset is not required to test this fix. Check host
 logs for "[RSC] Item ID compatibility". Already-pinned conflicts/removed third-party
 content need separate investigation; do not erase mapping/player files.
+
+Recovery: Check player save compares a completed remote transfer's backpack
+snapshot against the host's primary native player save. It requests a normal
+CURRENT player snapshot and does not restore items. A match is historical, not
+proof of provider/drop persistence or permission to refund. Preserve new host
+RefinedStorageControl/player-checkpoints.dat with the whole save. Updated peers
+are required together because the Recovery comparison reply schema changed.

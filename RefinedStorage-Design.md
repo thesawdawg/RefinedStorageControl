@@ -761,4 +761,37 @@ corrects simplebutton template offsets, widens to 760 pixels, preserves 60-pixel
 cells, pages the backpack in four rows, and separates status from pagination.
 Variable labels shrink within their bounds. Check Storage/Crafting/Network tabs,
 long recipe/status text, next backpack page, Recovery and Result at the player
-UI scale. Native visual verification of this spacing change remains pending.
+UI scale. Owner accepted this spacing change in game on October 28, 2026.
+
+### M0 native player-save readback implementation (October 28, 2026)
+
+Terminal spacing accepted by owner. Continue reliability before M2. Applied
+client evidence is a memory observation, so the next slice adds a manually armed
+player-save checkpoint rather than using it as refund authority. Recovery pages
+with application-observed client evidence may request Check player save after an
+exact host outcome comparison. Only the authenticated sender's current outcome
+may authorize a new checkpoint; queries never select another player or upload a
+backpack. They send world/session/request/operation and a 32-byte snapshot hash.
+
+The client sends its CURRENT native player snapshot using the vanilla package;
+it never applies old evidence to inventory. Host first checks the primary .ttp
+and otherwise waits for the native SavePlayerData postfix. The postfix is not a
+success acknowledgement: native Save catches its own errors and GameManager can
+invoke events without saving. Read back the exact primary .ttp v62 without Load
+or backup fallback, compare raw bag bytes with the expected digest and submitted
+bag where present. Append/flush evidence only after a match. The bag hash, file
+SHA256 and UTC readback ticks survive restart in separate player-checkpoints.dat
+using RSCR v1, world binding and RecoveryFileMb as its independent cap. Preserve
+all history; bad/capped checkpoint files cannot authorize recovery.
+
+One pending readback per player, two-second per-user throttle and 128-user bound
+limit work; ordinary transfers and native saves with no manual pending check add
+no IO. Repeated identical checks do not duplicate records or replace digests.
+Newer checkpoint cursors cannot substitute for old requested snapshots. A bag
+that changed legitimately may never match; this is not evidence of loss.
+
+This establishes historical player-backpack readback only. Native OS flush
+durability, later player saves, provider/disk save boundaries and overflow drops
+remain separate. No item ownership is inferred, no automatic refunds/replays,
+no source reconstruction or evidence compaction. Guarded reconciliation/escrow
+is still required before closing M0 or shipping M2 bulk flows.

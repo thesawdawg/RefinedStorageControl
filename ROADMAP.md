@@ -333,3 +333,12 @@ milestone is authorized for implementation.
 
 These defaults make the roadmap concrete enough to review without silently
 closing F08/F09 or expanding the current v1 implementation contract.
+
+### October 28 M0 continuation
+
+Owner confirmed native co-op storage/crafting/transfers and revised terminal UI.
+Native player-backpack readback checkpoints are built as a manual Recovery action
+(XFER-11..13), awaiting runtime acceptance. This is historical readback evidence,
+not recovery or provider durability. Next: source/provider save boundaries and
+durable delivery ownership/reconciliation, then bounded evidence compaction and
+fault/ACL/contention/performance acceptance before M2.

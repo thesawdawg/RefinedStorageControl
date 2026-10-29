@@ -103,3 +103,12 @@ it is running.
   be hardcoded as accepted — keep them configurable or unimplemented. When the
   owner accepts a decision, record it in the design doc and SPECS together.
 - Pushing, PRs, and publishing (Nexus) need the owner's go-ahead.
+
+## Native player-save checkpoints
+
+Manual Recovery -> Check player save records readback evidence in
+<save>/RefinedStorageControl/player-checkpoints.dat (RSCR v1). Preserve it with
+the whole save; never delete/rotate it to resolve a mismatch. RecoveryFileMb caps
+this separate stream. It does not establish provider/drop durability or ownership.
+The native adapter reads ONLY the primary .ttp, version 62, with no .bak fallback.
+It requests an ordinary current player snapshot; it never replays a saved bag.

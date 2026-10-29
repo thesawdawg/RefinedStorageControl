@@ -588,3 +588,20 @@ host/client RSCR files remain unchanged. Automated projection/classification
 checks are pure evidence; actual native UI, co-op identity filtering, stale packets,
 crash capture and performance acceptance remain pending. Automatic refunds/escrow,
 native persistence proof and safe compaction are still open before M2.
+
+### M0 player-save checkpoint slice (October 28, 2026)
+
+| ID | Requirement |
+|---|---|
+| XFER-11 | Recovery may manually request a player-backpack checkpoint only from a local application-observed row and exact authenticated host outcome. Send only world/epoch/request/operation and SHA256 of the recorded post-application bag. Request an ordinary CURRENT native snapshot; never apply historical inventory. Host reads only primary .ttp version 62, never fallback .bak, and confirms exact saved backpack bytes (and submitted bytes on callback). Save callbacks alone are not proof because native Save catches failures. |
+| XFER-12 | Append/flush checkpoint intent and matched bag/file hashes with UTC readback time in world-bound player-checkpoints.dat using RSCR v1. Independently cap with RecoveryFileMb; preserve bad/full history. Identity/operation/digest repeats are idempotent; refuse changed digests, foreign users/worlds and uncertain/future host outcomes. Queries expose only the authenticated sender's exact checkpoint; never substitute a newer cursor. At most one armed check per user, one manual attempt per two seconds and 128 users per host lifetime. |
+| XFER-13 | A match proves historical readback of that backpack snapshot only, not native fsync durability, latest player state, provider/disk save or overflow-drop persistence. Mismatch/missing/unavailable is unknown, not loss/refund authority. Checkpoint faults cannot silently clear transfer tombstones or enable recovery. Automatic reconciliation, escrow and compaction remain open. |
+
+Acceptance: with matching updated peers, complete remote Store/Take and cabinet
+exchange, open Recovery, Refresh and Check player save on a completed row without
+changing the backpack. Refresh after the native snapshot: expect an exact-match
+readback. Change a bag item/lock before checking a new row and expect uncertainty,
+never a refund. Repeated clicks, stale/newer/foreign requests, absent/corrupt/full
+checkpoint files and failed native writes must not claim a new match. Restore
+whole-save history across host restart: a match remains historical, not an item
+entitlement. Preserve primary/backup player files unchanged by the readback code.

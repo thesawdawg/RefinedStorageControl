@@ -14,6 +14,7 @@ internal static class Program
             TransferRecoveryTests.Run();
             ClientEvidenceTests.Run();
             RecoveryComparisonTests.Run();
+            PlayerSaveCheckpointTests.Run();
             DiskItemAllocationTests.Run();
             RoutingTests.Run();
             StackPlacementTests.Run();

@@ -72,9 +72,15 @@ namespace RefinedStorageControl.Game.Persistence
             _log = null;
         }
 
-        public static HostRecoveryObservation Compare(PlatformUserIdentifierAbs user, Guid world, Guid epoch, long request) =>
-            RecoveryComparison.Project(world, WorldId, Ready, user?.CombinedString, epoch, request,
+        public static RecoveryRecord Cursor(string user, Guid epoch) => Ready ? _log.Find(user, epoch) : null;
+        public static HostRecoveryObservation Compare(PlatformUserIdentifierAbs user, Guid world, Guid epoch, long request)
+        {
+            var result = RecoveryComparison.Project(world, WorldId, Ready, user?.CombinedString, epoch, request,
                 Ready && user != null ? _log.Find(user.CombinedString, epoch) : null);
+            return new HostRecoveryObservation(result.State, epoch, request, result.HostRequest, result.Operation, result.Moved, result.Returned,
+                user != null && world == WorldId && Ready ? PlayerSaveCheckpointFile.Describe(user.CombinedString, epoch, request)
+                    : "Player-save checkpoint unavailable for this world/player.");
+        }
 
         public static void Inspect()
         {

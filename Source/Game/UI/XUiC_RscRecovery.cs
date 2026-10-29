@@ -22,6 +22,7 @@ namespace RefinedStorageControl.Game.UI
         {
             base.Init();
             Button("btnRefreshRecovery", Refresh);
+            Button("btnPlayerCheckpoint", CheckPlayerSave);
             Button("btnRecoveryPrev", () => { _page = Math.Max(0, _page - 1); RefreshBindings(); });
             Button("btnRecoveryNext", () => { _page = Math.Min(Math.Max(0, _client.Length - 1), _page + 1); RefreshBindings(); });
         }
@@ -48,6 +49,31 @@ namespace RefinedStorageControl.Game.UI
             }
             RefreshBindings();
         }
+        private void CheckPlayerSave()
+        {
+            if (ConnectionManager.Instance.IsServer || _client.Length == 0 || _world == Guid.Empty
+                || _world != ClientEvidenceFile.WorldId || ClientSession.Pending > 0) return;
+            double now = UnityEngine.Time.realtimeSinceStartupAsDouble;
+            if (now < _nextRefresh) return;
+            _nextRefresh = now + 2;
+            var row = _client[_page];
+            var player = GameManager.Instance.World?.GetPrimaryPlayer();
+            if (player == null || !row.Outcome || (row.Id & 1) != 0 || !row.Operation.EndsWith(".Deliver", StringComparison.Ordinal))
+            { _message = "A player-save checkpoint requires an application-observed row and no active transfer. Interrupted/uncertain rows cannot authorize a refund."; RefreshBindings(); return; }
+            var current = ClientEvidenceFile.ComparisonRows;
+            if (Array.FindIndex(current, r => r.Epoch == row.Epoch && r.Id == row.Id && r.Operation == row.Operation && r.Outcome) < 0) return;
+            var digest = PlayerSaveCheckpoint.Digest(row.Evidence);
+            string operation = row.Operation.Substring(0, row.Operation.Length - ".Deliver".Length);
+            var host = _host[_page];
+            if (host == null || host.State != HostRecoveryState.OutcomeRecorded || host.Operation != operation)
+            { _message = "Refresh and compare an exact host outcome first. Missing, newer or uncertain host records cannot establish a player-save checkpoint."; RefreshBindings(); return; }
+            ConnectionManager.Instance.SendToServer(NetPackageManager.GetPackage<NetPackageRscPlayerCheckpoint>()
+                .Setup(_world, row.Epoch, RecoveryComparison.RequestId(row), operation, digest));
+            // Send a normal native snapshot, never replay an old backpack or fabricate a player file.
+            GameManager.Instance.doSendLocalPlayerData(player);
+            _message = "Player-save check requested. Refresh after a moment to read the host result. Changed backpack/locks can prevent an exact match. No inventory was restored; provider and overflow-drop saves remain unproven.";
+            RefreshBindings();
+        }
         internal static void Accept(Guid token, Guid world, HostRecoveryObservation[] rows)
         {
             var active = _active;
@@ -59,6 +85,8 @@ namespace RefinedStorageControl.Game.UI
         }
         public override bool GetBindingValueInternal(ref string value, string bindingName)
         {
+            if (bindingName == "cancheckpoint")
+            { value = (!ConnectionManager.Instance.IsServer && _client.Length > 0 && _client[_page].Outcome && (_client[_page].Id & 1) == 0).ToString(); return true; }
             if (bindingName == "recoverypage") { value = _client.Length == 0 ? "0/0" : (_page + 1) + "/" + _client.Length; return true; }
             if (bindingName == "recoverydetails")
             {

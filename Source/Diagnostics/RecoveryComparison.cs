@@ -8,13 +8,15 @@ namespace RefinedStorageControl.Diagnostics
     public sealed class HostRecoveryObservation
     {
         public HostRecoveryObservation(HostRecoveryState state, Guid epoch, long request, long hostRequest = 0,
-            string operation = "", int moved = 0, int returned = 0)
+            string operation = "", int moved = 0, int returned = 0, string playerSave = "")
         {
             if (!Enum.IsDefined(typeof(HostRecoveryState), state) || epoch == Guid.Empty || request <= 0
-                || hostRequest < 0 || operation == null || operation.Length > 40 || moved < 0 || returned < 0)
+                || hostRequest < 0 || operation == null || operation.Length > 40 || moved < 0 || returned < 0
+                || playerSave == null || playerSave.Length > 512)
                 throw new ArgumentException("Invalid host recovery observation.");
             State = state; Epoch = epoch; Request = request; HostRequest = hostRequest;
             Operation = operation; Moved = moved; Returned = returned;
+            PlayerSave = playerSave;
         }
         public HostRecoveryState State { get; }
         public Guid Epoch { get; }
@@ -23,6 +25,7 @@ namespace RefinedStorageControl.Diagnostics
         public string Operation { get; }
         public int Moved { get; }
         public int Returned { get; }
+        public string PlayerSave { get; }
     }
 
     // Compares observations, never infers item ownership or performs recovery.
@@ -93,7 +96,8 @@ namespace RefinedStorageControl.Diagnostics
                     : "Host outcome and client application both observed. This does not prove native save persistence.";
                 result += "\nHost moved/success: " + host.Moved + "; returned: " + host.Returned + ".";
             }
-            return header + result + "\n\n" + Caveat;
+            return header + result + (host != null && host.Epoch == client.Epoch && host.Request == id && !string.IsNullOrEmpty(host.PlayerSave)
+                ? "\n\nPlayer save: " + host.PlayerSave : "") + "\n\n" + Caveat;
         }
     }
 }

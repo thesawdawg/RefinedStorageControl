@@ -140,4 +140,17 @@ corrects simplebutton template offsets, widens to 760 pixels, preserves 60-pixel
 cells, pages the backpack in four rows, and separates status from pagination.
 Variable labels shrink within their bounds. Check Storage/Crafting/Network tabs,
 long recipe/status text, next backpack page, Recovery and Result at the player
-UI scale. Native visual verification of this spacing change remains pending.
+UI scale. Owner accepted this spacing change in game on October 28, 2026.
+
+### October 28, 2026 - UI acceptance and recovery continuation
+
+- [x] Owner verified the revised terminal UI in game; spacing looks good.
+- [x] Build manually armed native player-save readback checkpoints and Recovery
+  display (XFER-11..13); source/provider atomicity and item ownership not inferred.
+- [ ] Run native matching/mismatch/save-failure/restart checkpoint acceptance.
+- [ ] Next recovery slice: source/provider save boundaries and durable delivery
+  ownership, guarded reconciliation/escrow, then safe history compaction.
+
+Owner direction (October 28, 2026): defer new in-game/co-op testing until the
+next major milestone and run the accumulated checks together. Continue automated
+checks per slice. Deferred native checks remain pending, not passed.

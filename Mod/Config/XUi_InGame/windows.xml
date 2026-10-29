@@ -251,11 +251,12 @@
       </rect>
       <rect name="content" pos="0,-46" height="674" depth="1">
         <sprite depth="0" color="[darkGrey]" type="sliced" width="760" height="674" />
-        <label depth="3" pos="12,-12" width="736" height="560" font_size="18" text="{recoverydetails}" />
-        <simplebutton name="btnRecoveryPrev" depth="3" pos="12,-620" width="60" height="32" font_size="22" caption="&lt;" />
+        <label depth="3" pos="12,-12" width="736" height="574" font_size="18" text="{recoverydetails}" overflow="shrinkcontent" />
+        <simplebutton name="btnRecoveryPrev" depth="3" pos="12,-604" width="60" height="32" font_size="22" caption="&lt;" />
         <label depth="3" pos="82,-608" width="110" height="30" font_size="20" text="{recoverypage}" />
-        <simplebutton name="btnRecoveryNext" depth="3" pos="200,-620" width="60" height="32" font_size="22" caption="&gt;" />
-        <simplebutton name="btnRefreshRecovery" depth="3" pos="588,-620" width="160" height="32" font_size="20" caption_key="rscRefreshDevice" />
+        <simplebutton name="btnRecoveryNext" depth="3" pos="200,-604" width="60" height="32" font_size="22" caption="&gt;" />
+        <simplebutton name="btnPlayerCheckpoint" depth="3" pos="276,-604" width="296" height="32" font_size="20" caption_key="rscCheckPlayerSave" visible="{cancheckpoint}" />
+        <simplebutton name="btnRefreshRecovery" depth="3" pos="588,-604" width="160" height="32" font_size="20" caption_key="rscRefreshDevice" />
       </rect>
     </window>
   </append>
