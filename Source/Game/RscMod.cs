@@ -27,11 +27,13 @@ namespace RefinedStorageControl.Game
         private static void OnGameStartDone(ref ModEvents.SGameStartDoneData data)
         {
             Net.LiveReplyRecovery.Reset();
+            Net.RecoveryAdmission.Reset();
             Topology.ConnectionMode.Load();
             Persistence.NodeConfigFile.Load();
             Persistence.AliasFile.Load();
             Persistence.DiskFile.Load();
             Persistence.TransferRecoveryFile.Load();
+            Persistence.CabinetOutboxFile.Load();
             Persistence.PlayerSaveCheckpointFile.Load();
             Persistence.CraftFile.Load();
             RscJournal.Open();
@@ -39,6 +41,10 @@ namespace RefinedStorageControl.Game
 
         private static void OnWorldShuttingDown(ref ModEvents.SWorldShuttingDownData data)
         {
+            // This event precedes vanilla's final World.Save. Seal digital state before closing its outbox.
+            Persistence.DiskFile.SaveIfNeeded();
+            Persistence.CabinetOutboxFile.CheckpointAfterDiskSave();
+            Persistence.CabinetOutboxFile.Close();
             Prototypes.ProtoCommands.OnWorldShuttingDown();
             Providers.TransferService.Reset();
             Providers.TransferQueue.Reset();
@@ -48,6 +54,7 @@ namespace RefinedStorageControl.Game
             Net.ClientSession.Reset();
             Net.TerminalRequestGuard.Reset();
             Net.LiveReplyRecovery.Reset();
+            Net.RecoveryAdmission.Reset();
             Persistence.TransferRecoveryFile.Close();
             Persistence.PlayerSaveCheckpointFile.Close();
             Net.ConduitActions.Reset();

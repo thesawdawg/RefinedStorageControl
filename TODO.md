@@ -1,6 +1,6 @@
 # Refined Storage Control overview TODO
 
-Updated October 24, 2026. Status: **Owner considers the current build releasable alpha-1; P1-P3 are built and selected host tests passed. Full acceptance, co-op and performance checks remain deferred.** Checks skipped during P0 are tracked by the stage that depends on them (see [P0-FINDINGS.md](P0-FINDINGS.md#p0-closure-october-23-2026)). This overview follows [SPECS.md](SPECS.md); rationale and the original RSC task IDs are in [the design](RefinedStorage-Design.md).
+Updated October 28, 2026. Status: **Owner confirmed normal co-op storage/crafting/transfers and the revised terminal UI. M0 recovery implementation continues; new native fault/acceptance checks are deferred to the next combined major milestone. Full acceptance and performance gates remain open.** Checks skipped during P0 are tracked by the stage that depends on them (see [P0-FINDINGS.md](P0-FINDINGS.md#p0-closure-october-23-2026)). This overview follows [SPECS.md](SPECS.md); rationale and the original RSC task IDs are in [the design](RefinedStorage-Design.md).
 
 Post-alpha feature proposals and detailed acceptance criteria are in
 [ROADMAP.md](ROADMAP.md): network visibility/names, restock loadouts, routing
@@ -176,3 +176,15 @@ checks per slice. Deferred native checks remain pending, not passed.
   disk conservation/custody cycles, revoked access/privacy and regular co-op UI.
 - [ ] Next: durable host-restart delivery ownership and source/provider save
   boundaries, uncertain application/lost-grant reconciliation, then compaction.
+
+### October 28 - cabinet restart recovery continuation
+
+- [x] Commit guarded cabinet reconnect slice (7e126f9).
+- [x] Retain view-free cabinet replies, provider snapshot checkpoints and final
+  durable recovery-grant tombstones in separate cabinet-outbox.dat.
+- [x] Add narrow cabinet host-restart resume with exact primary/live disk state,
+  loaded custody, original host/client evidence and immutable native join-bag proof.
+- [ ] Combined native acceptance: save/shutdown hooks, admission capture, saved
+  reply/grant crash boundaries, rollback/washing refusal and normal co-op regression.
+- [ ] Physical/mixed terminal provider persistence, uncertain application/lost
+  recovered grants and safe outbox/evidence compaction remain open before M2.

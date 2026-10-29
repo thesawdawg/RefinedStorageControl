@@ -136,3 +136,16 @@ while the host stays running. Exact bag/disk/custody checks prevent repeating
 exchanges or returning moved/destroyed disks. Cached replies contain no cabinet
 owner/allowlist/stock view; current cabinet access is requeried. Host-restart and
 uncertain-delivery recovery remain unsupported. Both peers must update/restart.
+
+Cabinet restart recovery now retains original disk exchange replies plus a saved
+disk-state checkpoint in RefinedStorageControl/cabinet-outbox.dat. Resume requires
+an exact matching provider snapshot, valid disk custody and matching original
+join/backpack evidence. Each recovered grant is durably retired before sending
+and cannot be issued twice after restart. Preserve this file with the whole save;
+never restore it alone or delete it to clear a pause. Limit: 256 retained requests
+and an independent RecoveryFileMb cap, with no history deletion/compaction yet.
+All resumes also match the first native join backpack, preventing restored-source
+items moved elsewhere from becoming a second delivery. Both peers need the new
+resume/comparison schemas. Native acceptance is deferred to the combined test run.
+Physical/mixed terminal restart recovery and uncertain/lost recovered grants
+remain unsupported; no speculative refunds or provider rewrites are performed.

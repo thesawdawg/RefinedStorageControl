@@ -871,3 +871,53 @@ an issued item reply, and pending resumes block other terminal/cabinet mutations
 Native tests remain deferred to the next combined milestone at the owner's
 request. Scope still excludes host restarts, source/provider save ownership,
 uncertain application/lost resumed grants, durable escrow and compaction.
+
+### M0 proof-gated cabinet replies after host restart
+
+Built after 7e126f9. The native/RSC cross-file crash limitation remains; enable
+only a narrow cabinet path whose provider inventory is in disks.dat. Do not
+rebuild generic live grants from evidence. Persist original view-free cabinet
+reply bodies separately in cabinet-outbox.dat (RSCR v1). Each original authenticated
+user/epoch/id maps deterministically to a separate ledger epoch with identity
+validation, so newer exchanges cannot overwrite older grant tombstones. Limit
+to 256 retained identities, 16 KiB bodies, and a separate RecoveryFileMb byte cap.
+No eviction, backup fallback, automatic refund/replay or compaction is allowed.
+
+Stage after main outcome and before normal send. Original runtime/custody still
+valid at World.Save may seal only an exact existing primary disks.dat fingerprint
+equal to the live serialized store. Flush primary bytes, hash both streams with
+a 64 MiB ceiling, do not rewrite providers at grant time. On orderly shutdown,
+save/seal digital state before closing the outbox because the native final save
+follows WorldShuttingDown. A changed later primary/live state simply refuses
+restart delivery. Never seal old uncheckpointed runtime history on reload.
+
+On restart, require a sealed original reply, exact current main host outcome,
+identical current primary AND live provider snapshot, a fresh store runtime,
+original disk world/id/record/uninstalled validity and loaded-baseline custody.
+An intervening install/remove invalidates custody even when serialized disk
+state returns to the same bytes. Preserve original rejected blank/foreign/missing
+carrier rules; never resurrect a formerly live destroyed record. Recovered
+no-item acknowledgements still cannot install/remove anything or restore views.
+
+A stage intent/outcome precedes a FINAL grant intent. Flush that tombstone BEFORE
+returning payload to the network. Both same-host and saved captured cabinet
+grants use it. For a live grant before provider seal, close stage explicitly
+WITHOUT checkpoint before retiring the grant. A crash/flush failure between
+these steps cannot promote that row to restart authority. A grant may have
+been lost in transit; a later host start must still refuse to issue it again.
+Uncaptured/capped requests have no saved entitlement. IO/corruption pauses
+cabinet recovery and preserves files; normal transfers retain existing behavior.
+
+All terminal/cabinet resume requests also need the immutable first native join
+backpack digest. Capture the server's admitted PlayerDataFile at entity attachment,
+not its later latestPlayerData updates. Match against the client's validated
+source snapshot digest in addition to current live bag checks. This blocks
+native source rollback followed by moving the restored source elsewhere to
+make the current bag look empty. Missing proof is uncertainty, never permission
+to recover. No backpack bytes are uploaded, and no historical state is applied.
+
+Recovery shows own saved-cabinet stage/checkpoint/grant status only. New wire
+schemas require matching peers. Automated framing/custody/hash/failure tests
+do not establish native Steam/save-hook acceptance; the owner deferred those
+checks to the combined milestone. Physical/mixed terminal provider persistence,
+uncertain application, lost recovered grants and bounded compaction remain M0.

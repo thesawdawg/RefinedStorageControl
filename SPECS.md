@@ -638,3 +638,25 @@ terminal regression. Run together at the next major milestone, not per slice.
 Generic resume package types replace terminal-only names; matching peers and
 restart are required. Normal transfer/cabinet packet bodies and save formats
 remain unchanged. Automated checks do not establish native Steam acceptance.
+
+### M0 checkpointed cabinet restart delivery (October 28, 2026)
+
+| ID | Requirement |
+|---|---|
+| XFER-20 | Retain the exact original CabinetInsert/Remove exchange after main outcome and before normal send in world-bound cabinet-outbox.dat (RSCR v1). Independently cap with RecoveryFileMb and 256 total retained original user/epoch/request identities, each body at most 16 KiB. Validate deterministic ledger identities; preserve all prior grant tombstones. Cap/fault cannot evict or recreate authority. No historical CabinetView is stored. Existing save formats remain unchanged. |
+| XFER-21 | Seal a staged reply only while original store runtime/custody remains valid and primary disks.dat, flushed/read directly without .bak fallback, hashes identically to the live serialized store. Hash streams with a 64 MiB ceiling. Checkpoint after disk save; orderly shutdown saves/seals digital state before closing its stream. Never promote prior-runtime unsealed history after reload or write provider state at claim time to manufacture a match. |
+| XFER-22 | Saved cabinet delivery after host restart requires exact retained checkpoint, unchanged current primary/live provider fingerprint, exact current host outcome, a different disk-store runtime, valid original disk world/id/record/uninstalled state and loaded zero-baseline custody. Preserve original source/reply guards. Durably flush a FINAL grant tombstone before returning bytes. Same-host captured disk grants must also retire the durable entry; a live unsealed stage closes without provider proof first. Lost delivery/flush errors never authorize another grant. |
+| XFER-23 | All resume paths require the source snapshot digest to match the FIRST native backpack admitted for that transport ClientInfo, captured at SetClientEntityId. Never replace it from later player saves or window actions. Client sends only a 32-byte digest after validating its durable source phase/current bag. A native-restored upload moved elsewhere after join cannot become recovery-eligible. Missing/mismatched proof refuses without inventory mutation or guessed refunds. |
+| XFER-24 | Recovery comparison exposes only the requesting authenticated player's exact outbox stage/checkpoint/grant status, with stale-world/token/id checks unchanged. Grant-issued means delivery uncertain, not native-save completion. Keep physical/mixed terminal restart recovery, general cross-file crash atomicity, uncertain client application, lost resumed-grant retry and evidence compaction open. Native acceptance remains queued for the owner's combined milestone. |
+
+Acceptance queued: controlled lost original cabinet replies through clean host
+restart and through crash-before/after provider save/checkpoint/grant flush;
+exact current provider hash/live state and loaded custody are required. No saved
+grant for absent/changed/rolled-back/corrupt/capped snapshots, unsealed old history,
+wrong world/user/id/op, intervening custody cycles or previously issued grants.
+Verify same-host grants cannot be issued again after restart. Test original native
+join bags with restored sources moved elsewhere: current matching bytes alone
+must not pass admission. Normal transfers and terminal live recovery regressions
+remain part of the combined run. New resume/comparison wire fields require both
+peers updated/restarted. Preserve outbox alongside the whole host save and all
+clients' evidence; never restore only an older ledger file.

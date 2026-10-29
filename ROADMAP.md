@@ -360,3 +360,13 @@ live disk custody. Recovery does not retain or apply cabinet ACL/stock views.
 Host restart, uncertain application and provider-save ownership remain open;
 no M0 closure/M2 start is implied. Native checks remain queued for the owner's
 next combined major-milestone test run.
+
+### October 28 cabinet restart slice
+
+Cabinet outbox/checkpoint/final-grant persistence and a narrow host-restart
+delivery path are built, with immutable first-native-join backpack proof added
+to all resumes. Eligibility requires exact saved/live disk state and unchanged
+loaded custody; live grants cannot be reissued from disk after restart. Native
+tests are deferred to the combined milestone, not marked passed. Physical/mixed
+terminal restart recovery, uncertain application/lost grants and safe compaction
+remain open M0 work; M2 remains gated.

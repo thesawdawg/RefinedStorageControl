@@ -116,6 +116,15 @@ It requests an ordinary current player snapshot; it never replays a saved bag.
 Live same-host recovery is shared by terminal Store/Take and cabinet Insert/Remove
 in LiveReplyCache/LiveReplyRecovery. Never serialize/reload those delivery grants.
 Cabinet envelopes exclude CabinetView and bind DiskStore.RuntimeId/CustodyVersion;
-these stamps are memory-only and must not change disk save format. In-game tests
+DiskStore serialization excludes these stamps; cached copies are provenance only. In-game tests
 are deferred by the owner to the next major milestone; continue automated checks
 and append queued acceptance cases without marking native behavior passed.
+
+Cabinet restart recovery is a separate, proof-gated cabinet-outbox.dat (RSCR v1)
+stream. It does NOT reload LiveReplyCache grants. Preserve its payload/checkpoint/
+grant tombstones with the whole save; never rotate/delete/restore it alone. Only
+an exact primary disks.dat hash matching the LIVE serialized store plus baseline
+loaded custody can authorize one saved cabinet reply. Durably retire both live
+and saved captured disk grants before sending. RecoveryAdmission captures the
+first native join bag per ClientInfo and is never updated by later player saves;
+all resume requests must match it, preventing restored-upload inventory washing.

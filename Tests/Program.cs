@@ -17,6 +17,7 @@ internal static class Program
             PlayerSaveCheckpointTests.Run();
             TerminalResumeTests.Run();
             CabinetResumeTests.Run();
+            CabinetOutboxTests.Run();
             DiskItemAllocationTests.Run();
             RoutingTests.Run();
             StackPlacementTests.Run();

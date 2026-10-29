@@ -240,6 +240,16 @@ namespace RefinedStorageControl.Game.Net
                 disk, DiskItems.WorldId(_item), store.WorldId, disk.HasValue && store.Get(disk.Value) != null,
                 disk.HasValue && store.FindCabinet(disk.Value).HasValue);
         }
+        internal bool CanRecoverSavedDisk(Storage.DiskStore store)
+        {
+            if (store == null || store.RuntimeId == _recoveryStore) return false;
+            var disk = DiskItems.DiskId(_item);
+            bool record = disk.HasValue && DiskItems.WorldId(_item) == store.WorldId && store.Get(disk.Value) != null;
+            if (disk.HasValue && DiskItems.WorldId(_item) == store.WorldId
+                && !CabinetRecoveryPolicy.SavedCustodyAllows(_recoveryCustody, record, store.CustodyVersion(disk.Value))) return false;
+            return CabinetRecoveryPolicy.MayDeliver((CabinetMutation)_action, _success, _item != null, DiskItems.TryGetTier(_item, out _),
+                disk, DiskItems.WorldId(_item), store.WorldId, record, disk.HasValue && store.FindCabinet(disk.Value).HasValue);
+        }
 
         public override void ProcessPackage(World _world, GameManager _callbacks)
         {

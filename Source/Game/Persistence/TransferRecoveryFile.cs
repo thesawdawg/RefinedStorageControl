@@ -79,7 +79,9 @@ namespace RefinedStorageControl.Game.Persistence
                 Ready && user != null ? _log.Find(user.CombinedString, epoch) : null);
             return new HostRecoveryObservation(result.State, epoch, request, result.HostRequest, result.Operation, result.Moved, result.Returned,
                 user != null && world == WorldId && Ready ? PlayerSaveCheckpointFile.Describe(user.CombinedString, epoch, request)
-                    : "Player-save checkpoint unavailable for this world/player.");
+                    : "Player-save checkpoint unavailable for this world/player.",
+                user != null && world == WorldId && Ready && CabinetDeliveryOutbox.Supports(result.Operation)
+                    ? CabinetOutboxFile.Describe(user.CombinedString, epoch, request) : "");
         }
 
         public static void Inspect()

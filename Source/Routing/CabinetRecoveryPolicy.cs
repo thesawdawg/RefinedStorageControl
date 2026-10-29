@@ -23,5 +23,7 @@ namespace RefinedStorageControl.Routing
         public static bool SameCustody(long recorded, long? current) => recorded >= 0 && current.HasValue && current.Value == recorded;
         public static bool CustodyAllows(long recorded, bool recordExists, long? current) => recordExists
             ? SameCustody(recorded, current) : recorded == -1;
+        public static bool SavedCustodyAllows(long recorded, bool recordExists, long? current) => recordExists
+            ? recorded >= 0 && current.HasValue && current.Value == 0 : recorded == -1;
     }
 }

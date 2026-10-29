@@ -463,3 +463,53 @@ manual disconnect timing alone is not proof that the intended phase occurred.
 Automated pure tests cover metadata/custody/world/state eligibility, unchanged
 save roundtrips, one-time grants and guards. Host restart/source-provider save
 ownership and automatic reconciliation remain open, with no native pass claimed.
+
+## Cabinet restart delivery and native admission - combined milestone queue
+
+Owner deferred per-slice tests. Run this at the next major milestone with matching
+peers/restart: resume requests now carry a source digest and comparisons include
+saved-cabinet status. Preserve the whole host save (including cabinet-outbox.dat)
+and each client's recovery folder. Never restore an older outbox alone.
+
+1. Arrange controlled loss of an ORIGINAL CabinetInsert/Remove reply after host
+   outcome but before client ReplyObserved. Ensure the absent-source bag has
+   actually been saved for the reconnecting player. Do not manufacture local
+   evidence or rely on manual disconnect timing without classifying the logs.
+2. Keep original disk custody unchanged. Let normal World.Save seal the pending
+   outbox against primary/live disks.dat; inspect Recovery for checkpoint-retained
+   status. Exercise orderly shutdown as well: this event precedes final native
+   save, so the mod saves/seals digital state before closing the outbox.
+3. Restart host and rejoin without changing the bag. Resume reply on the exact
+   source-observed cabinet row. Expect only the original disk/result, no repeated
+   installation/removal, no old ACL/stock view, and unchanged total disk/content
+   counts. Any open cabinet must query current permissions for a fresh view.
+4. Restart/reconnect/click again: a durably issued grant is never reissued, even
+   if the recovered packet was lost. Lost grants and uncertain application remain
+   unresolved; no refund or timeout retry. A SAME-HOST cabinet grant must also
+   remain retired after a subsequent host restart.
+5. Reject unsealed pre-crash history, wrong/missing/changed/rolled-back primary or
+   live disk snapshots, an intervening target disk install/remove cycle, destroyed
+   record, wrong world, newer/missing main outcome and non-cabinet provider paths.
+   Restarted unsealed history must never become eligible just because a new save
+   occurs. Do not overwrite providers to make them match an old fingerprint.
+6. Native-source rollback: rejoin with the uploaded disk/item restored by the
+   player save. Moving it to another container may make current bag bytes look
+   like the old source snapshot; resume MUST still refuse because the first
+   admitted native bag differs. Test this for terminal and cabinet live resumes
+   as well as cabinet saved resumes. Missing/changed join metadata fails closed.
+7. Ordinary resumed delivery still rechecks current bag/evidence/room at arrival.
+   Changing items/locks before or during wait cannot create a grant. Closing the
+   window must not discard an issued item reply. Original Source, Reply and
+   Application phases retain their prior guard rules.
+8. On test copies exercise stage/seal/grant flush faults, complete versus partial
+   frames, checksum/world mismatch and outbox capacity. No grant on corrupt or
+   uncertain history; files stay preserved. The 257th retained identity is not
+   captured, with no eviction. Ordinary transfer delivery still proceeds without
+   saved recovery when capture is unavailable. RecoveryFileMb independently caps
+   this outbox; 64 MiB provider hashing limit refuses larger snapshots.
+
+Automated checks cover stream replay/framing, immutable authority, hash equality,
+state/custody conditions, caps and simulated write failures. They do not prove
+Steam packet ordering, native admission bag fidelity, actual filesystem save
+boundaries or native crash acceptance. Source/provider atomicity for physical or
+mixed terminal transfers, uncertain application and compaction remain open.

@@ -2,7 +2,7 @@
 
 How to set up a new machine, build, test, change the art, and pick the work back up. Agents start with [AGENTS.md](AGENTS.md); this file has the details it links to.
 
-## 1. Where things stand (October 26, 2026)
+## 1. Where things stand (October 28, 2026)
 
 **Experimental branch `design/storage-conduits`:** new worlds use placed conduit;
 old RSC saves stay in wire mode until explicit host conversion. See
@@ -382,3 +382,66 @@ Cabinet recovery slice validation: build/package/dev install passed 788 automate
 checks; terminal regressions and disk save roundtrip checks passed. Recovery XML
 controls fit without overlap and localization is unique. Native Steam co-op/fault
 acceptance remains deferred to the combined milestone; no native pass claimed.
+
+### M0 cabinet host-restart recovery slice (October 28, 2026)
+
+Previous same-host cabinet slice committed as 7e126f9. This next slice retains
+CabinetInsert/Remove replies in separate cabinet-outbox.dat, using world-bound
+RSCR v1 framing, a separate RecoveryFileMb cap and 256 total retained request
+identities. This is not a live-cache dump: retained original exchange payloads,
+provider checkpoints and durable one-time grant tombstones have their own codec.
+Do not rotate/delete it or restore it alone. Include it in whole-save backups.
+Tombstone compaction remains unbuilt; reaching either bound stops new captures,
+never evicts older authority. Normal delivery still proceeds when capture is
+unavailable; restart recovery is then unavailable for that request.
+
+Stage the exact view-free cabinet envelope after the host outcome flush, before
+normal send. Each request has a deterministic derived RSCR epoch containing its
+original user/session/id identity. Step 1 intent stores the reply; outcome seals
+a provider checkpoint (or explicitly closes unsealed history for a live grant).
+Step 2 intent is the FINAL grant tombstone, flushed before returning item bytes.
+It is not an incomplete transfer to replay. No later grant/ack clears it.
+
+After DiskFile.SaveIfNeeded in World.Save, eligible original-runtime/custody
+replies can be sealed: open ONLY primary disks.dat, flush its existing file with
+Flush(true), stream SHA256, and require exact equality with the live store's
+serialized hash. Hashing is capped at 64 MiB and never keeps a second whole store
+in memory. Never write live data at claim time or load .bak to manufacture proof.
+On clean shutdown this early mod event precedes the final World.Save, so save
+digital state and seal before closing the outbox. Any later differing save still
+refuses the old checkpoint on restart. Pending unsealed prior-runtime replies
+are NEVER promoted into checkpoints after reload.
+
+After host restart, Resume reply can use an exact retained cabinet payload only
+when the primary/live disk snapshot still equals the sealed fingerprint, current
+main host outcome matches, disk world/record/uninstalled state is valid, the store
+has a DIFFERENT runtime token, and local tracked disk custody is at its loaded
+zero baseline. Any intervening install/remove cycle, missing formerly live disk,
+changed snapshot, missing checkpoint, corrupt/partial/oversized outbox or already
+issued grant refuses recovery. Same-host cabinet grants also durably retire any
+outbox entry, preventing a live recovery from being granted again after restart.
+A live grant on a never-captured request has no future saved authority. Outbox
+IO failure disables cabinet recovery grants without deleting history; ordinary
+transfers keep their existing journal/reply behavior.
+
+All resume paths now require a join-backpack proof. Harmony captures the FIRST
+PlayerDataFile.bagData in ConnectionManager.SetClientEntityId for a ClientInfo;
+periodic saves cannot replace it. Client uploads only a 32-byte digest of its
+validated source/current bag. Host must match that digest to the admitted native
+bag. A restored source moved elsewhere after rejoining therefore cannot wash
+its current bag into recovery eligibility. Missing admission fails closed, and
+window close does not clear pending delivery authority. Existing durable client
+source/reply/application checks still apply; no historical backpack is restored.
+
+Resume request and comparison reply schemas changed: all peers must update and
+restart. Saved cabinet status is exposed only in the authenticated own-history
+Recovery comparison. No cabinet ACL/stock view is retained or returned. Native
+Steam testing remains deferred by owner to the combined milestone. This is a
+narrow cabinet restart path, not physical/mixed terminal recovery, general crash
+atomicity, uncertain-application recovery, lost resumed-grant retry or compaction.
+
+Cabinet restart slice validation: source/test builds and packaging pass 854
+automated checks, including grant replay/flush faults, exact streaming hashes,
+capacity, world/player isolation, custody and immutable admission snapshots.
+Native save/admission hook and Steam fault acceptance remain deferred to the
+combined milestone; no native runtime proof is claimed.

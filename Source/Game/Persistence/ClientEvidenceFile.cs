@@ -25,6 +25,7 @@ namespace RefinedStorageControl.Game.Persistence
             ? _evidence.ResumeCandidate(epoch, Backpack()) : null;
         public static CabinetResumeCandidate CabinetCandidate(Guid epoch) => _evidence != null && !_blocked
             ? _evidence.CabinetCandidate(epoch, Backpack()) : null;
+        public static byte[] CurrentBackpackDigest() => PlayerSaveCheckpoint.Digest(Backpack());
 
         public static void Open(Guid world)
         {

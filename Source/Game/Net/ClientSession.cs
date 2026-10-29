@@ -134,7 +134,7 @@ namespace RefinedStorageControl.Game.Net
             _cabinetResume = candidate; _resumeToken = Guid.NewGuid();
             RecoveryStatus = "Requesting the original disk exchange reply. Do not move backpack items.";
             ConnectionManager.Instance.SendToServer(NetPackageManager.GetPackage<NetPackageRscResumeReply>()
-                .Setup(_resumeToken, _recoveryWorld, epoch, candidate.Id, candidate.Operation));
+                .Setup(_resumeToken, _recoveryWorld, epoch, candidate.Id, candidate.Operation, ClientEvidenceFile.CurrentBackpackDigest()));
         }
 
         public static void OnResumedReply(Guid token, Guid world, Guid epoch, long id, byte[] payload)
@@ -150,7 +150,7 @@ namespace RefinedStorageControl.Game.Net
                 || epoch != candidate.Epoch || id != candidate.Id) return;
             _cabinetResume = null; _resumeToken = Guid.Empty;
             if (payload.Length == 0)
-            { RecoveryStatus = "Disk exchange reply unavailable, already claimed, or disk state changed. No cabinet action or refund was repeated."; return; }
+            { RecoveryStatus = "Disk reply unavailable/claimed, or join backpack/saved disk state did not match. No cabinet action or refund was repeated."; return; }
             try
             {
                 var current = Player == null ? null : ClientEvidenceFile.CabinetCandidate(epoch);
@@ -186,7 +186,7 @@ namespace RefinedStorageControl.Game.Net
             _resume = candidate; _resumeToken = Guid.NewGuid();
             RecoveryStatus = "Requesting the original reply from the still-running host. Do not move backpack items.";
             ConnectionManager.Instance.SendToServer(NetPackageManager.GetPackage<NetPackageRscResumeReply>()
-                .Setup(_resumeToken, _recoveryWorld, epoch, candidate.Id, candidate.Operation));
+                .Setup(_resumeToken, _recoveryWorld, epoch, candidate.Id, candidate.Operation, ClientEvidenceFile.CurrentBackpackDigest()));
         }
 
         public static void OnResumedTerminal(Guid token, Guid world, Guid epoch, long id, byte[] payload)
@@ -196,7 +196,7 @@ namespace RefinedStorageControl.Game.Net
                 || epoch != candidate.Epoch || id != candidate.Id) return;
             _resume = null; _resumeToken = Guid.Empty;
             if (payload.Length == 0)
-            { RecoveryStatus = "Original reply unavailable or already claimed. Host restarts, connected original sessions and uncertain outcomes cannot be resumed. No refund was attempted."; return; }
+            { RecoveryStatus = "Original reply unavailable/claimed, or join backpack did not match. Terminal host restarts, connected original sessions and uncertain outcomes cannot be resumed. No refund was attempted."; return; }
             try
             {
                 // Re-read durable evidence and the LIVE backpack at delivery time, not just when clicked.

@@ -10,24 +10,26 @@ namespace RefinedStorageControl.Game.Net
         private Guid _token, _world, _epoch;
         private long _id;
         private string _operation;
+        private byte[] _sourceDigest;
         public override NetPackageDirection PackageDirection => NetPackageDirection.ToServer;
-        internal NetPackageRscResumeReply Setup(Guid token, Guid world, Guid epoch, long id, string operation)
-        { _token = token; _world = world; _epoch = epoch; _id = id; _operation = operation; return this; }
+        internal NetPackageRscResumeReply Setup(Guid token, Guid world, Guid epoch, long id, string operation, byte[] sourceDigest)
+        { _token = token; _world = world; _epoch = epoch; _id = id; _operation = operation; _sourceDigest = sourceDigest; return this; }
         public override void read(PooledBinaryReader r)
         {
             _token = new Guid(r.ReadBytes(16)); _world = new Guid(r.ReadBytes(16)); _epoch = new Guid(r.ReadBytes(16)); _id = r.ReadInt64(); _operation = r.ReadString();
-            if (_token == Guid.Empty || _world == Guid.Empty || _epoch == Guid.Empty || _id <= 0 || !Diagnostics.LiveReplyCache.Supports(_operation))
+            _sourceDigest = r.ReadBytes(32);
+            if (_token == Guid.Empty || _world == Guid.Empty || _epoch == Guid.Empty || _id <= 0 || !Diagnostics.LiveReplyCache.Supports(_operation) || _sourceDigest.Length != 32)
                 throw new InvalidDataException("Invalid reply resume request.");
         }
         public override void write(PooledBinaryWriter bw)
         {
             base.write(bw); var w = (BinaryWriter)bw; w.Write(_token.ToByteArray()); w.Write(_world.ToByteArray());
-            w.Write(_epoch.ToByteArray()); w.Write(_id); w.Write(_operation);
+            w.Write(_epoch.ToByteArray()); w.Write(_id); w.Write(_operation); w.Write(_sourceDigest);
         }
         public override void ProcessPackage(World world, GameManager callbacks)
         {
             if (!ConnectionManager.Instance.IsServer || Sender?.InternalId == null || !(world?.GetEntity(Sender.entityId) is EntityPlayer)) return;
-            var payload = LiveReplyRecovery.Claim(Sender, _world, _epoch, _id, _operation);
+            var payload = LiveReplyRecovery.Claim(Sender, _world, _epoch, _id, _operation, _sourceDigest);
             Sender.SendPackage(NetPackageManager.GetPackage<NetPackageRscResumedReply>().Setup(_token, _world, _epoch, _id, payload));
         }
     }
