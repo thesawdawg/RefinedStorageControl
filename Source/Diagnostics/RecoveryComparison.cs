@@ -8,16 +8,19 @@ namespace RefinedStorageControl.Diagnostics
     public sealed class HostRecoveryObservation
     {
         public HostRecoveryObservation(HostRecoveryState state, Guid epoch, long request, long hostRequest = 0,
-            string operation = "", int moved = 0, int returned = 0, string playerSave = "", string cabinetRestart = "")
+            string operation = "", int moved = 0, int returned = 0, string playerSave = "", string cabinetRestart = "", string providerState = "", string providerSave = "")
         {
             if (!Enum.IsDefined(typeof(HostRecoveryState), state) || epoch == Guid.Empty || request <= 0
                 || hostRequest < 0 || operation == null || operation.Length > 40 || moved < 0 || returned < 0
-                || playerSave == null || playerSave.Length > 512 || cabinetRestart == null || cabinetRestart.Length > 512)
+                || playerSave == null || playerSave.Length > 512 || cabinetRestart == null || cabinetRestart.Length > 512
+                || providerState == null || providerState.Length > 512 || providerSave == null || providerSave.Length > 512)
                 throw new ArgumentException("Invalid host recovery observation.");
             State = state; Epoch = epoch; Request = request; HostRequest = hostRequest;
             Operation = operation; Moved = moved; Returned = returned;
             PlayerSave = playerSave;
             CabinetRestart = cabinetRestart;
+            ProviderState = providerState;
+            ProviderSave = providerSave;
         }
         public HostRecoveryState State { get; }
         public Guid Epoch { get; }
@@ -28,6 +31,8 @@ namespace RefinedStorageControl.Diagnostics
         public int Returned { get; }
         public string PlayerSave { get; }
         public string CabinetRestart { get; }
+        public string ProviderState { get; }
+        public string ProviderSave { get; }
     }
 
     // Compares observations, never infers item ownership or performs recovery.
@@ -63,7 +68,7 @@ namespace RefinedStorageControl.Diagnostics
                 catch (IOException) { return new HostRecoveryObservation(HostRecoveryState.Unavailable, epoch, request); }
             }
             return new HostRecoveryObservation(cursor.Outcome ? HostRecoveryState.OutcomeRecorded : HostRecoveryState.IntentOnly,
-                epoch, request, cursor.Id, cursor.Operation, moved, returned);
+                epoch, request, cursor.Id, cursor.Operation, moved, returned, providerState: ProviderMutationEvidence.DescribeOutcome(cursor));
         }
 
         public static long RequestId(RecoveryRecord client) => client.Id / 2 + client.Id % 2;
@@ -101,7 +106,9 @@ namespace RefinedStorageControl.Diagnostics
             return header + result + (host != null && host.Epoch == client.Epoch && host.Request == id && !string.IsNullOrEmpty(host.PlayerSave)
                 ? "\n\nPlayer save: " + host.PlayerSave : "")
                 + (host != null && host.Epoch == client.Epoch && host.Request == id && !string.IsNullOrEmpty(host.CabinetRestart)
-                    ? "\n\nSaved cabinet reply: " + host.CabinetRestart : "") + "\n\n" + Caveat;
+                    ? "\n\nSaved cabinet reply: " + host.CabinetRestart : "") + (host != null && host.Epoch == client.Epoch && host.Request == id && host.Operation == op
+                    && !string.IsNullOrEmpty(host.ProviderState) ? "\n\nProviders: " + host.ProviderState : "") + (host != null && host.Epoch == client.Epoch && host.Request == id && host.Operation == op
+                    && !string.IsNullOrEmpty(host.ProviderSave) ? "\n\nProvider save: " + host.ProviderSave : "") + "\n\n" + Caveat;
         }
     }
 }

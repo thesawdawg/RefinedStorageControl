@@ -660,3 +660,41 @@ must not pass admission. Normal transfers and terminal live recovery regressions
 remain part of the combined run. New resume/comparison wire fields require both
 peers updated/restarted. Preserve outbox alongside the whole host save and all
 clients' evidence; never restore only an older ledger file.
+
+
+### M0 terminal provider provenance (October 28, 2026)
+
+- **XFER-25:** Remote terminal Store/Take outcomes retain bounded live provider
+  identity and before/after fingerprints for touched eligible storage. Physical
+  content fingerprints include ordered raw item state/counts/locks; disk content
+  fingerprints include exact deterministic record state. Missing/oversized/failed
+  captures explicitly remain incomplete and do not abort normal delivery.
+- **XFER-26:** Recovery exposes an authenticated exact-request capture summary;
+  provider identities/hashes/contents/ACLs remain host-side. Old no-trailer outcomes
+  stay readable. Live fingerprints never establish native provider persistence,
+  ownership, refund authority or terminal restart-delivery authority. Crash before
+  outcome remains uncertain; no inventory replay is introduced.
+
+Acceptance: single/mixed/deduplicated multi-block providers, exact item metadata,
+size/count limits, malformed/legacy evidence and request/world/player isolation;
+native save/readback/performance/UI cases queued in M0-TEST-GUIDE.md.
+
+
+### M0 manual digital-provider readback (October 28, 2026)
+
+- **XFER-27:** Recovery offers a manual exact-own-terminal-outcome provider check.
+  Only captured digital provider post-state may be compared against read-only
+  primary disks.dat and live state, with world/id/cabinet/slot/record/ACL equality,
+  bounded file/input sizes and no backup fallback or forced save. All captured
+  digital providers must match before recording a historical checkpoint.
+- **XFER-28:** Preserve exact request provenance plus successful file hash/time
+  in a separate bounded, durably flushed provider-checkpoints.dat. Existing
+  success is immutable; missing/malformed/unsaved/changed state stays uncertain.
+  Mixed/partial coverage never implies physical/uncaptured persistence, native
+  fsync, current ownership or terminal restart-delivery entitlement. Authenticate
+  sender/request/world, bound manual IO, and keep diagnostic faults independent
+  of normal transfers. No source replay/provider mutation is introduced.
+
+Acceptance: digital/mixed/physical-only coverage, primary rollback/corruption/
+locks/capacity, lifecycle, isolated identities, unchanged inventories and Recovery
+layout/performance; native cases queued in M0-TEST-GUIDE.md.

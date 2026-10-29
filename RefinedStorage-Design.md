@@ -921,3 +921,42 @@ schemas require matching peers. Automated framing/custody/hash/failure tests
 do not establish native Steam/save-hook acceptance; the owner deferred those
 checks to the combined milestone. Physical/mixed terminal provider persistence,
 uncertain application, lost recovered grants and bounded compaction remain M0.
+
+
+### Terminal provider provenance decision (October 28, 2026)
+
+Physical/mixed restart recovery needs evidence about the providers actually mutated,
+not aggregate terminal receipts. Capture before and after live state only for eligible
+touched providers and append compact identity plus SHA256 pairs to the host outcome.
+Use resolved parent position for containers and disk id/cabinet/slot for digital
+providers. Raw native item state must survive fingerprinting; stacking-key seed
+normalization is inappropriate here. Disk records use their deterministic serializer.
+
+Bound captures to 16 providers/128 KiB serialized input each side, skip very large
+provider indexes before sorting, and retain incomplete status on any skipped/error
+capture. Diagnostic limits do not alter routing. The durable host outcome contains
+the provenance; no separate file, replay entitlement or new provider writes exist.
+Exact hashes stay on host, comparison UI receives only own-request capture counts
+and the explicit unproven-native-save caveat. Existing outcomes remain readable.
+This supplies future reconciliation inputs; saved chunk/provider readback and a
+safe terminal restart delivery protocol remain separate unfinished work.
+
+
+### Manual digital-provider readback (October 28, 2026)
+
+Proceed with primary disks.dat readback before physical chunk parsing. The disk
+store has a pure deterministic decoder; chunk load paths instantiate tile entities
+and can hide feature-read failures. A loaded container hash is not a primary-save
+readback, so physical providers remain explicitly unverified in this slice.
+
+Check providers derives identities and expected hashes from the authenticated
+host outcome, not the client. Open only the existing primary disk file read-only,
+hash and parse it under the same sharing handle, and require captured digital
+post-state in both primary and live stores, including original cabinet slot and
+ACLs. Do not normalize old saved keys or force a save to create matching evidence.
+Record request provenance and successful file hash/time separately from mutation
+history in provider-checkpoints.dat. All captured digital providers must match;
+report partial mixed coverage honestly. Preserve unresolved requests and immutable
+successes. A later matching readback does not prove crash atomicity or continued
+ownership, and cannot issue/reissue terminal items. Physical readback, terminal
+restart delivery, uncertain application and safe compaction remain open.

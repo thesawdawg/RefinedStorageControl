@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using RefinedStorageControl.Core;
+using RefinedStorageControl.Diagnostics;
 using RefinedStorageControl.Game.Topology;
 using RefinedStorageControl.Routing;
 using RefinedStorageControl.Storage;
@@ -19,7 +20,7 @@ namespace RefinedStorageControl.Game.Providers
     {
         public readonly struct Result
         {
-            public Result(bool ok, int moved, int transfers, string reason, bool budgetLimited = false, IReadOnlyList<TransferDestination> routes = null)
+            public Result(bool ok, int moved, int transfers, string reason, bool budgetLimited = false, IReadOnlyList<TransferDestination> routes = null, ProviderMutationEvidence providerEvidence = null)
             {
                 Ok = ok;
                 Moved = moved;
@@ -27,8 +28,10 @@ namespace RefinedStorageControl.Game.Providers
                 Reason = reason;
                 BudgetLimited = budgetLimited;
                 Routes = routes;
+                ProviderEvidence = providerEvidence;
             }
 
+            public ProviderMutationEvidence ProviderEvidence { get; }
             public bool Ok { get; }
             public int Moved { get; }
             public int Transfers { get; }
@@ -116,11 +119,11 @@ namespace RefinedStorageControl.Game.Providers
                 return Result.Fail(reason);
             if (item == null || item.IsEmpty() || count <= 0)
                 return Result.Fail("nothing to store");
-            return DepositCore(net, user, null, item, count, "remote backpack");
+            return DepositCore(net, user, null, item, count, "remote backpack", captureEvidence: true);
         }
 
         internal static Result DepositCore(Network net, PlatformUserIdentifierAbs user, ItemStackGrid exclude,
-            ItemValue item, int count, string from)
+            ItemValue item, int count, string from, bool captureEvidence = false)
         {
             var budget = BudgetFor(net);
             if (budget.Remaining(Now) <= 0)
@@ -161,6 +164,7 @@ namespace RefinedStorageControl.Game.Providers
             if (moved == 0)
                 return Result.Fail(reasons.Count > 0 ? string.Join("; ", reasons) : "no provider accepts this item");
 
+            var evidence = captureEvidence ? new ProviderMutationCapture(plans) : null;
             var clone = item.Clone();
             foreach (var provider in plans)
             {
@@ -170,7 +174,7 @@ namespace RefinedStorageControl.Game.Providers
             budget.TryConsume(Now);
             RscLog.Event("transfer", "deposit " + moved + "x '" + itemName + "' from " + from + " into network "
                 + RscBlocks.FromNodeId(net.Controller) + " (" + plans.Count + " providers)");
-            return new Result(true, moved, 1, remaining > 0 ? string.Join("; ", reasons) : null, routes: routes);
+            return new Result(true, moved, 1, remaining > 0 ? string.Join("; ", reasons) : null, routes: routes, providerEvidence: evidence?.Finish());
         }
 
         // Up to one stack of the exact item into the endpoint. Each provider slot
@@ -203,7 +207,7 @@ namespace RefinedStorageControl.Game.Providers
             taken = null;
             if (!TryResolveNetwork(nodePos, out var net, out string reason))
                 return Result.Fail(reason);
-            var result = TakeCore(net, user, null, key, count, (sample, maxCount, wanted) => wanted, out taken);
+            var result = TakeCore(net, user, null, key, count, (sample, maxCount, wanted) => wanted, out taken, captureEvidence: true);
             if (result.Ok)
                 RscLog.Event("transfer", "withdraw " + result.Moved + "x '" + Name(taken) + "' from network "
                     + RscBlocks.FromNodeId(net.Controller) + " for a remote player (" + result.Transfers + " transfers)");
@@ -211,7 +215,7 @@ namespace RefinedStorageControl.Game.Providers
         }
 
         private static Result TakeCore(Network net, PlatformUserIdentifierAbs user, ItemStackGrid exclude, ItemKey key,
-            int count, Func<ItemValue, int, int, int> roomFor, out ItemValue taken)
+            int count, Func<ItemValue, int, int, int> roomFor, out ItemValue taken, bool captureEvidence = false)
         {
             taken = null;
             if (count <= 0)
@@ -262,6 +266,7 @@ namespace RefinedStorageControl.Game.Providers
             var routes = new List<TransferDestination>();
             foreach (var provider in touched)
                 routes.Add(new TransferDestination(ProviderLabel(provider, user), sources.Where(src => src.provider == provider).Sum(src => (long)src.take)));
+            var evidence = captureEvidence ? new ProviderMutationCapture(touched) : null;
             foreach (var src in sources)
             {
                 src.provider.Take(src.handle, key, src.take);
@@ -277,7 +282,7 @@ namespace RefinedStorageControl.Game.Providers
                 note = sources.Count >= allowance ? "stopped by transfer budget" : "network had only " + moved;
             else if (fit < wanted)
                 note = "room for only " + fit;
-            return new Result(true, moved, sources.Count, note, routes: routes);
+            return new Result(true, moved, sources.Count, note, routes: routes, providerEvidence: evidence?.Finish());
         }
 
         internal static bool TryResolveNetwork(Vector3i nodePos, out Network net, out string reason)

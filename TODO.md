@@ -188,3 +188,23 @@ checks per slice. Deferred native checks remain pending, not passed.
   reply/grant crash boundaries, rollback/washing refusal and normal co-op regression.
 - [ ] Physical/mixed terminal provider persistence, uncertain application/lost
   recovered grants and safe outbox/evidence compaction remain open before M2.
+
+
+M0 terminal provenance slice (October 28):
+- [x] Retain bounded live before/after provider identity fingerprints in remote
+      terminal outcomes; explicit incomplete/legacy/malformed evidence summaries.
+- [x] Expose authenticated exact-request capture summary without provider contents.
+- [ ] Prove actual physical/mixed provider persistence and design terminal restart
+      delivery; live fingerprints alone cannot authorize it.
+- [ ] Run queued native metadata/limits/layout/performance cases at the combined
+      milestone; owner deferred new native testing.
+
+
+M0 manual provider readback slice (October 28):
+- [x] Add Recovery -> Check providers and durable primary disks.dat readback for
+      captured digital providers; exact host identity, live/primary match and
+      explicit historical/partial coverage with no delivery authority.
+- [ ] Implement isolated bounded physical-container primary-save readback and
+      eventual physical/mixed terminal restart recovery.
+- [ ] Combined milestone native readback/rollback/IO faults/layout/performance;
+      tests remain deferred by owner. M0 is not complete.

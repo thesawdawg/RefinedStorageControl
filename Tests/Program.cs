@@ -18,6 +18,8 @@ internal static class Program
             TerminalResumeTests.Run();
             CabinetResumeTests.Run();
             CabinetOutboxTests.Run();
+            ProviderMutationTests.Run();
+            ProviderSaveTests.Run();
             DiskItemAllocationTests.Run();
             RoutingTests.Run();
             StackPlacementTests.Run();

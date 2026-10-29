@@ -149,3 +149,17 @@ items moved elsewhere from becoming a second delivery. Both peers need the new
 resume/comparison schemas. Native acceptance is deferred to the combined test run.
 Physical/mixed terminal restart recovery and uncertain/lost recovered grants
 remain unsupported; no speculative refunds or provider rewrites are performed.
+
+
+Terminal recovery diagnostics now report retained live provider fingerprint counts.
+These are observations, not proof that vanilla saved a container. Physical/mixed
+terminal restart delivery remains unavailable. All co-op peers must update/restart
+for the extended Recovery comparison response. Native checks are queued for the
+combined milestone.
+
+
+Recovery -> Check providers manually checks captured digital provider state in
+primary disks.dat. Refresh shows historical results; unsaved/changed state stays
+uncertain. This action does not force a save. Physical/uncaptured providers and
+terminal restart delivery remain unverified. Preserve provider-checkpoints.dat
+with the whole host save. Update/restart all co-op peers for this build.

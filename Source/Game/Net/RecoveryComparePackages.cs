@@ -62,7 +62,7 @@ namespace RefinedStorageControl.Game.Net
             _rows = new HostRecoveryObservation[count];
             for (int i = 0; i < count; i++)
                 _rows[i] = new HostRecoveryObservation((HostRecoveryState)r.ReadInt32(), new Guid(r.ReadBytes(16)),
-                    r.ReadInt64(), r.ReadInt64(), r.ReadString(), r.ReadInt32(), r.ReadInt32(), r.ReadString(), r.ReadString());
+                    r.ReadInt64(), r.ReadInt64(), r.ReadString(), r.ReadInt32(), r.ReadInt32(), r.ReadString(), r.ReadString(), r.ReadString(), r.ReadString());
         }
         public override void write(PooledBinaryWriter bw)
         {
@@ -73,6 +73,8 @@ namespace RefinedStorageControl.Game.Net
                 w.Write(row.Operation); w.Write(row.Moved); w.Write(row.Returned);
                 w.Write(row.PlayerSave);
                 w.Write(row.CabinetRestart);
+                w.Write(row.ProviderState);
+                w.Write(row.ProviderSave);
             }
         }
         public override void ProcessPackage(World world, GameManager callbacks)

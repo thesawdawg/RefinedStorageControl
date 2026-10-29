@@ -445,3 +445,90 @@ automated checks, including grant replay/flush faults, exact streaming hashes,
 capacity, world/player isolation, custody and immutable admission snapshots.
 Native save/admission hook and Steam fault acceptance remain deferred to the
 combined milestone; no native runtime proof is claimed.
+
+
+### M0 terminal provider provenance slice (October 28, 2026)
+
+Cabinet restart slice committed as 841c795. Remote terminal Store/Take now capture
+live before/after provider fingerprints around the actual routing mutations.
+Container identity is resolved parent position; fingerprint includes block type,
+slot order, slot locks, emptiness, counts and RAW ItemValue.Write bytes (including
+seed, metadata and modifications). Disk identity includes disk id/cabinet/slot;
+fingerprint includes deterministic DiskRecordSerializer bytes, including ACLs.
+Only already eligible/touched providers are inspected. No additional providers
+are enumerated or read for this diagnostic, and normal host/crafting paths do
+not pay for it.
+
+ProviderMutationEvidence is a pure bounded codec appended to host outcome evidence
+as RMP1 after the existing v1 fields and detail string. Existing no-trailer records
+remain readable. RSCR framing, world/user/epoch/id identity and durable outcome
+flush remain unchanged. Crash between mutation and outcome is still intent-only;
+this is not a new provider write-ahead journal. Max 16 providers and 128 KiB hash
+input per side (4 MiB combined serialized input per remote request). Refuse disks
+above 1024 distinct items/256 ACL entries before serializer sorting, and containers
+above 4096 slots. Limit/error cases keep total touched count and report incomplete
+evidence; they do not interrupt the original transfer or infer persistence.
+
+Recovery comparison sends only a bounded own-request capture summary, never provider
+ids, contents, hashes or ACLs. Host-local rsc recovery prints that same summary;
+exact identities/hashes stay in transfers.dat for future reconciliation tooling.
+Comparison response adds ProviderState, so update/restart ALL peers together.
+The existing Recovery text area shrinks content; additional prose needs native
+layout acceptance at the combined milestone. Full native container save readback,
+terminal restart delivery, uncertain application and history compaction remain
+open. Do not interpret matching live provider fingerprints as native saved state.
+
+Terminal provider provenance validation: build/package/dev install passed 976
+automated checks. Six existing CS0108 warnings remain; no build errors. Native
+Steam, save readback, UI and performance acceptance remain deferred.
+
+
+### M0 manual digital-provider readback slice (October 28, 2026)
+
+Continues the uncommitted terminal provenance slice; no new commit requested.
+Recovery -> Check providers uses an exact own Store/Take outcome (source- or
+application-observed client row), then Refresh shows its readback status. No
+backpack is uploaded by this action and it does not force a provider save.
+
+ProviderSaveCheckpoint records request provenance in separate world-bound RSCR
+provider-checkpoints.dat (RecoveryFileMb cap per file). The native adapter opens
+ONLY primary disks.dat read-only, with FileShare.Read, a 64 MiB length cap and no
+backup fallback. It hashes and parses the same open file, rejects trailing bytes
+and wrong worlds, then compares every captured digital provider's post-transfer
+fingerprint with BOTH primary and live records. Disk id, original cabinet/slot,
+raw deterministic record contents and ACLs must match. Limits/missing/changed
+state remain uncertain; no provider inventory is changed to obtain a match.
+
+A durable checkpoint outcome contains primary SHA256 and UTC ticks; its intent
+retains exact original provider provenance. It is historical evidence, never
+current ownership, a refund, native fsync, cross-file atomicity or terminal
+restart-delivery permission. Mixed/incomplete captures state only how many
+captured digital providers matched; physical and uncaptured providers stay
+unverified. All captured digital providers must match together; a digital mismatch
+records no success. Existing success is immutable and a repeated click skips IO.
+
+Requests authenticate through Sender, accept no client user/provider/hash fields,
+require exact current host outcome, and are limited to once/user/2 seconds and
+128 requesting users/host runtime. No automatic save/readback loop exists. An
+unresolved intent is preserved; it is not cleared to allow a newer same-epoch
+checkpoint. Primary read errors leave it uncertain; checkpoint stream faults
+preserve the file and disable this diagnostic without pausing normal transfers.
+Load/close follow the existing game-start/shutdown lifecycle.
+
+Code-reading reason physical readback remains separate: RegionFileChunkReader
+uses region access/cache streams and decompresses whole chunks. Chunk.load/read
+instantiates tile entities and invokes OnReadComplete; TileEntityComposite.read
+can catch module errors internally. Reusing these paths naively is not an
+isolated primary-file proof. A bounded read-only physical provider parser and
+its native acceptance remain unfinished; do not substitute loaded world state.
+
+New provider request package and extended Recovery comparison response require
+ALL peers to update/restart. Check providers occupies the bottom-left row next
+to Resume reply; player-save and Refresh controls stay above it. Native layout,
+actual primary-file failure/rollback/co-op behavior and performance remain queued
+for the owner's combined milestone; automated tests are not Steam acceptance.
+
+Manual provider readback validation: build/package/dev install passed 1021
+automated checks. XML/localization and Recovery button bounds passed static
+checks. Six existing CS0108 warnings remain, no build errors. Native readback,
+co-op, layout and performance remain deferred to the combined milestone.

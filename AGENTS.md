@@ -128,3 +128,21 @@ loaded custody can authorize one saved cabinet reply. Durably retire both live
 and saved captured disk grants before sending. RecoveryAdmission captures the
 first native join bag per ClientInfo and is never updated by later player saves;
 all resume requests must match it, preventing restored-upload inventory washing.
+
+
+Terminal provider provenance (October 28): remote Store/Take outcomes may append
+RMP1 ProviderMutationEvidence after the unchanged v1 evidence prefix/detail.
+This records live before/after SHA256 fingerprints, NOT native persistence or
+recovery entitlement. Do not grant terminal restart delivery from these hashes.
+Capture only touched providers, max 16, 128 KiB serialized hash input each side;
+large/failed captures remain explicitly incomplete. Keep raw ItemValue bytes in
+container hashes (never normalized stacking keys). No historical inventory writes.
+
+
+ProviderSaveCheckpointFile owns provider-checkpoints.dat (separate bounded RSCR).
+Recovery -> Check providers manually reads ONLY primary disks.dat (read-only,
+64 MiB cap), no .bak fallback/forced save/normalization. It compares captured
+installed digital identities/slot/record bytes against primary AND live stores.
+Historical matches never authorize terminal restart delivery. Physical/uncaptured
+providers remain unverified. Preserve this file with the whole host save. No
+periodic chunk-load/save hook or background provider readback was introduced.

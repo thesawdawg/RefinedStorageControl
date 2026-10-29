@@ -24,6 +24,7 @@ namespace RefinedStorageControl.Game.UI
             base.Init();
             Button("btnRefreshRecovery", Refresh);
             Button("btnPlayerCheckpoint", CheckPlayerSave);
+            Button("btnProviderCheckpoint", CheckProviders);
             Button("btnResumeReply", ResumeReply);
             Button("btnRecoveryPrev", () => { _page = Math.Max(0, _page - 1); RefreshBindings(); });
             Button("btnRecoveryNext", () => { _page = Math.Min(Math.Max(0, _client.Length - 1), _page + 1); RefreshBindings(); });
@@ -49,6 +50,23 @@ namespace RefinedStorageControl.Game.UI
                 _message = "Comparing up to 32 session cursors. Interrupted sessions appear first. Refresh to capture newer observations.";
                 ConnectionManager.Instance.SendToServer(NetPackageManager.GetPackage<NetPackageRscRecoveryCompare>().Setup(_token, _world, _client));
             }
+            RefreshBindings();
+        }
+        private void CheckProviders()
+        {
+            if (ConnectionManager.Instance.IsServer || _client.Length == 0 || ClientSession.Pending > 0
+                || _world == Guid.Empty || _world != ClientEvidenceFile.WorldId) return;
+            double now = UnityEngine.Time.realtimeSinceStartupAsDouble;
+            if (now < _nextRefresh) return;
+            _nextRefresh = now + 2;
+            var row = _client[_page]; var host = _host[_page];
+            if (host == null || host.State != HostRecoveryState.OutcomeRecorded || (host.Operation != "Store" && host.Operation != "Take")
+                || host.Epoch != row.Epoch || host.Request != RecoveryComparison.RequestId(row)
+                || (!row.Operation.Equals(host.Operation + ".Send", StringComparison.Ordinal) && !row.Operation.Equals(host.Operation + ".Deliver", StringComparison.Ordinal)))
+            { _message = "Refresh and compare an exact terminal host outcome before checking providers."; RefreshBindings(); return; }
+            ConnectionManager.Instance.SendToServer(NetPackageManager.GetPackage<NetPackageRscProviderCheckpoint>()
+                .Setup(_world, row.Epoch, host.Request, host.Operation));
+            _message = "Digital provider check requested. Refresh to read the result. Primary disks.dat is read without forcing a save. Physical providers and delivery remain unproven.";
             RefreshBindings();
         }
         private void CheckPlayerSave()
@@ -112,6 +130,9 @@ namespace RefinedStorageControl.Game.UI
             if (bindingName == "canresumereply")
             { value = (!ConnectionManager.Instance.IsServer && _client.Length > 0 && _client[_page].Outcome && (_client[_page].Id & 1) != 0
                 && SupportsResume(_client[_page].Operation)).ToString(); return true; }
+            if (bindingName == "canprovidercheckpoint")
+            { value = (!ConnectionManager.Instance.IsServer && _client.Length > 0 && (_client[_page].Operation.StartsWith("Store.", StringComparison.Ordinal)
+                || _client[_page].Operation.StartsWith("Take.", StringComparison.Ordinal))).ToString(); return true; }
             if (bindingName == "cancheckpoint")
             { value = (!ConnectionManager.Instance.IsServer && _client.Length > 0 && _client[_page].Outcome && (_client[_page].Id & 1) == 0).ToString(); return true; }
             if (bindingName == "recoverypage") { value = _client.Length == 0 ? "0/0" : (_page + 1) + "/" + _client.Length; return true; }

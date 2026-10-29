@@ -1,4 +1,5 @@
 using System;
+using RefinedStorageControl.Diagnostics;
 using System.Collections.Generic;
 using System.IO;
 using RefinedStorageControl.Core;
@@ -208,6 +209,7 @@ namespace RefinedStorageControl.Game.Net
             ItemValue taken = null;
             int moved = 0;
             TransferReceipt receipt = null;
+            ProviderMutationEvidence providers = null;
             string message;
             if (!_key.HasValue || _count <= 0 || _room < 0)
                 message = "bad request";
@@ -215,6 +217,7 @@ namespace RefinedStorageControl.Game.Net
             {
                 var result = TransferService.TakeItem(user, _pos, _key.Value, System.Math.Min(_count, _room), out taken);
                 moved = result.Ok ? result.Moved : 0;
+                providers = result.ProviderEvidence;
                 string reason = result.Reason;
                 if (_room < _count) reason = (reason == null ? "" : reason + "; ") + "backpack room limited the request";
                 receipt = new TransferReceipt(System.Math.Max(0, _count), moved, reason, result.Routes);
@@ -222,7 +225,7 @@ namespace RefinedStorageControl.Game.Net
                     ? "Took " + moved + " " + taken.ItemClass.GetLocalizedItemName() + (result.Reason != null ? " (" + result.Reason + ")" : "")
                     : result.Reason;
             }
-            if (!TransferRecoveryFile.Complete(Sender, _epoch, _requestId, "Take", _pos, moved, moved, taken, message)) return;
+            if (!TransferRecoveryFile.Complete(Sender, _epoch, _requestId, "Take", _pos, moved, moved, taken, message, providers)) return;
             RscLog.Event("terminal-receipt", _epoch.ToString("N") + "/" + _requestId + " take requested=" + _count
                 + " moved=" + moved + " for=" + Sender.InternalId.CombinedString);
             var reply = NetPackageManager.GetPackage<NetPackageRscGive>().Setup(taken, moved, message, _requestId, false, receipt ?? new TransferReceipt(System.Math.Max(0, _count), 0, message), _epoch);
@@ -283,19 +286,21 @@ namespace RefinedStorageControl.Game.Net
             { RscLog.Warning("Rejected invalid terminal store payload."); return; }
             int accepted = 0;
             TransferReceipt receipt = null;
+            ProviderMutationEvidence providers = null;
             bool budget = false;
             string message;
             if (RemoteGuard.TryAuthorize(Sender, _pos, NodeKind.Terminal, out var user, out message))
             {
                 var result = TransferService.DepositItem(user, _pos, _item, _count);
                 accepted = result.Ok ? result.Moved : 0;
+                providers = result.ProviderEvidence;
                 budget = result.BudgetLimited;
                 receipt = result.Receipt(_count);
                 message = result.Reason;
             }
             // Everything not accepted goes straight back to the client.
             if (!TransferRecoveryFile.Complete(Sender, _epoch, _requestId, "Store", _pos, accepted, _count - accepted,
-                _count > accepted ? _item : null, "budget=" + budget + "; " + message)) return;
+                _count > accepted ? _item : null, "budget=" + budget + "; " + message, providers)) return;
             RscLog.Event("terminal-receipt", _epoch.ToString("N") + "/" + _requestId + " store requested=" + _count
                 + " accepted=" + accepted + " returned=" + (_count - accepted) + " budget=" + budget
                 + " for=" + Sender.InternalId.CombinedString);

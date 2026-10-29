@@ -88,3 +88,5 @@ rscRecoveryTitle,UI,Window,,false,Recovery evidence comparison
 
 rscCheckPlayerSave,UI,Window,,,Check player save
 rscResumeReply,UI,Window,,,Resume reply
+
+rscCheckProviders,UI,Window,,,Check providers

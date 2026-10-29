@@ -370,3 +370,17 @@ loaded custody; live grants cannot be reissued from disk after restart. Native
 tests are deferred to the combined milestone, not marked passed. Physical/mixed
 terminal restart recovery, uncertain application/lost grants and safe compaction
 remain open M0 work; M2 remains gated.
+
+
+M0 update (October 28): remote terminal outcomes now retain bounded touched-provider
+before/after fingerprints, with own-request Recovery capture summaries. This is live
+provenance groundwork only; native physical/mixed save readback and terminal restart
+delivery remain open. Added native/performance checks stay queued for the combined
+milestone per the owner's testing preference.
+
+
+M0 next slice (October 28): Recovery -> Check providers now records manual primary
+DISK save readback for exact captured digital provider states, with historical
+own-request status. Mixed/physical/uncaptured coverage stays explicitly unverified.
+Physical chunk parsing and terminal restart delivery remain open. Native checks
+remain deferred to the combined milestone.

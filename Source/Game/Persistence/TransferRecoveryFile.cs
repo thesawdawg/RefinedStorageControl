@@ -42,10 +42,10 @@ namespace RefinedStorageControl.Game.Persistence
         }
 
         public static bool Complete(ClientInfo sender, Guid epoch, long id, string operation, Vector3i pos,
-            int moved, int returned, ItemValue item, string detail)
+            int moved, int returned, ItemValue item, string detail, ProviderMutationEvidence providers = null)
         {
             ItemKey? key = item == null || item.IsEmpty() ? (ItemKey?)null : ItemKeys.FromItemValue(item);
-            return Append(sender, epoch, id, true, operation, Evidence(pos, moved, returned, key, detail));
+            return Append(sender, epoch, id, true, operation, Evidence(pos, moved, returned, key, detail, providers));
         }
 
         private static bool Append(ClientInfo sender, Guid epoch, long id, bool outcome, string op, byte[] evidence)
@@ -55,13 +55,13 @@ namespace RefinedStorageControl.Game.Persistence
             catch (Exception e) { Fail(e); return false; }
         }
 
-        private static byte[] Evidence(Vector3i pos, int first, int second, ItemKey? key, string detail)
+        private static byte[] Evidence(Vector3i pos, int first, int second, ItemKey? key, string detail, ProviderMutationEvidence providers = null)
         {
             using (var memory = new MemoryStream())
             {
                 var writer = new BinaryWriter(memory); writer.Write(1); writer.Write(pos.x); writer.Write(pos.y); writer.Write(pos.z);
                 writer.Write(first); writer.Write(second); var bytes = key?.ToArray() ?? Array.Empty<byte>();
-                writer.Write(bytes.Length); writer.Write(bytes); writer.Write(detail ?? ""); writer.Flush(); return memory.ToArray();
+                writer.Write(bytes.Length); writer.Write(bytes); writer.Write(detail ?? ""); providers?.Write(writer); writer.Flush(); return memory.ToArray();
             }
         }
 
@@ -81,7 +81,10 @@ namespace RefinedStorageControl.Game.Persistence
                 user != null && world == WorldId && Ready ? PlayerSaveCheckpointFile.Describe(user.CombinedString, epoch, request)
                     : "Player-save checkpoint unavailable for this world/player.",
                 user != null && world == WorldId && Ready && CabinetDeliveryOutbox.Supports(result.Operation)
-                    ? CabinetOutboxFile.Describe(user.CombinedString, epoch, request) : "");
+                    ? CabinetOutboxFile.Describe(user.CombinedString, epoch, request) : "", result.ProviderState,
+                user != null && world == WorldId && Ready && result.State == HostRecoveryState.OutcomeRecorded
+                    && (result.Operation == "Store" || result.Operation == "Take")
+                    ? ProviderSaveCheckpointFile.Describe(user.CombinedString, epoch, request) : "");
         }
 
         public static void Inspect()
@@ -91,7 +94,7 @@ namespace RefinedStorageControl.Game.Persistence
             foreach (var row in _log.Recent)
                 SdtdConsole.Instance.Output("[RSC recovery] " + row.Epoch.ToString("N") + "/" + row.Id + " " + row.Operation
                     + (row.Outcome ? " outcome recorded" : " intent recorded") + " player=" + row.User
-                    + " " + Describe(row));
+                    + " " + Describe(row) + " " + ProviderMutationEvidence.DescribeOutcome(row));
         }
 
         private static string Describe(RecoveryRecord row)

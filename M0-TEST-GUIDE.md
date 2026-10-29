@@ -513,3 +513,58 @@ state/custody conditions, caps and simulated write failures. They do not prove
 Steam packet ordering, native admission bag fidelity, actual filesystem save
 boundaries or native crash acceptance. Source/provider atomicity for physical or
 mixed terminal transfers, uncertain application and compaction remain open.
+
+
+## Queued terminal provider provenance acceptance
+
+Deferred to the next combined milestone (no new native passes claimed):
+
+1. With updated host/client builds, Store/Take through a single physical provider,
+   digital-only providers, and mixed providers. Recovery own-request comparison
+   should report captured/total providers. Confirm normal stacking and routing.
+2. With two interfaces adjacent to the same storage, verify one provider capture
+   for the resolved container. Multi-block storage identifies the parent.
+3. Exercise modified/metadata/quality items, slot locks, empty slots and counts.
+   Before/after host evidence must preserve raw state differences. No historical
+   inventory may be written back, and transfer permissions/in-use checks still apply.
+4. A disk above 1024 distinct keys, oversized serialization, or more than 16 touched
+   providers reports incomplete evidence while the original transfer still completes.
+   Include the added hashing in the deferred multi-player performance benchmark.
+5. Old records without a trailer show no retained fingerprints. Unknown/corrupt
+   trailers show unreadable evidence. No refund or restart-delivery grant is implied.
+6. Compare as another player/world or with a newer/older host cursor: no provenance
+   summary from a different request may appear. Clients receive no provider ids,
+   hashes, contents or ACLs. Verify Recovery text remains legible at target UI scales.
+7. Restart/rollback native provider files after a completed transfer: these live
+   fingerprints must NOT enable terminal restart delivery. Preserve the whole save
+   plus client recovery evidence for the later native readback/reconciliation work.
+
+
+## Queued manual digital-provider readback acceptance
+
+Deferred with other native checks to the combined milestone:
+
+1. As remote client, perform Store/Take on a digital-only network. Open Recovery,
+   Refresh exact host outcome, then Check providers. Before ordinary World.Save,
+   an old primary disks.dat must leave the check uncertain. After normal saving,
+   repeat Check providers then Refresh: captured digital providers can match.
+2. Exercise multiple digital providers and mixed physical/digital routing. Change
+   one captured disk, its ACL, or its cabinet slot: no digital success until all
+   captured digital states match. Physical/uncaptured state must remain unverified.
+3. Try physical-only and legacy/no-fingerprint outcomes: no digital checkpoint is
+   invented. No provider is saved/rewritten, installed/uninstalled or refunded by
+   the action. Normal transfers and crafting still work.
+4. On disposable copies, test missing/corrupt/wrong-world/oversized/trailing primary
+   disks.dat, changed live state and file locks. Never read .bak to obtain a match.
+   Preserve and restore the whole test save; no terminal restart delivery occurs.
+5. Restart with a successful checkpoint: status is explicitly historical even if
+   newer provider saves differ. Repeated clicks cannot replace it. Another player,
+   wrong world, or newer/older host request cannot borrow it. No provider ids,
+   contents, hashes or ACL entries should appear on the client.
+6. Test provider-checkpoints.dat write/flush/capacity/corruption failures separately
+   from primary read errors. Keep files intact: no old tombstones are discarded.
+   Diagnostic failure must not stop ordinary transfers. An unresolved same-epoch
+   intent stays preserved; it is not automatically cancelled for another request.
+7. Verify Check providers, Resume reply, Check player save, page controls and Refresh
+   do not overlap at supported UI scales. Include manual 64 MiB disk readback and
+   per-transfer fingerprints in the deferred multiplayer performance benchmark.
