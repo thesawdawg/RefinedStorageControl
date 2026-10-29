@@ -718,3 +718,21 @@ Acceptance: positive/negative coordinates, primary read-only behavior, malformed
 format/bounds/overlap/inflation, deduplication, auth/lifecycle/flush isolation and
 honest historical UI wording. Actual container decoding/comparison remains open;
 native cases stay queued in M0-TEST-GUIDE.md.
+
+
+### M0 restricted physical content comparison (October 29, 2026)
+
+- **XFER-31:** For supported saved composite storage sections, isolated bounded
+  decoding can compare slot order/counts/locks/raw item state against captured
+  post-transfer fingerprints. Validate block/position/size/type identity and fail
+  closed on unsupported contexts. Native chunk/TE/feature/item instantiation or
+  historical inventory writes are forbidden for this diagnostic.
+- **XFER-32:** Promote physical evidence to historical content-match status only
+  when ALL captured physical providers match in primary AND currently accessible,
+  unused live state. Preserve immutable legacy envelope-only records. A match
+  excludes uncaptured/digital state, cross-file atomicity, current ownership and
+  terminal restart-delivery authority. Record native coverage gaps explicitly.
+
+Current supported context: inspected v47 entity-free chunk with composite-only
+TEs, TE19/composite18/storage20/grid2/item9 and no grid preferences. Unsupported
+native contexts and in-game acceptance remain open in M0-TEST-GUIDE.md.

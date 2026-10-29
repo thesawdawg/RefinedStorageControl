@@ -5,7 +5,7 @@ using System.Linq;
 
 namespace RefinedStorageControl.Diagnostics
 {
-    // Exact request -> primary chunk envelopes. This never claims container contents were saved.
+    // Exact request -> historical primary envelopes, optionally with exact saved/live post-state matches. No delivery authority.
     public sealed class PhysicalChunkCheckpoint
     {
         private readonly TransferRecoveryLog _log;
@@ -49,7 +49,8 @@ namespace RefinedStorageControl.Diagnostics
             var row = _log.Find(user, epoch);
             return row != null && row.Id == id && !row.Outcome ? Chunks(Decode(row.Evidence)) : Array.Empty<Tuple<int, int>>();
         }
-        public bool Observe(string user, Guid epoch, long id, RecoveryRecord host, IEnumerable<PrimaryRegionChunk> observations)
+        public bool Observe(string user, Guid epoch, long id, RecoveryRecord host, IEnumerable<PrimaryRegionChunk> observations,
+            IReadOnlyDictionary<string, byte[]> primaryContents = null, IReadOnlyDictionary<string, byte[]> liveContents = null)
         {
             var prior = _log.Find(user, epoch);
             if (prior == null || prior.Id != id || prior.Outcome || observations == null
@@ -61,7 +62,11 @@ namespace RefinedStorageControl.Diagnostics
                 || !read.Select(c => Tuple.Create(c.X, c.Z)).OrderBy(c => c.Item1).ThenBy(c => c.Item2).SequenceEqual(expected)) return false;
             using (var s = new MemoryStream())
             {
-                var w = new BinaryWriter(s); w.Write(1); w.Write(DateTime.UtcNow.Ticks); w.Write(read.Length);
+                var physical = original.Changes.Where(c => PrimaryRegionChunk.TryProvider(c.Identity, out _, out _)).ToArray();
+                bool contentsMatch = physical.Length > 0 && primaryContents != null && liveContents != null
+                    && physical.All(c => primaryContents.TryGetValue(c.Identity, out var saved) && saved != null && saved.SequenceEqual(c.After)
+                        && liveContents.TryGetValue(c.Identity, out var live) && live != null && live.SequenceEqual(c.After));
+                var w = new BinaryWriter(s); w.Write(contentsMatch ? 2 : 1); w.Write(DateTime.UtcNow.Ticks); w.Write(read.Length);
                 foreach (var chunk in read.OrderBy(c => c.X).ThenBy(c => c.Z)) { w.Write(chunk.X); w.Write(chunk.Z); w.Write(chunk.Hash); }
                 w.Flush(); return _log.Append(new RecoveryRecord(user, epoch, id, true, prior.Operation, s.ToArray()));
             }
@@ -70,7 +75,9 @@ namespace RefinedStorageControl.Diagnostics
         {
             var row = _log.Find(user, epoch);
             return row == null || row.Id != id ? "Physical contents unverified; no exact chunk readback."
-                : row.Outcome ? "Primary chunk envelope(s) read historically; container contents STILL unverified."
+                : row.Outcome ? (BitConverter.ToInt32(row.Evidence, 0) == 2
+                    ? "Captured physical state matched primary/live historically; uncaptured state and delivery unproven."
+                    : "Primary chunk envelope(s) read historically; container contents STILL unverified.")
                 : "Physical chunk read requested; no complete envelope readback. Contents unverified.";
         }
         private static bool Exact(RecoveryRecord h, string user, Guid epoch, long id, string op) => h != null && h.Outcome
@@ -86,7 +93,8 @@ namespace RefinedStorageControl.Diagnostics
         {
             using (var r = new BinaryReader(new MemoryStream(bytes)))
             {
-                if (r.ReadInt32() != 1 || r.ReadInt64() <= 0 || r.ReadInt32() != expected.Length) throw new InvalidDataException("Malformed physical readback outcome.");
+                int version = r.ReadInt32();
+                if ((version != 1 && version != 2) || r.ReadInt64() <= 0 || r.ReadInt32() != expected.Length) throw new InvalidDataException("Malformed physical readback outcome.");
                 foreach (var p in expected)
                     if (r.ReadInt32() != p.Item1 || r.ReadInt32() != p.Item2 || r.ReadBytes(32).Length != 32) throw new InvalidDataException("Physical chunk identity mismatch.");
                 if (r.BaseStream.Position != r.BaseStream.Length) throw new InvalidDataException("Trailing physical readback bytes.");

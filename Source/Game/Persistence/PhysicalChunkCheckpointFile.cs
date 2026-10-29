@@ -1,6 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
+using RefinedStorageControl.Core;
+using RefinedStorageControl.Game.Providers;
 using RefinedStorageControl.Config;
 using RefinedStorageControl.Diagnostics;
 
@@ -41,6 +44,8 @@ namespace RefinedStorageControl.Game.Persistence
             }
             catch (Exception e) { Fail(e); return; }
             var observations = new List<PrimaryRegionChunk>();
+            var primaryContents = new Dictionary<string, byte[]>(); var liveContents = new Dictionary<string, byte[]>();
+            var changes = ProviderMutationEvidence.FromOutcome(TransferRecoveryFile.Cursor(user, epoch)).Changes;
             try
             {
                 // Direct primary save only. Never use native RegionFile.Get (can create files), world cache, or Chunk.load.
@@ -48,15 +53,45 @@ namespace RefinedStorageControl.Game.Persistence
                 foreach (var c in chunks)
                 {
                     string path = Path.Combine(dir, PrimaryRegionChunk.FileName(c.Item1, c.Item2));
+                    var targets = new List<CompositeStorageReader.Target>();
+                    foreach (var change in changes)
+                    {
+                        if (!PrimaryRegionChunk.TryProvider(change.Identity, out int x, out int z) || x != c.Item1 || z != c.Item2) continue;
+                        long key = long.Parse(change.Identity.Substring(10), System.Globalization.CultureInfo.InvariantCulture);
+                        PositionKey.Unpack(key, out int bx, out int by, out int bz);
+                        try
+                        {
+                            if (!ContainerProvider.TryResolve(GameManager.Instance.World, new Vector3i(bx, by, bz), out var provider, out _)
+                                || provider.SortKey != key || !provider.CanAccess(sender.InternalId) || provider.InUse) continue;
+                            liveContents[change.Identity] = ProviderMutationCapture.Hash(new ContainerStorage(provider, new NodeId(0)));
+                            targets.Add(new CompositeStorageReader.Target(change.Identity, provider.Storage.FeatureData.NameHash));
+                        }
+                        catch (Exception e) { RscLog.Warning("Live physical fingerprint uncertain: " + e.Message); }
+                    }
                     using (var file = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read))
-                        observations.Add(PrimaryRegionChunk.Read(file, c.Item1, c.Item2));
+                        observations.Add(PrimaryRegionChunk.Read(file, c.Item1, c.Item2, body =>
+                        {
+                            if (targets.Count == 0) return;
+                            try
+                            {
+                                var decoded = CompositeStorageReader.Read(body, c.Item1, c.Item2, targets.ToArray(),
+                                    r => CompositeStorageReader.SkipItem(r, type =>
+                                    {
+                                        if (type <= 0 || type >= ItemClass.list.Length || ItemClass.list[type] == null)
+                                            throw new InvalidDataException("Unknown saved item type.");
+                                        return ItemClass.list[type] is ItemClassModifier;
+                                    }));
+                                foreach (var entry in decoded) primaryContents.Add(entry.Key, entry.Value);
+                            }
+                            catch (Exception e) { RscLog.Warning("Saved container decoder unavailable for this chunk; envelope only: " + e.Message); }
+                        }));
                 }
             }
             catch (Exception e) { RscLog.Warning("Physical primary chunk read uncertain; no provider changed: " + e.Message); return; }
             try
             {
-                if (_checkpoints.Observe(user, epoch, id, TransferRecoveryFile.Cursor(user, epoch), observations))
-                    RscLog.Out("Primary chunk envelopes recorded " + epoch.ToString("N") + "/" + id + "; container contents not decoded or verified.");
+                if (_checkpoints.Observe(user, epoch, id, TransferRecoveryFile.Cursor(user, epoch), observations, primaryContents, liveContents))
+                    RscLog.Out("Primary chunk envelopes recorded " + epoch.ToString("N") + "/" + id + "; " + _checkpoints.Describe(user, epoch, id));
             }
             catch (Exception e) { Fail(e); }
         }

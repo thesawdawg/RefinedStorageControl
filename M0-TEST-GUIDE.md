@@ -593,3 +593,30 @@ Deferred to the combined milestone; no native pass claimed:
    check. No chunk body/item inventory should be copied into physical-chunks.dat.
    Native container contents are not compared in this slice, even for a readable
    envelope. Include manual worst-case IO/inflation in the deferred perf run.
+
+
+## Queued restricted physical content decoder acceptance
+
+Deferred to combined milestone; synthetic parser checks are not native acceptance:
+
+1. In a disposable test world, put player storage in a chunk containing only
+   composite TEs and no serialized entities. Use a controller/powered stations in
+   another chunk. Perform remote terminal Store/Take, allow ordinary world save,
+   compare the exact request, Check providers then Refresh. Supported post-state
+   can report a historical captured physical saved/live match.
+2. Check counts/seed/quality/durability/metadata/modifications/cosmetics/texture and
+   slot lock bits. Changed primary or live contents, missing provider/feature,
+   changed block type, wrong parent position, revoked access or in-use container
+   must prevent the historical content promotion. No inventory gets rewritten.
+3. Include a native powered TE, serialized entity, preferences or unsupported
+   legacy/version layout in the chunk: result remains envelope-only/unverified,
+   with no native TE/item instantiation. Record these coverage gaps for expansion.
+4. Test malformed size markers, duplicate positions/features, dimensions, strings,
+   item nesting and lock lengths on copied saves; preserve originals. Parser
+   refusal must not pause ordinary storage/crafting or digital readback.
+5. Reopen/restart existing v1 envelope and v2 content records: preserve immutable
+   distinction, identity and historical wording. No upgrade/retry replaces an old
+   result. New transfer evidence is required for a later content comparison.
+6. Mixed/partially captured transfers must not imply digital/uncaptured providers
+   matched. Terminal host-restart delivery remains unavailable even with a v2
+   content match; no refund/replay entitlement exists.

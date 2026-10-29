@@ -30,7 +30,7 @@ namespace RefinedStorageControl.Diagnostics
         // Preserve the inspected native negative-coordinate permutation, rather than assuming a bit mask.
         public static int LocationIndex(int x, int z) => 4 * (Local(x) + 32 * Local(z));
         private static int Local(int v) => v % 32 + (v < 0 ? 31 : 0);
-        public static PrimaryRegionChunk Read(Stream primary, int x, int z)
+        public static PrimaryRegionChunk Read(Stream primary, int x, int z, Action<Stream> inspect = null)
         {
             if (primary == null || !primary.CanRead || !primary.CanSeek || primary.Length < 12288
                 || primary.Length > 128L * 1024 * 1024) throw new InvalidDataException("Unsupported primary region length.");
@@ -68,6 +68,7 @@ namespace RefinedStorageControl.Diagnostics
                     decoded.Position = 0; var body = new BinaryReader(decoded);
                     int savedX = body.ReadInt32(), savedY = body.ReadInt32(), savedZ = body.ReadInt32(); body.ReadUInt64();
                     if (savedX != x || savedY != 0 || savedZ != z) throw new InvalidDataException("Primary chunk coordinates mismatch.");
+                    decoded.Position = 0; inspect?.Invoke(decoded);
                 }
             }
             using (var sha = SHA256.Create()) return new PrimaryRegionChunk(x, z, sha.ComputeHash(payload));

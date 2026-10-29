@@ -981,3 +981,22 @@ storage feature contents or verify that the requested container still exists.
 UI must continue saying physical contents are unverified. Different chunk reads
 are not a common snapshot. Build an isolated container decoder/comparator next;
 terminal restart grants, uncertain client application and compaction remain open.
+
+
+### Restricted physical container content comparison (October 29, 2026)
+
+Add a bounded format walker instead of invoking Chunk.load or native item parsers.
+Walk the inspected saved chunk prefix, verify block/TE identity and composite
+feature size markers, then parse requested storage grids. Preserve raw item bytes;
+classify modifier item ids from the current registry but construct no native item
+or TE objects. Entity-bearing chunks, non-composite tile sections, preferences and
+unknown/legacy layouts remain unsupported rather than guessed.
+
+Compare every captured physical saved post-state with both original transfer
+fingerprints and current accessible/unused live storage. Record physical-chunks.dat
+outcome version2 for all-captured matches; version1 remains envelope-only. Existing
+historical results are immutable, including v1 results that cannot be upgraded by
+repeated clicks. This is partial native format coverage, not completion of M0 or
+terminal restart delivery. It does not establish uncaptured/digital persistence,
+whole-file integrity, cross-chunk atomicity or current item ownership. Expand native
+coverage and validate real save/concurrency/Steam behavior at the combined milestone.

@@ -218,3 +218,13 @@ M0 physical primary envelope slice (October 29):
       provider post-state; an envelope hash is insufficient for recovery.
 - [ ] Combined milestone concurrent-save/fault/layout/perf/co-op acceptance;
       no new native pass claimed, and M0 remains incomplete.
+
+
+M0 restricted physical content slice (October 29):
+- [x] Commit primary chunk readback as 785cbb3.
+- [x] Add isolated supported composite-storage/item format walker and all-captured
+      physical saved/live post-state comparison; preserve envelope-only history.
+- [ ] Expand native contexts (serialized entities, non-composite TEs, preferences)
+      and verify actual save/concurrency/performance/Steam behavior at milestone.
+- [ ] Terminal restart delivery, uncertain application and safe compaction remain
+      open; M0 is not complete and native acceptance is still deferred.

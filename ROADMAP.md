@@ -391,3 +391,10 @@ chunk envelopes without loading worlds/tile entities and retain historical hashe
 in physical-chunks.dat. Container contents remain unverified; isolated storage
 feature decoding/comparison is next. M0/restart delivery is not complete and new
 native acceptance remains deferred to the combined milestone.
+
+
+M0 update (October 29): isolated physical composite-storage decoding/comparison is
+built for an explicitly restricted native context. Supported captured physical
+saved/live matches get historical content status; unsupported contexts remain
+envelope-only. Expand native entity/TE/preference coverage, then complete terminal
+restart ownership/recovery. Combined in-game acceptance remains deferred.

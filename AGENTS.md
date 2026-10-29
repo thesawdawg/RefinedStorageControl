@@ -156,3 +156,12 @@ reader handles inspected sector header version 1 and chunk envelope version 47,
 with native negative-coordinate indexing, bounds and a 4 MiB inflation cap. It
 records envelope hashes only: container contents are STILL unverified, and no
 terminal recovery grant may use them. Preserve this file with the whole save.
+
+
+Physical content decoder update (October 29): CompositeStorageReader is a PURE
+restricted v47 chunk/TE19/composite18/storage20/grid2/item9 parser. It rejects
+entity-bearing chunks, non-composite TEs, legacy/unknown versions, preference
+payloads and unknown item types instead of instantiating native objects. Historical
+physical-chunks.dat outcome v2 requires ALL captured physical post-state hashes
+in both primary bytes and current accessible/unused live providers. V1 envelope
+observations remain unverified and immutable. Neither version authorizes delivery.

@@ -170,3 +170,10 @@ providers, recording historical hashes in physical-chunks.dat. This does not
 verify container contents or enable terminal restart delivery. No world/tile
 entity is loaded and no provider is saved or rewritten by this action. Preserve
 physical-chunks.dat with the whole save. Update/restart all co-op peers together.
+
+
+Check providers can now compare supported physical storage contents with captured
+post-transfer and current live state. Coverage is restricted to inspected modern
+composite-only/entity-free chunks without grid preferences. Other layouts remain
+unverified. Historical matches do not authorize terminal restart delivery. Existing
+envelope-only history is preserved rather than upgraded. Update all co-op peers.

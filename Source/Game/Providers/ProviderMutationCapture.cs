@@ -36,7 +36,7 @@ namespace RefinedStorageControl.Game.Providers
             if (p is DiskStorage d) return DigitalProviderFingerprint.Identity(d.Record.Id, d.ConfigNode.Value.Value, d.Slot);
             throw new InvalidOperationException("Unknown provider type.");
         }
-        private static byte[] Hash(StorageProvider p)
+        internal static byte[] Hash(StorageProvider p)
         {
             if (p is DiskStorage disk) return DigitalProviderFingerprint.Compute(Identity(p), disk.Record);
             return SnapshotDigest.Compute(w =>

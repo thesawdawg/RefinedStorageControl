@@ -596,3 +596,63 @@ with full primary-file SHA256 unchanged. An independent Python raw-deflate read
 confirmed v47 coordinates/decoded lengths for those files. This is offline save-
 format evidence only; native concurrent saves, faults, UI, perf and Steam co-op
 acceptance remain deferred to the combined milestone per the owner.
+
+
+### M0 restricted physical container decoder (October 29, 2026)
+
+Primary envelope slice committed as 785cbb3. Check providers can now decode and
+compare supported physical storage sections without native chunk/TE/feature/item
+instantiation. PrimaryRegionChunk offers an ephemeral inspection callback over its
+bounded inflated stream; it never persists decoded bodies. CompositeStorageReader
+walks block layers/channels/custom-data metadata to the tile section, validates
+saved block identity/non-child status, TE position and composite size markers,
+and extracts only the requested storage feature by the live feature-name hash.
+
+Supported slice is intentionally restricted: v47 chunk, no serialized entities,
+only composite TEs in the tile section, TE base19/composite18/storage20/grid2 and
+item9. Saved storage must have an owner identifier. Unknown versions/types,
+legacy layouts, non-composite TEs (including powered nodes in the same chunk),
+preference-bearing grids, missing features and malformed boundaries remain
+UNSUPPORTED/unverified. This is not general physical provider coverage yet.
+
+Grid decoding preserves slot order, counts, raw item state bytes and lock bits.
+It validates dimensions <=4096 slots, storage payload <=128 KiB, bounded strings,
+metadata types, stats, texture values and modification/cosmetic nesting <=8 levels
+and <=256 item nodes per root. ItemClass lookup only classifies known modifier
+item ids; no native ItemValue.Read or allocation/lifecycle is invoked. Unknown
+item ids refuse comparison. Stacking-key seed normalization is never used.
+Block-layer/TE ids must agree; stale ID mappings conservatively fail comparison.
+Chunk suffixes beyond the tile section and unrelated feature bodies are not
+validated, so do not claim whole-chunk integrity or native fsync.
+
+Current live providers must resolve to the exact captured parent position and
+pass native access and in-use checks before supplying a fingerprint/feature hash.
+No live world is loaded to obtain saved contents. A historical content match
+requires every captured physical provider in BOTH decoded primary and current
+live fingerprints to equal the original host post-state. Missing, inaccessible,
+in-use, changed or unsupported providers leave the result envelope-only.
+Digital/uncaptured providers are outside this physical match; partial capture
+counts still appear in the surrounding Recovery evidence. No single snapshot
+across independently read chunks/files, crash atomicity or current ownership is
+inferred. No provider or backpack is replayed or rewritten.
+
+physical-chunks.dat remains RSCR v1 framing with original provider provenance
+intent. Outcome payload v1 remains envelope-only; v2 asserts the all-captured-
+physical saved/live comparison plus existing chunk hashes/time. Both load without
+rotation. Existing historical outcomes are immutable: old envelope-only results
+are NOT silently upgraded or retried as content matches. Use a new transfer/request
+for later comparison evidence. No terminal restart grants, uncertain application
+reconciliation or history compaction are introduced. Native coverage expansion
+(entity/non-composite/preference layouts) and combined acceptance remain open.
+
+Decoder errors are isolated from envelope/digital diagnostics and ordinary
+transfers. UI reports historical content matches only for v2 and keeps delivery
+unproven. All peers should update/restart for new behavior. Automated synthetic
+format fixtures verify parser/matcher boundaries; they do not prove native/Steam
+behavior. Owner's native test deferral remains in force.
+
+Restricted decoder validation: build/package/dev install passed 1132 automated
+checks, including exact slot/item bytes, supported/unsupported formats, negative
+origins, truncated items, durable v1/v2 history and saved/live mismatch behavior.
+All shipped XML parses; git diff --check passed. Six existing CS0108 warnings
+remain. Native format coverage and actual in-game acceptance stay deferred.
