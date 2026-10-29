@@ -84,7 +84,8 @@ namespace RefinedStorageControl.Game.Persistence
                     ? CabinetOutboxFile.Describe(user.CombinedString, epoch, request) : "", result.ProviderState,
                 user != null && world == WorldId && Ready && result.State == HostRecoveryState.OutcomeRecorded
                     && (result.Operation == "Store" || result.Operation == "Take")
-                    ? ProviderSaveCheckpointFile.Describe(user.CombinedString, epoch, request) : "");
+                    ? ProviderSaveCheckpointFile.Describe(user.CombinedString, epoch, request) + " "
+                        + PhysicalChunkCheckpointFile.Describe(user.CombinedString, epoch, request) : "");
         }
 
         public static void Inspect()

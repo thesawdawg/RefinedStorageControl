@@ -698,3 +698,23 @@ native save/readback/performance/UI cases queued in M0-TEST-GUIDE.md.
 Acceptance: digital/mixed/physical-only coverage, primary rollback/corruption/
 locks/capacity, lifecycle, isolated identities, unchanged inventories and Recovery
 layout/performance; native cases queued in M0-TEST-GUIDE.md.
+
+
+### M0 physical primary chunk envelope foundation (October 29, 2026)
+
+- **XFER-29:** Manual provider checks can read primary chunk envelopes associated
+  with captured canonical physical provider positions, using a bounded read-only
+  sector adapter with no native world load, backup fallback, file creation or
+  forced save. Deduplicate chunks, validate supported headers/coordinates and
+  refuse invalid/overlapping/out-of-range allocations or inflation beyond bounds.
+- **XFER-30:** Preserve exact request/provider provenance and successful envelope
+  coordinates/hashes/time in separate world-bound physical-chunks.dat. Scope
+  requests/status to authenticated own exact terminal host outcomes. Bound manual
+  IO; preserve uncertain/faulted histories. Envelope readback never establishes
+  container existence/content equality, full body integrity, concurrent snapshot,
+  native fsync, ownership or terminal restart-delivery permission.
+
+Acceptance: positive/negative coordinates, primary read-only behavior, malformed
+format/bounds/overlap/inflation, deduplication, auth/lifecycle/flush isolation and
+honest historical UI wording. Actual container decoding/comparison remains open;
+native cases stay queued in M0-TEST-GUIDE.md.

@@ -146,3 +146,13 @@ installed digital identities/slot/record bytes against primary AND live stores.
 Historical matches never authorize terminal restart delivery. Physical/uncaptured
 providers remain unverified. Preserve this file with the whole host save. No
 periodic chunk-load/save hook or background provider readback was introduced.
+
+
+Physical primary chunk evidence (October 29): physical-chunks.dat is a separate
+bounded RSCR stream. Check providers reads only existing <save>/Region/r.*.7rg
+files, read-only with FileShare.Read. Never use RegionFile.Get (can create files),
+region caches, Chunk.load or tile-entity lifecycle methods for readback. Current
+reader handles inspected sector header version 1 and chunk envelope version 47,
+with native negative-coordinate indexing, bounds and a 4 MiB inflation cap. It
+records envelope hashes only: container contents are STILL unverified, and no
+terminal recovery grant may use them. Preserve this file with the whole save.

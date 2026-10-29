@@ -20,6 +20,7 @@ internal static class Program
             CabinetOutboxTests.Run();
             ProviderMutationTests.Run();
             ProviderSaveTests.Run();
+            RegionReadbackTests.Run();
             DiskItemAllocationTests.Run();
             RoutingTests.Run();
             StackPlacementTests.Run();

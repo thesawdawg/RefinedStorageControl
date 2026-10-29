@@ -960,3 +960,24 @@ report partial mixed coverage honestly. Preserve unresolved requests and immutab
 successes. A later matching readback does not prove crash atomicity or continued
 ownership, and cannot issue/reissue terminal items. Physical readback, terminal
 restart delivery, uncertain application and safe compaction remain open.
+
+
+### Physical primary chunk envelope foundation (October 29, 2026)
+
+Read primary region sectors directly before adding physical container decoding.
+RegionFile.Get may create a missing file and native chunk reads instantiate tile
+entities, so neither is used by readback. The pure reader handles the inspected
+sector format and v47 compressed envelope under strict size/location bounds and
+verifies requested coordinates. Preserve native negative index behavior exactly.
+
+Retain original physical provider provenance with chunk envelope hashes/time in
+separate physical-chunks.dat. Deduplicate providers sharing a chunk. A manual
+check needs all requested captured chunk reads for a historical envelope outcome;
+missing/unsupported/locked files stay uncertain. Do not retain chunk bodies or
+write any provider. Digital readback remains independent and unchanged.
+
+Envelope evidence is deliberately insufficient for recovery: it does not parse
+storage feature contents or verify that the requested container still exists.
+UI must continue saying physical contents are unverified. Different chunk reads
+are not a common snapshot. Build an isolated container decoder/comparator next;
+terminal restart grants, uncertain client application and compaction remain open.

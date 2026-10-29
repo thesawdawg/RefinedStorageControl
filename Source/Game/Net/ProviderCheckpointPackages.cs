@@ -27,7 +27,10 @@ namespace RefinedStorageControl.Game.Net
         public override void ProcessPackage(World world, GameManager callbacks)
         {
             if (ConnectionManager.Instance.IsServer && Sender?.InternalId != null && world?.GetEntity(Sender.entityId) is EntityPlayer)
+            {
                 ProviderSaveCheckpointFile.Request(Sender, _world, _epoch, _request, _operation);
+                PhysicalChunkCheckpointFile.Request(Sender, _world, _epoch, _request, _operation);
+            }
         }
     }
 }

@@ -532,3 +532,67 @@ Manual provider readback validation: build/package/dev install passed 1021
 automated checks. XML/localization and Recovery button bounds passed static
 checks. Six existing CS0108 warnings remain, no build errors. Native readback,
 co-op, layout and performance remain deferred to the combined milestone.
+
+
+### M0 physical primary chunk envelope slice (October 29, 2026)
+
+Previous provider provenance and digital readback slices committed as 655c005.
+Check providers now also stages exact own terminal physical-provider provenance
+in physical-chunks.dat and reads the corresponding primary region chunk envelopes.
+This is the file-isolation foundation for physical readback, not container content
+verification or terminal restart delivery. Native tile-entity parsing is still open.
+
+PrimaryRegionChunk is pure and reads an already-open seekable stream without
+writing to it. The adapter uses ONLY <save>/Region/r.<regionX>.<regionZ>.7rg with
+FileMode.Open, FileAccess.Read and FileShare.Read; no file creation, .bak fallback,
+cache lookup, forced save, native Chunk.load or tile-entity instantiation occurs.
+Physical provider addresses derive from canonical host container PositionKey ids;
+multiple containers in one chunk are deduplicated. Paths are numeric and derived
+from the active save, with no client-provided path or provider coordinates.
+
+Supported inspected format: RegionFileV2 sector file header 7rg + version byte 1,
+three reserved 4096-byte sectors, location table at byte 4096, int16 little-endian
+sector address plus byte sector length, 16-byte allocation prefix and ttc/47
+compressed chunk envelope. Native LocationIndex uses C# negative modulo +31;
+this differs from a simple chunk &31 mask and is covered explicitly. Region names
+use floor(chunk/32), and block positions use arithmetic block>>4. The reader
+checks header/version, target location bounds/reserved bytes, overlapping sector
+allocations, payload length, compressed header, decoded size and chunk coordinates.
+
+Max primary region length 128 MiB, allocated chunk payload <=255 sectors and
+inflated input <=4 MiB per chunk. A request covers <=16 captured providers, so
+manual physical reads inflate at most 64 MiB across deduplicated chunks; digital
+readback is independently capped at 64 MiB. Do not call this every transfer/tick.
+The parser validates the envelope and coordinates, NOT the remaining chunk body,
+entity/feature integrity or item contents. Deflate end/body validation and exact
+native container decoding remain future work. A readable envelope cannot imply
+that the container still exists or its post-transfer state was saved.
+
+PhysicalChunkCheckpoint uses separate world-bound RSCR framing (RecoveryFileMb
+per file), original provider evidence as intent, and UTC time plus sorted chunk
+coordinates/payload SHA256 values as outcome. Every requested captured physical
+chunk must be read before observing success; failures keep uncertainty. Historical
+success is immutable. Record no chunk bodies/provider inventories in this file.
+Different chunks can be read at different times; there is no cross-chunk snapshot
+or crash-atomicity guarantee. No live-state equality is claimed by this slice.
+
+Manual requests use Sender auth, exact world/user/epoch/request/op and host cursor,
+rate limits (one/user/2 seconds, 128 users/host runtime), and no caller-provided
+hashes or paths. Separate failures do not pause normal transfers or digital
+readback. Unresolved intents remain preserved, not auto-cancelled for newer same-
+epoch requests. Load/close follow world lifecycle; corrupt/full evidence is never
+rotated/deleted or replaced from an older backup. Include physical-chunks.dat in
+whole-save backups alongside all other recovery files.
+
+Recovery reuses Check providers and the existing bounded ProviderSave response
+string for an aggregate own-request envelope status; no coordinates or hashes go
+to clients. UI explicitly says container contents remain unverified. All peers
+must update/restart. Physical-container parsing/comparison, terminal restart
+delivery, uncertain client application and safe history compaction remain open.
+
+Validation: 1065 automated checks pass. The .NET Framework reader also read one
+existing primary chunk in each of three current save region files read-only,
+with full primary-file SHA256 unchanged. An independent Python raw-deflate read
+confirmed v47 coordinates/decoded lengths for those files. This is offline save-
+format evidence only; native concurrent saves, faults, UI, perf and Steam co-op
+acceptance remain deferred to the combined milestone per the owner.

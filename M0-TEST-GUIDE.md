@@ -568,3 +568,28 @@ Deferred with other native checks to the combined milestone:
 7. Verify Check providers, Resume reply, Check player save, page controls and Refresh
    do not overlap at supported UI scales. Include manual 64 MiB disk readback and
    per-transfer fingerprints in the deferred multiplayer performance benchmark.
+
+
+## Queued physical primary chunk envelope acceptance
+
+Deferred to the combined milestone; no native pass claimed:
+
+1. As remote client, transfer through physical-only/mixed storage, compare the
+   exact terminal host outcome, click Check providers then Refresh. Successfully
+   read primary envelopes must STILL say container contents are unverified.
+2. Put two containers in one chunk and others across region/chunk boundaries,
+   including negative X/Z and -32/-1 chunk coordinates. Read only the deduplicated
+   requested primary chunks, using the exact native negative indexing convention.
+3. Missing/unsaved/locked/oversized primary, wrong magic/version/coordinates,
+   reserved or overlapping sectors, length overflow and decompression limits must
+   remain uncertain. Never create region files, load backups or force a save.
+4. In disposable test-save copies, corrupt/remove physical-chunks.dat or inject
+   append/flush/capacity failures. Preserve evidence, disable only this diagnostic,
+   and confirm ordinary transfers/digital readback remain available.
+5. Reconnect/restart: historical status remains historical. Newer host cursors,
+   another player/world/request must not borrow it. A later provider rollback,
+   destruction or changed container must NOT produce a terminal delivery grant.
+6. Confirm no tile entity is instantiated, loaded, modified or replayed by the
+   check. No chunk body/item inventory should be copied into physical-chunks.dat.
+   Native container contents are not compared in this slice, even for a readable
+   envelope. Include manual worst-case IO/inflation in the deferred perf run.

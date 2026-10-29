@@ -208,3 +208,13 @@ M0 manual provider readback slice (October 28):
       eventual physical/mixed terminal restart recovery.
 - [ ] Combined milestone native readback/rollback/IO faults/layout/performance;
       tests remain deferred by owner. M0 is not complete.
+
+
+M0 physical primary envelope slice (October 29):
+- [x] Commit provider provenance + digital readback as 655c005.
+- [x] Add bounded primary region envelope reader and manual exact-request physical
+      chunk evidence, including native negative coordinate indexing and dedup.
+- [ ] Decode isolated native storage contents and compare captured physical
+      provider post-state; an envelope hash is insufficient for recovery.
+- [ ] Combined milestone concurrent-save/fault/layout/perf/co-op acceptance;
+      no new native pass claimed, and M0 remains incomplete.

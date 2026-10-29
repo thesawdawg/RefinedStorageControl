@@ -163,3 +163,10 @@ primary disks.dat. Refresh shows historical results; unsaved/changed state stays
 uncertain. This action does not force a save. Physical/uncaptured providers and
 terminal restart delivery remain unverified. Preserve provider-checkpoints.dat
 with the whole host save. Update/restart all co-op peers for this build.
+
+
+Check providers also reads primary region chunk envelopes for captured physical
+providers, recording historical hashes in physical-chunks.dat. This does not
+verify container contents or enable terminal restart delivery. No world/tile
+entity is loaded and no provider is saved or rewritten by this action. Preserve
+physical-chunks.dat with the whole save. Update/restart all co-op peers together.

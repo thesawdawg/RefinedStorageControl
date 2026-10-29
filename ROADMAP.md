@@ -384,3 +384,10 @@ DISK save readback for exact captured digital provider states, with historical
 own-request status. Mixed/physical/uncaptured coverage stays explicitly unverified.
 Physical chunk parsing and terminal restart delivery remain open. Native checks
 remain deferred to the combined milestone.
+
+
+M0 update (October 29): physical provider checks now read bounded primary region
+chunk envelopes without loading worlds/tile entities and retain historical hashes
+in physical-chunks.dat. Container contents remain unverified; isolated storage
+feature decoding/comparison is next. M0/restart delivery is not complete and new
+native acceptance remains deferred to the combined milestone.

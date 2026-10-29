@@ -36,6 +36,7 @@ namespace RefinedStorageControl.Game
             Persistence.CabinetOutboxFile.Load();
             Persistence.PlayerSaveCheckpointFile.Load();
             Persistence.ProviderSaveCheckpointFile.Load();
+            Persistence.PhysicalChunkCheckpointFile.Load();
             Persistence.CraftFile.Load();
             RscJournal.Open();
         }
@@ -59,6 +60,7 @@ namespace RefinedStorageControl.Game
             Persistence.TransferRecoveryFile.Close();
             Persistence.PlayerSaveCheckpointFile.Close();
             Persistence.ProviderSaveCheckpointFile.Close();
+            Persistence.PhysicalChunkCheckpointFile.Close();
             Net.ConduitActions.Reset();
             Persistence.RemovalHooks.Reset();
             Topology.ConduitTopology.Reset();

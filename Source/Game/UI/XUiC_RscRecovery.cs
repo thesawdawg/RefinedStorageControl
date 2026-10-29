@@ -66,7 +66,7 @@ namespace RefinedStorageControl.Game.UI
             { _message = "Refresh and compare an exact terminal host outcome before checking providers."; RefreshBindings(); return; }
             ConnectionManager.Instance.SendToServer(NetPackageManager.GetPackage<NetPackageRscProviderCheckpoint>()
                 .Setup(_world, row.Epoch, host.Request, host.Operation));
-            _message = "Digital provider check requested. Refresh to read the result. Primary disks.dat is read without forcing a save. Physical providers and delivery remain unproven.";
+            _message = "Provider check requested. Refresh for digital readback and primary physical chunk status. No save is forced; physical contents and delivery remain unproven.";
             RefreshBindings();
         }
         private void CheckPlayerSave()
