@@ -261,3 +261,86 @@ Interrupted old sessions remain inspectable; a new epoch may record independent
 work without resuming the old one. Automatic ownership resolution, escrow,
 compaction and native save/delivery proof remain OPEN before M2. Evidence neither
 grants item ownership nor substitutes for actual conservation checks.
+
+## No-console Recovery comparison
+
+Update/restart all peers for the new comparison packets and window. Existing
+host/client evidence files use the same format. Native UI and real co-op checks
+below remain pending; automated classification tests are not gameplay proof.
+
+1. On an independent client, open a terminal or drive cabinet and select
+   **Recovery** in its header. Complete a transfer, then Refresh the report.
+   Expect one page per captured client session cursor, up to 32, with interrupted
+   sessions first. Prev/Next pages must preserve the corresponding request id.
+   Both host outcome and client application may be observed, but the page must
+   still say native save persistence is unproven and no items changed.
+2. Open Recovery while disconnected from storage power/network. Historical own
+   evidence should remain inspectable while connected to the game host. Inspecting
+   records must not bypass ordinary inventory access. On the host itself, expect
+   an explanation that the comparison needs a co-op client's local evidence,
+   with the existing host-local F1 inspection command for remote request records.
+3. Capture interruptions using the earlier sections. Compare prepared source,
+   source observed, reply observed and application observed cursors. A host-only
+   intent must remain uncertain. Host outcome without client application must
+   remain uncertain. A client reply/application paired with only host intent
+   must show an evidence conflict, not recovered items or a refund suggestion.
+4. On disposable whole-save/client-evidence copies, exercise missing host history,
+   unavailable/corrupt host evidence and another world's log. Missing evidence
+   must never claim the request was rejected. Unavailable history and wrong-world
+   data must be distinguished from a matching observation. Files and inventory
+   counts must not change as a result of comparison/Refresh.
+5. Make the host cursor newer than the client's captured cursor (controlled delay
+   or a valid older complete client evidence prefix on a disposable copy). Expect
+   “host cursor is newer,” with no substitute operation/amounts from its later
+   request. The screen only uses the current cursor, not an exhaustive history
+   scan; inspect preserved files for older outcomes.
+6. Developer-controlled queries: ask for another player's known epoch/id from a
+   different authenticated client. No other user's operation, counts or host id
+   may be returned. Query packets must contain only world/epoch/request identities;
+   no client user selector, item keys or native backpack blobs are uploaded.
+7. Delay a response, Refresh, close/reopen the window or change worlds before
+   delivering it. Old request tokens/worlds/counts/identity lists must be ignored.
+   Refresh clicks within two seconds should not send another batch. No automatic
+   polling should replace the captured report behind the player's back.
+8. Verify the only report actions are paging and Refresh: no refund, replay,
+   record erasure or reconcile/acknowledge action exists. Repeated comparison must
+   not append to either recovery log, spend transfer budgets, inspect live stock,
+   deliver/drop items or clear pending exchanges.
+
+This report compares observations for manual triage. It does not prove native
+ownership, resolve uncertain transfers or close M0. Continue native crash/save,
+co-op conservation and performance acceptance before M2.
+
+
+## Returning-player item-id regression (October 28, 2026)
+
+1. Back up the complete existing save, including Player files and mappings. Keep
+   both peers' game logs. Install the same spawn-fix build on both machines and
+   fully restart. Use only one active RSC copy; the developer checkout keeps its
+   existing RefinedStorageControl_Dev installation, not a new root ModInfo.xml.
+2. Host the affected save and look for [RSC] Item ID compatibility: deferred ...
+   unmapped RSC disks ... recorded IDs unchanged. Zero deferred is legitimate
+   when disk ids are already mapped; do not force a reset.
+3. Have the returning friend join with the original character. Expect complete
+   spawn without a new ItemValue/Bag EndOfStreamException. Check backpack,
+   toolbelt, equipped gear, modifications, quantities and progression.
+4. Test new-player join and saved disk portability/reload in existing RSC worlds.
+   Previously recorded RSC mappings must remain authoritative. No character data
+   or mapping file should be cleared or replaced as part of this test.
+5. If spawn still fails, preserve the NEW first exception and both logs. Do not
+   delete .ttp, .bak, itemmappings.nim or RSC files to hide it. Already-pinned
+   conflicts or removed third-party content need separate evidence. Offline bag
+   parsing is not a successful native multiplayer acceptance test.
+
+
+### Owner co-op report and terminal spacing (October 28, 2026)
+
+Owner confirmed the corrected build works in real co-op: player spawn, storage,
+crafting and moving items between containers. This confirms the spawn retry and
+normal gameplay path; disconnect/crash recovery, ACL contention and performance
+acceptance remain open. Terminal overlaps/crowding were reported. The layout now
+corrects simplebutton template offsets, widens to 760 pixels, preserves 60-pixel
+cells, pages the backpack in four rows, and separates status from pagination.
+Variable labels shrink within their bounds. Check Storage/Crafting/Network tabs,
+long recipe/status text, next backpack page, Recovery and Result at the player
+UI scale. Native visual verification of this spacing change remains pending.

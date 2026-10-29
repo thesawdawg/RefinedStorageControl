@@ -101,3 +101,17 @@ sessions remain recorded and display a notice. ClientRecoveryFileMb is a separat
 local cap (64 MB default; 8-1024). Preserve files; increase the cap and reconnect
 if full. IO failures pause uploads. Applied observations do not prove native saves
 or overflow drops persisted; automatic disconnect recovery is still incomplete.
+
+No-console triage: open a terminal or drive cabinet and click Recovery in its
+header. Page through host/client phase comparisons and Refresh manually. Only
+your request identities are sent; backpack snapshots stay local. Missing evidence
+or matching completion observations do not establish item ownership/native save
+persistence. The screen cannot restore, replay, erase or acknowledge anything.
+Update/restart all peers together for the new read-only comparison packages.
+
+October 28 spawn compatibility fix: new unmapped RSC disk ids allocate after native
+items/modifiers, preserving returning players' saved modifier identities. Recorded
+native/RSC mappings are unchanged. Update/restart both peers and retry on a complete
+save backup; character deletion/reset is not required to test this fix. Check host
+logs for "[RSC] Item ID compatibility". Already-pinned conflicts/removed third-party
+content need separate investigation; do not erase mapping/player files.

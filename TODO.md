@@ -9,11 +9,14 @@ do not replace the verification work below or authorize P5 automation.
 
 ## M0 - alpha confidence follow-up
 
+- [x] Fix returning-player spawn collision by deferring only unmapped RSC disk ids behind native modifiers; preserve recorded mappings (639 automated checks; targeted saved-bag offline validation; owner confirmed real co-op retry).
+
 - [x] Close routing-settings permission bypass across host UI, remote packages and player console; fail closed on unavailable disk authority (built; runtime pending).
 - [x] Add per-connection terminal request replay guard, exact-key/count-checked one-time replies and same-session missing-player deferral (built; native/co-op pending).
 - [x] Extend request/reply replay protection to cabinet mutations, with correlated no-item acknowledgements, selected-disk checks and locked-source refusal (built; native/co-op pending).
 - [x] Add append-only durable host intent/outcome evidence, restored replay boundaries, client readiness checks and host-local inspection (built; native fault/co-op pending).
 - [x] Add durable local client preparation/source/reply/application evidence, per-world/player isolation, interruption notices and read-only inspection (built; native/co-op pending).
+- [x] Add no-console Recovery phase-comparison pages, authenticated own-history projection and stale-response protection (built; native/co-op pending).
 - [ ] Resolve terminal/cabinet disconnect/restart ownership/escrow, native save proof and bounded evidence compaction before M2.
 - [ ] Native claim/Configure revocation acceptance: [M0-TEST-GUIDE.md](M0-TEST-GUIDE.md).
 - [ ] Resolve in-flight client item loss/replay, run real co-op/contention and performance gates before M2.
@@ -125,3 +128,16 @@ Full decision descriptions are in [SPECS.md](SPECS.md#12-open-decisions). Do not
 ## Maintaining this list
 
 Check a task only when its result and relevant verification are complete. Update the specification when behavior changes and record the decision/rationale in the design. Keep detailed implementation subtasks beside their module or test evidence rather than expanding this overview into a duplicate of every source-code change.
+
+
+### Owner co-op report and terminal spacing (October 28, 2026)
+
+Owner confirmed the corrected build works in real co-op: player spawn, storage,
+crafting and moving items between containers. This confirms the spawn retry and
+normal gameplay path; disconnect/crash recovery, ACL contention and performance
+acceptance remain open. Terminal overlaps/crowding were reported. The layout now
+corrects simplebutton template offsets, widens to 760 pixels, preserves 60-pixel
+cells, pages the backpack in four rows, and separates status from pagination.
+Variable labels shrink within their bounds. Check Storage/Crafting/Network tabs,
+long recipe/status text, next backpack page, Recovery and Result at the player
+UI scale. Native visual verification of this spacing change remains pending.

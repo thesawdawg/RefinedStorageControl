@@ -108,6 +108,9 @@ Network conflicts (F02) and transfer accounting/fairness (F12) were decided Octo
 | XFER-06 | Clients query host recovery readiness/world id before starting terminal or cabinet mutations, with a three-second heartbeat while using those windows/pending work and a six-second freshness limit. Unavailable/stale readiness leaves unsent backpack sources untouched. A failure after upload can remain uncertain: do not synthesize a refund or clear pending delivery. Read-only inventories/inspection and direct host UI remain available. Local host rsc recovery inspects bounded recent evidence without granting remote players access to another player's records. |
 | XFER-07 | Clients durably record request metadata and raw native backpack bytes before source removal/send, observe the post-source backpack before upload, record a validated reply before delivery, and observe the post-delivery backpack after insertion/drop. A two-pair sequence shares host RSCR framing but lives only under local user data, scoped by world id and a SHA256 platform-user filename. Records are evidence, not native-save acknowledgements or escrow; never automatically reconstruct pending requests or refund items after reload. Failure before preparation leaves source untouched; failure after source/delivery can remain uncertain and pauses further client transfers. |
 | XFER-08 | ClientRecoveryFileMb is a separate local 8-1024 MB cap (default 64). Reserve four maximum frames before starting; preserve all history on IO/corruption/cap failures. Retain interrupted session cursors after reconnect, show a local warning/status notice, and expose bounded local-only rscrecovery inspection. An applied observation does not prove a native player save or an overflow drop persisted. A new epoch may record independent work without resuming old requests. Back up/migrate each client's evidence folder separately from the whole host save. |
+| XFER-09 | Terminal and cabinet headers expose a read-only Recovery screen comparing up to 32 local session cursors with host observations for the authenticated requesting player. Queries contain only world/epoch/request identities, never backpack snapshots or a caller-selected user id. Host results distinguish unavailable, missing, intent-only, recorded outcome, newer cursor and wrong world. A newer cursor is not substituted for the requested outcome; missing evidence never implies rejection/refund authority. |
+| XFER-10 | Recovery pages distinguish prepared/source-observed/reply-observed/application-observed client stages, operation or identity conflicts, and host moved/success/returned quantities only for an exact authorized outcome. Matching observations do not prove native player/provider/drop persistence. Manual refresh captures a new bounded snapshot; request tokens, world/id/row validation and close handling discard stale replies. Recovery has no refund, replay, erase, acknowledgement or inventory mutation action, and does not resolve earlier pending requests. |
+| SAVE-04 | RSC's new unmapped disk item definitions allocate after native items/modifiers so installing RSC does not reuse unrecorded native modifier identities in returning players' saved bags. Preserve explicit native/RSC name-id mappings and the relative order of non-RSC entries. Do not hardcode ids, erase player data, suppress failed reads or guess migration of already-pinned conflicts. Validate returning-player spawn and existing RSC media separately in native play. |
 | ROUTE-01 | Apply provider eligibility and configured filters before destination selection. Exclude inaccessible/disconnected providers and advanced providers lacking power. |
 | ROUTE-02 | Give each storage interface/provider a configurable integer priority from **0 to 100**, **default 50**, with lower numbers preferred for deposits. Implement priority fields/configuration under **RSC-02**. |
 | ROUTE-03 | Deposits: lowest priority number first; within equal priority, prefer a provider already holding the exact item; remaining ties use a fixed node-position order. Withdrawals: highest priority number (least preferred) first, with the same fixed tie order. |
@@ -554,3 +557,34 @@ own independent exchanges; that does not reconcile earlier work. Complete client
 records still do not prove provider/player/drop persistence or native save
 atomicity. Automatic ownership reconciliation, escrow, cleanup/compaction and
 real co-op/crash/performance acceptance remain open before M2.
+
+### M0 host/client phase comparison UI (October 26, 2026)
+
+XFER-09/10 are built. Open a terminal or cabinet and select Recovery in the header.
+Each page shows one captured client session cursor, with interrupted cursors first.
+Refresh is manual and locally limited to once per two seconds. The host compares
+at most 32 identities per query against its loaded index; no journal scan, append,
+live inventory access or player snapshot upload occurs. The host binds lookups to
+Sender.InternalId and repeats user/epoch filtering in pure projection logic.
+Queries outside the current player's known history reveal no other player's rows.
+
+The response echoes a random request token and queried world; the window accepts
+only its active token, current evidence world and complete matching identity list.
+Closed, replaced or refreshed windows ignore old replies. Unavailable or corrupt
+history remains unavailable; it does not become a no-record/rejected outcome.
+Wrong-world data is not combined. If the host cursor is ahead of the client cursor,
+its later operation/quantities are withheld and the requested outcome is marked
+unknown in this view. Exact outcomes expose only their own observed quantities.
+
+The comparison is a triage aid, not native save proof or ownership reconciliation.
+Host intent plus client reply/application is an evidence conflict; host outcome
+plus a missing client application stays uncertain; both observed completion still
+retains the save-persistence caveat. No screen controls alter records or inventories.
+On the host itself, the screen explains that direct host transfers do not produce
+client evidence and points to host-local rsc recovery for remote request records.
+
+New comparison packages and UI require matching peer updates/restart; existing
+host/client RSCR files remain unchanged. Automated projection/classification
+checks are pure evidence; actual native UI, co-op identity filtering, stale packets,
+crash capture and performance acceptance remain pending. Automatic refunds/escrow,
+native persistence proof and safe compaction are still open before M2.

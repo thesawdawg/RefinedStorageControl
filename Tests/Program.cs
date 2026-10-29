@@ -13,6 +13,8 @@ internal static class Program
             CabinetProtocolTests.Run();
             TransferRecoveryTests.Run();
             ClientEvidenceTests.Run();
+            RecoveryComparisonTests.Run();
+            DiskItemAllocationTests.Run();
             RoutingTests.Run();
             StackPlacementTests.Run();
             CoreTests.Run();

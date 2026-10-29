@@ -83,3 +83,5 @@ rscContainerAliases,UI,Window,,,Container aliases
 rscBackDevice,UI,Window,,,Back to device
 rscTransferResult,UI,Window,,,Result
 rscTransferResultTitle,UI,Window,,,Last transfer result
+rscRecovery,UI,Window,,false,Recovery
+rscRecoveryTitle,UI,Window,,false,Recovery evidence comparison

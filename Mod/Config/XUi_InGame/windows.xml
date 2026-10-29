@@ -2,103 +2,105 @@
   <append xpath="/windows">
 
     <!-- Storage terminal: network items (top) and the player's backpack (bottom). -->
-    <window name="windowRscTerminal" width="620" height="904" pos="-310,452" anchor="Center" depth="15" cursor_area="true"
+    <window name="windowRscTerminal" width="760" height="904" pos="-380,452" anchor="Center" depth="15" cursor_area="true"
             controller="RefinedStorageControl.Game.UI.RscTerminal, RefinedStorageControl">
       <rect name="header" height="43" depth="1">
         <headerbg />
         <sprite depth="2" name="windowIcon" style="icon32px" pos="4,-5" sprite="ui_game_symbol_loot_sack" />
-        <label style="header.name" text="{title}" width="560" />
+        <label style="header.name" text="{title}" width="580" overflow="shrinkcontent" />
+        <simplebutton name="btnRecovery" depth="3" pos="646,-5" width="102" height="30" font_size="18" caption_key="rscRecovery" />
       </rect>
 
       <rect name="content" pos="0,-46" height="858" depth="1">
-        <sprite depth="0" name="backgroundMain" sprite="menu_empty3px" width="620" height="858" color="[black]" type="sliced" fillcenter="false" />
-        <sprite depth="0" color="[darkGrey]" type="sliced" width="620" height="858" />
+        <sprite depth="0" name="backgroundMain" sprite="menu_empty3px" width="760" height="858" color="[black]" type="sliced" fillcenter="false" />
+        <sprite depth="0" color="[darkGrey]" type="sliced" width="760" height="858" />
 
         <rect name="tabs" pos="8,-6" height="36" depth="3">
-          <simplebutton name="btnTabStorage" depth="3" pos="0,-18" width="196" height="32" font_size="22" caption_key="rscTabStorage" />
-          <simplebutton name="btnTabCraft" depth="3" pos="202,-18" width="196" height="32" font_size="22" caption_key="rscTabCraft" />
-          <simplebutton name="btnTabNetwork" depth="3" pos="404,-18" width="196" height="32" font_size="22" caption_key="rscTabNetwork" />
+          <simplebutton name="btnTabStorage" depth="3" pos="0,-2" width="240" height="32" font_size="22" caption_key="rscTabStorage" />
+          <simplebutton name="btnTabCraft" depth="3" pos="248,-2" width="240" height="32" font_size="22" caption_key="rscTabCraft" />
+          <simplebutton name="btnTabNetwork" depth="3" pos="496,-2" width="240" height="32" font_size="22" caption_key="rscTabNetwork" />
         </rect>
         <rect name="inventoryBody" pos="0,-40" height="818" visible="{inventorymode}">
           <rect name="toolbar" pos="8,-6" height="36" depth="2">
             <sprite depth="2" style="icon30px" pos="12,-18" sprite="ui_game_symbol_search" pivot="center" />
-            <textfield name="search" depth="3" pos="28,-3" width="210" height="30" search_field="true" clear_button="true" />
-            <simplebutton name="btnDepositMatching" depth="3" pos="248,-18" width="170" height="32" font_size="22" caption_key="rscDepositMatching" />
-            <simplebutton name="btnDepositAll" depth="3" pos="424,-18" width="180" height="32" font_size="22" caption_key="rscDepositAll" />
+            <textfield name="search" depth="3" pos="28,-3" width="340" height="30" search_field="true" clear_button="true" />
+            <simplebutton name="btnDepositMatching" depth="3" pos="380,-2" width="176" height="32" font_size="22" caption_key="rscDepositMatching" />
+            <simplebutton name="btnDepositAll" depth="3" pos="568,-2" width="176" height="32" font_size="22" caption_key="rscDepositAll" />
           </rect>
 
           <rect name="viewbar" pos="8,-46" height="36" depth="2">
-            <simplebutton name="btnCategory" depth="3" pos="0,-18" width="196" height="32" font_size="22" caption="{category}" />
-            <simplebutton name="btnSort" depth="3" pos="202,-18" width="150" height="32" font_size="22" caption="{sortmode}" />
-            <simplebutton name="btnFavorites" depth="3" pos="358,-18" width="130" height="32" font_size="22" caption="{favmode}" />
-            <simplebutton name="btnTransferResult" depth="3" pos="494,-18" width="110" height="32" font_size="20" caption_key="rscTransferResult" visible="{hastransferresult}" />
+            <simplebutton name="btnCategory" depth="3" pos="0,-2" width="240" height="32" font_size="22" caption="{category}" />
+            <simplebutton name="btnSort" depth="3" pos="248,-2" width="168" height="32" font_size="22" caption="{sortmode}" />
+            <simplebutton name="btnFavorites" depth="3" pos="428,-2" width="168" height="32" font_size="22" caption="{favmode}" />
+            <simplebutton name="btnTransferResult" depth="3" pos="608,-2" width="136" height="32" font_size="20" caption_key="rscTransferResult" visible="{hastransferresult}" />
           </rect>
 
-          <grid name="netGrid" pos="10,-88" rows="4" cols="10" cell_width="60" cell_height="60" repeat_content="true" depth="3">
+          <grid name="netGrid" pos="80,-88" rows="4" cols="10" cell_width="60" cell_height="60" repeat_content="true" depth="3">
             <rect controller="RefinedStorageControl.Game.UI.RscCell, RefinedStorageControl" width="58" height="58" on_press="true" tooltip="{tooltip}">
               <sprite depth="3" name="border" sprite="menu_empty3px" color="[black]" type="sliced" fillcenter="false" width="58" height="58" />
               <sprite depth="2" name="bg" sprite="menu_empty" color="{bgcolor}" type="sliced" pos="1,-1" width="56" height="56" />
               <sprite depth="4" name="icon" atlas="ItemIconAtlas" sprite="{itemicon}" color="{itemiconcolor}" pos="29,-28" width="46" height="46" pivot="center" visible="{hasitem}" foregroundlayer="true" />
               <sprite depth="5" name="quality" sprite="menu_empty" color="{qualitycolor}" type="sliced" pos="3,-52" width="52" height="4" visible="{hasquality}" />
-              <label depth="6" name="count" text="{itemcount}" pos="2,-32" width="54" height="20" justify="right" font_size="20" effect="outline" />
+              <label depth="6" name="count" text="{itemcount}" pos="2,-32" width="54" height="20" justify="right" font_size="20" effect="outline"  overflow="shrinkcontent" />
               <sprite depth="6" name="favorite" sprite="server_favorite" pos="2,-2" width="18" height="18" foregroundlayer="true" visible="{isfavorite}" />
             </rect>
           </grid>
 
           <rect name="netPaging" pos="8,-332" height="32" depth="3">
-            <simplebutton name="btnNetPrev" depth="3" pos="0,-16" width="40" height="30" font_size="24" caption="&lt;" />
-            <label depth="3" pos="48,-4" width="300" height="26" font_size="22" text="{netpage}" />
-            <simplebutton name="btnNetNext" depth="3" pos="562,-16" width="40" height="30" font_size="24" caption="&gt;" />
+            <simplebutton name="btnNetPrev" depth="3" pos="0,-1" width="40" height="30" font_size="24" caption="&lt;" />
+            <label depth="3" pos="48,-4" width="300" height="26" font_size="22" text="{netpage}"  overflow="shrinkcontent" />
+            <simplebutton name="btnNetNext" depth="3" pos="704,-1" width="40" height="30" font_size="24" caption="&gt;" />
           </rect>
 
-          <rect name="craftInfo" pos="8,-366" height="28" depth="3" visible="{craftmode}">
-            <label depth="3" pos="2,-2" width="600" height="26" font_size="20" text="{craftinfo}" />
+          <rect name="craftInfo" pos="8,-366" height="44" depth="3" visible="{craftmode}">
+            <label depth="3" pos="2,-2" width="736" height="44" font_size="20" text="{craftinfo}" overflow="shrinkcontent" />
           </rect>
-          <rect name="craftBar" pos="8,-398" height="32" depth="3" visible="{craftmode}">
-            <simplebutton name="btnCraftLess" depth="3" pos="0,-16" width="40" height="30" font_size="24" caption="-" />
-            <label depth="3" pos="44,-4" width="60" height="26" font_size="22" justify="center" text="{craftamount}" />
-            <simplebutton name="btnCraftMore" depth="3" pos="108,-16" width="40" height="30" font_size="24" caption="+" />
-            <simplebutton name="btnCraftMax" depth="3" pos="152,-16" width="70" height="30" font_size="20" caption_key="rscCraftMax" />
-            <simplebutton name="btnCraft" depth="3" pos="228,-16" width="110" height="30" font_size="22" caption_key="rscCraft" />
-            <label depth="3" pos="344,-4" width="176" height="26" font_size="20" text="{craftpending}" color="[lightGrey]" />
-            <simplebutton name="btnCraftCancel" depth="3" pos="524,-16" width="80" height="30" font_size="20" caption_key="rscCraftCancel" visible="{haspending}" />
+          <rect name="craftBar" pos="8,-414" height="32" depth="3" visible="{craftmode}">
+            <simplebutton name="btnCraftLess" depth="3" pos="0,-1" width="40" height="30" font_size="24" caption="-" />
+            <label depth="3" pos="44,-4" width="60" height="26" font_size="22" justify="center" text="{craftamount}"  overflow="shrinkcontent" />
+            <simplebutton name="btnCraftMore" depth="3" pos="108,-1" width="40" height="30" font_size="24" caption="+" />
+            <simplebutton name="btnCraftMax" depth="3" pos="152,-1" width="70" height="30" font_size="20" caption_key="rscCraftMax" />
+            <simplebutton name="btnCraft" depth="3" pos="228,-1" width="110" height="30" font_size="22" caption_key="rscCraft" />
+            <label depth="3" pos="344,-4" width="300" height="26" font_size="20" text="{craftpending}" overflow="shrinkcontent" color="[lightGrey]" />
+            <simplebutton name="btnCraftCancel" depth="3" pos="660,-1" width="80" height="30" font_size="20" caption_key="rscCraftCancel" visible="{haspending}" />
           </rect>
 
-          <label depth="3" pos="10,-442" width="400" height="26" font_size="24" text_key="rscBackpack" />
+          <label depth="3" pos="16,-452" width="400" height="26" font_size="24" text_key="rscBackpack" />
 
-          <grid name="bagGrid" pos="10,-472" rows="5" cols="10" cell_width="60" cell_height="60" repeat_content="true" depth="3">
+          <grid name="bagGrid" pos="80,-482" rows="4" cols="10" cell_width="60" cell_height="60" repeat_content="true" depth="3">
             <rect controller="RefinedStorageControl.Game.UI.RscCell, RefinedStorageControl" width="58" height="58" on_press="true" tooltip="{tooltip}">
               <sprite depth="3" name="border" sprite="menu_empty3px" color="[black]" type="sliced" fillcenter="false" width="58" height="58" />
               <sprite depth="2" name="bg" sprite="menu_empty" color="{bgcolor}" type="sliced" pos="1,-1" width="56" height="56" />
               <sprite depth="4" name="icon" atlas="ItemIconAtlas" sprite="{itemicon}" color="{itemiconcolor}" pos="29,-28" width="46" height="46" pivot="center" visible="{hasitem}" foregroundlayer="true" />
               <sprite depth="5" name="quality" sprite="menu_empty" color="{qualitycolor}" type="sliced" pos="3,-52" width="52" height="4" visible="{hasquality}" />
-              <label depth="6" name="count" text="{itemcount}" pos="2,-32" width="54" height="20" justify="right" font_size="20" effect="outline" />
+              <label depth="6" name="count" text="{itemcount}" pos="2,-32" width="54" height="20" justify="right" font_size="20" effect="outline"  overflow="shrinkcontent" />
               <sprite depth="6" name="lock" sprite="ui_game_symbol_lock" pos="40,-2" width="16" height="16" color="[lightGrey]" visible="{locked}" />
             </rect>
           </grid>
 
-          <rect name="bagPaging" pos="8,-776" height="32" depth="3">
-            <simplebutton name="btnBagPrev" depth="3" pos="0,-16" width="40" height="30" font_size="24" caption="&lt;" />
-            <label depth="3" pos="48,-4" width="80" height="26" font_size="22" text="{bagpage}" />
-            <label depth="3" pos="136,-4" width="420" height="26" font_size="22" text="{status}" tooltip="{transferdetails}" color="[lightGrey]" />
-            <simplebutton name="btnBagNext" depth="3" pos="562,-16" width="40" height="30" font_size="24" caption="&gt;" />
+          <rect name="bagPaging" pos="8,-730" height="32" depth="3">
+            <simplebutton name="btnBagPrev" depth="3" pos="0,-1" width="40" height="30" font_size="24" caption="&lt;" />
+            <label depth="3" pos="48,-4" width="80" height="26" font_size="22" text="{bagpage}"  overflow="shrinkcontent" />
+
+            <simplebutton name="btnBagNext" depth="3" pos="704,-1" width="40" height="30" font_size="24" caption="&gt;" />
           </rect>
+          <label name="terminalStatus" depth="3" pos="16,-770" width="728" height="40" font_size="20" text="{status}" tooltip="{transferdetails}" color="[lightGrey]" overflow="shrinkcontent" />
         </rect>
-        <rect name="networkPanel" pos="8,-46" width="604" height="804" visible="{networkmode}" depth="3">
-          <simplebutton name="btnDiagDevices" depth="3" pos="0,-16" width="142" height="30" font_size="20" caption_key="rscDiagDevices" />
-          <simplebutton name="btnDiagProviders" depth="3" pos="148,-16" width="142" height="30" font_size="20" caption_key="rscDiagProviders" />
-          <simplebutton name="btnDiagMissing" depth="3" pos="296,-16" width="142" height="30" font_size="20" caption_key="rscDiagMissing" />
-          <simplebutton name="btnDiagRefresh" depth="3" pos="444,-16" width="150" height="30" font_size="20" caption_key="rscRefreshDevice" />
-          <label depth="3" pos="0,-44" width="600" height="132" font_size="18" text="{diagsummary}" />
-          <label depth="3" pos="0,-182" width="600" height="86" font_size="16" text="{diagrow0}" />
-          <label depth="3" pos="0,-272" width="600" height="86" font_size="16" text="{diagrow1}" />
-          <label depth="3" pos="0,-362" width="600" height="86" font_size="16" text="{diagrow2}" />
-          <label depth="3" pos="0,-452" width="600" height="86" font_size="16" text="{diagrow3}" />
-          <label depth="3" pos="0,-542" width="600" height="86" font_size="16" text="{diagrow4}" />
-          <label depth="3" pos="0,-632" width="600" height="86" font_size="16" text="{diagrow5}" />
-          <simplebutton name="btnDiagPrev" depth="3" pos="0,-758" width="40" height="30" font_size="24" caption="&lt;" />
-          <label depth="3" pos="48,-746" width="502" height="28" font_size="20" text="{diagpage}" />
-          <simplebutton name="btnDiagNext" depth="3" pos="560,-758" width="40" height="30" font_size="24" caption="&gt;" />
+        <rect name="networkPanel" pos="8,-46" width="744" height="804" visible="{networkmode}" depth="3">
+          <simplebutton name="btnDiagDevices" depth="3" pos="0,-1" width="142" height="30" font_size="20" caption_key="rscDiagDevices" />
+          <simplebutton name="btnDiagProviders" depth="3" pos="148,-1" width="142" height="30" font_size="20" caption_key="rscDiagProviders" />
+          <simplebutton name="btnDiagMissing" depth="3" pos="296,-1" width="142" height="30" font_size="20" caption_key="rscDiagMissing" />
+          <simplebutton name="btnDiagRefresh" depth="3" pos="444,-1" width="150" height="30" font_size="20" caption_key="rscRefreshDevice" />
+          <label depth="3" pos="0,-44" width="736" height="132" font_size="18" text="{diagsummary}"  overflow="shrinkcontent" />
+          <label depth="3" pos="0,-182" width="736" height="86" font_size="16" text="{diagrow0}"  overflow="shrinkcontent" />
+          <label depth="3" pos="0,-272" width="736" height="86" font_size="16" text="{diagrow1}"  overflow="shrinkcontent" />
+          <label depth="3" pos="0,-362" width="736" height="86" font_size="16" text="{diagrow2}"  overflow="shrinkcontent" />
+          <label depth="3" pos="0,-452" width="736" height="86" font_size="16" text="{diagrow3}"  overflow="shrinkcontent" />
+          <label depth="3" pos="0,-542" width="736" height="86" font_size="16" text="{diagrow4}"  overflow="shrinkcontent" />
+          <label depth="3" pos="0,-632" width="736" height="86" font_size="16" text="{diagrow5}"  overflow="shrinkcontent" />
+          <simplebutton name="btnDiagPrev" depth="3" pos="0,-743" width="40" height="30" font_size="24" caption="&lt;" />
+          <label depth="3" pos="48,-746" width="502" height="28" font_size="20" text="{diagpage}"  overflow="shrinkcontent" />
+          <simplebutton name="btnDiagNext" depth="3" pos="700,-743" width="40" height="30" font_size="24" caption="&gt;" />
         </rect>
       </rect>
     </window>
@@ -142,7 +144,8 @@
       <rect name="header" height="43" depth="1">
         <headerbg />
         <sprite depth="2" name="windowIcon" style="icon32px" pos="4,-5" sprite="ui_game_symbol_electric_power" />
-        <label style="header.name" text="{title}" width="560" />
+        <label style="header.name" text="{title}" width="450" />
+        <simplebutton name="btnRecovery" depth="3" pos="508,-20" width="102" height="30" font_size="18" caption_key="rscRecovery" />
       </rect>
 
       <rect name="content" pos="0,-46" height="700" depth="1">
@@ -238,6 +241,21 @@
       <rect name="content" pos="0,-46" height="674" depth="1">
         <sprite depth="0" color="[darkGrey]" type="sliced" width="760" height="674" />
         <label depth="3" pos="12,-12" width="736" height="650" font_size="18" text="{transferresult}" />
+      </rect>
+    </window>
+    <window name="windowRscRecovery" width="760" height="720" pos="-380,360" anchor="Center" depth="18" cursor_area="true"
+            controller="RefinedStorageControl.Game.UI.RscRecovery, RefinedStorageControl">
+      <rect name="header" height="43" depth="1">
+        <headerbg />
+        <label style="header.name" text_key="rscRecoveryTitle" width="700" />
+      </rect>
+      <rect name="content" pos="0,-46" height="674" depth="1">
+        <sprite depth="0" color="[darkGrey]" type="sliced" width="760" height="674" />
+        <label depth="3" pos="12,-12" width="736" height="560" font_size="18" text="{recoverydetails}" />
+        <simplebutton name="btnRecoveryPrev" depth="3" pos="12,-620" width="60" height="32" font_size="22" caption="&lt;" />
+        <label depth="3" pos="82,-608" width="110" height="30" font_size="20" text="{recoverypage}" />
+        <simplebutton name="btnRecoveryNext" depth="3" pos="200,-620" width="60" height="32" font_size="22" caption="&gt;" />
+        <simplebutton name="btnRefreshRecovery" depth="3" pos="588,-620" width="160" height="32" font_size="20" caption_key="rscRefreshDevice" />
       </rect>
     </window>
   </append>

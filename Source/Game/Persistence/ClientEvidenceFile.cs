@@ -16,6 +16,9 @@ namespace RefinedStorageControl.Game.Persistence
         private static string _user;
         private static bool _attempted, _blocked;
         public static string Notice { get; private set; }
+        public static Guid WorldId => _world;
+        public static RecoveryRecord[] ComparisonRows => _evidence == null ? Array.Empty<RecoveryRecord>()
+            : _evidence.Cursors.OrderBy(r => r.Outcome && (r.Id & 1) == 0 ? 1 : 0).Take(32).ToArray();
         public static string Error { get; private set; } = "Client recovery evidence is not ready.";
         public static bool CanBegin => _evidence != null && !_blocked && _evidence.CanBegin;
 

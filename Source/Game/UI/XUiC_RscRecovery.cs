@@ -1,0 +1,79 @@
+using System;
+using RefinedStorageControl.Diagnostics;
+using RefinedStorageControl.Game.Net;
+using RefinedStorageControl.Game.Persistence;
+using UnityEngine.Scripting;
+
+namespace RefinedStorageControl.Game.UI
+{
+    [Preserve]
+    public class XUiC_RscRecovery : XUiController
+    {
+        private static XUiC_RscRecovery _active;
+        private RecoveryRecord[] _client = Array.Empty<RecoveryRecord>();
+        private HostRecoveryObservation[] _host = Array.Empty<HostRecoveryObservation>();
+        private Guid _token, _world;
+        private int _page;
+        private double _nextRefresh;
+        private string _message = "";
+
+        public static void Open(EntityPlayerLocal player) => LocalPlayerUI.GetUIForPlayer(player).windowManager.Open("rscRecovery", true);
+        public override void Init()
+        {
+            base.Init();
+            Button("btnRefreshRecovery", Refresh);
+            Button("btnRecoveryPrev", () => { _page = Math.Max(0, _page - 1); RefreshBindings(); });
+            Button("btnRecoveryNext", () => { _page = Math.Min(Math.Max(0, _client.Length - 1), _page + 1); RefreshBindings(); });
+        }
+        public override void OnOpen() { base.OnOpen(); _active = this; _page = 0; _nextRefresh = 0; Refresh(); }
+        public override void OnClose()
+        { if (_active == this) _active = null; _token = Guid.Empty; _client = Array.Empty<RecoveryRecord>(); _host = Array.Empty<HostRecoveryObservation>(); base.OnClose(); }
+
+        private void Refresh()
+        {
+            double now = UnityEngine.Time.realtimeSinceStartupAsDouble;
+            if (now < _nextRefresh) return;
+            _nextRefresh = now + 2;
+            _token = Guid.NewGuid(); _world = ClientEvidenceFile.WorldId;
+            _client = ClientEvidenceFile.ComparisonRows; _host = new HostRecoveryObservation[_client.Length];
+            _page = Math.Min(_page, Math.Max(0, _client.Length - 1));
+            if (ConnectionManager.Instance.IsServer)
+                _message = "This screen compares a co-op client's local evidence with its host record.\n\nOn the host, F1: rsc recovery inspects remote request records. Direct host inventory actions do not use this log.\n\n" + RecoveryComparison.Caveat;
+            else if (_client.Length == 0 || _world == Guid.Empty)
+                _message = "No local session evidence is loaded for comparison.\n" + (ClientEvidenceFile.Error ?? "Complete a remote transfer, or refresh after joining the host.") + "\n\n" + RecoveryComparison.Caveat;
+            else
+            {
+                _message = "Comparing up to 32 session cursors. Interrupted sessions appear first. Refresh to capture newer observations.";
+                ConnectionManager.Instance.SendToServer(NetPackageManager.GetPackage<NetPackageRscRecoveryCompare>().Setup(_token, _world, _client));
+            }
+            RefreshBindings();
+        }
+        internal static void Accept(Guid token, Guid world, HostRecoveryObservation[] rows)
+        {
+            var active = _active;
+            if (active == null || token != active._token || world != active._world || world != ClientEvidenceFile.WorldId
+                || rows.Length != active._client.Length) return;
+            for (int i = 0; i < rows.Length; i++)
+                if (rows[i].Epoch != active._client[i].Epoch || rows[i].Request != RecoveryComparison.RequestId(active._client[i])) return;
+            active._host = rows; active.RefreshBindings();
+        }
+        public override bool GetBindingValueInternal(ref string value, string bindingName)
+        {
+            if (bindingName == "recoverypage") { value = _client.Length == 0 ? "0/0" : (_page + 1) + "/" + _client.Length; return true; }
+            if (bindingName == "recoverydetails")
+            {
+                value = _message;
+                if (!ConnectionManager.Instance.IsServer && _client.Length > 0)
+                    value += "\n\n" + RecoveryComparison.Describe(_client[_page], _host[_page]);
+                return true;
+            }
+            return base.GetBindingValueInternal(ref value, bindingName);
+        }
+        private void Button(string id, Action press)
+        {
+            var child = GetChildById(id);
+            if (child is XUiC_SimpleButton button) button.OnPressed += (sender, mouse) => press();
+            else if (child != null) child.OnPress += (sender, mouse) => press();
+        }
+    }
+}

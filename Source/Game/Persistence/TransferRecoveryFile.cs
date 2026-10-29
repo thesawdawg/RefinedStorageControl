@@ -72,6 +72,10 @@ namespace RefinedStorageControl.Game.Persistence
             _log = null;
         }
 
+        public static HostRecoveryObservation Compare(PlatformUserIdentifierAbs user, Guid world, Guid epoch, long request) =>
+            RecoveryComparison.Project(world, WorldId, Ready, user?.CombinedString, epoch, request,
+                Ready && user != null ? _log.Find(user.CombinedString, epoch) : null);
+
         public static void Inspect()
         {
             SdtdConsole.Instance.Output("[RSC recovery] " + (CanAccept ? "Ready; evidence only, no automatic item recovery." : AvailabilityError));

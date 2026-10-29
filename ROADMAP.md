@@ -55,7 +55,9 @@ also built; same-session unavailable-player replies are deferred. Durable
 reconnect recovery is still open. A durably flushed host intent/outcome log and
 client recovery-readiness handshake are built. Durable local client preparation,
 source/reply/application observations and interrupted-session inspection are also
-built; automatic reconciliation and native fault acceptance remain pending.
+built. A read-only Recovery screen compares authenticated own-history phases
+without inventory access. Automatic ownership reconciliation and native fault
+acceptance remain pending.
 Cabinet mutations now have correlated one-time
 acknowledgements and current-disk selection checks; native replay tests remain
 pending. Native runtime

@@ -65,8 +65,8 @@ Selected disk ids prevent stale slot edits/removals, and backpack locks prevent
 insertion. Cabinet request/state and slot-view schemas changed too: all peers
 must update/restart together. In-flight disconnect/restart recovery remains open.
 The journal correlates client request ids with host outcomes; it is not a durable
-transaction log. The latest build/package/dev install passes 597 automated checks (terminal/cabinet
-protocols plus host/client recovery stream failures); native acceptance remains pending in M0-TEST-GUIDE.md.
+transaction log. The latest build/package/dev install passes 639 automated checks (terminal/cabinet
+protocols, recovery stream failures and phase comparisons); native acceptance remains pending in M0-TEST-GUIDE.md.
 New `<save>/RefinedStorageControl/transfers.dat` durably records remote mutation
 intents/outcomes and restores replay rejection on host load. It is append-only,
 world-bound, checked and never rotated. Include it in whole-save backups; do not
@@ -83,9 +83,38 @@ Do not delete/rotate history to clear a pause; raise the cap and reconnect if fu
 `rscrecovery` is explicitly client-executed and inspects only that machine's
 evidence. Existing host-local `rsc recovery` still inspects host records. No automatic item restoration occurs. Each complete
 exchange now costs four client durable flushes plus two on the host.
+Terminal/cabinet headers now offer Recovery: manually refreshed, paged host/client
+phase comparison for up to 32 own session cursors. It uploads identities only,
+never backpack data; it cannot refund, replay or modify logs. New comparison
+packages require matching peers/restart; existing RSCR files need no migration.
+Missing/newer/unavailable host evidence remains unknown, never refund authority.
+Native UI/co-op privacy/stale-response acceptance is pending in M0-TEST-GUIDE.md.
 Next work is native save/delivery proof, ownership reconciliation/escrow, bounded
 evidence compaction and native fault tests,
 followed by co-op/benchmark acceptance before M2.
+
+### Returning co-op player spawn regression (October 28, 2026)
+
+A host log showed EndOfStreamException in native ItemValue.ReadData -> Bag.ReadInto
+-> PlayerDataFile.ToPlayer during returning-player spawn. Native items.xml is
+parsed before item_modifiers.xml: appending the six RSC disks shifted unrecorded
+modifier ids in an existing save. One saved laser sight (id 66967 in the affected
+world) resolved to rscDisk500k, whose non-modifier format has extra fields. These
+ids are diagnostic examples, never constants used by the fix.
+
+DiskItemAllocationPatch now stably defers ONLY the six unmapped disk definitions
+to the end of ItemClass.assignLeftOverItems. All existing native/RSC name-id
+mappings and other items' relative order remain authoritative. No player save,
+backpack contents or mapping file is edited. The affected main and backup bags
+both decode fully in offline checks with the corrected order, as do the host's.
+Both returning-player bags have identical contents, so restoring that .bak alone
+would not fix this allocation collision. Owner confirmed successful native co-op retry on October 28, 2026.
+
+After installing the same corrected build on both peers and restarting, check for
+`[RSC] Item ID compatibility: deferred ...` in the host log and retry the existing
+player on a backed-up save. Do not reset/delete the character as the first fix.
+Already-pinned conflicting mappings or unrelated removed mods need separate
+investigation; this patch does not guess or migrate recorded identities.
 
 ## 2. Prerequisites
 
@@ -215,3 +244,16 @@ Game conventions that the builder already handles, learned the hard way:
 - Work on `develop`. `main` still holds only the first planning commit; merging to it is a release decision for the owner. The remote is `origin` on GitHub. Pushing, opening PRs and publishing to Nexus need the owner's go-ahead.
 - Keep build output out of git (`bin/`, `obj/`, `Artifacts/`, Unity `Library/`, `Temp/`, `Logs/`, `UserSettings/`, `Assets/RSC/`, `BundleOut/`, `*.blend1`, `Investigation/`, `.tools/`).
 - One logical change per commit, with the message explaining why. Agent commits end with the co-author line the harness provides.
+
+
+### Owner co-op report and terminal spacing (October 28, 2026)
+
+Owner confirmed the corrected build works in real co-op: player spawn, storage,
+crafting and moving items between containers. This confirms the spawn retry and
+normal gameplay path; disconnect/crash recovery, ACL contention and performance
+acceptance remain open. Terminal overlaps/crowding were reported. The layout now
+corrects simplebutton template offsets, widens to 760 pixels, preserves 60-pixel
+cells, pages the backpack in four rows, and separates status from pagination.
+Variable labels shrink within their bounds. Check Storage/Crafting/Network tabs,
+long recipe/status text, next backpack page, Recovery and Result at the player
+UI scale. Native visual verification of this spacing change remains pending.

@@ -695,3 +695,70 @@ Automatic ownership resolution, evidence compaction, actual co-op/crash tests
 and the new four-client/two-host flush performance cost remain open before M2.
 Pure tests cover stage ordering, reload, deferred replies, changed reply refusal,
 identity isolation, capacity and each flush boundary; they are not native proof.
+
+
+### M0 follow-up: read-only phase comparison (October 26, 2026)
+
+Recovery buttons on the terminal/cabinet open a bounded, manually refreshed phase
+report. The client captures up to 32 session cursors (interrupted first), sending
+only world/epoch/request identities. The host derives the acting user from the
+transport sender and looks up that user's cursor; pure projection repeats the
+user/epoch check and redacts unrelated metadata. No backpack blobs leave the
+client and no live provider read or journal mutation is performed. Host outcome
+quantities are exposed only for the exact requested outcome. A later host cursor
+is reported as newer history with no substitute operation/amounts.
+
+RecoveryComparison distinguishes missing/unavailable/wrong-world observations,
+intent-only uncertainty, absent client application, evidence conflicts and both
+sides observing completion. None grants item ownership or implies a native save.
+Every page retains the no-mutation/save-uncertainty caveat. New request tokens,
+current-world checks and complete identity-list validation reject stale replies
+when refreshed, replaced or closed. The UI has only paging and Refresh controls;
+it cannot refund, replay, erase or mark records reconciled. Direct host users see
+an explanation and the existing host-local inspection command.
+
+This is actionable triage infrastructure rather than automatic recovery. Native
+save/delivery proof, operator reconciliation/escrow policy, safe history compaction
+and real co-op/crash/performance validation remain open. New package classes mean
+all peers update/restart together; no RSCR save format migration is needed.
+
+
+### Multiplayer spawn fix: defer unmapped disks (October 28, 2026)
+
+Returning-player spawn failed while applying the native backpack blob. Evidence
+from the host log and saved configuration/mappings showed an allocation collision:
+the six appended RSC item definitions preceded native modifier definitions, moving
+unrecorded modifier identities. In the affected save, id 66967 formerly represented
+modGunLaserSight but resolved to rscDisk500k. Modifier and ordinary ItemValue wire
+layouts differ, so native reading lost alignment and exhausted the saved blob.
+Later EntityAlive/EntityPlayer null references followed the incomplete spawn.
+
+The fix prefixes the native leftover-id allocator and stably moves only the six
+unmapped RSC disk entries behind other unassigned entries. Explicit mappings are
+already assigned outside that list and remain untouched. No hardcoded disk IDs,
+world/player-file rewrites, inventory clearing or broad deserialize exception
+suppression are introduced. Other mods' relative allocation order stays intact.
+This cannot repair already-pinned wrong identities or arbitrary third-party
+changes; those need their own evidence. Existing RSC mappings remain authoritative.
+
+Regression checks model baseline native allocation, the old collision, deferred
+ordering, existing mapped RSC/native identities and other-mod isolation. Offline
+inspection of the affected player's 92-slot main/backup blobs parses every item
+and trailing lock/preference/touch field with corrected allocation; the host's
+48-slot main/backup blobs also parse. This is targeted offline evidence, not a
+successful native multiplayer spawn. Re-test both updated peers on a whole-save
+backup; keep the character data intact. The unrelated legacy-format mod warning
+was ignored by the loader, and Project Coruscant's metadata transfer completed.
+
+
+### Owner co-op report and terminal spacing (October 28, 2026)
+
+Owner confirmed the corrected build works in real co-op: player spawn, storage,
+crafting and moving items between containers. This confirms the spawn retry and
+normal gameplay path; disconnect/crash recovery, ACL contention and performance
+acceptance remain open. Terminal overlaps/crowding were reported. The layout now
+corrects simplebutton template offsets, widens to 760 pixels, preserves 60-pixel
+cells, pages the backpack in four rows, and separates status from pagination.
+Variable labels shrink within their bounds. Check Storage/Crafting/Network tabs,
+long recipe/status text, next backpack page, Recovery and Result at the player
+UI scale. Native visual verification of this spacing change remains pending.
