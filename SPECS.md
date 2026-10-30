@@ -841,3 +841,21 @@ retirement/compaction/reload, foreign/superseded/uncertain host identities,
 retirement flush and proof exceptions, unavailable initial prerequisites and
 same-runtime maintenance after failure. Terminal uses the same failed-attempt
 rule. Native fault/co-op acceptance stays pending; SAVE-02 still applies.
+
+### M0 recovered-response player availability
+
+- **XFER-42:** A correlated recovered terminal/cabinet response received while
+  the local player or initialized backpack is unavailable must remain pending
+  in one immutable, bounded 16 KiB session inbox. Stop dispatch retries once a
+  response is retained. When available, consume the inbox once and revalidate
+  the original source/evidence, item identity, capacity and conservation through
+  existing delivery guards before inventory application. Closing UI cannot
+  discard it. Exact duplicates cannot replace it; conflicting/invalid payloads
+  hold delivery; foreign identities cannot populate it. Session reset clears
+  the buffer with no refund or cross-connection replay authority.
+
+Acceptance: all four exchange types, missing player, delayed availability,
+immutable copies, exact duplicates, stale token/world/epoch/id, single consume,
+conflicts, invalid/max-size/empty payloads and composed dispatch-cache fixtures.
+Native lifecycle/transport tests remain pending; volatile deferral does not
+prove cross-disconnect durability or resolve uncertain application.

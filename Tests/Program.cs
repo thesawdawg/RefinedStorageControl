@@ -28,6 +28,7 @@ internal static class Program
             AuxiliaryTileReadbackTests.Run();
             RecoveryCompactionTests.Run();
             ResumeDispatchTests.Run();
+            ResumeReplyInboxTests.Run();
             SavedEntityTests.Run();
             SavedWorkstationTests.Run();
             DigitalTerminalTests.Run();

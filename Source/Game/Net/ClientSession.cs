@@ -52,6 +52,7 @@ namespace RefinedStorageControl.Game.Net
         private static CabinetResumeCandidate _cabinetResume;
         private static Guid _resumeToken;
         private static byte[] _resumeDigest;
+        private static ResumeReplyInbox _resumeInbox;
         private static double _nextResumeRetry;
         public static string RecoveryStatus { get; private set; } = "";
         private static bool _takePending;
@@ -124,7 +125,7 @@ namespace RefinedStorageControl.Game.Net
 
         public static void ResumeCabinet(Guid epoch)
         {
-            if (Pending > 0 || Player == null || !RequireRecovery())
+            if (Pending > 0 || !RecoveryPlayerAvailable || !RequireRecovery())
             { RecoveryStatus = "Finish the current action and wait for recovery readiness before resuming."; return; }
             var candidate = ClientEvidenceFile.CabinetCandidate(epoch);
             if (candidate == null || epoch == _transferEpoch)
@@ -133,15 +134,18 @@ namespace RefinedStorageControl.Game.Net
             { RecoveryStatus = "The original item is not an available storage disk; preserve the evidence."; return; }
             if (!HasEmptyDiskSlot())
             { RecoveryStatus = "The recorded backpack has no unlocked empty slot for a possible disk return. This snapshot cannot be resumed safely."; return; }
+            var digest = ClientEvidenceFile.CurrentBackpackDigest();
             _cabinetResume = candidate; _resumeToken = Guid.NewGuid(); _nextResumeRetry = 0;
+            _resumeInbox = new ResumeReplyInbox(_resumeToken, _recoveryWorld, candidate.Epoch, candidate.Id);
             RecoveryStatus = "Requesting the original disk exchange reply. Do not move backpack items.";
-            _resumeDigest = ClientEvidenceFile.CurrentBackpackDigest();
+            _resumeDigest = digest;
             RetryPendingResume();
         }
 
         private static void RetryPendingResume()
         {
-            if ((_resume == null && _cabinetResume == null) || _resumeToken == Guid.Empty || _resumeDigest == null || Player == null) return;
+            if ((_resume == null && _cabinetResume == null) || _resumeToken == Guid.Empty || _resumeDigest == null || !RecoveryPlayerAvailable) return;
+            if (_resumeInbox != null && _resumeInbox.HasObservation) return;
             double now = Time.realtimeSinceStartupAsDouble;
             if (now < _nextResumeRetry) return;
             _nextResumeRetry = now + 3;
@@ -159,8 +163,23 @@ namespace RefinedStorageControl.Game.Net
 
         public static void OnResumedReply(Guid token, Guid world, Guid epoch, long id, byte[] payload)
         {
-            if (_cabinetResume != null) OnResumedCabinet(token, world, epoch, id, payload);
-            else OnResumedTerminal(token, world, epoch, id, payload);
+            if (_resumeInbox == null || world != _recoveryWorld || world != ClientEvidenceFile.WorldId) return;
+            var observed = _resumeInbox.Observe(token, world, epoch, id, payload);
+            if (observed == ResumeReplyObservation.Conflict)
+                RecoveryStatus = "Conflicting or invalid recovery responses. Delivery is held; preserve evidence and do not refund or retry.";
+            else if (observed == ResumeReplyObservation.Accepted && !RecoveryPlayerAvailable)
+                RecoveryStatus = "Original recovery response retained while the player/backpack is unavailable. Waiting to recheck evidence; no new grant will be requested.";
+            ApplyPendingResume();
+        }
+
+        private static bool ApplyPendingResume()
+        {
+            var inbox = _resumeInbox;
+            if (inbox == null || !inbox.TryTake(RecoveryPlayerAvailable, ClientEvidenceFile.WorldId, out var payload)) return false;
+            _resumeInbox = null;
+            if (_cabinetResume != null) OnResumedCabinet(inbox.Token, inbox.World, inbox.Epoch, inbox.Id, payload);
+            else OnResumedTerminal(inbox.Token, inbox.World, inbox.Epoch, inbox.Id, payload);
+            return true;
         }
 
         private static void OnResumedCabinet(Guid token, Guid world, Guid epoch, long id, byte[] payload)
@@ -195,7 +214,7 @@ namespace RefinedStorageControl.Game.Net
 
         public static void ResumeTerminal(Guid epoch)
         {
-            if (Pending > 0 || Player == null || !RequireRecovery())
+            if (Pending > 0 || !RecoveryPlayerAvailable || !RequireRecovery())
             { RecoveryStatus = "Finish the current action and wait for recovery readiness before resuming."; return; }
             var candidate = ClientEvidenceFile.ResumeCandidate(epoch);
             if (candidate == null || epoch == _transferEpoch)
@@ -203,9 +222,11 @@ namespace RefinedStorageControl.Game.Net
             var sample = ItemKeys.ToItemValue(candidate.Key);
             if (sample?.ItemClass == null || new BagEndpoint(Player).RoomFor(candidate.Key, sample.ItemClass.MaxCount) < candidate.Count)
             { RecoveryStatus = "Leave room for the full original request before resuming; recovered items will not be dropped."; return; }
+            var digest = ClientEvidenceFile.CurrentBackpackDigest();
             _resume = candidate; _resumeToken = Guid.NewGuid(); _nextResumeRetry = 0;
-            RecoveryStatus = "Requesting the original reply from the still-running host. Do not move backpack items.";
-            _resumeDigest = ClientEvidenceFile.CurrentBackpackDigest();
+            _resumeInbox = new ResumeReplyInbox(_resumeToken, _recoveryWorld, candidate.Epoch, candidate.Id);
+            RecoveryStatus = "Requesting the original terminal reply. Do not move backpack items.";
+            _resumeDigest = digest;
             RetryPendingResume();
         }
 
@@ -254,6 +275,10 @@ namespace RefinedStorageControl.Game.Net
         public static int InterfaceVersion { get; private set; }
 
         private static EntityPlayerLocal Player => GameManager.Instance.World?.GetPrimaryPlayer();
+        private static bool RecoveryPlayerAvailable
+        {
+            get { var grid = Player?.bag?.ItemGrid; return grid != null && grid.Length > 0; }
+        }
 
         public static void OpenTerminal(Vector3i pos)
         {
@@ -334,6 +359,7 @@ namespace RefinedStorageControl.Game.Net
         // Runs every frame on clients (GameManager.Update hook).
         public static void Tick()
         {
+            if (ApplyPendingResume()) UI.XUiC_RscRecovery.RecoveryChanged();
             RetryPendingResume();
             double now = Time.realtimeSinceStartupAsDouble;
             if (Player != null && now >= _nextRecoveryQuery && (TerminalPos.HasValue || CabinetPos.HasValue || Pending > 0 || !_recoveryReady))
@@ -744,7 +770,7 @@ namespace RefinedStorageControl.Game.Net
             if (_resume != null) RscLog.Warning("Unresolved terminal resume grant " + _resume.Epoch.ToString("N") + "/" + _resume.Id + "; no automatic retry.");
             if (_cabinetResume != null) RscLog.Warning("Unresolved cabinet resume grant " + _cabinetResume.Epoch.ToString("N") + "/" + _cabinetResume.Id + "; no automatic retry.");
             _cabinetResume = null;
-            _resume = null; _resumeToken = Guid.Empty; _resumeDigest = null; _nextResumeRetry = 0; RecoveryStatus = "";
+            _resume = null; _resumeInbox = null; _resumeToken = Guid.Empty; _resumeDigest = null; _nextResumeRetry = 0; RecoveryStatus = "";
             CraftOptions = new List<CraftOption>();
             _craftPending = new List<CraftPendingView>();
             CabinetPos = null;

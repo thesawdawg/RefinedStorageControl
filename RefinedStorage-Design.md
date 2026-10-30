@@ -1093,3 +1093,19 @@ failure-path guard too. A cabinet journal fault pauses new remote mutations;
 its existing live/saved grant and current source/disk checks still apply.
 No packet, item or world-file format changes. Generic cross-file IO/crash
 atomicity and native acceptance are not inferred from these runtime checks.
+
+## M0 recovered-response deferral slice
+
+Normal terminal/cabinet replies already wait for a temporarily missing player,
+but resumed replies previously cleared the pending resume before checking for
+a player, discarding a one-time host grant during that lifecycle gap.
+ResumeReplyInbox now holds one immutable correlated payload, at most 16 KiB,
+until the player/backpack is available. Receipt stops new dispatch requests;
+the update loop releases it once to the unchanged source/evidence and delivery
+guards. UI close preserves pending state. Exact duplicates do not replace it,
+conflicting/invalid responses stay held, and stale identities cannot enter it.
+
+This is session-local custody only. Reset clears it; no world/client save or
+packet schema changes. Another disconnect, evidence drift, failed application
+or grant uncertainty still receives no speculative refund or second claim.
+Native lifecycle acceptance remains queued; automated fixtures do not prove it.

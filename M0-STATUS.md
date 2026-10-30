@@ -17,9 +17,10 @@ chunks or all terminal restart delivery are unimplemented.
 | Saved cabinet reply | Requires its separate saved outbox, matching primary/live disk snapshot and loaded custody at startup, immutable admission, fresh state checks at claim and a durable one-time grant. |
 | Saved terminal reply | Digital, physical or mixed footprints must be complete and checkpointed. Startup must prove original post-state before remote mutations are enabled. Saved physical content and the currently loaded, accessible, unused container must match; claim must use the same container instance. |
 | Lost recovery response | Retry the same token/tuple/digest every three seconds only on its original authenticated transport connection; return frozen original bytes without claiming twice. |
+| Temporary player absence | One exact recovered response is buffered in memory until the local player/backpack is available. Duplicate frames do not replace it; receipt stops dispatch retries. Source/evidence/capacity/conservation checks still run before application. |
 | Evidence maintenance | Verified compaction at open when useful, or Recovery -> Maintain logs. Preserve every user/epoch high-water mark and the latest four phase ids, including their original evidence and pending intents. |
 
-The suite passes 1,701 automated checks. These are pure/fixture/filesystem checks
+The suite passes 1,735 automated checks. These are pure/fixture/filesystem checks
 and compilation, not native game or Steam transport acceptance.
 
 ## Persistence and restart boundaries
@@ -97,3 +98,15 @@ Follow the current additions in [M0-TEST-GUIDE.md](M0-TEST-GUIDE.md), then the
 existing acceptance, conduit, M1 and P2/P3 guides. Record build hash, test world,
 actual accounts, injection boundary, initial/final exact item totals and skipped
 cases. Keep host/client logs and both sets of recovery evidence together.
+
+## Recovered response deferral slice
+
+ResumeReplyInbox retains at most one immutable 16 KiB payload for the exact
+session token/world/epoch/request. The operation remains pending while the
+player or initialized backpack is unavailable; the update loop retries local
+application, not another server claim. Closing a window does not clear it.
+Duplicate frames are ignored, conflicting/invalid frames hold delivery, and
+stale identities do not populate the inbox. Player return still requires the
+original source/evidence identity, capacity and normal conservation checks.
+Reset/disconnect clears this volatile buffer. It does not persist response
+custody across another connection or solve SAVE-02 uncertain application.

@@ -819,3 +819,31 @@ Queued native acceptance for the new slice (automated fixtures are separate):
 6. Record actual host/client accounts, DLL hashes, phase/fault boundary, item/disk
    totals and recovery files. These checks remain pending, including native IO
    behavior; no generic cross-file crash/durability guarantee is added.
+
+## Recovered reply during player/backpack unavailability
+
+Queued native lifecycle checks; controlled fixture results are separate:
+
+1. For Store, Take, CabinetInsert and CabinetRemove, establish an original
+   source-observed recovery candidate and request Resume reply. In a controlled
+   developer lifecycle/transport test, receive the recovered response while the
+   local player object or initialized backpack is unavailable, without closing
+   the connection. Record the actual lifecycle boundary and native evidence.
+2. Recovery must retain the response and keep the operation pending. Close and
+   reopen UI: no new terminal/cabinet mutation or Maintain logs operation may
+   start. Once receipt is buffered, no further recovery dispatch is sent.
+3. Restore player/backpack availability with unchanged source/evidence and room.
+   Tick must apply only the original reply once through existing guards, with
+   no second provider mutation or recovery grant. Duplicate/delayed responses
+   before or after availability must not replace bytes or deliver twice.
+4. In separate cases, change the bag, locks, available capacity or evidence
+   before player return. The retained payload does not bypass validation or
+   authorize a guessed refund. Keep initial/final inventory totals and logs.
+5. Deliver foreign token/world/epoch/id frames: ignore them. Deliver conflicting
+   bytes for the ORIGINAL identity before application: hold delivery and stop
+   retries. Null/oversized synthetic payloads also hold; empty unavailable
+   responses remain one correlated result. Label synthetic checks accurately.
+6. Disconnect/reset while the reply is buffered: it is volatile and discarded.
+   Record the unresolved original grant; do not retry on a fresh connection or
+   claim this case recovered. Cross-file/application uncertainty remains open.
+   Complete the existing real co-op, fault, contention and benchmark gates.

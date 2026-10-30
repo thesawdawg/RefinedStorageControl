@@ -1,7 +1,7 @@
 # Developer guide
 
 Current recovery implementation and remaining acceptance gates are consolidated
-in [M0-STATUS.md](M0-STATUS.md). The newest build passes 1,701 automated checks;
+in [M0-STATUS.md](M0-STATUS.md). The newest build passes 1,735 automated checks;
 older check counts and unsupported-scope statements below are slice history.
 Recovery maintenance, same-connection response retries, bounded entity/station
 readback and startup-proof-gated terminal restart replies are now implemented.
@@ -778,4 +778,14 @@ mutations. Both owners retain a failed-attempt guard across maintenance: missing
 initial journal/prerequisites, failed flush or proof exception cannot later turn
 matching counts into fresh eligibility. Successful admission survives ordinary
 reopen. Cabinet faults pause new remote mutations. No data/packet format change.
-The suite passes 1,701 checks; native acceptance remains queued in M0-TEST-GUIDE.
+The suite passes 1,735 checks; native acceptance remains queued in M0-TEST-GUIDE.
+
+### Current M0 recovered-response deferral slice
+
+Recovered replies now wait in one bounded immutable session inbox when the
+player/backpack is temporarily unavailable. The pending exchange survives UI
+close, receipt stops host dispatch retries, and Tick releases the response
+once through existing source/evidence/conservation guards. Both terminal and
+cabinet actions use the same path. No packet/save schema changes; another
+connection or uncertain application remains held. The suite passes 1,735 checks;
+actual native lifecycle/transport acceptance remains pending.

@@ -54,7 +54,7 @@ primary-save readback, guarded reconnect and saved cabinet/terminal replies,
 same-connection response retries and verified evidence maintenance are built.
 Terminal saved recovery requires complete digital/physical/mixed provider proof
 at startup and again at claim, with immutable physical instance admission.
-The suite passes 1,701 automated checks. This does not close native fault,
+The suite passes 1,735 automated checks. This does not close native fault,
 actual remote co-op, uncertain ownership or benchmark gates. M0 remains open;
 M2 bulk mutation work remains gated. Follow [M0-TEST-GUIDE.md](M0-TEST-GUIDE.md).
 

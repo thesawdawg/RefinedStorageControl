@@ -222,3 +222,14 @@ maintenance. Attempt.Invalidate marks missing startup prerequisites/open failure
 a failed Attempt can subsequently retire only, never evaluate fresh proof. Keep
 this object across stream reopen in BOTH file owners. Reset only on a new loaded
 DiskStore runtime. Do not re-admit from later matching disk contents or counts.
+
+## Recovered response availability
+
+ClientSession owns one ResumeReplyInbox per pending resume. Do not clear the
+candidate/token merely because a correlated response arrives without a player
+or initialized bag. Retain at most 16 KiB immutable bytes, suppress dispatch
+retries once observed, and release once from Tick through the existing handler
+with all source/evidence/identity/conservation checks. Pending blocks new RSC
+mutations and maintenance; UI close does not reset it. Conflicts remain held,
+foreign frames are ignored, and disconnect/reset discards the volatile inbox.
+Do not infer persistent custody or new grant authority from received bytes.
