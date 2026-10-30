@@ -61,7 +61,7 @@ Terminal saved recovery requires complete digital/physical/mixed provider proof
 at startup and again at claim, with immutable physical instance admission.
 The suite passes 1,735 automated checks. This does not close native fault,
 actual remote co-op, uncertain ownership or benchmark gates. M0 remains open;
-M2 bulk mutation work remains gated. Follow [M0-TEST-GUIDE.md](M0-TEST-GUIDE.md).
+The owner authorizes M2 implementation with M0 tests deferred. See [M0-TEST-GUIDE.md](M0-TEST-GUIDE.md).
 
 - Run existing A01-A15 and P2/P3 guides; retain earlier host results and explicitly
   record skipped checks rather than treating them as passes.
@@ -116,6 +116,10 @@ Exit: a player can identify a disconnected branch, full provider or wrong filter
 from UI alone; inaccessible contents stay hidden; rename/save/reload works.
 
 ## M2: restock loadouts
+
+Implementation authorized with M0 testing deferred. The profile, persistence and
+preview foundation is built; UI/network and execution are next. See
+[M2-STATUS.md](M2-STATUS.md). Native acceptance remains pending.
 
 | ID | Proposed requirement |
 |---|---|

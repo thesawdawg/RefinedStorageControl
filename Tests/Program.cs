@@ -45,6 +45,8 @@ internal static class Program
             DiskStoreTests.Run();
             CraftingTests.Run();
             SettingsTests.Run();
+            LoadoutTests.Run();
+            LoadoutFileTests.Run();
             Console.WriteLine("PASS: " + Harness.Count + " checks passed.");
             return 0;
         }

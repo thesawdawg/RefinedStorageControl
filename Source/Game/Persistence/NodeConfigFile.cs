@@ -53,6 +53,7 @@ namespace RefinedStorageControl.Game.Persistence
             CabinetOutboxFile.CheckpointAfterDiskSave();
             TerminalOutboxFile.CheckpointAfterDiskSave();
             AliasFile.SaveIfNeeded();
+            LoadoutFile.SaveIfNeeded();
             CraftFile.SaveIfNeeded();
             RscJournal.Flush();
         }

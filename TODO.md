@@ -36,6 +36,18 @@ do not replace the verification work below or authorize P5 automation.
 - [ ] Native claim/Configure revocation acceptance: [M0-TEST-GUIDE.md](M0-TEST-GUIDE.md).
 - [ ] Resolve in-flight client item loss/replay, run real co-op/contention and performance gates before M2.
 
+## M2 - restock loadouts (started; foundation only)
+
+- [x] Personal immutable profiles with exact item references, create/rename/duplicate/delete, revision checks and configurable limits (pure core).
+- [x] World-bound loadouts.dat persistence, validated metadata backup handling and ordinary save/shutdown integration (built; native acceptance pending).
+- [x] Read-only backpack shortage planner, exact-variant matching, inaccessible/unresolved stock exclusion and overflow-safe counts (pure core).
+- [ ] Terminal loadout editor and preview UI; authenticated host/client endpoints and stackable-item eligibility adapter.
+- [ ] Capture backpack supplies with an editable preview.
+- [ ] Explicit restock execution, shared budgets/fairness, per-line revalidation, cancellation and replay-safe partial results.
+- [ ] M2 native/co-op acceptance after the playable UI is integrated.
+
+Current scope and next slice: [M2-STATUS.md](M2-STATUS.md). M0 tests are deferred by explicit owner instruction, not passed.
+
 ## M1 - network visibility (implementation complete; gameplay acceptance pending)
 
 - [x] Inspect window on every RSC block, controller/location/node summary and outage reasons.
@@ -45,7 +57,7 @@ do not replace the verification work below or authorize P5 automation.
 - [x] Terminal Network tab, six-row device/provider pages and bounded per-session disconnected history (built; gameplay pending).
 - [x] Permission-aware provider counts/settings and held-item full/filter probes with in-use/locked/outage reasons (built; gameplay and benchmark pending).
 - [x] One transfer summary per action, host receipts, requested/moved/unmoved totals, bounded destinations/reasons and Result window (built; runtime pending).
-- [ ] M0 in-flight-stack loss resolution and actual co-op/benchmark gates before M2 bulk flows.
+- [ ] Deferred M0 loss/replay, co-op and benchmark acceptance; owner authorizes M2 implementation with existing safeguards.
 
 ## Roadmap
 

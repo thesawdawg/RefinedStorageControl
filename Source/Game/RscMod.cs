@@ -33,6 +33,7 @@ namespace RefinedStorageControl.Game
             Persistence.NodeConfigFile.Load();
             Persistence.AliasFile.Load();
             Persistence.DiskFile.Load();
+            Persistence.LoadoutFile.Load();
             Persistence.TransferRecoveryFile.Load();
             Persistence.CabinetOutboxFile.Load();
             Persistence.TerminalOutboxFile.Load();
@@ -47,6 +48,7 @@ namespace RefinedStorageControl.Game
         {
             // This event precedes vanilla's final World.Save. Seal digital state before closing its outbox.
             Persistence.DiskFile.SaveIfNeeded();
+            Persistence.LoadoutFile.SaveIfNeeded();
             Persistence.CabinetOutboxFile.CheckpointAfterDiskSave();
             Persistence.TerminalOutboxFile.CheckpointAfterDiskSave();
             Persistence.CabinetOutboxFile.Close();
@@ -58,6 +60,7 @@ namespace RefinedStorageControl.Game
             RscJournal.Close();
             Providers.NetCommands.Reset();
             Net.ClientSession.Reset();
+            Persistence.LoadoutFile.Close();
             Net.TerminalRequestGuard.Reset();
             Net.LiveReplyRecovery.Reset();
             Net.NetPackageRscResumeReply.ResetDispatches();

@@ -1120,3 +1120,31 @@ preview and explicit bounded withdrawal through existing authoritative routing.
 Preserve recovery evidence, access checks, budgets and known SAVE-02 limitations.
 Start with profiles, versioned host persistence and a read-only shortage planner;
 terminal UI, authenticated co-op endpoints and restock execution follow.
+
+## M2 first slice: profiles, persistence and shortage planning
+
+The owner explicitly deferred M0 acceptance and authorized M2. The new pure
+Source/Loadouts module stores reference-only personal profiles, positive edit
+revisions and immutable snapshots. Exact keys retain stable item names so a
+missing mod or reused numeric id cannot silently select a different item type.
+Eligibility for stackable supplies will be enforced by the game adapter; pure
+storage does not instantiate items or delete unresolved references.
+
+Defaults MaxLoadoutsPerPlayer=20 and MaxLoadoutLines=40 are host configurable.
+Lowering limits preserves existing data and permits existing-line updates/removal.
+World metadata bounds prevent unbounded serialization; no transfer budget is
+changed. The planner aggregates backpack-only counts and currently accessible
+stock supplied by its caller. It reports shortages and a stock bound without
+reserving, inserting, withdrawing, dropping, crafting or touching toolbelt slots.
+
+loadouts.dat is RSCL v1, world bound, and saves on ordinary World.Save and early
+shutdown. Reads try primary then a validated metadata backup. Invalid originals
+stay intact; if neither loads, profiles disable while normal storage continues.
+Writes durably flush and validate a separate candidate before publication. A
+backup-loaded bad primary is archived without destroying its valid backup.
+These metadata files never replace any recovery evidence or grant authority.
+
+This slice has no terminal controls or co-op editing endpoint yet. Next: add the
+terminal editor/preview and authenticated actor/reach/eligibility adapters, then
+explicit restock execution through existing guarded transfer/routing services.
+M0 native tests remain deferred and unaccepted; M2 permission is not a test pass.

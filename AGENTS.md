@@ -9,7 +9,7 @@ Current M0 handoff: [M0-STATUS.md](M0-STATUS.md) is the authoritative current
 implementation/acceptance index. Dated notes below retain their slice history;
 new compaction, entity/station coverage and proof-gated terminal restart behavior
 supersede their earlier unsupported-scope statements. Native tests are deferred,
-not passed; do not start dependent M2 mutations before M0 safety acceptance.
+not passed; the owner has now authorized M2 implementation despite that deferral.
 
 7 Days to Die mod: a wired storage network for centralized access to connected
 containers and powered digital disks, with manual terminal crafting via native
@@ -238,3 +238,18 @@ with all source/evidence/identity/conservation checks. Pending blocks new RSC
 mutations and maintenance; UI close does not reset it. Conflicts remain held,
 foreign frames are ignored, and disconnect/reset discards the volatile inbox.
 Do not infer persistent custody or new grant authority from received bytes.
+
+## M2 foundation and next work
+
+Owner explicitly overrides the M0-before-M2 implementation gate. Start with
+M2-STATUS.md; preserve M0 testing debt and all current recovery safeguards.
+Source/Loadouts is pure: immutable reference-only profiles, revisions, bounded
+RSCL v1 serialization, metadata file handling and shortage planning. Game
+Persistence/LoadoutFile loads after DiskFile and saves before shutdown close.
+No UI/network/restock execution is present yet. Do not claim LOAD-01/03/07 fully
+complete or invent a console workflow. Next slice adds terminal editing and
+preview with actor derived from authenticated sender, terminal reach checks and
+actual item eligibility/access-filtered stock. Unknown/type-reused references
+remain unresolved; no silent substitutions. UI previews do not reserve stock.
+loadouts.dat metadata backups are allowed; recovery-journal backups remain
+forensic-only. Never confuse profile metadata with inventory/grant authority.

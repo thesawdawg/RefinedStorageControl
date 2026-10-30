@@ -1,5 +1,9 @@
 # Developer guide
 
+M2 is now authorized with M0 testing deferred. See [M2-STATUS.md](M2-STATUS.md).
+The profile/persistence/preview foundation is built; terminal UI and restock
+execution are next. Current combined validation: 1,800 automated checks.
+
 Current recovery implementation and remaining acceptance gates are consolidated
 in [M0-STATUS.md](M0-STATUS.md). The newest build passes 1,735 automated checks;
 older check counts and unsupported-scope statements below are slice history.
@@ -789,3 +793,12 @@ once through existing source/evidence/conservation guards. Both terminal and
 cabinet actions use the same path. No packet/save schema changes; another
 connection or uncertain application remains held. The suite passes 1,735 checks;
 actual native lifecycle/transport acceptance remains pending.
+
+### M2 started with M0 testing deferred by the owner
+
+See M2-STATUS.md. First slice adds pure profiles, exact stable item references,
+revision-safe editing, configurable 20/40 limits, world-bound loadouts.dat and a
+read-only shortage planner. Game save/load hooks are integrated. UI/network item
+selection and restock execution are next, so there is no Loadouts tab to test yet.
+Profile files hold references/targets only and never restore inventory. Existing
+M0 recovery limits and the deferred native test backlog remain unchanged.

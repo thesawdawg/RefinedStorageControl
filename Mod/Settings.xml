@@ -37,4 +37,8 @@
   <!-- This machine's per-world/player client evidence cap (8-1024 MB).
        Preserve files; raise the cap and reconnect if full. -->
   <setting name="ClientRecoveryFileMb" value="64" />
+  <!-- Personal loadout limits (1-100 profiles / 1-200 lines each).
+       Lower limits preserve saved profiles; new additions obey the new limits. -->
+  <setting name="MaxLoadoutsPerPlayer" value="20" />
+  <setting name="MaxLoadoutLines" value="40" />
 </settings>

@@ -870,3 +870,47 @@ preview and explicit bounded withdrawal through existing authoritative routing.
 Preserve recovery evidence, access checks, budgets and known SAVE-02 limitations.
 Start with profiles, versioned host persistence and a read-only shortage planner;
 terminal UI, authenticated co-op endpoints and restock execution follow.
+
+## M2 loadout requirements and first foundation slice
+
+The owner authorized ROADMAP LOAD-01..07 while deferring M0 testing. M0 is not
+accepted and no generic SAVE-02 crash/refund guarantee is added.
+
+| ID | Required behavior | Current implementation |
+|---|---|---|
+| LOAD-01 | Personal named profiles with create/rename/duplicate/delete and zero-target removal; 20 profiles/40 lines by configurable default. | Pure core built; terminal editor and authenticated endpoint pending. |
+| LOAD-02 | Stackable supplies only; exact variants, no equipment/disks/substitution. | Stable item name plus opaque exact key preserved; game eligibility adapter pending. |
+| LOAD-03 | Show target, backpack held, missing and accessible stock without reservation. | Pure shortage planner built; live backpack/provider adapter and UI pending. |
+| LOAD-04 | Explicit withdrawal of shortages only; no auto-craft, overflow drops or surplus clearing. | Execution pending. |
+| LOAD-05 | Revalidate access, reach, topology, power, counts and stock per transfer; share budgets/fairness and stop pending work on close/disconnect. | Execution integration pending; existing safeguards remain required. |
+| LOAD-06 | Repeated clicks/retries cannot duplicate restocks; cancellation preserves completed transfers. | Profile edit revisions built; delivery protocol pending. |
+| LOAD-07 | Host profiles per world/stable player identity; private edits; versioned reference-only saves; unresolved mods preserved/skipped. | RSCL v1 profile persistence built; authenticated endpoint and native acceptance pending. |
+
+Foundation details: positive per-profile edit revision; immutable snapshots;
+1-40 character names following existing label validation; exact item bytes plus
+canonical item name prevent numeric-id reuse from silently substituting types.
+The host must derive the actor from authenticated identity, never a payload field.
+Lower configured limits preserve saved profiles and existing-line edits/removal;
+new additions and duplicates obey current limits.
+
+Technical bounds: 100 profiles/player, 200 lines/profile, 1,024 players, 4,096
+profiles and 16,384 total lines per file; 16 KiB/item key, 8 MiB reference budget
+and 16 MiB input file bound. Normal configurable defaults remain 20/40. These are
+metadata bounds, not F12 transfer decisions. The preview saturates aggregate
+counts; AvailableForShortage is a stock estimate, not proof of backpack room.
+Only the caller's backpack and currently accessible stock enter the planner;
+unknown references offer zero stock. No inventory/provider mutation is performed.
+
+Profiles load from world-matching primary or metadata backup. If both fail,
+preserve both and disable only profiles. Save validates/flushed temporary data
+before atomic publication; an existing temporary file is preserved/refused.
+When recovering a bad primary from backup, do not overwrite that good backup
+with the bad primary on the next save. These metadata backups never authorize
+inventory grants and do not change recovery-journal backup rules.
+
+Acceptance: private owners, immutable snapshots, stale edits, independent copies,
+zero removal, configured/world bounds, lowered limits, stable type/variant keys,
+partial/surplus/unresolved stock, overflow-safe counts, deterministic round-trip,
+wrong-world/version/duplicate/truncated/oversized metadata and real filesystem
+publication/backup/conflict fixtures. Native UI, co-op and restock checks remain
+pending; no console commands are introduced as a substitute for that UI.

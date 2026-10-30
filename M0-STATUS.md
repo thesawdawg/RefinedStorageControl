@@ -96,8 +96,8 @@ Maintenance never changes inventories or upgrades a startup refusal.
 Conservative holds do not count as proof that item loss is resolved. There is no
 automatic reconciliation/escrow for these uncertain cases; complete the native
 fault matrix and decide any necessary recovery extension from that evidence.
-The owner previously deferred native tests to a combined run. No native/co-op
-pass is inferred from that deferral, and M2's safety gate remains closed.
+The owner now explicitly defers native tests and authorizes M2 implementation.
+M0 remains unaccepted; keep its unresolved cases and recovery safeguards visible.
 
 Follow the current additions in [M0-TEST-GUIDE.md](M0-TEST-GUIDE.md), then the
 existing acceptance, conduit, M1 and P2/P3 guides. Record build hash, test world,

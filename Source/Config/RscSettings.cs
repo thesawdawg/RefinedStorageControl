@@ -40,6 +40,8 @@ namespace RefinedStorageControl.Config
         public int JournalFileKb { get; private set; } = 1024;
         public int RecoveryFileMb { get; private set; } = 64;
         public int ClientRecoveryFileMb { get; private set; } = 64;
+        public int MaxLoadoutsPerPlayer { get; private set; } = 20;
+        public int MaxLoadoutLines { get; private set; } = 40;
 
         public static RscSettings Current { get; set; } = new RscSettings();
 
@@ -56,7 +58,9 @@ namespace RefinedStorageControl.Config
             Int("JournalLines", 100, 100000, (s, v) => s.JournalLines = (int)v, s => s.JournalLines),
             Int("JournalFileKb", 64, 65536, (s, v) => s.JournalFileKb = (int)v, s => s.JournalFileKb),
             Int("RecoveryFileMb", 4, 1024, (s, v) => s.RecoveryFileMb = (int)v, s => s.RecoveryFileMb),
-            Int("ClientRecoveryFileMb", 8, 1024, (s, v) => s.ClientRecoveryFileMb = (int)v, s => s.ClientRecoveryFileMb)
+            Int("ClientRecoveryFileMb", 8, 1024, (s, v) => s.ClientRecoveryFileMb = (int)v, s => s.ClientRecoveryFileMb),
+            Int("MaxLoadoutsPerPlayer", 1, 100, (s, v) => s.MaxLoadoutsPerPlayer = (int)v, s => s.MaxLoadoutsPerPlayer),
+            Int("MaxLoadoutLines", 1, 200, (s, v) => s.MaxLoadoutLines = (int)v, s => s.MaxLoadoutLines)
         };
 
         public static IEnumerable<string> Names
