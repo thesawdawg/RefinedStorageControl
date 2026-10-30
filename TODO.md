@@ -236,3 +236,19 @@ M0 saved preference slice (October 29):
       counting their items as provider stock; preserve exact grid alignment.
 - [ ] Expand serialized-entity/non-composite native contexts and complete deferred
       milestone acceptance. Terminal restart recovery/compaction remain open.
+
+
+M0 powered-neighbor slice (October 29):
+- [x] Add exact bounded saved PoweredBlock/PowerSource skipping so same-chunk RSC
+      nodes/generators do not inherently block physical content comparisons.
+- [ ] Expand remaining native TE/entity contexts; run combined native faults,
+      co-op contention/performance and save/readback acceptance when milestone ready.
+- [ ] Complete terminal restart recovery, uncertain delivery and safe compaction.
+
+
+M0 auxiliary neighbor continuation:
+- [x] Parse inspected ranged/melee traps, triggers and native lights without native
+      object construction or adding device state/ammo as terminal stock.
+- [ ] Expand serialized entity and remaining native layouts; retain deferred
+      concurrency/co-op/performance/IO-fault acceptance for the combined milestone.
+- [ ] Terminal restart recovery, uncertain application and safe compaction remain.

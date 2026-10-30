@@ -183,3 +183,15 @@ Physical readback now supports saved inventory preferences in the inspected mode
 grid format. Preference copies are bookkeeping and never add terminal stock.
 Entity-bearing/non-composite chunks remain unverified. Existing recovery history
 and terminal restart restrictions are unchanged. Native testing is still queued.
+
+
+Physical save checks now support ordinary saved powered blocks and power sources
+sharing a chunk with storage, without loading/restoring power state or counting
+fuel/battery slots as stock. Other unsupported tile types/entities remain
+unverified. Terminal restart recovery remains unavailable; native tests queued.
+
+
+Physical save checks also support inspected trap, trigger and native light
+neighbors without activating devices or treating their ammo/settings as storage.
+Serialized entities and other unsupported layouts remain unverified. New work
+adds no terminal restart delivery; in-game testing remains queued.

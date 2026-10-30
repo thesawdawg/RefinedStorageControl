@@ -7,7 +7,7 @@ using RefinedStorageControl.Core;
 namespace RefinedStorageControl.Diagnostics
 {
     // Restricted v47 chunk / TE19 / composite18 / storage20 / grid2 decoder.
-    // No entities, non-composite TEs or native inventory objects are guessed or instantiated.
+    // Inspected powered/trap/trigger/light neighbors are skipped without native object instantiation.
     public static class CompositeStorageReader
     {
         public sealed class Target
@@ -53,16 +53,24 @@ namespace RefinedStorageControl.Diagnostics
             var found = new Dictionary<string, byte[]>(StringComparer.Ordinal); var positions = new HashSet<long>();
             for (int n = 0; n < entities; n++)
             {
-                if (r.ReadInt32() != 25 || r.ReadUInt16() != 19) throw new InvalidDataException("Unsupported tile entity format.");
+                int tileType = r.ReadInt32();
+                if ((tileType != 25 && (tileType < 15 || tileType > 19) && tileType != 21) || r.ReadUInt16() != 19)
+                    throw new InvalidDataException("Unsupported tile entity format.");
                 int x = r.ReadInt32(), y = r.ReadInt32(), z = r.ReadInt32();
                 if (x < 0 || x > 15 || z < 0 || z > 15 || y < 0 || y > 255) throw new InvalidDataException("Invalid local tile position.");
                 long pos = PositionKey.Pack((chunkX << 4) + x, y, (chunkZ << 4) + z);
                 if (!positions.Add(pos)) throw new InvalidDataException("Duplicate tile position.");
-                Skip(r, 8); if (r.ReadUInt16() != 18) throw new InvalidDataException("Unsupported composite version.");
-                long end = Marker(r); int type = r.ReadInt32();
+                Skip(r, 8);
                 uint raw = layers[y >> 2]?[(x + (z << 4) + (y & 3) * 256)] ?? 0;
+                if (tileType != 25)
+                {
+                    if ((raw & 65535) == 0 || (raw & (1u << 30)) != 0) throw new InvalidDataException("Powered tile block missing/child.");
+                    Neighbor(r, tileType); continue;
+                }
+                if (r.ReadUInt16() != 18) throw new InvalidDataException("Unsupported composite version.");
+                long end = Marker(r); int type = r.ReadInt32();
                 if ((raw & 65535) != type || (raw & (1u << 30)) != 0) throw new InvalidDataException("Tile block identity mismatch.");
-                bool owner = Bool(r); if (owner) { r.ReadByte(); Text(r); Text(r); }
+                bool owner = Owner(r);
                 int modules = r.ReadByte(); var seen = new HashSet<int>();
                 var target = targets.FirstOrDefault(t => t.X == (chunkX << 4) + x && t.Y == y && t.Z == (chunkZ << 4) + z);
                 for (int i = 0; i < modules; i++)
@@ -81,6 +89,39 @@ namespace RefinedStorageControl.Diagnostics
             }
             if (found.Count != targets.Length) throw new InvalidDataException("Requested storage feature missing from primary chunk.");
             return found;
+        }
+        private static void Neighbor(BinaryReader r, int tileType)
+        {
+            if (tileType == 18)
+            {
+                if (r.ReadUInt16() != 18) throw new InvalidDataException("Unsupported saved light version.");
+                Skip(r, 27); return; // intensity/range/color/type/angle/shadows/state/rate/delay, never applied
+            }
+            Powered(r);
+            if (tileType == 17 || tileType == 21)
+            {
+                // Trap extends PoweredBlock: a SECOND local18 marker follows the inherited one.
+                if (r.ReadUInt16() != 18) throw new InvalidDataException("Unsupported saved trap version.");
+                Owner(r);
+            }
+            else if (tileType == 19)
+            {
+                byte trigger = r.ReadByte();
+                if (trigger > 4) throw new InvalidDataException("Unknown saved trigger type.");
+                if (trigger == 3) Owner(r); // motion only; live target/delay/duration fields are not saved here
+            }
+        }
+        private static bool Owner(BinaryReader r)
+        { bool present = Bool(r); if (present) { r.ReadByte(); Text(r); Text(r); } return present; }
+        private static void Powered(BinaryReader r)
+        {
+            if (r.ReadInt32() != 1) throw new InvalidDataException("Unsupported powered payload version.");
+            Bool(r);
+            if (r.ReadByte() > 11) throw new InvalidDataException("Unknown power item type.");
+            int wires = r.ReadByte(); Skip(r, wires * 12); Skip(r, 12 + 8);
+            // PoweredBlock, PowerSource and Trigger append local version 18 in persistency.
+            // Fuel, battery slots, toggles and live IsPowered are NOT in these saved tile payloads.
+            if (r.ReadUInt16() != 18) throw new InvalidDataException("Unsupported powered block/source version.");
         }
         private static byte[] Grid(string identity, int type, byte[] bytes, Action<BinaryReader> readItem)
         {

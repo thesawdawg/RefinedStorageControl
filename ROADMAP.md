@@ -404,3 +404,15 @@ M0 coverage update (October 29): preference-bearing modern saved grids are now
 supported by bounded isolated parsing. Preference copies never count as storage
 stock. Entity-bearing/non-composite contexts and terminal restart recovery remain
 open; native acceptance stays queued for the combined milestone.
+
+
+M0 coverage update (October 29): physical readback now handles inspected powered
+block and power-source neighbors in storage chunks. Other native TE subclasses
+and serialized entities remain coverage gaps. Terminal restart recovery, uncertain
+delivery, compaction and combined native acceptance remain open before M2.
+
+
+M0 coverage continuation: isolated physical decoding now includes inspected trap,
+trigger and native light neighbors. Serialized entities and other uninspected
+layouts remain gaps. Terminal restart recovery, uncertain delivery, compaction
+and combined native acceptance remain open before M2.

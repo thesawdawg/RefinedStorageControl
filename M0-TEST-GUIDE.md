@@ -640,3 +640,45 @@ Deferred to combined milestone:
    immutable envelope-only records remain unchanged; create new request evidence.
 5. Entity-bearing/non-composite chunks remain unsupported; retain those native
    coverage cases for later work. Include preference parsing in the perf test.
+
+
+## Queued powered-neighbor content readback
+
+Deferred to combined milestone; automated fixtures are not native acceptance:
+
+1. Place physical storage and ordinary RSC devices in the SAME entity-free chunk.
+   Perform remote terminal transfer, allow normal save, Check providers then
+   Refresh. Inspected type15 powered nodes must no longer force envelope-only
+   results when captured primary/live storage states match.
+2. Repeat with native generator/battery/solar source type16, with no wires and
+   populated wire lists, and with preferences on the storage. Device ordering
+   before/after the storage in the save must not change the content fingerprint.
+3. Power state/fuel/battery counts must never appear as terminal storage stock,
+   and the check must not create power items, reconnect wires, toggle devices or
+   touch power.dat. Existing routing/power/access/in-use checks remain effective.
+4. In disposable copied saves, test unknown powered versions/enums, placement
+   flags, duplicate/air/child positions and truncated trailing powered records.
+   Fail closed even after storage was decoded. Native diagnostics/ordinary
+   transfers must remain independent; preserve all recovery history files.
+5. Other non-composite subclasses and serialized entities remain unsupported.
+   Keep those cases in coverage backlog; no terminal restart delivery is enabled.
+
+
+## Queued trap/trigger/light neighbor coverage
+
+Deferred to the combined milestone:
+
+1. Save supported physical storage sharing a chunk with ranged/melee traps,
+   native triggers (switch/plate/timer/motion/tripwire) and native lights. After
+   remote transfer and ordinary save, Check providers can compare unchanged
+   captured storage with these records before or after it in tile order.
+2. Include absent/present motion and trap owners, populated existing wires and
+   storage preferences. Checks must not resolve owner entities, toggle devices,
+   reset triggers, edit lighting, consume ammo or add ammo/fuel to terminal stock.
+3. On disposable save copies, corrupt subclass/local versions, trigger enum,
+   owner presence/length and trailing bytes. Do not guess layout or report a
+   content match after reading only an earlier valid storage record.
+4. Re-run saved/live mismatch, access revocation, in-use and immutable history
+   cases. No new recovery grant or terminal restart delivery is authorized.
+5. Serialized entities and remaining uninspected TE types stay unverified; retain
+   these coverage gaps and include auxiliary parsing in the performance run.

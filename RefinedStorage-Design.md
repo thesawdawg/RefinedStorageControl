@@ -1013,3 +1013,32 @@ exact storage fingerprint. Preserve field alignment before grid time/ownership.
 Unknown/malformed payloads remain unverified, and all existing saved/live access,
 in-use, identity and matching gates stay in place. No new recovery authority or
 checkpoint format is introduced. Native entity/non-composite coverage is next.
+
+
+### Powered neighbors in saved physical-provider chunks (October 29, 2026)
+
+Extend the isolated chunk walker with the exact persistency payload of PoweredBlock
+and PowerSource rather than requiring composite-only chunks. Consume TE19 common
+fields, powered payload1 wiring/parent/pitch/yaw and local18. In this save stream,
+source fuel/battery slots and live toggles are not present. Do not parse network
+payload layouts or instantiate native power state to skip them.
+
+Validate bounded field/position/version rules and preserve storage fingerprints
+regardless of preceding/following powered nodes. A bad trailing powered record
+invalidates the chunk comparison; no early success after finding storage. All
+existing saved/live access/conservation/history rules remain intact. This expands
+format coverage only, not delivery authority, crash atomicity or M0 completion.
+Other TE subclasses and serialized entities remain separate unimplemented cases.
+
+
+### Auxiliary powered devices in physical provider saves
+
+Expand isolated readback using the inspected persistency writers for traps,
+triggers and native lights. Respect inheritance: traps append a second local18
+and owner after PoweredBlock; triggers append kind plus motion-only owner after
+Powered; lights append fixed local18 settings directly after TE19. Never substitute
+network payloads or native lifecycle calls. Device inventory/activity does not
+become terminal stock. Malformed later records invalidate the comparison even
+when requested storage was already decoded. This is native format coverage only;
+no replay authority, cross-file atomicity or new history format is introduced.
+Serialized entities and other uninspected layouts remain open.

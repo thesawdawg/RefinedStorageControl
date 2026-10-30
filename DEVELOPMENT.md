@@ -687,3 +687,78 @@ combined milestone. Synthetic fixtures alone are not native acceptance.
 Saved preference slice validation: build/package/dev install passed 1225
 automated checks. XML and diff checks passed. Native/co-op/performance acceptance
 remains deferred; new work is uncommitted after 14f5989.
+
+
+### M0 powered-neighbor physical readback (October 29, 2026)
+
+Continued M0 from clean commit ef699d4. CompositeStorageReader now accepts saved
+PoweredBlock (TE type15) and PowerSource (type16) neighbors before/after requested
+composite storage. This removes the same-chunk RSC-device/generator coverage gap
+without loading native tile entities, power items, wire graphs or fuel inventories.
+
+Inspected format: TE base19 position/heat fields, powered payload version int32=1,
+placement boolean, bounded known power-item enum0..11, byte-sized wire count with
+12 bytes per Vector3i, parent Vector3i, two floats (pitch/yaw), and local ushort
+version18. Both PoweredBlock and PowerSource append only that local version in
+Persistency; toggle/IsPowered, fuel and battery slots belong to other streams or
+power.dat and are NOT consumed as saved provider stock. Native BlockPowered
+creates TileEntityPoweredBlock, which matches the inspected type15 writer.
+
+The parser validates common position/duplicate/base-version rules, non-air/non-
+child saved block presence and exact powered field bounds. Wire lists are skipped
+without allocations, at most255 entries. Old/unknown payload/local versions,
+invalid booleans/power-item enums and truncated records fail closed, including
+when the requested storage section was already parsed before the bad record.
+Native power-class/block-kind semantics are not inferred from these skipped
+bytes. Saved powered nodes are never storage providers or fingerprint inputs.
+
+Existing composite/preference/raw-item decoding and ALL-captured saved/live gates
+are unchanged. No package/checkpoint format/UI changes or new replay authority.
+Historical envelope-only results remain immutable; new transfer evidence is
+needed to exercise expanded coverage. Entity-bearing chunks, other non-composite
+TE subclasses (range/melee traps, lights, workstations, triggers, etc.), unknown
+items and legacy layouts still refuse content promotion. Continue those coverage
+slices before terminal restart recovery; uncertain application, history compaction
+and native acceptance remain open. Owner's combined-test deferral stays in force.
+
+Powered-neighbor slice validation: build/package/dev install passed 1304 automated
+checks. XML and diff checks passed. Powered/source positioning, enum/wire bounds,
+unsupported versions and trailing truncation are covered by synthetic fixtures;
+native/co-op/performance acceptance remains deferred. New work is uncommitted.
+
+
+### M0 auxiliary native tile coverage continuation
+
+Continues the uncommitted powered-neighbor slice. The pure physical decoder now
+handles saved ranged trap17, melee trap21, trigger19 and light18 records, alongside
+existing powered15/source16/composite25. Base TE19 position/duplicate/block-presence
+checks apply to each. No native chunk/TE/item/owner/power objects are constructed.
+
+Trap writers inherit PoweredBlock, so save bytes include BOTH inherited local18
+and trap local18, then an optional owner identifier. Ammo inventories, locked
+state, target settings and live activity are not in these Persistency payloads;
+they must not be parsed as storage stock. Trigger inherits Powered directly:
+its local18 is followed by trigger enum0..4, with optional owner only for motion3.
+Timer/delay/duration/target fields from network streams are absent here. Native
+Light derives from TE directly: local18 then 27 bytes of intensity/range/color/
+type/angle/shadows/state/rate/delay. Those settings are skipped, never applied.
+Owner fields are bounded raw identifier framing, not authentication or grants.
+
+New coverage validates local versions, trigger enum, owner flags/lengths, common
+positions and complete record extents. A malformed trailing neighbor still refuses
+the whole storage comparison. Light numeric settings are uninterpreted fixed
+bytes; no semantics/full-body validation is claimed. Existing power wire bounds,
+preference parser, raw-item fingerprints, current access/in-use checks and exact
+ALL-captured primary/live comparisons remain unchanged. No checkpoint/package
+schema or UI-layout changes. Legacy historical envelope results remain immutable.
+
+Serialized entities, sleepers, uninspected workstation/other TE layouts, legacy
+formats and unknown item types remain unsupported rather than guessed. Continue
+M0 coverage and restart/uncertain-delivery/compaction work. Real save concurrency,
+multiplayer, native device behavior and performance acceptance remain deferred
+to the combined milestone; automated fixtures alone do not close M0.
+
+Auxiliary tile validation: build/package/dev install passed 1417 automated
+checks. XML and diff checks passed. Fixture coverage includes trap/trigger/light
+ordering, local-version inheritance, owners, trigger variants and truncation.
+Native/co-op/performance acceptance remains deferred; work is uncommitted.

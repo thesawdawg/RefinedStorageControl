@@ -751,3 +751,31 @@ Acceptance: absent/empty/all-present preferences, equipment nulls, metadata item
 shared count cap, truncation/flags/unknown formats, unchanged stock/fingerprints
 and following grid-field alignment. Native acceptance remains queued. Preference
 presence alone is no longer unsupported; entity/non-composite gaps remain open.
+
+
+### M0 powered-neighbor native coverage (October 29, 2026)
+
+- **XFER-34:** Inspected modern saved PoweredBlock/PowerSource neighbors may be
+  skipped in isolated physical readback using exact TE19/powered1/local18 field
+  boundaries and bounded wires. Validate identity/presence/version/flags, create
+  no native power or inventory objects, and never treat wire/power/fuel fields
+  as stored stock. Unknown/truncated layouts must refuse content promotion even
+  when preceding storage was decoded. Existing saved/live and history rules hold.
+
+Acceptance: powered/source neighbors before/after storage, all known power enum
+values, maximum wire count, preferences composition, malformed versions/flags/
+positions and truncation. Actual native/co-op/performance acceptance remains
+queued; other non-composite types and entity-bearing chunks remain unsupported.
+
+
+### M0 auxiliary saved native devices
+
+- **XFER-35:** Isolated physical readback may skip inspected modern ranged/melee
+  trap, trigger and light records with exact inheritance/version/owner/enum/field
+  framing. Their state must never be restored or counted as storage stock. Reject
+  malformed/unknown/truncated layouts, including trailing records after storage.
+  Existing comparison, auth, bounds, immutable history and no-delivery rules hold.
+
+Acceptance: neighbor ordering, trap inheritance markers, all trigger variants,
+optional owners, native light framing, truncation/flags/lengths/versions and
+preference composition. Native acceptance remains queued for the milestone.

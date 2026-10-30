@@ -23,7 +23,7 @@ internal static class CompositeStorageTests
         Check(!Decode(Body(locks: 0), target)[id].SequenceEqual(expected), "Saved slot locks affect exact fingerprints.");
         Check(!Decode(Body(metadata: 23), target)[id].SequenceEqual(expected), "Raw item metadata affects exact fingerprints.");
         Reject<InvalidDataException>(() => Decode(Body(entities: 1), target), "Entity-bearing chunk is unsupported rather than instantiated.");
-        Reject<InvalidDataException>(() => Decode(Body(teType: 15), target), "Non-composite tile type is unsupported rather than guessed.");
+        Reject<InvalidDataException>(() => Decode(Body(teType: 20), target), "Uninspected tile type is unsupported rather than guessed.");
         Reject<InvalidDataException>(() => Decode(Body(teVersion: 18), target), "Legacy tile base version rejected.");
         Reject<InvalidDataException>(() => Decode(Body(compositeVersion: 17), target), "Legacy composite version rejected.");
         Reject<InvalidDataException>(() => Decode(Body(storageVersion: 19), target), "Legacy storage version rejected.");
@@ -80,9 +80,10 @@ internal static class CompositeStorageTests
             w.Write((byte)0); w.Write((byte)0); w.Write((byte)0); w.Write((byte)0); w.Write((ushort)seed); w.Write(false); w.Flush(); return s.ToArray();
         }
     }
-    private static byte[] Body(int x = 0, int z = 0, int count = 5, int seed = 7, byte locks = 2, int metadata = 22,
+    internal static byte[] Body(int x = 0, int z = 0, int count = 5, int seed = 7, byte locks = 2, int metadata = 22,
         int entities = 0, int teType = 25, ushort teVersion = 19, ushort compositeVersion = 18, ushort storageVersion = 20,
-        ushort gridVersion = 2, bool preference = false, bool owner = true, int blockType = 1, int width = 2)
+        ushort gridVersion = 2, bool preference = false, bool owner = true, int blockType = 1, int width = 2,
+        Action<BinaryWriter> preceding = null, Action<BinaryWriter> following = null, int extraTiles = 0)
     {
         using (var s = new MemoryStream())
         {
@@ -90,10 +91,11 @@ internal static class CompositeStorageTests
             for (int i = 0; i < 64; i++)
             {
                 w.Write(i == 1); if (i != 1) continue;
-                w.Write(true); var blocks = new byte[1024]; blocks[33] = 1; w.Write(blocks); w.Write(false);
+                w.Write(true); var blocks = new byte[1024]; blocks[33] = 1; blocks[35] = 2; blocks[36] = 3; w.Write(blocks); w.Write(false);
             }
             Channel(w, 1); w.Write(new byte[256 + 256 + 32 + 256 + 1536 + 2]); w.Write((ushort)0); w.Write(new byte[768]);
-            Channel(w, 1); Channel(w, 1); Channel(w, 2); Channel(w, 6); Channel(w, 2); w.Write(false); w.Write(entities); w.Write(1);
+            Channel(w, 1); Channel(w, 1); Channel(w, 2); Channel(w, 6); Channel(w, 2); w.Write(false); w.Write(entities); w.Write(1 + extraTiles);
+            preceding?.Invoke(w);
             w.Write(teType); w.Write(teVersion); w.Write(1); w.Write(4); w.Write(2); w.Write(0L); w.Write(compositeVersion);
             long composite = s.Position; w.Write(0); w.Write(blockType); w.Write(owner); if (owner) { w.Write((byte)0); w.Write("Steam"); w.Write("owner"); }
             w.Write((byte)1); w.Write(Feature); long feature = s.Position; w.Write(0);
@@ -108,6 +110,7 @@ internal static class CompositeStorageTests
             }
             w.Write(0L); w.Write(true);
             long end = s.Position; s.Position = feature; w.Write((uint)(end - feature)); s.Position = composite; w.Write((uint)(end - composite)); s.Position = end;
+            following?.Invoke(w);
             w.Flush(); return s.ToArray();
         }
     }

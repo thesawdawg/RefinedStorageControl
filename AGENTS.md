@@ -160,7 +160,7 @@ terminal recovery grant may use them. Preserve this file with the whole save.
 
 Physical content decoder update (October 29): CompositeStorageReader is a PURE
 restricted v47 chunk/TE19/composite18/storage20/grid2/item9 parser. It rejects
-entity-bearing chunks, non-composite TEs, legacy/unknown versions and unknown
+entity-bearing chunks, uninspected non-composite TEs, legacy/unknown versions and unknown
 item types instead of instantiating native objects. Historical
 physical-chunks.dat outcome v2 requires ALL captured physical post-state hashes
 in both primary bytes and current accessible/unused live providers. V1 envelope
@@ -172,3 +172,18 @@ and skips inspected PreferenceTracker toolbelt/equipment/bag arrays inside the
 bounded storage payload. Total entries <=4096; nested items use the same bounded
 item9 parser. These entries never count as stored stock or alter fingerprints.
 No native preferences/items are instantiated/restored and no delivery is granted.
+
+
+Powered-neighbor coverage (October 29): physical decoding now recognizes saved
+TE types 15 (PoweredBlock) and 16 (PowerSource) alongside composites. Both require
+TE19, powered payload1 and local version18. Validate placement/power-type/wire
+boundaries, consume persistency fields only and never restore power state. Other uninspected
+non-composite types and serialized entities remain unsupported. No new grants.
+
+
+Auxiliary native tile coverage: saved types17/21 traps, type19 trigger and type18
+light can now share storage chunks. Traps require inherited local18 PLUS subclass
+local18 and bounded owner fields; triggers require enum0..4 with owner only for
+motion; light local18 has 27 fixed bytes. Never read network-only ammo/trigger
+settings or apply light/power/owner state. Serialized entities and uninspected
+native layouts remain unsupported; historical records and grants are unchanged.
