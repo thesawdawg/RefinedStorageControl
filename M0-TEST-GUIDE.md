@@ -620,3 +620,23 @@ Deferred to combined milestone; synthetic parser checks are not native acceptanc
 6. Mixed/partially captured transfers must not imply digital/uncaptured providers
    matched. Terminal host-restart delivery remains unavailable even with a v2
    content match; no refund/replay entitlement exists.
+
+
+## Queued preference-bearing grid coverage
+
+Deferred to combined milestone:
+
+1. Repeat supported physical readback with saved toolbelt/equipment/bag preferences
+   present. Storage post-state may match even when preference copies differ; copied
+   preference items/counts must never appear as additional terminal inventory.
+2. Exercise absent/empty/full preference arrays, equipment null entries, empty
+   stack slots and modified/metadata items. Verify following grid time/ownership
+   bytes align, without restoring preferences or touching native player data.
+3. On disposable saved copies, truncate preference payloads or use invalid flags,
+   unknown item versions and count limits. Physical contents stay unverified;
+   ordinary storage, digital checks and envelope evidence remain available.
+4. Re-run permission/in-use/changed-live and saved-state mismatch checks. Preference
+   support must not bypass them or allow a terminal restart delivery grant. Old
+   immutable envelope-only records remain unchanged; create new request evidence.
+5. Entity-bearing/non-composite chunks remain unsupported; retain those native
+   coverage cases for later work. Include preference parsing in the perf test.

@@ -1000,3 +1000,16 @@ repeated clicks. This is partial native format coverage, not completion of M0 or
 terminal restart delivery. It does not establish uncaptured/digital persistence,
 whole-file integrity, cross-chunk atomicity or current item ownership. Expand native
 coverage and validate real save/concurrency/Steam behavior at the combined milestone.
+
+
+### Saved inventory preferences (October 29, 2026)
+
+Extend the isolated grid decoder to the inspected PreferenceTracker payload instead
+of rejecting every grid that carries it. Walk all three optional item arrays with
+strict presence flags, a shared 4096-entry bound and the existing item9 boundary
+parser. Do not instantiate native preference/player/item objects. Preference
+snapshots are bookkeeping, so they do not enter provider inventory counts or the
+exact storage fingerprint. Preserve field alignment before grid time/ownership.
+Unknown/malformed payloads remain unverified, and all existing saved/live access,
+in-use, identity and matching gates stay in place. No new recovery authority or
+checkpoint format is introduced. Native entity/non-composite coverage is next.

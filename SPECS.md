@@ -736,3 +736,18 @@ native cases stay queued in M0-TEST-GUIDE.md.
 Current supported context: inspected v47 entity-free chunk with composite-only
 TEs, TE19/composite18/storage20/grid2/item9 and no grid preferences. Unsupported
 native contexts and in-game acceptance remain open in M0-TEST-GUIDE.md.
+
+
+### M0 saved preference coverage (October 29, 2026)
+
+- **XFER-33:** Modern saved storage-grid preferences can be validated/skipped using
+  the inspected player-id/toolbelt/equipment/bag format with bounded total entries,
+  item nesting and exact field boundaries. Preference copies are never storage
+  stock, fingerprint inputs or native player/inventory mutations. Malformed or
+  unsupported preference data must prevent physical content promotion, leaving
+  normal transfers and other recovery diagnostics independent.
+
+Acceptance: absent/empty/all-present preferences, equipment nulls, metadata items,
+shared count cap, truncation/flags/unknown formats, unchanged stock/fingerprints
+and following grid-field alignment. Native acceptance remains queued. Preference
+presence alone is no longer unsupported; entity/non-composite gaps remain open.

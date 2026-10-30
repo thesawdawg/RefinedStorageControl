@@ -28,7 +28,7 @@ internal static class CompositeStorageTests
         Reject<InvalidDataException>(() => Decode(Body(compositeVersion: 17), target), "Legacy composite version rejected.");
         Reject<InvalidDataException>(() => Decode(Body(storageVersion: 19), target), "Legacy storage version rejected.");
         Reject<InvalidDataException>(() => Decode(Body(gridVersion: 1), target), "Legacy grid version rejected.");
-        Reject<InvalidDataException>(() => Decode(Body(preference: true), target), "Unsupported saved preference payload cannot authorize a match.");
+        Check(Decode(Body(preference: true), target)[id].SequenceEqual(expected), "Saved preference entries do not change stored inventory fingerprints.");
         Reject<InvalidDataException>(() => Decode(Body(owner: false), target), "Unowned loot container cannot masquerade as player storage.");
         Reject<InvalidDataException>(() => Decode(Body(blockType: 2), target), "Composite block id must match saved block layer.");
         Reject<InvalidDataException>(() => Decode(Body(width: 3), target), "Grid dimensions must exactly match slot count.");
@@ -99,7 +99,14 @@ internal static class CompositeStorageTests
             w.Write((byte)1); w.Write(Feature); long feature = s.Position; w.Write(0);
             w.Write(storageVersion); w.Write(false); w.Write(gridVersion); w.Write(width); w.Write(1); w.Write((short)2);
             w.Write((ushort)count); if (count > 0) w.Write(Item(seed, metadata)); w.Write((ushort)0);
-            w.Write(true); w.Write((byte)2); w.Write(locks); w.Write(preference); w.Write(0L); w.Write(true);
+            w.Write(true); w.Write((byte)2); w.Write(locks); w.Write(preference);
+            if (preference)
+            {
+                w.Write(42); w.Write(true); w.Write((ushort)2); w.Write((ushort)0); w.Write((ushort)3); w.Write(Item(seed: 99));
+                w.Write(true); w.Write((ushort)2); w.Write(true); w.Write(Item(metadata: 44)); w.Write(false);
+                w.Write(true); w.Write((ushort)1); w.Write((ushort)5); w.Write(Item());
+            }
+            w.Write(0L); w.Write(true);
             long end = s.Position; s.Position = feature; w.Write((uint)(end - feature)); s.Position = composite; w.Write((uint)(end - composite)); s.Position = end;
             w.Flush(); return s.ToArray();
         }

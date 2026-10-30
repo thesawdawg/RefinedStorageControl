@@ -177,3 +177,9 @@ post-transfer and current live state. Coverage is restricted to inspected modern
 composite-only/entity-free chunks without grid preferences. Other layouts remain
 unverified. Historical matches do not authorize terminal restart delivery. Existing
 envelope-only history is preserved rather than upgraded. Update all co-op peers.
+
+
+Physical readback now supports saved inventory preferences in the inspected modern
+grid format. Preference copies are bookkeeping and never add terminal stock.
+Entity-bearing/non-composite chunks remain unverified. Existing recovery history
+and terminal restart restrictions are unchanged. Native testing is still queued.

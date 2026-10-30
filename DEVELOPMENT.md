@@ -656,3 +656,34 @@ checks, including exact slot/item bytes, supported/unsupported formats, negative
 origins, truncated items, durable v1/v2 history and saved/live mismatch behavior.
 All shipped XML parses; git diff --check passed. Six existing CS0108 warnings
 remain. Native format coverage and actual in-game acceptance stay deferred.
+
+
+### M0 preference-bearing saved grids (October 29, 2026)
+
+Restricted physical decoder committed as 14f5989. Next coverage slice supports
+PreferenceTracker payloads embedded in modern saved ItemStackGrid data.
+SavedInventoryPreferences is pure: consume PlayerID and the three optional native
+arrays (toolbelt stacks, optional equipment ItemValues, bag stacks) with strict
+presence flags, exact item boundaries and a shared 4096-entry cap. Source remains
+inside the existing <=128 KiB saved storage payload. No arrays/native inventory
+objects are allocated or applied; per-item nesting limits remain in force.
+
+Preference entries are bookkeeping copies, not storage inventory. Their counts,
+items, player id and metadata do not enter provider contents or fingerprints.
+Only actual storage slots/counts/raw item state/locks are compared, preserving the
+existing v2 content-match semantics. Grid timestamp/ownership fields after the
+preference payload must still align exactly; truncation, unknown item formats,
+invalid flags, impossible callback bounds and oversized counts fail closed.
+Malformed preferences remain envelope-only and do not interrupt normal transfers.
+
+This removes the preference-presence coverage gap. Serialized entities, non-
+composite TEs, legacy/unknown versions and unknown item types remain unsupported.
+No native file framing, checkpoint outcome format, package schema, UI layout or
+terminal restart recovery entitlement changed. Existing immutable envelope-only
+records cannot be upgraded; use new transfer evidence to exercise new coverage.
+Native actual saves/concurrency/performance/Steam acceptance stays deferred to the
+combined milestone. Synthetic fixtures alone are not native acceptance.
+
+Saved preference slice validation: build/package/dev install passed 1225
+automated checks. XML and diff checks passed. Native/co-op/performance acceptance
+remains deferred; new work is uncommitted after 14f5989.

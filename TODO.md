@@ -228,3 +228,11 @@ M0 restricted physical content slice (October 29):
       and verify actual save/concurrency/performance/Steam behavior at milestone.
 - [ ] Terminal restart delivery, uncertain application and safe compaction remain
       open; M0 is not complete and native acceptance is still deferred.
+
+
+M0 saved preference slice (October 29):
+- [x] Commit restricted physical decoder as 14f5989.
+- [x] Validate/skip bounded saved inventory preferences without restoring them or
+      counting their items as provider stock; preserve exact grid alignment.
+- [ ] Expand serialized-entity/non-composite native contexts and complete deferred
+      milestone acceptance. Terminal restart recovery/compaction remain open.

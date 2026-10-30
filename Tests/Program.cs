@@ -22,6 +22,7 @@ internal static class Program
             ProviderSaveTests.Run();
             RegionReadbackTests.Run();
             CompositeStorageTests.Run();
+            SavedPreferenceTests.Run();
             DiskItemAllocationTests.Run();
             RoutingTests.Run();
             StackPlacementTests.Run();

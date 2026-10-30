@@ -398,3 +398,9 @@ built for an explicitly restricted native context. Supported captured physical
 saved/live matches get historical content status; unsupported contexts remain
 envelope-only. Expand native entity/TE/preference coverage, then complete terminal
 restart ownership/recovery. Combined in-game acceptance remains deferred.
+
+
+M0 coverage update (October 29): preference-bearing modern saved grids are now
+supported by bounded isolated parsing. Preference copies never count as storage
+stock. Entity-bearing/non-composite contexts and terminal restart recovery remain
+open; native acceptance stays queued for the combined milestone.

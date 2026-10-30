@@ -7,7 +7,7 @@ using RefinedStorageControl.Core;
 namespace RefinedStorageControl.Diagnostics
 {
     // Restricted v47 chunk / TE19 / composite18 / storage20 / grid2 decoder.
-    // No entities, non-composite TEs or preference payloads are guessed or instantiated.
+    // No entities, non-composite TEs or native inventory objects are guessed or instantiated.
     public static class CompositeStorageReader
     {
         public sealed class Target
@@ -102,7 +102,7 @@ namespace RefinedStorageControl.Diagnostics
                 }
                 int lockCount = 0; byte[] locks = Array.Empty<byte>();
                 if (Bool(r)) { lockCount = Seven(r); if (lockCount > 4096) throw new InvalidDataException("Too many slot locks."); locks = Bytes(r, (lockCount + 7) / 8); }
-                if (Bool(r)) throw new InvalidDataException("Preference-bearing saved grid unsupported.");
+                if (Bool(r)) SavedInventoryPreferences.Skip(r, readItem);
                 Skip(r, 8); Bool(r);
                 if (stream.Position != stream.Length) throw new InvalidDataException("Storage feature size mismatch.");
                 return SnapshotDigest.Compute(w =>
