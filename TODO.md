@@ -1,5 +1,10 @@
 # Refined Storage Control overview TODO
 
+Owner direction: M0 native testing is deferred and M2 implementation is now
+authorized despite its outstanding acceptance gates. This supersedes earlier
+instructions to block M2 work. Preserve existing recovery safeguards and known
+SAVE-02 limits; deferral does not count as a native/co-op/performance pass.
+
 Current M0 recovery mechanisms are built (1,735 automated checks); native
 fault/co-op/performance acceptance and the in-flight-loss gate remain open.
 See [M0-STATUS.md](M0-STATUS.md) before picking up dated slice notes below.

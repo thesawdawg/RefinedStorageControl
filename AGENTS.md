@@ -1,5 +1,10 @@
 # RefinedStorageControl
 
+Owner direction: M0 native testing is deferred and M2 implementation is now
+authorized despite its outstanding acceptance gates. This supersedes earlier
+instructions to block M2 work. Preserve existing recovery safeguards and known
+SAVE-02 limits; deferral does not count as a native/co-op/performance pass.
+
 Current M0 handoff: [M0-STATUS.md](M0-STATUS.md) is the authoritative current
 implementation/acceptance index. Dated notes below retain their slice history;
 new compaction, entity/station coverage and proof-gated terminal restart behavior

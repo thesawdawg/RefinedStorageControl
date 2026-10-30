@@ -859,3 +859,14 @@ immutable copies, exact duplicates, stale token/world/epoch/id, single consume,
 conflicts, invalid/max-size/empty payloads and composed dispatch-cache fixtures.
 Native lifecycle/transport tests remain pending; volatile deferral does not
 prove cross-disconnect durability or resolve uncertain application.
+
+## Owner decision: defer M0 testing and start M2
+
+The owner explicitly authorized M2 implementation while deferring M0 native
+acceptance. Earlier sequencing gates are overridden for this work; M0 remains
+unaccepted and its fault/co-op/performance cases remain queued. Implement the
+ROADMAP LOAD-01..07 scope: personal exact-item restock profiles, backpack shortage
+preview and explicit bounded withdrawal through existing authoritative routing.
+Preserve recovery evidence, access checks, budgets and known SAVE-02 limitations.
+Start with profiles, versioned host persistence and a read-only shortage planner;
+terminal UI, authenticated co-op endpoints and restock execution follow.

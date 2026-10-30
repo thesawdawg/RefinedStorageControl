@@ -1109,3 +1109,14 @@ This is session-local custody only. Reset clears it; no world/client save or
 packet schema changes. Another disconnect, evidence drift, failed application
 or grant uncertainty still receives no speculative refund or second claim.
 Native lifecycle acceptance remains queued; automated fixtures do not prove it.
+
+## Owner decision: defer M0 testing and start M2
+
+The owner explicitly authorized M2 implementation while deferring M0 native
+acceptance. Earlier sequencing gates are overridden for this work; M0 remains
+unaccepted and its fault/co-op/performance cases remain queued. Implement the
+ROADMAP LOAD-01..07 scope: personal exact-item restock profiles, backpack shortage
+preview and explicit bounded withdrawal through existing authoritative routing.
+Preserve recovery evidence, access checks, budgets and known SAVE-02 limitations.
+Start with profiles, versioned host persistence and a read-only shortage planner;
+terminal UI, authenticated co-op endpoints and restock execution follow.

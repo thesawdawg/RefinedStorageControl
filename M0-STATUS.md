@@ -1,5 +1,10 @@
 # M0 current handoff
 
+Owner direction: M0 native testing is deferred and M2 implementation is now
+authorized despite its outstanding acceptance gates. This supersedes earlier
+instructions to block M2 work. Preserve existing recovery safeguards and known
+SAVE-02 limits; deferral does not count as a native/co-op/performance pass.
+
 This is the current M0 implementation/acceptance index. Earlier dated slice notes
 in DEVELOPMENT, SPECS, the design and test guide describe their original scope;
 the additions below supersede their statements that compaction, entity-bearing

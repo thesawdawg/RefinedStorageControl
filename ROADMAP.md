@@ -1,5 +1,10 @@
 # RSC roadmap: an organized, ready base
 
+Owner direction: M0 native testing is deferred and M2 implementation is now
+authorized despite its outstanding acceptance gates. This supersedes earlier
+instructions to block M2 work. Preserve existing recovery safeguards and known
+SAVE-02 limits; deferral does not count as a native/co-op/performance pass.
+
 Drafted October 24, 2026. This specifies the proposed work after alpha-1;
 it does not claim implementation or in-game verification. Phase order is
 recommended, not a release-date commitment. The owner requested this roadmap;
