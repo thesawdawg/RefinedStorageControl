@@ -118,7 +118,8 @@ from UI alone; inaccessible contents stay hidden; rename/save/reload works.
 ## M2: restock loadouts
 
 Implementation authorized with M0 testing deferred. Profiles, persistence, the
-editor, co-op metadata endpoints and editable capture are built; restock is next. See
+editor, co-op metadata endpoints, editable capture and a pure restock coordinator
+are built; guarded gameplay delivery integration is next. See
 [M2-STATUS.md](M2-STATUS.md). Native acceptance remains pending.
 
 | ID | Proposed requirement |

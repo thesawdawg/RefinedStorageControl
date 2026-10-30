@@ -2,7 +2,8 @@
 
 M2 is now authorized with M0 testing deferred. See [M2-STATUS.md](M2-STATUS.md).
 The profile/persistence foundation and terminal editor/co-op metadata endpoints
-and editable backpack capture are built; restock is next. Current validation: 1,900 checks.
+and editable backpack capture are built. A pure restock coordinator is now built;
+UI/host/co-op delivery integration is next. See M2-STATUS.md for current validation.
 
 Current recovery implementation and remaining acceptance gates are consolidated
 in [M0-STATUS.md](M0-STATUS.md). The newest build passes 1,735 automated checks;
@@ -824,3 +825,11 @@ nonces/revisions, atomic quota checks and replay/ack-resync handling are integra
 The view schema changes (update every peer); RSCL files remain v1. Validation:
 1,900 automated checks and static geometry/localization checks. Native UI/co-op
 acceptance remains pending. Restock delivery is the next implementation slice.
+
+### Restock coordinator slice
+
+The pure RestockRun/RestockSession foundation passes the combined 7,468-check
+suite, including deterministic consumption/receipt simulations. It does not
+expose a Restock button or move native items. Next wire UI/host/co-op adapters
+to guarded withdrawals, shared budgets and durable delivery receipts. Existing
+profile/capture gameplay remains available; native acceptance stays pending.

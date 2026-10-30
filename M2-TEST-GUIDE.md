@@ -125,3 +125,12 @@ build hashes when the owner starts a combined native test run.
 
 These native checks remain pending. Capture is reference/target metadata only,
 not inventory escrow or recovery authority. M0 testing stays deferred.
+
+## Restock coordinator foundation verification
+
+The pure harness now exercises one outstanding batch, fresh held/stock/room/stack
+bounds, finite initial-shortage caps under simulated consumption, round-robin line
+selection, budget waits, blocked/partial results, duplicate/stale receipts,
+cancellation with late acknowledgement and uncertain-delivery blocking. It does
+not move native items. There is still no Restock button. RM-A04/A05 stay pending
+until UI/host/co-op adapters reuse guarded transfers and existing recovery.

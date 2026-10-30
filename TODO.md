@@ -43,7 +43,8 @@ do not replace the verification work below or authorize P5 automation.
 - [x] Read-only backpack shortage planner, exact-variant matching, inaccessible/unresolved stock exclusion and overflow-safe counts (pure core).
 - [x] Terminal loadout editor, paged preview, authenticated host/client metadata endpoints and current supply eligibility/source checks (built; native/co-op acceptance pending).
 - [x] Editable private backpack capture draft with explicit atomic save as new profile or discard, plus revision/session/replay guards (built; native/co-op acceptance pending).
-- [ ] Explicit restock execution, shared budgets/fairness, per-line revalidation, cancellation and replay-safe partial results.
+- [x] Pure restock coordinator: frozen runs, bounded fresh batch intents, one pending receipt, round-robin lines, cancellation/uncertainty and exact partial results (simulated only).
+- [ ] Wire restock UI/host/co-op execution to existing guarded transfers, shared controller budgets/fairness, global pending gates and durable delivery receipts.
 - [ ] M2 native/co-op acceptance after the playable UI is integrated.
 
 Current scope and next slice: [M2-STATUS.md](M2-STATUS.md). M0 tests are deferred by explicit owner instruction, not passed.

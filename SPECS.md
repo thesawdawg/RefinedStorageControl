@@ -974,3 +974,28 @@ revision/session isolation, atomic profile/line/name quota failures, explicit
 save/discard, duplicate/lost acknowledgements, draft codec and persistence tests
 pass in the 1,900-check suite. Native rendering/co-op/save acceptance is pending;
 LOAD-04..06 restock delivery remains unimplemented.
+
+### M2 restock coordinator foundation
+
+LOAD-04..06 have a pure execution model, not native delivery integration yet.
+Freeze the selected profile revision for each explicit run. Propose one exact
+supply batch at a time from fresh shortage/stock/room/stack observations and visit
+lines round-robin. Shared-budget deferral produces no pending attempt. Cap total
+delivery per line to its first observed shortage, so ongoing player consumption
+cannot turn Restock into automatic replenishment. Future profile edits affect
+future runs only. Filled/partial/blocked/cancelled results retain exact confirmed
+counts and never imply inventory recovery permission.
+
+Only a matching outstanding run/sequence receipt may credit actual delivery, at
+most the requested count. Duplicate/stale receipts are inert. Cancellation must
+stop new work without forgetting in-flight custody; uncertainty blocks new runs
+until the existing recovery path establishes the outcome. A late/recovered
+receipt retains delivered counts and ends the cancelled operation. Native adapters
+must preserve one session per authenticated actor/world and use existing durable
+transfer IDs, shared budgets/fairness and global pending gates. Observations and
+pure run IDs alone grant no storage or player-inventory authority.
+
+Pure fixtures cover bounded batches, live count drift, line fairness, partial
+stock/room, budget wait, blocked lines, duplicate/wrong receipts, cancel/late ack,
+uncertainty and finite consumption. Native adapter/UI integration and RM-A04/A05
+remain pending; M0 testing remains deferred.

@@ -278,3 +278,14 @@ revision. Save as new loadout calls atomic LoadoutStore.CreateFromLines; failure
 must preserve draft and profiles. No saved-profile overwrite, quantity mutation,
 draft persistence or recovery authority. Query resynchronizes a consumed draft's
 result after lost ack, never repeats publication. Native tests remain pending.
+
+## M2 restock coordinator foundation
+
+Source/Loadouts/RestockRun.cs is a pure volatile scheduler, not delivery/recovery
+integration. Freeze profiles, reobserve each batch, cap delivery to the initial
+shortage and preserve one outstanding intent until its actual receipt. Never
+retry an uncertain take or forget it on cancellation. Future adapters must retain
+one session per authenticated actor/world across windows, enforce global pending
+limits and use the existing controller budget/fair queue and durable delivery IDs.
+No new profile grants or inventory custody lives in this model. Gameplay UI/host/
+co-op integration is next; native tests are still deferred.

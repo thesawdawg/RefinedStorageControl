@@ -1194,3 +1194,21 @@ The UI has separate profile/review modes with explicit Save/Discard controls.
 The response schema adds draft identity/revision, so peers update together.
 Native acceptance remains deferred; all operations remain profile metadata.
 Restock delivery with no overflow drops and current transfer guards is next.
+
+## M2 restock scheduling foundation
+
+RestockRun is a pure volatile coordinator, separated from profile persistence and
+actual inventory custody. RestockSession enforces one active or unresolved run;
+the future game adapter owns one session per authenticated actor/world across
+window changes. Frozen profile lines produce exact-reference intents from fresh
+trusted observations. Intents are bounded by initial/current shortage, current
+stock/room and stack size. Per-line initial-shortage caps make runs finite even
+if the player consumes supplies during execution. Lines alternate after batches.
+
+Receipt run/sequence correlation and quantity checks credit only actual delivery.
+Cancellation cannot discard the outstanding receipt, uncertainty blocks new runs,
+and recovered late completion stops rather than silently continuing. The model
+never reserves stock, changes profiles, serializes recovery or bypasses existing
+shared controller budgets. Next integrate native host/co-op guarded withdrawals,
+global pending limits and UI using real durable transfer identities. No new
+Restock action is exposed by this foundation slice.

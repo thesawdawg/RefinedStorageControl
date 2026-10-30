@@ -111,3 +111,36 @@ If neither profile generation is readable, preserve both and disable profiles
 while normal storage remains usable. Existing temporary files remain for
 inspection instead of being silently overwritten. Unknown references are never
 loaded as native items by the serializer.
+
+## Restock coordinator slice (pure, not wired into gameplay yet)
+
+RestockSession/RestockRun now model a private volatile run, frozen profile
+revision, round-robin line selection and one outstanding attempt. Fresh trusted
+observations bound each proposed batch by shortage, stock, room and native stack
+limit. Budget deferral issues no attempt. No automatic stock reservation exists.
+Each line can deliver at most its initial observed shortage in a run: consuming
+supplies during execution never turns one click into an ongoing keep-stock job.
+
+Only confirmed delivery receipts add to results. Duplicate/foreign/stale receipts
+are inert, and invalid quantities leave the pending attempt untouched. Cancel
+stops new attempts while retaining both committed counts and outstanding custody.
+Uncertainty requires recovery, blocks replacement runs and never replays a take.
+A recovered receipt finishes the cancelled run without automatic continuation.
+Snapshots/results do not mutate saved profile metadata or represent inventory.
+
+The deterministic fixtures exercise constrained/partial batches, current held
+counts, round-robin selection, budget waits, rejection, cancellation, duplicate
+and lost/late receipt handling, and bounded simulated consumption. These are
+pure model checks, not proof of native transfer behavior or Steam co-op.
+
+Next: integrate the coordinator with terminal actions and the existing guarded
+host withdrawal/co-op durable delivery protocol. Keep one session per actor/world
+across window changes; enforce the existing global pending-transfer gate too.
+Authenticate ownership and validate reach/topology/power/ACL/current backpack and
+room immediately at dispatch, not from a metadata preview. Reuse controller-wide
+budgets/fair queue rather than inventing a private allowance. Map attempt IDs to
+actual durable transfer IDs; acknowledge only confirmed application, never source
+debit alone. A disconnected/restarted coordinator is not recovery authority;
+existing transfer evidence/outboxes remain authoritative. No Restock button yet.
+
+Current validation: 7,468 automated checks pass, including deterministic restock simulations. No native/restock gameplay acceptance is claimed.
