@@ -823,3 +823,21 @@ client source/reply phase retention, same-token retry/callback-once, native-fram
 fixture and startup rollback/replacement/mixed-provider cases pass. Execute the
 new combined native matrix before declaring M0 accepted. A later matching count,
 provider reload, new transport or maintenance cannot revive a retired reply.
+
+### M0 cabinet startup admission parity
+
+- **XFER-41:** Audit saved cabinet replies before enabling new remote mutations,
+  using their original exact host outcome, checkpoint, primary/live disk snapshot
+  and loaded custody baseline. Durably retire unproven current replies; matching
+  later gameplay cannot create eligibility. Claims require immutable startup
+  admission plus the existing fresh state/source checks and one-time grant.
+  Preserve successful admission through maintenance. If the initial audit or
+  its prerequisites fail, same-runtime retries may finish retirement only; they
+  must not reevaluate either cabinet or terminal eligibility from later state.
+  Cabinet recovery storage must be ready before new remote mutations proceed.
+
+Acceptance: both cabinet actions, valid and absent/mismatched checkpoints,
+retirement/compaction/reload, foreign/superseded/uncertain host identities,
+retirement flush and proof exceptions, unavailable initial prerequisites and
+same-runtime maintenance after failure. Terminal uses the same failed-attempt
+rule. Native fault/co-op acceptance stays pending; SAVE-02 still applies.

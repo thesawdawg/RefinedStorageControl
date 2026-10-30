@@ -81,8 +81,8 @@ namespace RefinedStorageControl.Diagnostics
         {
             var entry = Find(user, epoch, id);
             if (entry == null) return "No durable cabinet reply was captured for this request.";
-            if (entry.Claimed) return "A recovery grant was durably issued. Delivery may be uncertain; it cannot be issued again after restart.";
-            if (entry.HasCheckpoint) return "Cabinet reply and disk-state checkpoint retained. Restart recovery still requires the exact primary/live disk snapshot, unchanged custody and an unreplied matching client backpack.";
+            if (entry.Claimed) return "Reply retired or recovery grant durably issued. Delivery may be uncertain; no second recovery grant is allowed.";
+            if (entry.HasCheckpoint) return "Cabinet reply and disk-state checkpoint retained. Restart recovery requires startup admission, exact primary/live disk state, unchanged custody and an unreplied matching client backpack.";
             return "Cabinet reply retained without a saved provider checkpoint. Host-restart delivery is not authorized.";
         }
         private bool CloseStage(Entry entry, byte[] hash)

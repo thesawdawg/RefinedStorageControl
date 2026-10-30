@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Security.Cryptography;
@@ -13,14 +14,20 @@ namespace RefinedStorageControl.Game.Persistence
     {
         private static FileStream _stream;
         private static CabinetDeliveryOutbox _outbox;
-        private static Guid _world;
+        private static Guid _world, _auditedRuntime, _attemptedRuntime;
+        private static SavedReplyStartupAdmission.Attempt _startupAttempt;
+        private static readonly HashSet<string> Admitted = new HashSet<string>(StringComparer.Ordinal);
         public static string Error { get; private set; }
-        public static bool Ready => _outbox != null && !_outbox.Faulted;
+        public static bool Ready => _outbox != null && !_outbox.Faulted && DiskFile.Store != null
+            && _auditedRuntime == DiskFile.Store.RuntimeId;
         private const long SnapshotLimit = 64L * 1024 * 1024;
         public static void Load()
         {
             Close(); _world = TransferRecoveryFile.WorldId;
-            if (!ConnectionManager.Instance.IsServer || !TransferRecoveryFile.Ready || _world == Guid.Empty) return;
+            if (!ConnectionManager.Instance.IsServer || DiskFile.Store == null) return;
+            if (_attemptedRuntime != DiskFile.Store.RuntimeId)
+            { _attemptedRuntime = DiskFile.Store.RuntimeId; _startupAttempt = new SavedReplyStartupAdmission.Attempt(); }
+            if (!TransferRecoveryFile.Ready || _world == Guid.Empty) { _startupAttempt.Invalidate(); return; }
             try
             {
                 var path = RscSaveFile.PathFor("cabinet-outbox.dat"); bool existed = File.Exists(path);
@@ -28,8 +35,22 @@ namespace RefinedStorageControl.Game.Persistence
                 if (existed && _stream.Length == 0) throw new InvalidDataException("Existing cabinet outbox is empty.");
                 _outbox = new CabinetDeliveryOutbox(new TransferRecoveryLog(_stream, _world,
                     (long)RscSettings.Current.RecoveryFileMb * 1024 * 1024, () => _stream.Flush(true)));
+                if (DiskFile.Store == null) throw new InvalidOperationException("Disk store is unavailable for startup admission.");
+                if (_auditedRuntime != DiskFile.Store.RuntimeId)
+                {
+                    Admitted.Clear();
+                    bool readSnapshot = false; byte[] snapshot = null;
+                    foreach (string key in _startupAttempt.Run(_outbox, TransferRecoveryFile.Cursor, entry =>
+                    {
+                        var reply = new NetPackageRscCabinetState(); reply.ReadRecoveryPayload(entry.Payload);
+                        if (!reply.CanRecoverSavedDisk(DiskFile.Store)) return false;
+                        if (!readSnapshot) { readSnapshot = true; TryProviderSnapshot(out snapshot); }
+                        return snapshot != null && entry.ProviderHash.SequenceEqual(snapshot);
+                    })) Admitted.Add(key);
+                    _auditedRuntime = DiskFile.Store.RuntimeId;
+                }
             }
-            catch (Exception e) { Fail(e); DisposeStream(); }
+            catch (Exception e) { _startupAttempt.Invalidate(); Fail(e); DisposeStream(); }
         }
         public static void Stage(ClientInfo sender, Guid epoch, long id, string operation, byte[] payload)
         {
@@ -59,6 +80,8 @@ namespace RefinedStorageControl.Game.Persistence
             {
                 var eligible = _outbox.Pending.Where(entry =>
                 {
+                    var host = TransferRecoveryFile.Cursor(entry.User, entry.Epoch);
+                    if (host == null || !host.Outcome || host.Id != entry.Id || host.Operation != entry.Operation) return false;
                     var reply = new NetPackageRscCabinetState(); reply.ReadRecoveryPayload(entry.Payload);
                     // Only the ORIGINAL live store/custody can seal a pending reply. Never promote old unsealed history on reload.
                     return reply.CanRecoverDisk(DiskFile.Store);
@@ -76,6 +99,7 @@ namespace RefinedStorageControl.Game.Persistence
             try
             {
                 string user = sender.InternalId.CombinedString;
+                if (!Admitted.Contains(SavedReplyStartupAdmission.Key(user, epoch, id))) return null;
                 var entry = _outbox.Find(user, epoch, id);
                 if (entry == null || entry.Claimed || !entry.HasCheckpoint || entry.Operation != operation) return null;
                 var reply = new NetPackageRscCabinetState(); reply.ReadRecoveryPayload(entry.Payload);
@@ -110,7 +134,7 @@ namespace RefinedStorageControl.Game.Persistence
             ? _outbox.Describe(user, epoch, id) : Error ?? "Saved cabinet delivery storage is unavailable.";
         private static void Fail(Exception e)
         {
-            _outbox = null; Error = "Cabinet recovery unavailable; preserve cabinet-outbox.dat. No saved/live disk grant authorized.";
+            _outbox = null; Error = "Cabinet recovery unavailable; preserve cabinet-outbox.dat. Remote mutations paused; no saved/live disk grant authorized.";
             RscLog.Warning(Error + " " + e.Message);
         }
         public static void Close()

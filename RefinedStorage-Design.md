@@ -1077,3 +1077,19 @@ M0-STATUS.md lists remaining native tests and known holds. Generic native
 cross-file atomicity, uncertainty reconciliation and actual loss resolution are
 not claimed. The prior owner deferral is not a pass, F12 remains configurable,
 and M2 mutation work remains gated until the native safety evidence exists.
+
+## M0 cabinet startup admission parity slice
+
+Cabinet saved replies previously checked current disk state only when claimed.
+They now share SavedReplyStartupAdmission with terminal replies: establish proof
+at startup, retire unproven current rows before remote mutations, and require
+that original admission at claim. Changing another disk back to an old global
+snapshot later cannot create authority. Successful maintenance keeps admissions.
+
+Each loaded disk-store runtime owns one admission Attempt. Failed/unavailable
+startup prerequisites consume the fresh-proof opportunity; maintenance can retry
+retirement but cannot upgrade later matching counts. Terminal receives this
+failure-path guard too. A cabinet journal fault pauses new remote mutations;
+its existing live/saved grant and current source/disk checks still apply.
+No packet, item or world-file format changes. Generic cross-file IO/crash
+atomicity and native acceptance are not inferred from these runtime checks.

@@ -212,3 +212,13 @@ ResumeDispatchCache is scoped to ClientInfo and reset on world transitions.
 Same-token response retry never reclaims; no grant survives a new transport.
 SAVE-02 uncertainties remain explicit holds. Native fault, co-op and performance
 acceptance remains pending; use M0-STATUS and the combined test matrix.
+
+## Cabinet startup parity and failed-audit maintenance
+
+CabinetOutboxFile now shares SavedReplyStartupAdmission with terminal recovery.
+Ready requires the audit to finish for the current DiskStore runtime; the remote
+mutation gate requires both journals. Successful admissions persist across normal
+maintenance. Attempt.Invalidate marks missing startup prerequisites/open failures;
+a failed Attempt can subsequently retire only, never evaluate fresh proof. Keep
+this object across stream reopen in BOTH file owners. Reset only on a new loaded
+DiskStore runtime. Do not re-admit from later matching disk contents or counts.

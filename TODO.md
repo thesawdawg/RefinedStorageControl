@@ -1,6 +1,6 @@
 # Refined Storage Control overview TODO
 
-Current M0 recovery mechanisms are built (1,671 automated checks); native
+Current M0 recovery mechanisms are built (1,701 automated checks); native
 fault/co-op/performance acceptance and the in-flight-loss gate remain open.
 See [M0-STATUS.md](M0-STATUS.md) before picking up dated slice notes below.
 
@@ -26,6 +26,7 @@ do not replace the verification work below or authorize P5 automation.
 - [x] Add verified atomic evidence compaction and Recovery -> Maintain logs without removing identity/tombstone boundaries (filesystem tests pass; native UI/concurrency pending).
 - [x] Extend isolated physical readback to inspected entity38, workstation50 and sleeper18 framing without native instantiation.
 - [ ] Resolve supported in-flight loss from actual native fault evidence; uncertain ownership still has no automatic reconciliation/escrow. Full status and exact holds: [M0-STATUS.md](M0-STATUS.md).
+- [x] Add cabinet startup admission parity, shared failed-audit maintenance guard and mandatory cabinet journal readiness (built; native acceptance pending).
 - [ ] Native claim/Configure revocation acceptance: [M0-TEST-GUIDE.md](M0-TEST-GUIDE.md).
 - [ ] Resolve in-flight client item loss/replay, run real co-op/contention and performance gates before M2.
 

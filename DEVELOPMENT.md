@@ -1,7 +1,7 @@
 # Developer guide
 
 Current recovery implementation and remaining acceptance gates are consolidated
-in [M0-STATUS.md](M0-STATUS.md). The newest build passes 1,671 automated checks;
+in [M0-STATUS.md](M0-STATUS.md). The newest build passes 1,701 automated checks;
 older check counts and unsupported-scope statements below are slice history.
 Recovery maintenance, same-connection response retries, bounded entity/station
 readback and startup-proof-gated terminal restart replies are now implemented.
@@ -769,3 +769,13 @@ Auxiliary tile validation: build/package/dev install passed 1417 automated
 checks. XML and diff checks passed. Fixture coverage includes trap/trigger/light
 ordering, local-version inheritance, owners, trigger variants and truncation.
 Native/co-op/performance acceptance remains deferred; work is uncommitted.
+
+### Current M0 cabinet startup parity slice
+
+Saved cabinet claims now require the startup snapshot/custody admission, matching
+terminal recovery's policy. Unproven current replies retire before remote
+mutations. Both owners retain a failed-attempt guard across maintenance: missing
+initial journal/prerequisites, failed flush or proof exception cannot later turn
+matching counts into fresh eligibility. Successful admission survives ordinary
+reopen. Cabinet faults pause new remote mutations. No data/packet format change.
+The suite passes 1,701 checks; native acceptance remains queued in M0-TEST-GUIDE.

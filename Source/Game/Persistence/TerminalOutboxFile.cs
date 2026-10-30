@@ -13,7 +13,8 @@ namespace RefinedStorageControl.Game.Persistence
     {
         private static FileStream _stream;
         private static CabinetDeliveryOutbox _outbox;
-        private static Guid _world, _auditedRuntime;
+        private static Guid _world, _auditedRuntime, _attemptedRuntime;
+        private static SavedReplyStartupAdmission.Attempt _startupAttempt;
         private static readonly Dictionary<string, ProviderIncarnationProof<TileEntityComposite>> PhysicalAtStartup = new Dictionary<string, ProviderIncarnationProof<TileEntityComposite>>();
         private static readonly HashSet<string> Admitted = new HashSet<string>(StringComparer.Ordinal);
         public static bool MutationReady { get; private set; }
@@ -21,7 +22,10 @@ namespace RefinedStorageControl.Game.Persistence
         public static void Load()
         {
             Close(); _world = TransferRecoveryFile.WorldId;
-            if (!ConnectionManager.Instance.IsServer || !TransferRecoveryFile.Ready || DiskFile.Store == null) return;
+            if (!ConnectionManager.Instance.IsServer || DiskFile.Store == null) return;
+            if (_attemptedRuntime != DiskFile.Store.RuntimeId)
+            { _attemptedRuntime = DiskFile.Store.RuntimeId; _startupAttempt = new SavedReplyStartupAdmission.Attempt(); }
+            if (!TransferRecoveryFile.Ready) { _startupAttempt.Invalidate(); return; }
             try
             {
                 string path = RscSaveFile.PathFor("terminal-outbox.dat"); long limit = (long)RscSettings.Current.RecoveryFileMb << 20;
@@ -39,12 +43,12 @@ namespace RefinedStorageControl.Game.Persistence
                             || !proof.SequenceEqual(entry.ProviderHash)) return false;
                         PhysicalAtStartup[Identity(entry.User, entry.Epoch, entry.Id)] = new ProviderIncarnationProof<TileEntityComposite>(physical);
                         return true;
-                    })) Admitted.Add(key);
+                    }, _startupAttempt)) Admitted.Add(key);
                     _auditedRuntime = DiskFile.Store.RuntimeId;
                 }
                 MutationReady = true;
             }
-            catch (Exception e) { Fail(e); }
+            catch (Exception e) { _startupAttempt.Invalidate(); Fail(e); }
         }
         public static void Stage(ClientInfo sender, Guid epoch, long id, string op, byte[] reply)
         {

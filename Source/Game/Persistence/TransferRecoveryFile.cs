@@ -11,8 +11,10 @@ namespace RefinedStorageControl.Game.Persistence
         private static FileStream _stream;
         private static TransferRecoveryLog _log;
         public static bool Ready => _log != null && !_log.Faulted && _stream != null;
-        public static bool CanAccept => Ready && TerminalOutboxFile.MutationReady && _log.CanStart;
-        public static string AvailabilityError => Error ?? (!TerminalOutboxFile.MutationReady ? "Terminal delivery journal is unavailable; remote mutations paused. Preserve terminal-outbox.dat." : CanAccept ? null : "Recovery log near its size limit; preserve it, raise RecoveryFileMb or use Maintain logs.");
+        public static bool CanAccept => Ready && CabinetOutboxFile.Ready && TerminalOutboxFile.MutationReady && _log.CanStart;
+        public static string AvailabilityError => Error ?? (!CabinetOutboxFile.Ready ? CabinetOutboxFile.Error ?? "Cabinet delivery journal is unavailable; remote mutations paused. Preserve cabinet-outbox.dat."
+            : !TerminalOutboxFile.MutationReady ? "Terminal delivery journal is unavailable; remote mutations paused. Preserve terminal-outbox.dat."
+            : CanAccept ? null : "Recovery log near its size limit; preserve it, raise RecoveryFileMb or use Maintain logs.");
         public static string Error { get; private set; } = "Recovery storage is not ready.";
         public static Guid WorldId { get; private set; }
 

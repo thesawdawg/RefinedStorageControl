@@ -14,12 +14,12 @@ chunks or all terminal restart delivery are unimplemented.
 | Evidence | Durable host intent/outcome and client prepare/source/reply/application records; Recovery UI compares authenticated own history. No console is required. |
 | Readback | Manual primary player/digital/physical save checks, exact raw provider fingerprints, bounded pure parsers and immutable historical observations. |
 | Same-host reconnect | Resume the original terminal/cabinet reply only after original-connection exit, unchanged join/source backpack proof and exact host outcome. The mutation is never rerun. |
-| Saved cabinet reply | Requires its separate saved outbox, exact primary/live disk snapshot, loaded custody baseline and durable one-time grant. |
+| Saved cabinet reply | Requires its separate saved outbox, matching primary/live disk snapshot and loaded custody at startup, immutable admission, fresh state checks at claim and a durable one-time grant. |
 | Saved terminal reply | Digital, physical or mixed footprints must be complete and checkpointed. Startup must prove original post-state before remote mutations are enabled. Saved physical content and the currently loaded, accessible, unused container must match; claim must use the same container instance. |
 | Lost recovery response | Retry the same token/tuple/digest every three seconds only on its original authenticated transport connection; return frozen original bytes without claiming twice. |
 | Evidence maintenance | Verified compaction at open when useful, or Recovery -> Maintain logs. Preserve every user/epoch high-water mark and the latest four phase ids, including their original evidence and pending intents. |
 
-The suite passes 1,671 automated checks. These are pure/fixture/filesystem checks
+The suite passes 1,701 automated checks. These are pure/fixture/filesystem checks
 and compilation, not native game or Steam transport acceptance.
 
 ## Persistence and restart boundaries
@@ -37,6 +37,12 @@ Startup mismatch, missing checkpoint, unsupported/unloaded/inaccessible provider
 or non-baseline custody retires the exact current reply before new remote
 mutations. Matching counts after later gameplay cannot create admission.
 Physical admissions retain weak instance references, not chunks/keepalive.
+Cabinet replies now use the same startup retirement policy as terminal replies.
+Both journals must finish startup admission before remote mutations are ready.
+A failed or unavailable initial audit cannot evaluate fresh eligibility during
+same-runtime maintenance: it can only finish retirement. Successful admissions
+survive ordinary maintenance; file reopen does not manufacture a new startup.
+These runtime guards do not add generic cross-file durability after an IO fault.
 
 Claim again checks source/join proof, current host outcome, startup admission,
 current exact saved/live snapshot and original loaded instance/custody. A durable

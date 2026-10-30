@@ -59,6 +59,24 @@ internal static class DigitalTerminalTests
         var faulty = new CabinetDeliveryOutbox(new TransferRecoveryLog(partial, world, 8L << 20, () => { if (fail) throw new IOException("retirement flush fault"); }), terminal: true);
         faulty.Stage("alice", rollbackEpoch, 8, "Take", envelope.Encode(), rollbackHost); faulty.Seal("alice", rollbackEpoch, 8, snapshot); fail = true;
         Reject<IOException>(() => TerminalStartupAdmission.Audit(faulty, new DiskStore(world), snapshot, (u, e) => rollbackHost), "Startup retirement failure cannot report successful admission.");
+        FailedStartupMaintenance(store, envelope, snapshot);
+    }
+    private static void FailedStartupMaintenance(DiskStore original, TerminalReplyEnvelope envelope, byte[] snapshot)
+    {
+        var epoch = Guid.NewGuid(); var host = new RecoveryRecord("alice", epoch, 9, true, "Take", new byte[0]);
+        var stream = new MemoryStream(); bool fail = false;
+        var log = new TransferRecoveryLog(stream, original.WorldId, 8L << 20, () => { if (fail) throw new IOException("injected"); });
+        var outbox = new CabinetDeliveryOutbox(log, terminal: true);
+        outbox.Stage("alice", epoch, 9, "Take", envelope.Encode(), host); outbox.Seal("alice", epoch, 9, snapshot);
+        byte[] prior = stream.ToArray(); var attempt = new SavedReplyStartupAdmission.Attempt(); fail = true;
+        Reject<IOException>(() => TerminalStartupAdmission.Audit(outbox, Reload(original), snapshot, (u, e) => host,
+            e => false, attempt), "Terminal startup retirement failure cannot return admission.");
+        var copy = new MemoryStream(); copy.Write(prior, 0, prior.Length);
+        var reopened = new CabinetDeliveryOutbox(new TransferRecoveryLog(copy, original.WorldId, 8L << 20, () => { }), terminal: true);
+        int proofs = 0;
+        Check(TerminalStartupAdmission.Audit(reopened, Reload(original), snapshot, (u, e) => host,
+            e => { proofs++; return true; }, attempt).Count == 0 && proofs == 0 && reopened.Find("alice", epoch, 9).Claimed,
+            "Terminal maintenance reuses failed startup attempt and cannot admit matching later state.");
     }
     private static DiskStore Reload(DiskStore store)
     {

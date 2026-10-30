@@ -18,6 +18,7 @@ internal static class Program
             TerminalResumeTests.Run();
             CabinetResumeTests.Run();
             CabinetOutboxTests.Run();
+            CabinetStartupAdmissionTests.Run();
             ProviderMutationTests.Run();
             ProviderSaveTests.Run();
             RegionReadbackTests.Run();

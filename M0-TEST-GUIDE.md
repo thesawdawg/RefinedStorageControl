@@ -788,3 +788,34 @@ recovery files before altering a fault-test copy. Do not edit production saves.
    refund/escrow. Do not declare M0 accepted or enable M2 bulk mutations until
    the safety gate is demonstrated or a further supported recovery policy is
    explicitly designed from the collected native evidence.
+
+## Cabinet startup parity and failed-audit maintenance
+
+Queued native acceptance for the new slice (automated fixtures are separate):
+
+1. Repeat saved recovery for CabinetInsert and CabinetRemove with an exact
+   checkpointed original outcome, unchanged join/source backpack and loaded
+   custody baseline. Startup admission must be established before new remote
+   mutations. Resume returns only the original reply once; repeat/restart and
+   maintenance cannot issue it twice.
+2. Before restarting, change OTHER installed disk stock and save after the
+   original cabinet reply was sealed, keeping the exchange disk/custody unchanged.
+   Startup must retire the now-mismatched global snapshot. Return that other
+   disk's stock to the original values through ordinary gameplay and save;
+   Resume must still refuse. This specifically tests later snapshot washing
+   without relying solely on a custody cycle to reject the old reply.
+3. Repeat with missing checkpoint/primary, changed custody, unrelated current
+   host outcome and already retired grant. No guessed refund, new source removal
+   or repeated cabinet mutation is allowed. Confirm retirement remains through
+   compaction and another restart, preserving all original evidence.
+4. In controlled developer faults on disposable worlds, fail initial journal
+   access, main-journal readiness, provider proof or retirement flush. Cabinet
+   readiness must remain false and new remote mutations must stop. Preserve
+   files. After restoring IO, maintenance may finish retirement, but cannot
+   establish eligibility from later matching state. Repeat for terminal replies.
+5. On a separate initially SUCCESSFUL audit, maintain/reopen logs while disk,
+   backpack and provider state remain unchanged. The prior valid admission
+   must remain usable once; ordinary maintenance must not reassess or reset it.
+6. Record actual host/client accounts, DLL hashes, phase/fault boundary, item/disk
+   totals and recovery files. These checks remain pending, including native IO
+   behavior; no generic cross-file crash/durability guarantee is added.
