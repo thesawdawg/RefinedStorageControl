@@ -27,6 +27,7 @@ namespace RefinedStorageControl.Game
         private static void OnGameStartDone(ref ModEvents.SGameStartDoneData data)
         {
             Net.LiveReplyRecovery.Reset();
+            Net.NetPackageRscResumeReply.ResetDispatches();
             Net.RecoveryAdmission.Reset();
             Topology.ConnectionMode.Load();
             Persistence.NodeConfigFile.Load();
@@ -34,6 +35,7 @@ namespace RefinedStorageControl.Game
             Persistence.DiskFile.Load();
             Persistence.TransferRecoveryFile.Load();
             Persistence.CabinetOutboxFile.Load();
+            Persistence.TerminalOutboxFile.Load();
             Persistence.PlayerSaveCheckpointFile.Load();
             Persistence.ProviderSaveCheckpointFile.Load();
             Persistence.PhysicalChunkCheckpointFile.Load();
@@ -46,7 +48,9 @@ namespace RefinedStorageControl.Game
             // This event precedes vanilla's final World.Save. Seal digital state before closing its outbox.
             Persistence.DiskFile.SaveIfNeeded();
             Persistence.CabinetOutboxFile.CheckpointAfterDiskSave();
+            Persistence.TerminalOutboxFile.CheckpointAfterDiskSave();
             Persistence.CabinetOutboxFile.Close();
+            Persistence.TerminalOutboxFile.Close();
             Prototypes.ProtoCommands.OnWorldShuttingDown();
             Providers.TransferService.Reset();
             Providers.TransferQueue.Reset();
@@ -56,6 +60,7 @@ namespace RefinedStorageControl.Game
             Net.ClientSession.Reset();
             Net.TerminalRequestGuard.Reset();
             Net.LiveReplyRecovery.Reset();
+            Net.NetPackageRscResumeReply.ResetDispatches();
             Net.RecoveryAdmission.Reset();
             Persistence.TransferRecoveryFile.Close();
             Persistence.PlayerSaveCheckpointFile.Close();

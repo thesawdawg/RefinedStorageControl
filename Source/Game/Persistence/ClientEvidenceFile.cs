@@ -39,7 +39,7 @@ namespace RefinedStorageControl.Game.Persistence
                 using (var hash = SHA256.Create()) userHash = BitConverter.ToString(hash.ComputeHash(System.Text.Encoding.UTF8.GetBytes(user))).Replace("-", "");
                 string path = Path.Combine(GameIO.GetUserGameDataDir(), "RefinedStorageControl", "recovery", world.ToString("N") + "-" + userHash + ".dat");
                 Directory.CreateDirectory(Path.GetDirectoryName(path)); bool existed = File.Exists(path);
-                _stream = new FileStream(path, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.Read);
+                _stream = RecoveryLogFiles.Open(path, world, (long)RscSettings.Current.ClientRecoveryFileMb * 1024 * 1024, RecoveryMaintenance.Force);
                 if (existed && _stream.Length == 0) throw new InvalidDataException("Existing client evidence file is empty; preserve it for reconciliation.");
                 var log = new TransferRecoveryLog(_stream, world, (long)RscSettings.Current.ClientRecoveryFileMb * 1024 * 1024, () => _stream.Flush(true));
                 _evidence = new ClientTransferEvidence(log, user); Error = null;

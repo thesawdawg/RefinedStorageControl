@@ -7,7 +7,8 @@ using static Harness;
 
 internal static class CompositeStorageTests
 {
-    private const int Feature = 123456;
+    internal const int Feature = 123456;
+    internal static string Identity => "container:" + PositionKey.Pack(1, 4, 2);
     public static void Run()
     {
         string id = "container:" + PositionKey.Pack(1, 4, 2); var target = new CompositeStorageReader.Target(id, Feature);
@@ -71,7 +72,7 @@ internal static class CompositeStorageTests
     private static System.Collections.Generic.Dictionary<string, byte[]> Decode(byte[] b, CompositeStorageReader.Target target, int x = 0, int z = 0)
         => CompositeStorageReader.Read(new MemoryStream(b), x, z, new[] { target }, SkipItem);
     private static void SkipItem(BinaryReader r) => CompositeStorageReader.SkipItem(r, _ => false);
-    private static byte[] Item(int seed = 7, int metadata = 22)
+    internal static byte[] Item(int seed = 7, int metadata = 22)
     {
         using (var s = new MemoryStream())
         {
@@ -83,7 +84,7 @@ internal static class CompositeStorageTests
     internal static byte[] Body(int x = 0, int z = 0, int count = 5, int seed = 7, byte locks = 2, int metadata = 22,
         int entities = 0, int teType = 25, ushort teVersion = 19, ushort compositeVersion = 18, ushort storageVersion = 20,
         ushort gridVersion = 2, bool preference = false, bool owner = true, int blockType = 1, int width = 2,
-        Action<BinaryWriter> preceding = null, Action<BinaryWriter> following = null, int extraTiles = 0)
+        Action<BinaryWriter> preceding = null, Action<BinaryWriter> following = null, int extraTiles = 0, Action<BinaryWriter> entityRecords = null)
     {
         using (var s = new MemoryStream())
         {
@@ -94,7 +95,8 @@ internal static class CompositeStorageTests
                 w.Write(true); var blocks = new byte[1024]; blocks[33] = 1; blocks[35] = 2; blocks[36] = 3; w.Write(blocks); w.Write(false);
             }
             Channel(w, 1); w.Write(new byte[256 + 256 + 32 + 256 + 1536 + 2]); w.Write((ushort)0); w.Write(new byte[768]);
-            Channel(w, 1); Channel(w, 1); Channel(w, 2); Channel(w, 6); Channel(w, 2); w.Write(false); w.Write(entities); w.Write(1 + extraTiles);
+            Channel(w, 1); Channel(w, 1); Channel(w, 2); Channel(w, 6); Channel(w, 2); w.Write(false); w.Write(entities);
+            entityRecords?.Invoke(w); w.Write(1 + extraTiles);
             preceding?.Invoke(w);
             w.Write(teType); w.Write(teVersion); w.Write(1); w.Write(4); w.Write(2); w.Write(0L); w.Write(compositeVersion);
             long composite = s.Position; w.Write(0); w.Write(blockType); w.Write(owner); if (owner) { w.Write((byte)0); w.Write("Steam"); w.Write("owner"); }

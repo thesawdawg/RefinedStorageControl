@@ -48,20 +48,15 @@ ones are tested, but complete their safety gates before dependent mutations ship
 
 ## M0: alpha confidence
 
-Routing configuration authority hardening is built (October 26, 2026): host UI,
-remote packages and player console share current build/Configure validation.
-Terminal store/take request identities and reply conservation/replay guards are
-also built; same-session unavailable-player replies are deferred. Durable
-reconnect recovery is still open. A durably flushed host intent/outcome log and
-client recovery-readiness handshake are built. Durable local client preparation,
-source/reply/application observations and interrupted-session inspection are also
-built. A read-only Recovery screen compares authenticated own-history phases
-without inventory access. Automatic ownership reconciliation and native fault
-acceptance remain pending.
-Cabinet mutations now have correlated one-time
-acknowledgements and current-disk selection checks; native replay tests remain
-pending. Native runtime
-acceptance is pending in [M0-TEST-GUIDE.md](M0-TEST-GUIDE.md).
+Current implementation and remaining gates: [M0-STATUS.md](M0-STATUS.md).
+Authority/replay guards, durable host/client phase evidence, Recovery UI,
+primary-save readback, guarded reconnect and saved cabinet/terminal replies,
+same-connection response retries and verified evidence maintenance are built.
+Terminal saved recovery requires complete digital/physical/mixed provider proof
+at startup and again at claim, with immutable physical instance admission.
+The suite passes 1,671 automated checks. This does not close native fault,
+actual remote co-op, uncertain ownership or benchmark gates. M0 remains open;
+M2 bulk mutation work remains gated. Follow [M0-TEST-GUIDE.md](M0-TEST-GUIDE.md).
 
 - Run existing A01-A15 and P2/P3 guides; retain earlier host results and explicitly
   record skipped checks rather than treating them as passes.

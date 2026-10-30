@@ -1,5 +1,9 @@
 # Refined Storage Control: current design
 
+Current M0 implementation/acceptance is indexed in [M0-STATUS.md](M0-STATUS.md).
+The latest recovery decision note extends earlier slice scopes; native fault,
+co-op and performance checks remain pending. No generic crash refund is implied.
+
 Updated October 19, 2026, America/Chicago. This is the requirements source of truth. It supersedes the recommendations in RefinedStorage-Research.md. Implementation has not started.
 
 ## Product goal and supported environment
@@ -1042,3 +1046,34 @@ become terminal stock. Malformed later records invalidate the comparison even
 when requested storage was already decoded. This is native format coverage only;
 no replay authority, cross-file atomicity or new history format is introduced.
 Serialized entities and other uninspected layouts remain open.
+
+
+## M0 recovery completion implementation note
+
+The current approach keeps normal host-authoritative routing and introduces no
+automatic refund from historical counts. RecoveryLogFiles compacts each valid
+RSCR primary by preserving all identities and latest four phase ids, verifying
+the full retained projection and atomically publishing a durably flushed new
+chain. .precompact is forensic-only. Recovery -> Maintain logs also works on the
+client's own local evidence, and never resets grant/admission state.
+
+TerminalReplyEnvelope and TerminalOutboxFile extend persisted reply custody to
+complete digital, physical and mixed terminal transfers. Ordinary-save sealing
+requires primary/live original post-state; native region saves are not forced.
+A synchronous startup audit retires unproven current replies before remote
+mutation readiness. Saved claims additionally recheck the primary/live manifest,
+digital custody baseline and the same weakly referenced physical TE instances.
+This closes the later-count rollback-wash admission path without loading chunks.
+No grant is inferred from provider-checkpoints.dat or physical-chunks.dat alone.
+
+ResumeDispatchCache freezes one response per token/tuple/digest per ClientInfo.
+The client may retry that exact dispatch every three seconds with an unchanged
+bag. A lost response on that connection need not consume a second claim. This
+does not authorize retry after another disconnect/restart or uncertain apply.
+Saved entity/station/preference records are bounded pure framing only, never
+loaded inventories. Unknown/trader/player/legacy contexts refuse proof.
+
+M0-STATUS.md lists remaining native tests and known holds. Generic native
+cross-file atomicity, uncertainty reconciliation and actual loss resolution are
+not claimed. The prior owner deferral is not a pass, F12 remains configurable,
+and M2 mutation work remains gated until the native safety evidence exists.

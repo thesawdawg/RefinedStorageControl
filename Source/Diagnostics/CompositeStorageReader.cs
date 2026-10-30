@@ -25,7 +25,8 @@ namespace RefinedStorageControl.Diagnostics
             public int Y { get; }
             public int Z { get; }
         }
-        public static Dictionary<string, byte[]> Read(Stream body, int chunkX, int chunkZ, Target[] targets, Action<BinaryReader> readItem)
+        public static Dictionary<string, byte[]> Read(Stream body, int chunkX, int chunkZ, Target[] targets, Action<BinaryReader> readItem,
+            Action<BinaryReader> readEntity = null)
         {
             if (body == null || !body.CanSeek || body.Length > PrimaryRegionChunk.DecodedLimit || targets == null
                 || targets.Length < 1 || targets.Length > ProviderMutationEvidence.MaxProviders || readItem == null
@@ -48,13 +49,16 @@ namespace RefinedStorageControl.Diagnostics
             for (int i = 0; i < custom; i++) { Text(r); Skip(r, 8); Bool(r); Skip(r, r.ReadUInt16()); }
             Skip(r, 768); Channel(r, 1); Channel(r, 1); Channel(r, 2); Channel(r, 6); Channel(r, 2);
             Bool(r);
-            if (r.ReadInt32() != 0) throw new InvalidDataException("Entity-bearing chunk unsupported for isolated storage readback.");
+            int savedEntities = r.ReadInt32();
+            if (savedEntities < 0 || savedEntities > 4096 || (savedEntities > 0 && readEntity == null))
+                throw new InvalidDataException("Unsupported saved entity count/decoder.");
+            for (int i = 0; i < savedEntities; i++) readEntity(r);
             int entities = r.ReadInt32(); if (entities < 0 || entities > 4096) throw new InvalidDataException("Invalid tile entity count.");
             var found = new Dictionary<string, byte[]>(StringComparer.Ordinal); var positions = new HashSet<long>();
             for (int n = 0; n < entities; n++)
             {
                 int tileType = r.ReadInt32();
-                if ((tileType != 25 && (tileType < 15 || tileType > 19) && tileType != 21) || r.ReadUInt16() != 19)
+                if ((tileType != 25 && tileType != 12 && (tileType < 15 || tileType > 21)) || r.ReadUInt16() != 19)
                     throw new InvalidDataException("Unsupported tile entity format.");
                 int x = r.ReadInt32(), y = r.ReadInt32(), z = r.ReadInt32();
                 if (x < 0 || x > 15 || z < 0 || z > 15 || y < 0 || y > 255) throw new InvalidDataException("Invalid local tile position.");
@@ -65,7 +69,9 @@ namespace RefinedStorageControl.Diagnostics
                 if (tileType != 25)
                 {
                     if ((raw & 65535) == 0 || (raw & (1u << 30)) != 0) throw new InvalidDataException("Powered tile block missing/child.");
-                    Neighbor(r, tileType); continue;
+                    if (tileType == 12) SavedWorkstationRecord.Skip(r, readItem);
+                    else if (tileType == 20) { if (r.ReadUInt16() != 18) throw new InvalidDataException("Unsupported saved sleeper version."); Skip(r, 12); }
+                    else Neighbor(r, tileType); continue;
                 }
                 if (r.ReadUInt16() != 18) throw new InvalidDataException("Unsupported composite version.");
                 long end = Marker(r); int type = r.ReadInt32();

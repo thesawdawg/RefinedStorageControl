@@ -40,6 +40,8 @@ namespace RefinedStorageControl.Diagnostics
         private readonly Dictionary<Tuple<string, Guid>, RecoveryRecord> _last = new Dictionary<Tuple<string, Guid>, RecoveryRecord>();
         private readonly Dictionary<Tuple<string, Guid>, RecoveryRecord> _intents = new Dictionary<Tuple<string, Guid>, RecoveryRecord>();
         private readonly Queue<RecoveryRecord> _recent = new Queue<RecoveryRecord>();
+        private readonly Guid _world;
+        private readonly Dictionary<Tuple<string, Guid>, List<RecoveryRecord>> _retained = new Dictionary<Tuple<string, Guid>, List<RecoveryRecord>>();
         public bool Faulted { get; private set; }
         public bool CanStart => CanReserve(2);
         public bool CanReserve(int frames) => frames > 0 && frames <= 4 && !Faulted && _stream.Length + frames * (MaxFrame + 36L) <= _limit;
@@ -53,7 +55,7 @@ namespace RefinedStorageControl.Diagnostics
         {
             if (stream == null || !stream.CanRead || !stream.CanWrite || !stream.CanSeek || world == Guid.Empty || limit < 1024 || flush == null)
                 throw new ArgumentException("Invalid recovery log stream or world.");
-            _stream = stream; _flush = flush; _limit = limit;
+            _stream = stream; _flush = flush; _limit = limit; _world = world;
             byte[] header;
             using (var memory = new MemoryStream())
             {
@@ -109,10 +111,39 @@ namespace RefinedStorageControl.Diagnostics
 
         private void Apply(RecoveryRecord record)
         {
+            var identity = Tuple.Create(record.User, record.Epoch);
+            if (!_retained.TryGetValue(identity, out var history)) _retained[identity] = history = new List<RecoveryRecord>();
+            history.Add(record);
+            // Four complete native phase ids preserve the latest client transfer (source + delivery),
+            // original outbox payload/checkpoint/grant and each stream's exact high-water mark.
+            history.RemoveAll(r => r.Id < record.Id - 3);
             _last[Tuple.Create(record.User, record.Epoch)] = record;
             if (!record.Outcome) _intents[Tuple.Create(record.User, record.Epoch)] = record;
             _recent.Enqueue(record); if (_recent.Count > 32) _recent.Dequeue(); RecordCount++;
         }
+        public void WriteCompacted(Stream destination, Action flush)
+        {
+            if (Faulted || destination == null || destination.Length != 0 || ReferenceEquals(destination, _stream) || flush == null)
+                throw new InvalidOperationException("Cannot compact an unavailable log or overwrite its source.");
+            var projected = new TransferRecoveryLog(destination, _world, _limit + 2L * (MaxFrame + 36), () => { });
+            foreach (var pair in _retained.OrderBy(p => p.Key.Item1, StringComparer.Ordinal).ThenBy(p => p.Key.Item2))
+                foreach (var record in pair.Value)
+                    if (!projected.Append(record)) throw new InvalidDataException("Compaction phase sequence mismatch.");
+            destination.Flush(); flush();
+            var verified = new TransferRecoveryLog(destination, _world, _limit, () => { });
+            foreach (var pair in _retained)
+                if (!verified._retained.TryGetValue(pair.Key, out var history) || pair.Value.Count != history.Count
+                    || pair.Value.Where((record, index) => !Same(record, history[index])).Any())
+                    throw new InvalidDataException("Compaction changed retained recovery phases.");
+            foreach (var cursor in Cursors)
+                if (!Same(cursor, verified.Find(cursor.User, cursor.Epoch))
+                    || !Same(FindIntent(cursor.User, cursor.Epoch), verified.FindIntent(cursor.User, cursor.Epoch)))
+                    throw new InvalidDataException("Compaction changed a recovery identity or boundary.");
+            if (verified.Cursors.Count() != Cursors.Count()) throw new InvalidDataException("Compaction introduced identities.");
+        }
+        private static bool Same(RecoveryRecord a, RecoveryRecord b) => a == null ? b == null : b != null
+            && a.User == b.User && a.Epoch == b.Epoch && a.Id == b.Id && a.Outcome == b.Outcome
+            && a.Operation == b.Operation && a.Evidence.SequenceEqual(b.Evidence);
         private static byte[] Hash(byte[] bytes) { using (var hash = SHA256.Create()) return hash.ComputeHash(bytes); }
         private static byte[] Encode(RecoveryRecord record)
         {

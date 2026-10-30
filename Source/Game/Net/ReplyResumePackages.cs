@@ -1,5 +1,7 @@
 using System;
 using System.IO;
+using System.Runtime.CompilerServices;
+using RefinedStorageControl.Diagnostics;
 using UnityEngine.Scripting;
 
 namespace RefinedStorageControl.Game.Net
@@ -7,6 +9,8 @@ namespace RefinedStorageControl.Game.Net
     [Preserve]
     public class NetPackageRscResumeReply : NetPackage
     {
+        private static ConditionalWeakTable<ClientInfo, ResumeDispatchCache> Dispatches = new ConditionalWeakTable<ClientInfo, ResumeDispatchCache>();
+        internal static void ResetDispatches() => Dispatches = new ConditionalWeakTable<ClientInfo, ResumeDispatchCache>();
         private Guid _token, _world, _epoch;
         private long _id;
         private string _operation;
@@ -29,7 +33,8 @@ namespace RefinedStorageControl.Game.Net
         public override void ProcessPackage(World world, GameManager callbacks)
         {
             if (!ConnectionManager.Instance.IsServer || Sender?.InternalId == null || !(world?.GetEntity(Sender.entityId) is EntityPlayer)) return;
-            var payload = LiveReplyRecovery.Claim(Sender, _world, _epoch, _id, _operation, _sourceDigest);
+            var payload = Dispatches.GetValue(Sender, _ => new ResumeDispatchCache()).Resolve(_token, _world, _epoch, _id, _operation, _sourceDigest,
+                () => LiveReplyRecovery.Claim(Sender, _world, _epoch, _id, _operation, _sourceDigest));
             Sender.SendPackage(NetPackageManager.GetPackage<NetPackageRscResumedReply>().Setup(_token, _world, _epoch, _id, payload));
         }
     }

@@ -195,3 +195,19 @@ Physical save checks also support inspected trap, trigger and native light
 neighbors without activating devices or treating their ammo/settings as storage.
 Serialized entities and other unsupported layouts remain unverified. New work
 adds no terminal restart delivery; in-game testing remains queued.
+
+
+RECOVERY MAINTENANCE AND LIMITS
+- Recovery -> Maintain logs compacts valid local evidence; the host maintains
+  host recovery files. Finish pending inventory operations first.
+- It preserves replay identities, original recent phases and grant tombstones.
+  Previous .precompact files are forensic evidence, never automatic backups.
+  Preserve an interrupted .compact.tmp together with the primary; do not delete
+  or restore individual recovery files to bypass an error.
+- Resume reply can use proven saved terminal/cabinet responses. Terminal saved
+  recovery needs matching provider state at startup; unloaded, changed or
+  unsupported providers stay unproven. Later matching item counts do not qualify.
+- A lost recovered response retries on the same connection only. Another
+  disconnect, uncertain application or a retired grant cannot receive a refund.
+- New world file: terminal-outbox.dat. Native fault/co-op/performance acceptance
+  is still pending. Keep whole-save backups and client recovery evidence.

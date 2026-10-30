@@ -1,5 +1,12 @@
 # Developer guide
 
+Current recovery implementation and remaining acceptance gates are consolidated
+in [M0-STATUS.md](M0-STATUS.md). The newest build passes 1,671 automated checks;
+older check counts and unsupported-scope statements below are slice history.
+Recovery maintenance, same-connection response retries, bounded entity/station
+readback and startup-proof-gated terminal restart replies are now implemented.
+The native fault/co-op/benchmark gates remain open; M0 is not accepted.
+
 How to set up a new machine, build, test, change the art, and pick the work back up. Agents start with [AGENTS.md](AGENTS.md); this file has the details it links to.
 
 ## 1. Where things stand (October 28, 2026)

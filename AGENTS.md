@@ -1,5 +1,11 @@
 # RefinedStorageControl
 
+Current M0 handoff: [M0-STATUS.md](M0-STATUS.md) is the authoritative current
+implementation/acceptance index. Dated notes below retain their slice history;
+new compaction, entity/station coverage and proof-gated terminal restart behavior
+supersede their earlier unsupported-scope statements. Native tests are deferred,
+not passed; do not start dependent M2 mutations before M0 safety acceptance.
+
 7 Days to Die mod: a wired storage network for centralized access to connected
 containers and powered digital disks, with manual terminal crafting via native
 stations. Targets game 3.3.0; managed assembly references come from
@@ -39,7 +45,8 @@ stations. Targets game 3.3.0; managed assembly references come from
     - `Source/Game/Persistence/` — RSC save files (`nodes.dat`, `disks.dat`,
       `jobs.dat`, `aliases.dat` via `RscSaveFile`) and the save/removal hooks.
       `transfers.dat` uses a dedicated append-only, durably flushed recovery log;
-      never rotate/delete it or replace it with an older per-file backup.
+      never delete it or replace it with an older per-file backup. Only the verified
+      RecoveryLogFiles projection may compact it; preserve every replay identity.
       `ClientEvidenceFile` also keeps per-world/player snapshots under local user
       data `RefinedStorageControl/recovery/`; these are not in the host save.
     - `Source/Game/Blocks/` — `BlockRscNode` (E action for terminals,
@@ -187,3 +194,21 @@ local18 and bounded owner fields; triggers require enum0..4 with owner only for
 motion; light local18 has 27 fixed bytes. Never read network-only ammo/trigger
 settings or apply light/power/owner state. Serialized entities and uninspected
 native layouts remain unsupported; historical records and grants are unchanged.
+
+
+## Current recovery implementation rules
+
+RecoveryLogFiles owns atomic primary publication for every RSCR owner. Retain all
+identities and latest four phase ids byte-for-byte; .precompact is forensic only.
+Never auto-load an older backup. Preserve interrupted .compact.tmp files and fail
+closed. RecoveryMaintenance reopens evidence owners only, preserving admission
+and live caches; it cannot clear uncertainty or reset replay boundaries.
+TerminalOutboxFile audits current outbox replies synchronously at GameStartDone
+before MutationReady. Check primary/live provider proof and baseline custody;
+retire mismatches durably before remote mutations. Physical claims additionally
+require the original startup TE instance via weak ProviderIncarnationProof.
+Do not load chunks, invent providers from counts, or re-admit on maintenance.
+ResumeDispatchCache is scoped to ClientInfo and reset on world transitions.
+Same-token response retry never reclaims; no grant survives a new transport.
+SAVE-02 uncertainties remain explicit holds. Native fault, co-op and performance
+acceptance remains pending; use M0-STATUS and the combined test matrix.

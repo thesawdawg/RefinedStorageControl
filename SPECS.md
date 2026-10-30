@@ -1,5 +1,10 @@
 # Refined Storage Control specification
 
+Current M0 implementation/acceptance: [M0-STATUS.md](M0-STATUS.md).
+XFER-36..40 below extend earlier scoped recovery requirements. Earlier notes
+that all terminal restart delivery, compaction or entity chunks are unsupported
+are historical; uncertainty holds and native acceptance gates remain in force.
+
 Baseline: October 19, 2026. Derived from [the current design and user decisions](RefinedStorage-Design.md). Implementation has not started.
 
 This document organizes confirmed behavior into requirements with stable IDs. The design remains the decision record and detailed plan. Recommendations and unresolved choices are explicitly identified rather than treated as approved defaults. [TODO.md](TODO.md) tracks implementation at milestone level.
@@ -779,3 +784,42 @@ queued; other non-composite types and entity-bearing chunks remain unsupported.
 Acceptance: neighbor ordering, trap inheritance markers, all trigger variants,
 optional owners, native light framing, truncation/flags/lengths/versions and
 preference composition. Native acceptance remains queued for the milestone.
+
+
+### M0 maintenance and guarded terminal restart recovery
+
+- **XFER-36:** Verified evidence compaction retains every identity/high-water mark,
+  original pending intent and latest four phase ids with all original bytes.
+  Flush/verify a distinct candidate, then atomically replace the primary. Keep
+  previous generation forensic-only. Corruption/interrupted publication cannot
+  invoke backup fallback or clear tombstones. Expose Maintenance in Recovery.
+- **XFER-37:** A recovered response may retry only the original token and exact
+  world/epoch/id/op/source digest on its original authenticated connection. Cache
+  immutable response bytes, reserve before claiming and never invoke a claim
+  twice. Connection/world reset, altered requests and bounded-cache exhaustion
+  grant no new authority. No cross-connection retry of a retired grant.
+- **XFER-38:** Isolated physical readback may skip inspected EntityCreationData38
+  nonplayer/drop/falling/tree/drone framing and workstation50/queue2/recipe1/
+  completion1/sleeper18 records. Bound counts/strings/blobs/nesting, validate all
+  framing and reject unsupported/truncated layouts. Never instantiate entities,
+  stations or recipes, or count their copied inventories as provider stock.
+- **XFER-39:** A separate terminal-outbox.dat may retain exact original Store/Take
+  response bytes only for complete known provider footprints or an original host
+  outcome proving zero movement. Seal only exact primary/live provider post-state
+  after ordinary saves. Before new remote mutations, audit the loaded world and
+  durably retire unproven current replies; later gameplay cannot create admission.
+  Saved claims require exact current host outcome, original source/join proof,
+  immutable startup admission, unchanged primary/live post-state, loaded digital
+  custody baseline and the same physical provider instances. Durable one-time
+  retirement precedes any response; no routing mutation is replayed.
+- **XFER-40:** Surface limits explicitly: at most 256 retained outbox identities,
+  16-provider complete footprints and 16 KiB envelopes, configured file caps,
+  unsupported/unloaded startup contexts and uncertain application. Compaction
+  does not erase identities or grant authority. SAVE-02 cross-file uncertainty
+  stays held; native co-op/fault/performance evidence is required before M2.
+
+Acceptance: all automated projection/corruption/atomic-publication, original
+client source/reply phase retention, same-token retry/callback-once, native-frame
+fixture and startup rollback/replacement/mixed-provider cases pass. Execute the
+new combined native matrix before declaring M0 accepted. A later matching count,
+provider reload, new transport or maintenance cannot revive a retired reply.

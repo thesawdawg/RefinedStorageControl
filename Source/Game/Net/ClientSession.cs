@@ -51,6 +51,8 @@ namespace RefinedStorageControl.Game.Net
         private static TerminalResumeCandidate _resume;
         private static CabinetResumeCandidate _cabinetResume;
         private static Guid _resumeToken;
+        private static byte[] _resumeDigest;
+        private static double _nextResumeRetry;
         public static string RecoveryStatus { get; private set; } = "";
         private static bool _takePending;
         private static int _takeGeneration;
@@ -83,7 +85,7 @@ namespace RefinedStorageControl.Game.Net
             _recoveryAt = Time.realtimeSinceStartupAsDouble;
             _recoveryError = _recoveryReady ? null : (string.IsNullOrEmpty(error) ? "Host recovery storage is unavailable." : error);
             TransferProblem = !_recoveryReady ? _recoveryError : !ClientEvidenceFile.CanBegin
-                ? ClientEvidenceFile.Error ?? "Client evidence near capacity; preserve it, raise ClientRecoveryFileMb and reconnect." : null;
+                ? ClientEvidenceFile.Error ?? "Client evidence near capacity; use Recovery -> Maintain logs, or preserve it, raise ClientRecoveryFileMb and reconnect." : null;
             if (TransferProblem != null) Status = CabinetStatus = TransferProblem;
         }
 
@@ -103,7 +105,7 @@ namespace RefinedStorageControl.Game.Net
 
         private static void EvidenceFailed()
         {
-            TransferProblem = ClientEvidenceFile.Error ?? "Client evidence near capacity; preserve it, raise ClientRecoveryFileMb and reconnect.";
+            TransferProblem = ClientEvidenceFile.Error ?? "Client evidence near capacity; use Recovery -> Maintain logs, or preserve it, raise ClientRecoveryFileMb and reconnect.";
             Status = CabinetStatus = TransferProblem;
             TransferDetails = "";
         }
@@ -131,10 +133,28 @@ namespace RefinedStorageControl.Game.Net
             { RecoveryStatus = "The original item is not an available storage disk; preserve the evidence."; return; }
             if (!HasEmptyDiskSlot())
             { RecoveryStatus = "The recorded backpack has no unlocked empty slot for a possible disk return. This snapshot cannot be resumed safely."; return; }
-            _cabinetResume = candidate; _resumeToken = Guid.NewGuid();
+            _cabinetResume = candidate; _resumeToken = Guid.NewGuid(); _nextResumeRetry = 0;
             RecoveryStatus = "Requesting the original disk exchange reply. Do not move backpack items.";
-            ConnectionManager.Instance.SendToServer(NetPackageManager.GetPackage<NetPackageRscResumeReply>()
-                .Setup(_resumeToken, _recoveryWorld, epoch, candidate.Id, candidate.Operation, ClientEvidenceFile.CurrentBackpackDigest()));
+            _resumeDigest = ClientEvidenceFile.CurrentBackpackDigest();
+            RetryPendingResume();
+        }
+
+        private static void RetryPendingResume()
+        {
+            if ((_resume == null && _cabinetResume == null) || _resumeToken == Guid.Empty || _resumeDigest == null || Player == null) return;
+            double now = Time.realtimeSinceStartupAsDouble;
+            if (now < _nextResumeRetry) return;
+            _nextResumeRetry = now + 3;
+            try
+            {
+                if (!System.Linq.Enumerable.SequenceEqual(_resumeDigest, ClientEvidenceFile.CurrentBackpackDigest())) return;
+                Guid epoch = _resume != null ? _resume.Epoch : _cabinetResume.Epoch;
+                long id = _resume != null ? _resume.Id : _cabinetResume.Id;
+                string op = _resume != null ? _resume.Operation : _cabinetResume.Operation;
+                ConnectionManager.Instance.SendToServer(NetPackageManager.GetPackage<NetPackageRscResumeReply>()
+                    .Setup(_resumeToken, _recoveryWorld, epoch, id, op, _resumeDigest));
+            }
+            catch (Exception e) { RscLog.Warning("Pending recovery dispatch remains uncertain: " + e.Message); }
         }
 
         public static void OnResumedReply(Guid token, Guid world, Guid epoch, long id, byte[] payload)
@@ -183,10 +203,10 @@ namespace RefinedStorageControl.Game.Net
             var sample = ItemKeys.ToItemValue(candidate.Key);
             if (sample?.ItemClass == null || new BagEndpoint(Player).RoomFor(candidate.Key, sample.ItemClass.MaxCount) < candidate.Count)
             { RecoveryStatus = "Leave room for the full original request before resuming; recovered items will not be dropped."; return; }
-            _resume = candidate; _resumeToken = Guid.NewGuid();
+            _resume = candidate; _resumeToken = Guid.NewGuid(); _nextResumeRetry = 0;
             RecoveryStatus = "Requesting the original reply from the still-running host. Do not move backpack items.";
-            ConnectionManager.Instance.SendToServer(NetPackageManager.GetPackage<NetPackageRscResumeReply>()
-                .Setup(_resumeToken, _recoveryWorld, epoch, candidate.Id, candidate.Operation, ClientEvidenceFile.CurrentBackpackDigest()));
+            _resumeDigest = ClientEvidenceFile.CurrentBackpackDigest();
+            RetryPendingResume();
         }
 
         public static void OnResumedTerminal(Guid token, Guid world, Guid epoch, long id, byte[] payload)
@@ -196,7 +216,7 @@ namespace RefinedStorageControl.Game.Net
                 || epoch != candidate.Epoch || id != candidate.Id) return;
             _resume = null; _resumeToken = Guid.Empty;
             if (payload.Length == 0)
-            { RecoveryStatus = "Original reply unavailable/claimed, or join backpack did not match. Terminal host restarts, connected original sessions and uncertain outcomes cannot be resumed. No refund was attempted."; return; }
+            { RecoveryStatus = "Original reply unavailable/claimed, or join backpack did not match. Unproven startup providers, changed physical instances, connected original sessions and uncertain outcomes cannot be resumed. No refund was attempted."; return; }
             try
             {
                 // Re-read durable evidence and the LIVE backpack at delivery time, not just when clicked.
@@ -314,6 +334,7 @@ namespace RefinedStorageControl.Game.Net
         // Runs every frame on clients (GameManager.Update hook).
         public static void Tick()
         {
+            RetryPendingResume();
             double now = Time.realtimeSinceStartupAsDouble;
             if (Player != null && now >= _nextRecoveryQuery && (TerminalPos.HasValue || CabinetPos.HasValue || Pending > 0 || !_recoveryReady))
             {
@@ -723,7 +744,7 @@ namespace RefinedStorageControl.Game.Net
             if (_resume != null) RscLog.Warning("Unresolved terminal resume grant " + _resume.Epoch.ToString("N") + "/" + _resume.Id + "; no automatic retry.");
             if (_cabinetResume != null) RscLog.Warning("Unresolved cabinet resume grant " + _cabinetResume.Epoch.ToString("N") + "/" + _cabinetResume.Id + "; no automatic retry.");
             _cabinetResume = null;
-            _resume = null; _resumeToken = Guid.Empty; RecoveryStatus = "";
+            _resume = null; _resumeToken = Guid.Empty; _resumeDigest = null; _nextResumeRetry = 0; RecoveryStatus = "";
             CraftOptions = new List<CraftOption>();
             _craftPending = new List<CraftPendingView>();
             CabinetPos = null;

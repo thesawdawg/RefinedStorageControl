@@ -25,6 +25,12 @@ internal static class Program
             SavedPreferenceTests.Run();
             PoweredReadbackTests.Run();
             AuxiliaryTileReadbackTests.Run();
+            RecoveryCompactionTests.Run();
+            ResumeDispatchTests.Run();
+            SavedEntityTests.Run();
+            SavedWorkstationTests.Run();
+            DigitalTerminalTests.Run();
+            PhysicalTerminalAdmissionTests.Run();
             DiskItemAllocationTests.Run();
             RoutingTests.Run();
             StackPlacementTests.Run();

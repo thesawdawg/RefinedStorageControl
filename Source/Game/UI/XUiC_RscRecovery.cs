@@ -23,6 +23,7 @@ namespace RefinedStorageControl.Game.UI
         {
             base.Init();
             Button("btnRefreshRecovery", Refresh);
+            Button("btnMaintainRecovery", () => { _message = RecoveryMaintenance.Run(); RefreshBindings(); });
             Button("btnPlayerCheckpoint", CheckPlayerSave);
             Button("btnProviderCheckpoint", CheckProviders);
             Button("btnResumeReply", ResumeReply);

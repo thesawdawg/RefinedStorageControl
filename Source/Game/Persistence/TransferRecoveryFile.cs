@@ -11,8 +11,8 @@ namespace RefinedStorageControl.Game.Persistence
         private static FileStream _stream;
         private static TransferRecoveryLog _log;
         public static bool Ready => _log != null && !_log.Faulted && _stream != null;
-        public static bool CanAccept => Ready && _log.CanStart;
-        public static string AvailabilityError => Error ?? (CanAccept ? null : "Recovery log near its size limit; preserve it, raise RecoveryFileMb and restart the host.");
+        public static bool CanAccept => Ready && TerminalOutboxFile.MutationReady && _log.CanStart;
+        public static string AvailabilityError => Error ?? (!TerminalOutboxFile.MutationReady ? "Terminal delivery journal is unavailable; remote mutations paused. Preserve terminal-outbox.dat." : CanAccept ? null : "Recovery log near its size limit; preserve it, raise RecoveryFileMb or use Maintain logs.");
         public static string Error { get; private set; } = "Recovery storage is not ready.";
         public static Guid WorldId { get; private set; }
 
@@ -26,7 +26,7 @@ namespace RefinedStorageControl.Game.Persistence
                 string path = RscSaveFile.PathFor("transfers.dat");
                 Directory.CreateDirectory(Path.GetDirectoryName(path));
                 bool existed = File.Exists(path);
-                _stream = new FileStream(path, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.Read);
+                _stream = RecoveryLogFiles.Open(path, WorldId, (long)RscSettings.Current.RecoveryFileMb * 1024 * 1024, RecoveryMaintenance.Force);
                 if (existed && _stream.Length == 0) throw new InvalidDataException("Existing recovery log is empty; preserve it and restore the whole save backup.");
                 _log = new TransferRecoveryLog(_stream, WorldId, (long)RscSettings.Current.RecoveryFileMb * 1024 * 1024, () => _stream.Flush(true));
                 Error = null;
@@ -84,8 +84,15 @@ namespace RefinedStorageControl.Game.Persistence
                     ? CabinetOutboxFile.Describe(user.CombinedString, epoch, request) : "", result.ProviderState,
                 user != null && world == WorldId && Ready && result.State == HostRecoveryState.OutcomeRecorded
                     && (result.Operation == "Store" || result.Operation == "Take")
-                    ? ProviderSaveCheckpointFile.Describe(user.CombinedString, epoch, request) + " "
-                        + PhysicalChunkCheckpointFile.Describe(user.CombinedString, epoch, request) : "");
+                    ? ShortProviderStatus(user.CombinedString, epoch, request) : "");
+        }
+
+        private static string ShortProviderStatus(string user, Guid epoch, long request)
+        {
+            string status = TerminalOutboxFile.Describe(user, epoch, request) + " "
+                        + ProviderSaveCheckpointFile.Describe(user, epoch, request) + " "
+                        + PhysicalChunkCheckpointFile.Describe(user, epoch, request);
+            return status.Length <= 512 ? status : status.Substring(0, 440) + "... Historical evidence only; delivery is unproven.";
         }
 
         public static void Inspect()

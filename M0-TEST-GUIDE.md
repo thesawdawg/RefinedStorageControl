@@ -1,5 +1,9 @@
 # M0 focused reliability checks
 
+Use [M0-STATUS.md](M0-STATUS.md) for the current support matrix. The final
+maintenance/startup/retry sections extend the older slice tests below; earlier
+unsupported-scope expectations are historical. All native checks remain pending.
+
 October 26, 2026. Routing-settings hardening is built; these native runtime checks
 remain pending. M0 also retains the broader A01-A15, disconnect/replay, six-player
 contention and three-player benchmark gates in ROADMAP.md. This focused guide
@@ -682,3 +686,105 @@ Deferred to the combined milestone:
    cases. No new recovery grant or terminal restart delivery is authorized.
 5. Serialized entities and remaining uninspected TE types stay unverified; retain
    these coverage gaps and include auxiliary parsing in the performance run.
+
+
+## Current combined recovery acceptance additions
+
+All tests below are PENDING native acceptance. Keep earlier permissions, routing,
+A01-A15, P2/P3, conduit and M1 cases in the combined run. Use disposable backed-up
+worlds and independent accounts; serializer/fixture runs are not Steam evidence.
+Record the exact DLL hash on both machines, logs and all original host/client
+recovery files before altering a fault-test copy. Do not edit production saves.
+
+### Evidence maintenance
+
+1. Perform many ordinary terminal and cabinet transfers. Record the latest
+   request/phase from Recovery, including an interrupted source-only operation
+   on a separate test case. Finish active work and select Maintain logs on each
+   client (local evidence) and on the host (host evidence).
+2. Compare latest ids, original source/reply phases, pending intents, player and
+   provider checkpoints and grant-issued/retired state. They must not regress.
+   Repeat maintenance, restart and confirm ordinary transfers continue. Old
+   superseded phases may leave active files; this is not a full audit archive.
+3. Confirm a useful projection publishes .precompact while .compact.tmp is gone.
+   No inventory changes, native save restoration, authority reset or new chunk
+   keepalive may occur. With a pending inventory operation, maintenance refuses.
+4. On CLOSED disposable copies, retain an interrupted .compact.tmp or corrupt an
+   RSCR primary. Reopen: preserve files and refuse the affected recovery path;
+   mandatory host/client evidence faults must stop new remote source removal.
+   Never substitute .precompact/.bak. Confirm raising the configured cap is still
+   needed when identity/uncertainty retention leaves insufficient compacted room.
+5. Capture an old request in a controlled developer replay test, compact/restart
+   and replay it: no second mutation or delivery. Repeat for a previously issued
+   saved grant. The 256-identity outbox cap must not be reset by maintenance.
+
+### Saved terminal response: digital, physical and mixed
+
+1. Repeat Store and Take using digital only, physical only and mixed providers.
+   Use exact item variants/metadata and locked slots, and record total counts in
+   all bags, providers and any drops. Establish a controlled failure after host
+   outcome/staged response but BEFORE original client ReplyObserved. An ordinary
+   save must establish a retained provider checkpoint; preserve evidence that it
+   actually did, since region writes can lag World.Save.
+2. Restart the host with the captured physical providers ALREADY LOADED during
+   startup. Reconnect with the unchanged original source backpack. Recovery ->
+   Resume reply must deliver only the original response once, without another
+   deposit/withdraw routing mutation. Refresh, retry and restart: no second grant.
+   Digital-only recovery must also work without a live physical chunk.
+3. Repeat without the provider checkpoint, with a rolled-back primary disk or
+   region snapshot, missing/inaccessible/in-use storage, changed digital custody
+   or unsupported saved layout. Startup must retire the unproven current reply
+   before remote mutation readiness, not wait for later matching live counts.
+4. After that refusal, deliberately return provider counts to the original
+   post-state through ordinary gameplay and save. Resume and Maintain logs must
+   still refuse. No later disk count match, load or provider replacement may
+   create admission. On a separate initially admitted case, unload/reload or
+   replace the physical container: the original instance proof must fail.
+5. Change only the digital half of a mixed footprint, then only the physical
+   half. Either change must prevent saved delivery. Missing raw item metadata,
+   changed locks, permission revocation and a changed source backpack must not
+   be treated as successful proof. No normalization or historical replay occurs.
+6. Fail the one-time grant's evidence flush on an isolated developer fault case.
+   No response may be issued on uncertainty. Preserve the partial file. After
+   a successful grant, lose delivery across ANOTHER disconnect/restart: report
+   the retired/uncertain state; do not manufacture a second recovery grant.
+7. Before startup eligibility testing, verify host startup logs/actual loaded
+   chunks. Dedicated hosts with no player-loaded provider chunks may correctly
+   refuse physical startup proof. Do not force-load chunks to make this pass.
+
+### Same-connection recovered-response retry
+
+1. In a controlled developer transport fault, drop the FIRST recovered response
+   while leaving the authenticated connection alive. The client retries the
+   original token/tuple/digest after three seconds and receives frozen bytes.
+   Count exactly one host claim, provider mutation and client application.
+2. Deliver the delayed first response after success: it is ignored. Change the
+   bag before a pending retry: no new recovery send. A changed tuple/token, cache
+   limit or connection replacement cannot repeat the claim callback.
+3. A real disconnect or uncertain ReplyObserved/application remains a hold.
+   Label injected harness/serializer checks separately from actual Steam tests.
+
+### Saved native context and milestone exit
+
+1. Put storage in a chunk with ordinary creature/drop/drone/falling context,
+   storage preferences, powered devices/traps/triggers/lights, a native workstation
+   with fuel, queued recipe/repair and XP completion, and sleeper markers. Check
+   providers after ordinary save; inspect exact captured storage post-state.
+   Context records must not become stock or change station, power or entity state.
+2. Run isolated fixture rejection cases for old/unknown versions, trader/player
+   payloads, oversized lists/strings/blobs, bad flags and trailing truncation.
+   A valid earlier storage feature cannot excuse an invalid later record. These
+   fixture results are NOT native world acceptance of corrupted game data.
+3. Complete permission revocation, competing transfers/crafting, ordinary save/
+   reload and independent-client fault/reconnect cases, six-player contention
+   and the separate 24-interface/two-terminal/two-cabinet/three-player benchmark.
+   Record latency/frame/save/IO effects of startup/ordinary-save readback and
+   maintenance. Measure F12; do not select a final cap from synthetic results.
+4. Smoke-test the packaged/dev-installed build, Recovery UI at normal UI scales,
+   localized Maintain logs button, models and a clean save/reload on every peer.
+5. Count any known in-flight loss or unreconciled ownership case as OPEN. Native
+   SAVE-02 uncertainty, absent host outcomes, missing source proof, uncertain
+   application and lost grants across another connection have no automatic
+   refund/escrow. Do not declare M0 accepted or enable M2 bulk mutations until
+   the safety gate is demonstrated or a further supported recovery policy is
+   explicitly designed from the collected native evidence.

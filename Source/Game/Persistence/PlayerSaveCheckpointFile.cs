@@ -26,7 +26,7 @@ namespace RefinedStorageControl.Game.Persistence
             {
                 var path = RscSaveFile.PathFor("player-checkpoints.dat");
                 bool exists = File.Exists(path);
-                _stream = new FileStream(path, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.Read);
+                _stream = RecoveryLogFiles.Open(path, _world, (long)RscSettings.Current.RecoveryFileMb * 1024 * 1024, RecoveryMaintenance.Force);
                 if (exists && _stream.Length == 0) throw new InvalidDataException("Existing player checkpoint file is empty.");
                 _checkpoints = new PlayerSaveCheckpoint(new TransferRecoveryLog(_stream, _world,
                     (long)RscSettings.Current.RecoveryFileMb * 1024 * 1024, () => _stream.Flush(true)));

@@ -23,14 +23,17 @@ namespace RefinedStorageControl.Diagnostics
             public byte[] ProviderHash => Hash == null ? null : (byte[])Hash.Clone();
         }
         private readonly TransferRecoveryLog _log;
+        private readonly bool _terminal;
+        private bool Supported(string op) => _terminal ? op == "Store" || op == "Take" : Supports(op);
         public bool Faulted => _log.Faulted;
-        public CabinetDeliveryOutbox(TransferRecoveryLog log)
+        public CabinetDeliveryOutbox(TransferRecoveryLog log, bool terminal = false)
         {
-            _log = log ?? throw new ArgumentNullException(nameof(log));
+            _log = log ?? throw new ArgumentNullException(nameof(log)); _terminal = terminal;
             if (_log.Cursors.Count() > 256) throw new InvalidDataException("Cabinet outbox exceeds its retained-request limit.");
             foreach (var row in _log.Cursors) Decode(row);
         }
         public static bool Supports(string op) => op == "CabinetInsert" || op == "CabinetRemove";
+        public Entry[] Entries => _log.Cursors.Select(Decode).ToArray();
         public Entry[] Pending => _log.Cursors.Select(Decode).Where(e => e.PendingCheckpoint).ToArray();
         public Entry Find(string user, Guid epoch, long id)
         {
@@ -43,7 +46,7 @@ namespace RefinedStorageControl.Diagnostics
         }
         public bool Stage(string user, Guid epoch, long id, string operation, byte[] payload, RecoveryRecord host)
         {
-            if (_log.Faulted || !Exact(host, user, epoch, id, operation) || !Supports(operation)
+            if (_log.Faulted || !Exact(host, user, epoch, id, operation) || !Supported(operation)
                 || payload == null || payload.Length == 0 || payload.Length > 16384) return false;
             var existing = Find(user, epoch, id);
             if (existing != null) return !existing.Claimed && existing.Operation == operation && existing.Body.SequenceEqual(payload);
@@ -58,7 +61,7 @@ namespace RefinedStorageControl.Diagnostics
         }
         public bool ClaimLive(string user, Guid epoch, long id, string operation, RecoveryRecord host)
         {
-            if (_log.Faulted || !Supports(operation) || !Exact(host, user, epoch, id, operation)) return false;
+            if (_log.Faulted || !Supported(operation) || !Exact(host, user, epoch, id, operation)) return false;
             var entry = Find(user, epoch, id);
             // An uncaptured reply can never acquire a saved checkpoint later; live cache authority still applies.
             if (entry == null) return true;
@@ -94,7 +97,7 @@ namespace RefinedStorageControl.Diagnostics
             2, false, entry.Operation, Encode(entry.Epoch, entry.Id, Array.Empty<byte>())));
         private Entry Decode(RecoveryRecord row)
         {
-            if (!Supports(row.Operation) || (row.Id != 1 && row.Id != 2) || (row.Id == 2 && row.Outcome))
+            if (!Supported(row.Operation) || (row.Id != 1 && row.Id != 2) || (row.Id == 2 && row.Outcome))
                 throw new InvalidDataException("Invalid cabinet outbox phase.");
             var intent = row.Id == 2 ? row : _log.FindIntent(row.User, row.Epoch);
             if (intent == null || intent.Id != row.Id || intent.Operation != row.Operation) throw new InvalidDataException("Missing cabinet outbox intent.");

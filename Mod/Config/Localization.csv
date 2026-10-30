@@ -90,3 +90,5 @@ rscCheckPlayerSave,UI,Window,,,Check player save
 rscResumeReply,UI,Window,,,Resume reply
 
 rscCheckProviders,UI,Window,,,Check providers
+
+rscMaintainRecovery,UI,Window,,,Maintain logs

@@ -22,7 +22,7 @@ namespace RefinedStorageControl.Game.Persistence
             try
             {
                 string path = RscSaveFile.PathFor("physical-chunks.dat"); bool exists = File.Exists(path);
-                _stream = new FileStream(path, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.Read);
+                _stream = RecoveryLogFiles.Open(path, _world, (long)RscSettings.Current.RecoveryFileMb * 1024 * 1024, RecoveryMaintenance.Force);
                 if (exists && _stream.Length == 0) throw new InvalidDataException("Existing physical checkpoint file is empty.");
                 _checkpoints = new PhysicalChunkCheckpoint(new TransferRecoveryLog(_stream, _world,
                     (long)RscSettings.Current.RecoveryFileMb * 1024 * 1024, () => _stream.Flush(true)));
@@ -80,7 +80,12 @@ namespace RefinedStorageControl.Game.Persistence
                                         if (type <= 0 || type >= ItemClass.list.Length || ItemClass.list[type] == null)
                                             throw new InvalidDataException("Unknown saved item type.");
                                         return ItemClass.list[type] is ItemClassModifier;
-                                    }));
+                                    }), r => SavedEntityRecord.Skip(r, ClassifyEntity, item => CompositeStorageReader.SkipItem(item, type =>
+                                    {
+                                        if (type <= 0 || type >= ItemClass.list.Length || ItemClass.list[type] == null)
+                                            throw new InvalidDataException("Unknown saved entity item type.");
+                                        return ItemClass.list[type] is ItemClassModifier;
+                                    })));
                                 foreach (var entry in decoded) primaryContents.Add(entry.Key, entry.Value);
                             }
                             catch (Exception e) { RscLog.Warning("Saved container decoder unavailable for this chunk; envelope only: " + e.Message); }
@@ -94,6 +99,16 @@ namespace RefinedStorageControl.Game.Persistence
                     RscLog.Out("Primary chunk envelopes recorded " + epoch.ToString("N") + "/" + id + "; " + _checkpoints.Describe(user, epoch, id));
             }
             catch (Exception e) { Fail(e); }
+        }
+        internal static SavedEntityKind ClassifyEntity(int type)
+        {
+            if (type == EntityClass.playerMaleClass || type == EntityClass.playerFemaleClass || !EntityClass.list.ContainsKey(type)) return SavedEntityKind.Unknown;
+            if (type == EntityClass.itemClass) return SavedEntityKind.Item;
+            if (type == EntityClass.fallingBlockClass) return SavedEntityKind.FallingBlock;
+            if (type == EntityClass.fallingBlocksClass) return SavedEntityKind.FallingBlocks;
+            if (type == EntityClass.fallingTreeClass) return SavedEntityKind.FallingTree;
+            if (type == EntityClass.junkDroneClass) return SavedEntityKind.Drone;
+            return SavedEntityKind.Generic;
         }
         public static string Describe(string user, Guid epoch, long id) => _checkpoints == null
             ? "Physical chunk evidence unavailable; contents unverified." : _checkpoints.Describe(user, epoch, id);

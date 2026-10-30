@@ -1,5 +1,9 @@
 # Refined Storage Control overview TODO
 
+Current M0 recovery mechanisms are built (1,671 automated checks); native
+fault/co-op/performance acceptance and the in-flight-loss gate remain open.
+See [M0-STATUS.md](M0-STATUS.md) before picking up dated slice notes below.
+
 Updated October 28, 2026. Status: **Owner confirmed normal co-op storage/crafting/transfers and the revised terminal UI. M0 recovery implementation continues; new native fault/acceptance checks are deferred to the next combined major milestone. Full acceptance and performance gates remain open.** Checks skipped during P0 are tracked by the stage that depends on them (see [P0-FINDINGS.md](P0-FINDINGS.md#p0-closure-october-23-2026)). This overview follows [SPECS.md](SPECS.md); rationale and the original RSC task IDs are in [the design](RefinedStorage-Design.md).
 
 Post-alpha feature proposals and detailed acceptance criteria are in
@@ -17,7 +21,11 @@ do not replace the verification work below or authorize P5 automation.
 - [x] Add append-only durable host intent/outcome evidence, restored replay boundaries, client readiness checks and host-local inspection (built; native fault/co-op pending).
 - [x] Add durable local client preparation/source/reply/application evidence, per-world/player isolation, interruption notices and read-only inspection (built; native/co-op pending).
 - [x] Add no-console Recovery phase-comparison pages, authenticated own-history projection and stale-response protection (built; native/co-op pending).
-- [ ] Resolve terminal/cabinet disconnect/restart ownership/escrow, native save proof and bounded evidence compaction before M2.
+- [x] Implement guarded same-host and proof-gated saved terminal/cabinet reply recovery; complete touched digital/physical/mixed footprints require startup admission and one-time durable retirement (native acceptance pending).
+- [x] Add same-connection, same-token recovered-response retries without claiming twice (native transport fault acceptance pending).
+- [x] Add verified atomic evidence compaction and Recovery -> Maintain logs without removing identity/tombstone boundaries (filesystem tests pass; native UI/concurrency pending).
+- [x] Extend isolated physical readback to inspected entity38, workstation50 and sleeper18 framing without native instantiation.
+- [ ] Resolve supported in-flight loss from actual native fault evidence; uncertain ownership still has no automatic reconciliation/escrow. Full status and exact holds: [M0-STATUS.md](M0-STATUS.md).
 - [ ] Native claim/Configure revocation acceptance: [M0-TEST-GUIDE.md](M0-TEST-GUIDE.md).
 - [ ] Resolve in-flight client item loss/replay, run real co-op/contention and performance gates before M2.
 

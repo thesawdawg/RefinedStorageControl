@@ -22,7 +22,7 @@ namespace RefinedStorageControl.Game.Persistence
             try
             {
                 string path = RscSaveFile.PathFor("provider-checkpoints.dat"); bool exists = File.Exists(path);
-                _stream = new FileStream(path, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.Read);
+                _stream = RecoveryLogFiles.Open(path, _world, (long)RscSettings.Current.RecoveryFileMb * 1024 * 1024, RecoveryMaintenance.Force);
                 if (exists && _stream.Length == 0) throw new InvalidDataException("Existing provider checkpoint file is empty.");
                 _checkpoints = new ProviderSaveCheckpoint(new TransferRecoveryLog(_stream, _world,
                     (long)RscSettings.Current.RecoveryFileMb * 1024 * 1024, () => _stream.Flush(true)), _world);
