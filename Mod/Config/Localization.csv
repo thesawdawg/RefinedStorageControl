@@ -92,3 +92,20 @@ rscResumeReply,UI,Window,,,Resume reply
 rscCheckProviders,UI,Window,,,Check providers
 
 rscMaintainRecovery,UI,Window,,,Maintain logs
+rscLoadouts,UI,Window,,,Loadouts
+rscLoadoutsTitle,UI,Window,,,Supply Loadouts
+rscLoadoutPrev,UI,Window,,,<
+rscLoadoutNext,UI,Window,,,>
+rscLoadoutRefresh,UI,Window,,,Refresh
+rscLoadoutBack,UI,Window,,,Back to terminal
+rscLoadoutCreate,UI,Window,,,Create
+rscLoadoutRename,UI,Window,,,Rename
+rscLoadoutCopy,UI,Window,,,Copy
+rscLoadoutDelete,UI,Window,,,Delete
+rscLoadoutLines,UI,Window,,,Profile supplies - select a row to edit; # identifies exact item state
+rscLoadoutTarget,UI,Window,,,Target
+rscLoadoutApply,UI,Window,,,Save target / Add supply
+rscLoadoutRemove,UI,Window,,,Remove selected line
+rscLoadoutStock,UI,Window,,,Network stock
+rscLoadoutBackpack,UI,Window,,,Backpack
+rscLoadoutPreviewOnly,UI,Window,,,Preview and profile editing only. Restock delivery is the next slice.

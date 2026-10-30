@@ -1,8 +1,8 @@
 # Developer guide
 
 M2 is now authorized with M0 testing deferred. See [M2-STATUS.md](M2-STATUS.md).
-The profile/persistence/preview foundation is built; terminal UI and restock
-execution are next. Current combined validation: 1,800 automated checks.
+The profile/persistence foundation and terminal editor/co-op metadata endpoints
+are built; capture/restock execution is next. Current validation: 1,857 checks.
 
 Current recovery implementation and remaining acceptance gates are consolidated
 in [M0-STATUS.md](M0-STATUS.md). The newest build passes 1,735 automated checks;
@@ -802,3 +802,14 @@ read-only shortage planner. Game save/load hooks are integrated. UI/network item
 selection and restock execution are next, so there is no Loadouts tab to test yet.
 Profile files hold references/targets only and never restore inventory. Existing
 M0 recovery limits and the deferred native test backlog remain unchanged.
+
+### M2 editor/co-op metadata slice
+
+Terminal header -> Loadouts now manages personal profiles and exact supply
+references from stock/backpack, with paged shortage preview. New packages bind
+sender/world/window/epoch/request and reuse connection sequence guards. Remote
+backpack membership uses validated latest native player snapshots; recovery join
+proof is untouched. Supply eligibility and unknown/type-reused references fail
+closed. The combined suite passes 1,857 checks. Native UI/co-op acceptance remains
+pending. Editable bulk capture and restock execution are next; no item moves in
+the metadata editor.

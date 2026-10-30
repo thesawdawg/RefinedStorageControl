@@ -1148,3 +1148,29 @@ This slice has no terminal controls or co-op editing endpoint yet. Next: add the
 terminal editor/preview and authenticated actor/reach/eligibility adapters, then
 explicit restock execution through existing guarded transfer/routing services.
 M0 native tests remain deferred and unaccepted; M2 permission is not a test pass.
+
+## M2 editor/co-op metadata slice
+
+Terminal Loadouts opens a separate spaced editor. Personal profiles support
+CRUD, exact supply selection from visible network stock or local backpack,
+paged target/held/missing/stock views, and unresolved-line editing/removal.
+Six-row lists adapt to a 20 KiB byte budget; complete views cap at 60 KiB.
+# state codes are presentation only; actual identity is canonical name/exact key.
+
+The shared pure dispatcher binds every operation to the trusted actor's namespace
+and revision. Game packages derive actor from ClientInfo and validate world,
+terminal/reach and connection sequence. UI responses also bind window/epoch/id.
+Frozen row/name revisions prevent polling from upgrading a stale edit. Metadata
+ack loss permits read-only refresh/resynchronization, not automatic replay.
+
+Native inspection confirmed NetPackagePlayerInventory/SavePlayerData update
+ClientInfo.latestPlayerData, not the remote EntityPlayer bag. New backpack-only
+references therefore use that sender's bounded Bag2/Grid2 snapshot; preference
+copies are skipped. This is selection proof only and never replaces immutable
+RecoveryAdmission join proof. Unknown/reused type names fail before native
+reconstruction, with bounded full item validation afterward. Eligible supplies
+exclude quality/equipment/disk/quest/modifier and nonstackable definitions.
+
+No inventory routing, auto-craft or drops are added. Bulk capture and explicit
+restock are the remaining implementation slices. Native acceptance is deferred;
+compilation and fixtures do not establish rendered UI or actual co-op success.

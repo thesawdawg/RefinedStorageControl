@@ -767,6 +767,7 @@ namespace RefinedStorageControl.Game.Net
 
         public static void Reset()
         {
+            UI.XUiC_RscLoadouts.ResetSession();
             if (_resume != null) RscLog.Warning("Unresolved terminal resume grant " + _resume.Epoch.ToString("N") + "/" + _resume.Id + "; no automatic retry.");
             if (_cabinetResume != null) RscLog.Warning("Unresolved cabinet resume grant " + _cabinetResume.Epoch.ToString("N") + "/" + _cabinetResume.Id + "; no automatic retry.");
             _cabinetResume = null;

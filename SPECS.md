@@ -878,13 +878,13 @@ accepted and no generic SAVE-02 crash/refund guarantee is added.
 
 | ID | Required behavior | Current implementation |
 |---|---|---|
-| LOAD-01 | Personal named profiles with create/rename/duplicate/delete and zero-target removal; 20 profiles/40 lines by configurable default. | Pure core built; terminal editor and authenticated endpoint pending. |
-| LOAD-02 | Stackable supplies only; exact variants, no equipment/disks/substitution. | Stable item name plus opaque exact key preserved; game eligibility adapter pending. |
-| LOAD-03 | Show target, backpack held, missing and accessible stock without reservation. | Pure shortage planner built; live backpack/provider adapter and UI pending. |
+| LOAD-01 | Personal named profiles with create/rename/duplicate/delete and zero-target removal; 20 profiles/40 lines by configurable default. | Core, terminal editor and authenticated endpoint built; native acceptance pending. |
+| LOAD-02 | Stackable supplies only; exact variants, no equipment/disks/substitution. | Exact names/keys and native supply/ownership/stock eligibility checks built; native acceptance pending. |
+| LOAD-03 | Show target, backpack held, missing and accessible stock without reservation. | Planner, local backpack and authorized network stock UI built; native acceptance pending. |
 | LOAD-04 | Explicit withdrawal of shortages only; no auto-craft, overflow drops or surplus clearing. | Execution pending. |
 | LOAD-05 | Revalidate access, reach, topology, power, counts and stock per transfer; share budgets/fairness and stop pending work on close/disconnect. | Execution integration pending; existing safeguards remain required. |
 | LOAD-06 | Repeated clicks/retries cannot duplicate restocks; cancellation preserves completed transfers. | Profile edit revisions built; delivery protocol pending. |
-| LOAD-07 | Host profiles per world/stable player identity; private edits; versioned reference-only saves; unresolved mods preserved/skipped. | RSCL v1 profile persistence built; authenticated endpoint and native acceptance pending. |
+| LOAD-07 | Host profiles per world/stable player identity; private edits; versioned reference-only saves; unresolved mods preserved/skipped. | RSCL v1 persistence and authenticated endpoint built; native acceptance pending. |
 
 Foundation details: positive per-profile edit revision; immutable snapshots;
 1-40 character names following existing label validation; exact item bytes plus
@@ -914,3 +914,33 @@ partial/surplus/unresolved stock, overflow-safe counts, deterministic round-trip
 wrong-world/version/duplicate/truncated/oversized metadata and real filesystem
 publication/backup/conflict fixtures. Native UI, co-op and restock checks remain
 pending; no console commands are introduced as a substitute for that UI.
+
+### M2 editor and co-op metadata acceptance
+
+LOAD-01/02/03/07 now include a separate terminal-header Loadouts editor and two
+new request/view packages. Each metadata request uses a connection epoch and
+increasing id; each response binds world, window, epoch and exact current id.
+Private actor identity comes only from authenticated ClientInfo (or host-local
+platform identity), never request data. Require the existing terminal role,
+current world and reach <=8 blocks. Current provider/power/access/in-use/locks
+filter stock. New references require current stock or the sender's native latest
+Bag2/Grid2 snapshot, bounded to 1 MiB and 4,096 slots with no preference stock.
+This snapshot confers metadata selection only, never recovery/inventory grants.
+
+Quality gear, armor, modifiers, quest equipment, disks and nonstackable definitions
+are excluded. Check canonical type name before native reconstruction, then validate
+all item framing. Existing unresolved lines remain editable/removable by private
+profile id, frozen revision and original index. No item is transferred by these
+packages. Preview estimates refresh every two seconds and reserve nothing.
+
+Wire body <=60 KiB; profile list <=100; row lists <=6 each and <=20 KiB per list.
+Variable byte-budget pages retain exact keys and use explicit next offsets.
+UI line selection and the first name keystroke retain the original revision.
+Stale/duplicate metadata replies cannot overwrite a newer window. If an ack is
+lost, Refresh after five seconds resynchronizes without replaying the mutation.
+
+Acceptance: shared dispatcher private/stale edits and source denials; connection
+replay; bounded/truncated/corrupt command/view codecs; maximum-size pages; canonical
+type/gear exclusions; pure native-bag fixture framing. All pass automated checks.
+Native rendering, permission drift, actual co-op, save/reload and large-packet
+transport remain queued. Bulk backpack capture and restock execution are next.

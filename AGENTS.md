@@ -246,10 +246,23 @@ M2-STATUS.md; preserve M0 testing debt and all current recovery safeguards.
 Source/Loadouts is pure: immutable reference-only profiles, revisions, bounded
 RSCL v1 serialization, metadata file handling and shortage planning. Game
 Persistence/LoadoutFile loads after DiskFile and saves before shutdown close.
-No UI/network/restock execution is present yet. Do not claim LOAD-01/03/07 fully
-complete or invent a console workflow. Next slice adds terminal editing and
-preview with actor derived from authenticated sender, terminal reach checks and
-actual item eligibility/access-filtered stock. Unknown/type-reused references
+The editor and authenticated metadata endpoints are now built (details below).
+Restock execution remains pending. Do not claim native acceptance or invent a
+console workflow. Actor derives from authenticated sender, with terminal reach,
+actual item eligibility and access-filtered stock. Unknown/type-reused references
 remain unresolved; no silent substitutions. UI previews do not reserve stock.
 loadouts.dat metadata backups are allowed; recovery-journal backups remain
 forensic-only. Never confuse profile metadata with inventory/grant authority.
+
+## M2 editor slice
+
+M2-STATUS.md now describes a playable metadata editor (native acceptance pending).
+Terminal header Loadouts opens XUiC_RscLoadouts; LoadoutEdits is the shared pure
+command dispatcher. LoadoutPackages derives actor from Sender, never a payload
+owner; requires world/role/reach, connection sequence and response correlation.
+Do not reset metadata sequence on window reopen. Native remote bag membership
+uses Sender.latestPlayerData.bagData, NOT EntityPlayer.bag, with bounded pure
+Bag2/Grid2 validation and canonical type/exact-key checks. This is NOT recovery
+proof and never updates RecoveryAdmission. Keep UI-selected revisions frozen.
+Wire views cap at 60 KiB, rows at six/20 KiB per list. No restock/capture execution
+exists yet; next implement editable bulk capture and guarded restock delivery.

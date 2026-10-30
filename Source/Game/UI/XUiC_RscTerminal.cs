@@ -100,6 +100,7 @@ namespace RefinedStorageControl.Game.UI
             Button("btnTabCraft", () => SelectMode(1));
             Button("btnTabNetwork", () => SelectMode(2));
             Button("btnRecovery", () => XUiC_RscRecovery.Open(Player));
+            Button("btnLoadouts", () => XUiC_RscLoadouts.Open(Player, _pendingPos));
             Button("btnTransferResult", () => XUiC_RscTransferResult.Open(Player, _backend.TransferDetails));
             Button("btnDiagDevices", () => Guard(() => _network.Select(0)));
             Button("btnDiagProviders", () => Guard(() => _network.Select(1)));

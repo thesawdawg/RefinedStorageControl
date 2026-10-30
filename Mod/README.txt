@@ -212,11 +212,15 @@ RECOVERY MAINTENANCE AND LIMITS
 - New world file: terminal-outbox.dat. Native fault/co-op/performance acceptance
   is still pending. Keep whole-save backups and client recovery evidence.
 
-LOADOUT FOUNDATION
-- Personal loadout profiles and shortage calculations are being implemented.
-  Terminal editing and Restock controls are not available in this build yet.
-- Host Settings.xml includes MaxLoadoutsPerPlayer (20) and MaxLoadoutLines (40).
-  Lower limits preserve saved profiles; new additions obey the new limits.
-- loadouts.dat stores profile references and targets, never inventory. Include
-  it with whole-save backups. An unreadable profile file does not disable storage.
-- M0 gameplay/fault/performance testing remains deferred; this is not acceptance.
+LOADOUT EDITOR (M2 IN PROGRESS)
+- Open a terminal and choose Loadouts in the header. Create, rename, copy or
+  delete personal profiles; select a supply from Network stock or Backpack.
+- Set the desired total in Target, then Save target / Add supply. Select a line
+  to edit; target zero or Remove selected line removes it. # codes distinguish
+  exact item states. Preview counts use backpack only and do not reserve stock.
+- Profiles are private per player/world. Limits default to 20 profiles/40 lines
+  in host Settings.xml; lower limits preserve existing data.
+- Restock delivery and whole-backpack capture are not available yet. The editor
+  changes profile metadata only; it never moves items or auto-crafts.
+- Every co-op peer must update for the new packages. Native UI/co-op/fault and
+  performance acceptance remains pending; M0 testing is deferred by the owner.
