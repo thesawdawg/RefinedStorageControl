@@ -271,15 +271,17 @@
       <rect name="content" pos="0,-46" height="776" depth="1">
         <sprite depth="0" color="[darkGrey]" type="sliced" width="900" height="776" />
         <label text="{profile}" pos="12,-12" width="460" height="28" font_size="21" overflow="shrinkcontent" />
-        <simplebutton name="profilePrev" depth="3" pos="500,-12" width="50" height="32" font_size="17" caption_key="rscLoadoutPrev" />
-        <simplebutton name="profileNext" depth="3" pos="558,-12" width="50" height="32" font_size="17" caption_key="rscLoadoutNext" />
+        <simplebutton name="profilePrev" depth="3" pos="500,-12" width="50" height="32" font_size="17" caption_key="rscLoadoutPrev" visible="{profilemode}" />
+        <simplebutton name="profileNext" depth="3" pos="558,-12" width="50" height="32" font_size="17" caption_key="rscLoadoutNext" visible="{profilemode}" />
         <simplebutton name="refresh" depth="3" pos="620,-12" width="120" height="32" font_size="17" caption_key="rscLoadoutRefresh" />
         <simplebutton name="back" depth="3" pos="748,-12" width="140" height="32" font_size="17" caption_key="rscLoadoutBack" />
         <textfield name="profileName" pos="12,-54" width="360" height="32" depth="3" />
-        <simplebutton name="create" depth="3" pos="384,-54" width="110" height="32" font_size="17" caption_key="rscLoadoutCreate" />
-        <simplebutton name="rename" depth="3" pos="506,-54" width="110" height="32" font_size="17" caption_key="rscLoadoutRename" />
-        <simplebutton name="copy" depth="3" pos="628,-54" width="110" height="32" font_size="17" caption_key="rscLoadoutCopy" />
-        <simplebutton name="delete" depth="3" pos="750,-54" width="120" height="32" font_size="17" caption_key="rscLoadoutDelete" />
+        <simplebutton name="create" depth="3" pos="384,-54" width="110" height="32" font_size="17" caption_key="rscLoadoutCreate" visible="{profilemode}" />
+        <simplebutton name="rename" depth="3" pos="506,-54" width="110" height="32" font_size="17" caption_key="rscLoadoutRename" visible="{profilemode}" />
+        <simplebutton name="copy" depth="3" pos="628,-54" width="110" height="32" font_size="17" caption_key="rscLoadoutCopy" visible="{profilemode}" />
+        <simplebutton name="delete" depth="3" pos="750,-54" width="120" height="32" font_size="17" caption_key="rscLoadoutDelete" visible="{profilemode}" />
+        <simplebutton name="captureSave" depth="3" pos="384,-54" width="230" height="32" font_size="17" caption_key="rscLoadoutSaveCapture" visible="{capturemode}" />
+        <simplebutton name="captureDiscard" depth="3" pos="628,-54" width="242" height="32" font_size="17" caption_key="rscLoadoutDiscardCapture" visible="{capturemode}" />
         <label text_key="rscLoadoutLines" pos="12,-108" width="870" height="26" font_size="19" />
         <rect name="line0" pos="12,-142" width="872" height="38" depth="3" on_press="true" visible="{hasline0}">
           <sprite sprite="menu_empty3px" color="[black]" type="sliced" width="872" height="38" />
@@ -313,11 +315,13 @@
         <textfield name="targetCount" pos="90,-490" width="140" height="32" depth="3" />
         <simplebutton name="apply" depth="3" pos="246,-490" width="240" height="32" font_size="17" caption_key="rscLoadoutApply" />
         <simplebutton name="remove" depth="3" pos="502,-490" width="240" height="32" font_size="17" caption_key="rscLoadoutRemove" />
-        <simplebutton name="stock" depth="3" pos="12,-540" width="160" height="32" font_size="17" caption_key="rscLoadoutStock" />
-        <simplebutton name="backpack" depth="3" pos="184,-540" width="160" height="32" font_size="17" caption_key="rscLoadoutBackpack" />
-        <simplebutton name="sourcePrev" depth="3" pos="548,-540" width="50" height="32" font_size="17" caption_key="rscLoadoutPrev" />
-        <simplebutton name="sourceNext" depth="3" pos="606,-540" width="50" height="32" font_size="17" caption_key="rscLoadoutNext" />
-        <label text="{sourcePage}" pos="668,-546" width="216" height="24" font_size="17" overflow="shrinkcontent" />
+        <simplebutton name="stock" depth="3" pos="12,-540" width="160" height="32" font_size="17" caption_key="rscLoadoutStock" visible="{profilemode}" />
+        <simplebutton name="backpack" depth="3" pos="184,-540" width="160" height="32" font_size="17" caption_key="rscLoadoutBackpack" visible="{profilemode}" />
+        <simplebutton name="sourcePrev" depth="3" pos="548,-540" width="50" height="32" font_size="17" caption_key="rscLoadoutPrev" visible="{profilemode}" />
+        <simplebutton name="sourceNext" depth="3" pos="606,-540" width="50" height="32" font_size="17" caption_key="rscLoadoutNext" visible="{profilemode}" />
+        <simplebutton name="capture" depth="3" pos="360,-540" width="172" height="32" font_size="17" caption_key="rscLoadoutCapture" visible="{profilemode}" />
+        <label visible="{capturemode}" text_key="rscLoadoutCaptureReview" pos="12,-550" width="872" height="110" font_size="19" overflow="shrinkcontent" />
+        <label visible="{profilemode}" text="{sourcePage}" pos="668,-546" width="216" height="24" font_size="17" overflow="shrinkcontent" />
         <rect name="source0" pos="12,-584" width="282" height="36" depth="3" on_press="true" visible="{hassource0}">
           <sprite sprite="menu_empty3px" color="[black]" type="sliced" width="282" height="36" />
           <label text="{sourceText0}" pos="6,-6" width="270" height="24" font_size="15" overflow="shrinkcontent" />
@@ -343,7 +347,7 @@
           <label text="{sourceText5}" pos="6,-6" width="270" height="24" font_size="15" overflow="shrinkcontent" />
         </rect>
         <label text="{status}" pos="12,-682" width="872" height="54" font_size="17" overflow="shrinkcontent" />
-        <label text_key="rscLoadoutPreviewOnly" pos="12,-748" width="872" height="22" font_size="16" />
+        <label text="{modeHint}" pos="12,-748" width="872" height="22" font_size="16" />
       </rect>
     </window>
 

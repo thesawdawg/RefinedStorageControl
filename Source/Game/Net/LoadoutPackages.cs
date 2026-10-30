@@ -11,8 +11,13 @@ namespace RefinedStorageControl.Game.Net
     [Preserve]
     public class NetPackageRscLoadoutEdit : NetPackage
     {
-        private static ConditionalWeakTable<ClientInfo, TransferRequestSequence> Sequences = new ConditionalWeakTable<ClientInfo, TransferRequestSequence>();
-        internal static void Reset() => Sequences = new ConditionalWeakTable<ClientInfo, TransferRequestSequence>();
+        private sealed class State
+        {
+            public readonly TransferRequestSequence Sequence = new TransferRequestSequence();
+            public readonly LoadoutDraftSession Capture = new LoadoutDraftSession();
+        }
+        private static ConditionalWeakTable<ClientInfo, State> Sessions = new ConditionalWeakTable<ClientInfo, State>();
+        internal static void Reset() => Sessions = new ConditionalWeakTable<ClientInfo, State>();
         private Guid _world, _epoch, _window;
         private long _id; private Vector3i _pos; private byte[] _body;
         public override NetPackageDirection PackageDirection => NetPackageDirection.ToServer;
@@ -33,13 +38,19 @@ namespace RefinedStorageControl.Game.Net
         }
         public override void ProcessPackage(World world, GameManager callbacks)
         {
-            if (!ConnectionManager.Instance.IsServer || Sender?.InternalId == null
-                || !Sequences.GetValue(Sender, _ => new TransferRequestSequence()).TryAccept(_epoch, _id)) return;
+            if (!ConnectionManager.Instance.IsServer || Sender?.InternalId == null) return;
+            var state = Sessions.GetValue(Sender, _ => new State());
+            if (!state.Sequence.TryAccept(_epoch, _id)) return;
             var view = LoadoutService.Handle(world?.GetEntity(Sender.entityId) as EntityPlayer, Sender.InternalId, _pos, _world,
-                LoadoutEditRequest.Read(_body), item => {
+                LoadoutEditRequest.Read(_body), state.Capture, _window, item => {
                     var data = Sender.latestPlayerData;
                     return data != null && data.id == Sender.entityId && data.bagData != null && data.bagData.Length <= LoadoutBackpackReader.MaxBytes
                         && LoadoutService.SnapshotContains(data.bagData.ToArray(), item);
+                }, () => {
+                    var data = Sender.latestPlayerData;
+                    if (data == null || data.id != Sender.entityId || data.bagData == null || data.bagData.Length > LoadoutBackpackReader.MaxBytes)
+                        throw new InvalidOperationException("Backpack snapshot unavailable. Refresh and capture again.");
+                    return LoadoutService.SnapshotBackpack(data.bagData.ToArray());
                 });
             Sender.SendPackage(NetPackageManager.GetPackage<NetPackageRscLoadoutView>().Setup(_world, _epoch, _window, _id, view));
         }

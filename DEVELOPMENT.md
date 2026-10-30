@@ -2,7 +2,7 @@
 
 M2 is now authorized with M0 testing deferred. See [M2-STATUS.md](M2-STATUS.md).
 The profile/persistence foundation and terminal editor/co-op metadata endpoints
-are built; capture/restock execution is next. Current validation: 1,857 checks.
+and editable backpack capture are built; restock is next. Current validation: 1,900 checks.
 
 Current recovery implementation and remaining acceptance gates are consolidated
 in [M0-STATUS.md](M0-STATUS.md). The newest build passes 1,735 automated checks;
@@ -813,3 +813,14 @@ proof is untouched. Supply eligibility and unknown/type-reused references fail
 closed. The combined suite passes 1,857 checks. Native UI/co-op acceptance remains
 pending. Editable bulk capture and restock execution are next; no item moves in
 the metadata editor.
+
+### M2 editable backpack capture slice
+
+Terminal -> Loadouts -> Capture backpack now opens an editable review draft.
+Change targets/remove rows, name it and Save as new loadout, or Discard. Supported
+backpack supplies only; inventory and saved profiles stay unchanged until the
+new profile is explicitly published. Native sender snapshots, private session
+nonces/revisions, atomic quota checks and replay/ack-resync handling are integrated.
+The view schema changes (update every peer); RSCL files remain v1. Validation:
+1,900 automated checks and static geometry/localization checks. Native UI/co-op
+acceptance remains pending. Restock delivery is the next implementation slice.

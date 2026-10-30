@@ -36,13 +36,13 @@ do not replace the verification work below or authorize P5 automation.
 - [ ] Native claim/Configure revocation acceptance: [M0-TEST-GUIDE.md](M0-TEST-GUIDE.md).
 - [ ] Resolve in-flight client item loss/replay, run real co-op/contention and performance gates before M2.
 
-## M2 - restock loadouts (editor built; delivery pending)
+## M2 - restock loadouts (editor and capture built; delivery pending)
 
 - [x] Personal immutable profiles with exact item references, create/rename/duplicate/delete, revision checks and configurable limits (pure core).
 - [x] World-bound loadouts.dat persistence, validated metadata backup handling and ordinary save/shutdown integration (built; native acceptance pending).
 - [x] Read-only backpack shortage planner, exact-variant matching, inaccessible/unresolved stock exclusion and overflow-safe counts (pure core).
 - [x] Terminal loadout editor, paged preview, authenticated host/client metadata endpoints and current supply eligibility/source checks (built; native/co-op acceptance pending).
-- [ ] Capture backpack supplies with an editable preview.
+- [x] Editable private backpack capture draft with explicit atomic save as new profile or discard, plus revision/session/replay guards (built; native/co-op acceptance pending).
 - [ ] Explicit restock execution, shared budgets/fairness, per-line revalidation, cancellation and replay-safe partial results.
 - [ ] M2 native/co-op acceptance after the playable UI is integrated.
 

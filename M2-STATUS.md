@@ -59,20 +59,44 @@ performs inventory transfers. Every peer must update together for the new packag
 Wire messages are capped at 60 KiB, with at most 100 private profile summaries
 and six rows per list. Each list has a 20 KiB byte budget and adapts pagination
 for large references instead of truncating them. The combined suite now passes
-1,857 checks; this is not native rendering or actual Steam co-op evidence.
+1,900 checks; this is not native rendering or actual Steam co-op evidence.
+
+## Backpack capture slice implemented, native acceptance pending
+
+In Terminal -> Loadouts, Capture backpack opens a separate volatile draft of
+supported backpack supplies. Repeated stacks combine by exact reference; variants
+stay separate. Only the backpack is included, never toolbelt/equipment or saved
+preference copies. The host captures the current actor's bag (native latest player
+snapshot for remote clients). Capturing and editing do not modify inventory or
+existing profiles. Moving items afterward does not silently recapture targets.
+
+Select a draft row to change its target or remove it with zero. Name the draft,
+then Save as new loadout to publish it atomically, or Discard draft. Publication
+checks all profile/line/world reference limits first; failures retain the editable
+draft and leave saved data unchanged. Existing profiles are never overwritten.
+Drafts exceeding the current configured line limit remain reviewable up to the
+200-variant hard bound, so lines can be removed before confirming. Larger or
+unrepresentable captures are refused whole rather than silently truncated.
+
+Draft nonces/revisions bind to actor, world, connection and window. New windows,
+disconnect/world reset abandon unsaved drafts; drafts are not in loadouts.dat.
+Only a confirmed new profile persists. Metadata replay guards and consumed draft
+state prevent duplicate confirmation; Refresh can recover the result of a lost
+acknowledgement without publishing again. Old native snapshot recovery proof is
+never changed. The view schema changed; update every peer together.
+
+The combined suite passes 1,900 checks. Profile and capture layouts pass static
+bounds/overlap/localization checks; this does not prove native rendering/co-op.
 
 ## Next slice
 
-1. Editable capture-backpack preview and explicit confirmation before saving.
-   Backpack item selection is available now; whole-backpack capture is not.
-2. Explicit restock execution through guarded transfers/shared budgets, fresh
+1. Explicit restock execution through guarded transfers/shared budgets, fresh
    per-line counts/access/power/stock and room checks, cancellation, one pending
    operation and replay-safe partial results. No auto-craft or overflow drops.
-3. Native/co-op acceptance using M2-TEST-GUIDE.md when the owner starts testing.
+2. Native/co-op acceptance when the owner starts a combined test run.
 
-LOAD-01/02/03 and the UI/network part of LOAD-07 are implemented but awaiting
-native acceptance. LOAD-04..06 delivery and bulk capture remain unimplemented.
-There is no Restock button or inventory mutation in the editor yet.
+Profile editing, capture and preview are implemented but await native acceptance.
+LOAD-04..06 delivery is still pending; there is no Restock button yet.
 
 ## Data boundaries
 

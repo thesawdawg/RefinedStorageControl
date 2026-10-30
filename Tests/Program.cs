@@ -48,6 +48,7 @@ internal static class Program
             LoadoutTests.Run();
             LoadoutFileTests.Run();
             LoadoutEditorTests.Run();
+            LoadoutCaptureTests.Run();
             Console.WriteLine("PASS: " + Harness.Count + " checks passed.");
             return 0;
         }

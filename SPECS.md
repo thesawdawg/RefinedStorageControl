@@ -944,3 +944,33 @@ replay; bounded/truncated/corrupt command/view codecs; maximum-size pages; canon
 type/gear exclusions; pure native-bag fixture framing. All pass automated checks.
 Native rendering, permission drift, actual co-op, save/reload and large-packet
 transport remain queued. Bulk backpack capture and restock execution are next.
+
+### M2 editable backpack capture acceptance
+
+LOAD-01/03/07 now include Capture backpack as a volatile review stage. Gather
+supported supply references and aggregate exact variants from backpack only;
+never toolbelt, equipment or preference copies. Remote capture reads only the
+authenticated sender's bounded native latest bag snapshot. Targets are frozen
+at capture, independently editable and removable; later bag changes do not
+recapture. Eligibility filtering remains the current supply adapter's job.
+
+Bind the private draft to world/actor/connection/window, nonce and positive
+revision. Saved-profile edits are blocked while reviewing, and draft mutation
+cannot change references or persistent profiles. Discard/new window/disconnect/
+world reset abandons unsaved state. Explicit Save as new loadout validates all
+current quotas, uniqueness and reference bounds before one atomic profile
+publication. Failures retain the draft with no partial profile or overwritten
+old profile. Confirmation consumes the draft; a lost ack can resynchronize by
+query without republishing. Existing connection replay and response guards apply.
+
+Permit review above the configured line limit up to 200 distinct supply kinds;
+refuse larger captures, more than 4,096 source slots, empty supported captures
+or aggregate targets beyond positive int range, without silent truncation.
+No inventory transfer/crafting/drop is performed. Draft fields extend the view
+schema; all peers update. RSCL profile file format remains v1.
+
+Acceptance: aggregation/variant ordering, immutable targets, source drift,
+revision/session isolation, atomic profile/line/name quota failures, explicit
+save/discard, duplicate/lost acknowledgements, draft codec and persistence tests
+pass in the 1,900-check suite. Native rendering/co-op/save acceptance is pending;
+LOAD-04..06 restock delivery remains unimplemented.

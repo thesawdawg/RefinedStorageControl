@@ -220,7 +220,9 @@ LOADOUT EDITOR (M2 IN PROGRESS)
   exact item states. Preview counts use backpack only and do not reserve stock.
 - Profiles are private per player/world. Limits default to 20 profiles/40 lines
   in host Settings.xml; lower limits preserve existing data.
-- Restock delivery and whole-backpack capture are not available yet. The editor
-  changes profile metadata only; it never moves items or auto-crafts.
+- Capture backpack opens an editable supply draft. Review targets, remove rows,
+  name it and Save as new loadout, or Discard. Existing profiles stay unchanged.
+- Restock delivery is not available yet. All editor/capture actions change
+  profile metadata only; they never move items or auto-craft.
 - Every co-op peer must update for the new packages. Native UI/co-op/fault and
   performance acceptance remains pending; M0 testing is deferred by the owner.

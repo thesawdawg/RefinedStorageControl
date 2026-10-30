@@ -1174,3 +1174,23 @@ exclude quality/equipment/disk/quest/modifier and nonstackable definitions.
 No inventory routing, auto-craft or drops are added. Bulk capture and explicit
 restock are the remaining implementation slices. Native acceptance is deferred;
 compilation and fixtures do not establish rendered UI or actual co-op success.
+
+## M2 editable capture slice
+
+Backpack capture creates a separate private draft, never an immediate persistent
+profile or an overwrite of the selected profile. The shared dispatcher receives
+eligible backpack counts from a trusted adapter; the client cannot upload a
+replacement line list. Targets freeze on capture, aggregate exact variants and
+remain editable/removable. Only explicit Save as new loadout publishes all rows
+atomically after current quota validation. Discard leaves old profiles intact.
+
+LoadoutDraftSession is bound to world/actor/window and held per ClientInfo with
+the existing connection sequence. Nonce/revision checks prevent stale edits;
+consumed draft state plus sequence guards prevent repeated publication. Query
+can recover confirmation/discard results after a lost acknowledgement. Closing
+and reopening abandons drafts, and none are serialized to loadouts.dat.
+Remote capture uses current sender native bag data, not the recovery join proof.
+The UI has separate profile/review modes with explicit Save/Discard controls.
+The response schema adds draft identity/revision, so peers update together.
+Native acceptance remains deferred; all operations remain profile metadata.
+Restock delivery with no overflow drops and current transfer guards is next.

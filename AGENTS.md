@@ -266,3 +266,15 @@ Bag2/Grid2 validation and canonical type/exact-key checks. This is NOT recovery
 proof and never updates RecoveryAdmission. Keep UI-selected revisions frozen.
 Wire views cap at 60 KiB, rows at six/20 KiB per list. No restock/capture execution
 exists yet; next implement editable bulk capture and guarded restock delivery.
+
+## M2 capture slice
+
+Editable backpack capture is now implemented; restock delivery is next.
+LoadoutDraftSession holds one private volatile draft, bound to actor/world/window
+in each ClientInfo's metadata state. Do not reset its connection sequence on
+window reopen. Capture delegates are trusted native backpack-only sources;
+clients never submit draft references/counts. Edit only targets with nonce and
+revision. Save as new loadout calls atomic LoadoutStore.CreateFromLines; failures
+must preserve draft and profiles. No saved-profile overwrite, quantity mutation,
+draft persistence or recovery authority. Query resynchronizes a consumed draft's
+result after lost ack, never repeats publication. Native tests remain pending.

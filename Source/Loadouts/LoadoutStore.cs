@@ -105,6 +105,18 @@ namespace RefinedStorageControl.Loadouts
             var s = new State { Id = Guid.NewGuid(), Name = name, Revision = 1 };
             AddLoaded(actor, s); Dirty = true; return s.Snapshot();
         }
+        public LoadoutProfile CreateFromLines(string actor, string name, IEnumerable<LoadoutLine> lines)
+        {
+            Actor(actor); name = Name(name);
+            if (lines == null) throw new ArgumentNullException(nameof(lines));
+            var copy = lines.Take(HardLinesPerProfile + 1).ToArray();
+            if (copy.Length > MaxLines) throw new InvalidOperationException("Captured draft exceeds the current line limit. Remove some lines before saving.");
+            if (copy.Any(l => l == null) || copy.Select(l => l.Item).Distinct().Count() != copy.Length)
+                throw new ArgumentException("Invalid or duplicate captured references.");
+            Capacity(actor, copy.Length, copy.Sum(l => l.Item.Size));
+            var s = new State { Id = Guid.NewGuid(), Name = name, Revision = 1 }; s.Lines.AddRange(copy);
+            AddLoaded(actor, s); Dirty = true; return s.Snapshot();
+        }
         public LoadoutProfile Duplicate(string actor, Guid id, long revision, string name)
         {
             var original = Edit(actor, id, revision); name = Name(name);

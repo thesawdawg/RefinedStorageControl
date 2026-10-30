@@ -6,7 +6,8 @@ using System.Text;
 
 namespace RefinedStorageControl.Loadouts
 {
-    public enum LoadoutEditAction { Query, Create, Rename, Duplicate, Delete, SetLine, AddItem }
+    public enum LoadoutEditAction { Query, Create, Rename, Duplicate, Delete, SetLine, AddItem,
+        BeginCapture, EditCaptureLine, ConfirmCapture, DiscardCapture }
     public sealed class LoadoutEditRequest
     {
         public LoadoutEditAction Action;
@@ -34,11 +35,11 @@ namespace RefinedStorageControl.Loadouts
         }
         private void Validate()
         {
-            if (Action < LoadoutEditAction.Query || Action > LoadoutEditAction.AddItem || Name == null || Name.Length > 40
+            if (Action < LoadoutEditAction.Query || Action > LoadoutEditAction.DiscardCapture || Name == null || Name.Length > 40
                 || Line < -1 || Line >= LoadoutStore.HardLinesPerProfile || Target < 0 || Revision < 0
                 || LineStart < 0 || LineStart >= LoadoutStore.HardLinesPerProfile || StockStart < 0 || StockStart > 1000000
-                || (Action != LoadoutEditAction.Query && Action != LoadoutEditAction.Create && (Profile == Guid.Empty || Revision < 1))
-                || (Action == LoadoutEditAction.SetLine && Line < 0) || (Action == LoadoutEditAction.AddItem && Item == null))
+                || (Action != LoadoutEditAction.Query && Action != LoadoutEditAction.Create && Action != LoadoutEditAction.BeginCapture && (Profile == Guid.Empty || Revision < 1))
+                || ((Action == LoadoutEditAction.SetLine || Action == LoadoutEditAction.EditCaptureLine) && Line < 0) || (Action == LoadoutEditAction.AddItem && Item == null))
                 throw new InvalidDataException("Invalid loadout edit request.");
         }
     }
@@ -54,6 +55,8 @@ namespace RefinedStorageControl.Loadouts
     {
         public string Message = "";
         public Guid Selected;
+        public Guid DraftId;
+        public long DraftRevision;
         public int LineStart, NextLine, TotalLines, StockStart, NextStock, TotalStock;
         public List<LoadoutSummary> Profiles = new List<LoadoutSummary>();
         public List<LoadoutEditorRow> Lines = new List<LoadoutEditorRow>(), Stock = new List<LoadoutEditorRow>();
@@ -62,7 +65,8 @@ namespace RefinedStorageControl.Loadouts
             if (Message == null || Message.Length > 256 || Profiles.Count > LoadoutStore.HardProfilesPerPlayer || Lines.Count > 6 || Stock.Count > 6
                 || Lines.Concat(Stock).Any(r => r == null || r.Label == null || r.Label.Length > 256 || r.Item == null))
                 throw new InvalidDataException("Oversized loadout view.");
-            w.Write(Message); w.Write(Selected.ToByteArray()); w.Write(LineStart); w.Write(NextLine); w.Write(TotalLines);
+            w.Write(Message); w.Write(Selected.ToByteArray()); w.Write(DraftId.ToByteArray()); w.Write(DraftRevision);
+            w.Write(LineStart); w.Write(NextLine); w.Write(TotalLines);
             w.Write(StockStart); w.Write(NextStock); w.Write(TotalStock); w.Write(Profiles.Count);
             foreach (var p in Profiles) { w.Write(p.Id.ToByteArray()); w.Write(p.Revision); w.Write(p.Name); w.Write(p.Lines); }
             WriteRows(w, Lines); WriteRows(w, Stock);
@@ -90,6 +94,7 @@ namespace RefinedStorageControl.Loadouts
             LoadoutWire.Decode(bytes, r =>
             {
                 v.Message = LoadoutWire.Text(r, 1024); v.Selected = new Guid(LoadoutWire.Bytes(r, 16));
+                v.DraftId = new Guid(LoadoutWire.Bytes(r, 16)); v.DraftRevision = r.ReadInt64();
                 v.LineStart = LoadoutWire.Count(r, 200); v.NextLine = LoadoutWire.Count(r, 200); v.TotalLines = LoadoutWire.Count(r, 200);
                 v.StockStart = LoadoutWire.Count(r, 1000000); v.NextStock = LoadoutWire.Count(r, 1000000); v.TotalStock = LoadoutWire.Count(r, 1000000);
                 int profiles = LoadoutWire.Count(r, 100); var ids = new HashSet<Guid>();
@@ -104,7 +109,9 @@ namespace RefinedStorageControl.Loadouts
                 v.Lines = ReadRows(r); v.Stock = ReadRows(r);
                 if ((v.Selected != Guid.Empty && !ids.Contains(v.Selected)) || v.NextLine != v.LineStart + v.Lines.Count
                     || v.NextLine > v.TotalLines || v.NextStock != v.StockStart + v.Stock.Count || v.NextStock > v.TotalStock
-                    || (v.Selected == Guid.Empty ? v.TotalLines != 0 : v.Profiles.Single(p => p.Id == v.Selected).Lines != v.TotalLines)
+                    || (v.DraftId == Guid.Empty
+                        ? v.DraftRevision != 0 || (v.Selected == Guid.Empty ? v.TotalLines != 0 : v.Profiles.Single(p => p.Id == v.Selected).Lines != v.TotalLines)
+                        : v.DraftRevision < 1 || ids.Contains(v.DraftId))
                     || v.Lines.Where((row, i) => row.Index != v.LineStart + i).Any()
                     || v.Stock.Where((row, i) => row.Index != v.StockStart + i).Any())
                     throw new InvalidDataException("Invalid loadout page boundaries.");

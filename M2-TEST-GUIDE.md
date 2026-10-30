@@ -2,7 +2,7 @@
 
 M2 is authorized with M0 testing deferred. Profiles, metadata persistence,
 the terminal editor, authenticated co-op endpoints and shortage previews are
-implemented. Whole-backpack capture and restock delivery are still pending.
+implemented. Editable backpack capture is implemented; restock delivery is still pending.
 No console commands are required. Native UI/co-op acceptance has not been run.
 
 ## Current editor walkthrough (queued native acceptance)
@@ -36,12 +36,12 @@ No console commands are required. Native UI/co-op acceptance has not been run.
    max-sized strings/keys must not overflow packet buffers or truncate entries.
    Check the new editor at normal UI scales for overlap and legibility.
 9. Save/reload the host and confirm profiles, targets, exact state and revisions.
-   Restock and bulk capture controls do not exist yet; their steps remain queued.
+   Restock does not exist yet; its execution steps remain queued.
 
 ## Automated foundation evidence
 
 Tools/Build.ps1 compiles the game assembly and the pure test harness, then checks
-and packages mod XML/content. The combined suite passes 1,857 checks.
+and packages mod XML/content. The combined suite passes 1,900 checks.
 
 Loadout fixtures cover private owner namespaces, immutable snapshots, stale
 revisions, independent duplicates, zero removal, profile/line/world bounds,
@@ -53,7 +53,7 @@ Temporary filesystem fixtures cover atomic publication, valid-backup recovery,
 invalid-primary preservation, interrupted candidates and two unreadable files.
 None of those results constitute actual native save or co-op acceptance.
 
-## Additional profile acceptance (capture step still pending)
+## Additional profile acceptance
 
 1. Open a reachable terminal and manage personal Horde Night and Mining profiles.
    Create, rename, duplicate and delete; set target zero to remove a line.
@@ -92,3 +92,36 @@ None of those results constitute actual native save or co-op acceptance.
 
 M0 tests remain deferred, not passed. Record skipped cases and actual host/client
 build hashes when the owner starts a combined native test run.
+
+## Current backpack capture walkthrough (queued native acceptance)
+
+1. Prepare multiple stacks of eligible supplies and at least two exact variants.
+   Include supplies only in the toolbelt plus armor, disks and nonstackable gear
+   to confirm they are excluded. Open Terminal -> Loadouts -> Capture backpack.
+2. Review the draft: exact stacks combine, variants remain separate, targets
+   reflect the captured snapshot and profile/inventory totals are unchanged.
+   Edit a target, remove a row with zero, and change the draft name. Move backpack
+   items afterward: original draft targets must not automatically change.
+3. Discard draft. Existing profiles and inventories must remain unchanged. Start
+   another capture, edit it and Save as new loadout. Only the new profile is
+   created, with all edited targets; save/reload preserves it. No restock occurs.
+4. Use a configured line limit smaller than the captured variety. Preview all
+   captured rows (up to 200), try saving, and expect refusal without a partial
+   profile. Remove enough rows and save successfully. Repeat with a full profile
+   quota and invalid name; the draft stays editable and no existing profile changes.
+5. In controlled fixtures/native developer tests, exceed hard source/variant/
+   target bounds. Capture must refuse the whole operation, never keep only an
+   early subset or wrap a target. Empty/no-supported-supply bags get a clear refusal.
+6. On an independent client, confirm snapshot sender/world/reach/role checks and
+   no preference/toolbelt stock. Forge a stale draft nonce/revision, reopen the
+   window or change actor/world: old edits/confirmation cannot address the new
+   session. Closing abandons the unsaved draft; no profile file stores it.
+7. Repeat/delay confirmation and its response. Publish at most one new profile.
+   If the ack is lost, Refresh after five seconds must find the saved result
+   without repeating capture or confirmation. A discarded draft cannot be saved.
+8. Check both UI modes at normal scales: profile buttons/source choices are
+   replaced by Save as new loadout/Discard and review text while drafting.
+   Metadata packet limits/paging and localization still hold. Update all peers.
+
+These native checks remain pending. Capture is reference/target metadata only,
+not inventory escrow or recovery authority. M0 testing stays deferred.

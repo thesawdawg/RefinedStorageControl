@@ -109,3 +109,8 @@ rscLoadoutRemove,UI,Window,,,Remove selected line
 rscLoadoutStock,UI,Window,,,Network stock
 rscLoadoutBackpack,UI,Window,,,Backpack
 rscLoadoutPreviewOnly,UI,Window,,,Preview and profile editing only. Restock delivery is the next slice.
+rscLoadoutCapture,UI,Window,,,Capture backpack
+rscLoadoutSaveCapture,UI,Window,,,Save as new loadout
+rscLoadoutDiscardCapture,UI,Window,,,Discard draft
+rscLoadoutCaptureHint,UI,Window,,,Draft only. Save as new loadout commits it; existing profiles stay unchanged.
+rscLoadoutCaptureReview,UI,Window,,,Review the captured targets above. Select a line to change its target or remove it. Enter a name before saving. Only supported backpack supplies were captured; inventory is unchanged.

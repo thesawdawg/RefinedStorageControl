@@ -67,13 +67,25 @@ namespace RefinedStorageControl.Game.Providers
             catch (Exception) { } // Invalid/stale snapshots cannot authorize new profile references.
             return false;
         }
+        internal static IEnumerable<LoadoutCount> SnapshotBackpack(byte[] bytes)
+        {
+            var counts = new List<LoadoutCount>();
+            try
+            {
+                foreach (var row in LoadoutBackpackReader.Read(bytes, SkipItem))
+                    if (TryItem(ItemKeys.ToItemValue(row.Key), out var item)) counts.Add(new LoadoutCount(item, row.Count));
+                return counts;
+            }
+            catch (Exception) { throw new InvalidOperationException("Backpack snapshot unavailable or unsupported. Refresh, then capture again."); }
+        }
         private static string Label(LoadoutItem item)
         {
             string label = Resolve(item, out var value) ? value.ItemClass.GetLocalizedItemName() : item.ItemName;
             return label.Length > 256 ? label.Substring(0, 256) : label;
         }
         public static LoadoutEditorView Handle(EntityPlayer player, PlatformUserIdentifierAbs actor, Vector3i pos, Guid world,
-            LoadoutEditRequest q, Func<LoadoutItem, bool> remoteBackpack = null)
+            LoadoutEditRequest q, LoadoutDraftSession capture, Guid window, Func<LoadoutItem, bool> remoteBackpack = null,
+            Func<IEnumerable<LoadoutCount>> remoteCapture = null)
         {
             var view = new LoadoutEditorView();
             try
@@ -85,6 +97,7 @@ namespace RefinedStorageControl.Game.Providers
                 var store = LoadoutFile.Store ?? throw new InvalidOperationException(LoadoutFile.Error ?? "Loadout profiles are unavailable.");
                 if (store.WorldId != world) throw new InvalidOperationException("Loadout world changed; reopen the terminal.");
                 string user = actor.CombinedString;
+                capture.Bind(world, user, window);
                 var stock = new List<LoadoutCount>();
                 string stockError = null;
                 if (TransferService.TryList(actor, pos, out var entries, out stockError))
@@ -94,7 +107,8 @@ namespace RefinedStorageControl.Game.Providers
                 try
                 {
                     var result = LoadoutEdits.Apply(store, user, q, item => (stock.Any(c => c.Item.Equals(item))
-                        || (remoteBackpack != null ? remoteBackpack(item) : Backpack(player).Any(c => c.Item.Equals(item)))) && Resolve(item, out _));
+                        || (remoteBackpack != null ? remoteBackpack(item) : Backpack(player).Any(c => c.Item.Equals(item)))) && Resolve(item, out _),
+                        capture, () => remoteCapture != null ? remoteCapture() : Backpack(player));
                     q.Profile = result.Selected; view.Message = result.Message;
                 }
                 catch (Exception editError) when (editError is ArgumentException || editError is InvalidOperationException)
@@ -102,7 +116,11 @@ namespace RefinedStorageControl.Game.Providers
                 var profiles = store.List(user);
                 view.Profiles = profiles.Select(p => new LoadoutSummary { Id = p.Id, Name = p.Name, Revision = p.Revision, Lines = p.Lines.Count }).ToList();
                 profile = profiles.FirstOrDefault(p => p.Id == q.Profile) ?? profiles.FirstOrDefault();
-                view.Selected = profile?.Id ?? Guid.Empty; view.TotalLines = profile?.Lines.Count ?? 0;
+                view.Selected = profile?.Id ?? Guid.Empty;
+                var draft = capture.Draft;
+                view.DraftId = draft?.Id ?? Guid.Empty; view.DraftRevision = draft?.Revision ?? 0;
+                profile = draft ?? profile;
+                view.TotalLines = profile?.Lines.Count ?? 0;
                 view.LineStart = Math.Min(q.LineStart, Math.Max(0, view.TotalLines - 1));
                 if (profile != null)
                 {
@@ -112,7 +130,7 @@ namespace RefinedStorageControl.Game.Providers
                         Available = row.Available, Resolved = row.Resolved }));
                 }
                 view.NextLine = view.LineStart + view.Lines.Count;
-                view.TotalStock = Math.Min(stock.Count, 1000000); view.StockStart = Math.Min(q.StockStart, Math.Max(0, view.TotalStock - 1));
+                view.TotalStock = draft == null ? Math.Min(stock.Count, 1000000) : 0; view.StockStart = Math.Min(q.StockStart, Math.Max(0, view.TotalStock - 1));
                 view.Stock = LoadoutEditorView.Page(stock.Skip(view.StockStart).Take(view.TotalStock - view.StockStart).Select((c, i) => new LoadoutEditorRow {
                     Index = view.StockStart + i, Item = c.Item, Label = Label(c.Item), Available = c.Count, Resolved = true }));
                 view.NextStock = view.StockStart + view.Stock.Count;

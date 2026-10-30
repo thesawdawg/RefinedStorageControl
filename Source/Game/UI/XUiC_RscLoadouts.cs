@@ -19,8 +19,10 @@ namespace RefinedStorageControl.Game.UI
         private static long _nextId = 1;
         private Guid _window, _world;
         private long _request;
+        private LoadoutEditAction _sentAction;
         private Vector3i _pos;
         private LoadoutEditorView _view = new LoadoutEditorView();
+        private LoadoutDraftSession _capture = new LoadoutDraftSession();
         private XUiC_TextInput _name, _target;
         private bool _waiting, _backpackMode, _nameDirty;
         private long _nameRevision, _editRevision;
@@ -32,6 +34,8 @@ namespace RefinedStorageControl.Game.UI
         private List<LoadoutCount> _bag = new List<LoadoutCount>();
         private EntityPlayerLocal Player => xui.playerUI.entityPlayer;
         private LoadoutSummary Profile => _view.Profiles.FirstOrDefault(p => p.Id == _view.Selected);
+        private bool Capturing => _view.DraftId != Guid.Empty;
+        private LoadoutSummary Editing => Capturing ? new LoadoutSummary { Id = _view.DraftId, Revision = _view.DraftRevision } : Profile;
 
         public static void Open(EntityPlayerLocal player, Vector3i pos)
         {
@@ -58,6 +62,11 @@ namespace RefinedStorageControl.Game.UI
             Button("backpack", () => { _backpackMode = true; _bagStart = 0; LocalRefresh(); });
             Button("sourcePrev", () => MoveSource(-1)); Button("sourceNext", () => MoveSource(1));
             Button("apply", () => Apply(false)); Button("remove", () => Apply(true));
+            Button("capture", () => { _lineStart = 0; Send(LoadoutEditAction.BeginCapture); });
+            Button("captureSave", () => Send(LoadoutEditAction.ConfirmCapture, new LoadoutEditRequest {
+                Action = LoadoutEditAction.ConfirmCapture, Profile = _view.DraftId, Revision = _view.DraftRevision, Name = _name?.Text ?? "" }));
+            Button("captureDiscard", () => Send(LoadoutEditAction.DiscardCapture, new LoadoutEditRequest {
+                Action = LoadoutEditAction.DiscardCapture, Profile = _view.DraftId, Revision = _view.DraftRevision }));
             Button("back", () => { xui.playerUI.windowManager.Close("rscLoadouts"); XUiC_RscTerminal.Open(Player, _pos); });
             for (int i = 0; i < 6; i++)
             {
@@ -67,7 +76,7 @@ namespace RefinedStorageControl.Game.UI
         public override void OnOpen()
         {
             base.OnOpen(); _active = this; _pos = _pendingPos; _window = Guid.NewGuid();
-            _view = new LoadoutEditorView(); _waiting = _nameDirty = _backpackMode = false;
+            _view = new LoadoutEditorView(); _capture = new LoadoutDraftSession(); _waiting = _nameDirty = _backpackMode = false;
             _lineStart = _stockStart = _bagStart = 0; _line = -1; _picked = null; _selection = ""; _message = "";
             if (_name != null) _name.Text = ""; if (_target != null) _target.Text = "1";
             Send(LoadoutEditAction.Query);
@@ -92,21 +101,22 @@ namespace RefinedStorageControl.Game.UI
             {
                 _world = ConnectionManager.Instance.IsServer ? DiskFile.Store?.WorldId ?? Guid.Empty : ClientEvidenceFile.WorldId;
                 if (_world == Guid.Empty) { _message = "Waiting for the host world. Refresh shortly."; LocalRefresh(); return; }
-                var p = Profile;
+                var p = action == LoadoutEditAction.Query && Capturing ? Editing : Profile;
                 var q = supplied ?? new LoadoutEditRequest { Action = action, Profile = p?.Id ?? Guid.Empty,
                     Revision = _nameDirty && action != LoadoutEditAction.Delete ? _nameRevision : p?.Revision ?? 0, Name = _name?.Text ?? "" };
                 q.LineStart = _lineStart; q.StockStart = _stockStart;
                 // Name is irrelevant to queries/line changes and cannot make a read fail while typing.
-                if (action == LoadoutEditAction.Query || action == LoadoutEditAction.SetLine || action == LoadoutEditAction.AddItem) q.Name = "";
+                if (action == LoadoutEditAction.Query || action == LoadoutEditAction.SetLine || action == LoadoutEditAction.AddItem
+                    || action == LoadoutEditAction.BeginCapture || action == LoadoutEditAction.EditCaptureLine) q.Name = "";
                 q = LoadoutEditRequest.Read(q.Encode());
                 if (_nextId == long.MaxValue) throw new InvalidOperationException("Reconnect before further loadout edits.");
-                _request = _nextId++; _waiting = true; _sentAt = Time.realtimeSinceStartupAsDouble;
+                _request = _nextId++; _sentAction = action; _waiting = true; _sentAt = Time.realtimeSinceStartupAsDouble;
                 if (action != LoadoutEditAction.Query) { _nameDirty = false; _line = -1; _picked = null; _selection = ""; }
                 if (ConnectionManager.Instance.IsServer)
-                    Accept(_world, _epoch, _window, _request, LoadoutService.Handle(Player, Platform.PlatformManager.InternalLocalUserIdentifier, _pos, _world, q));
+                    Accept(_world, _epoch, _window, _request, LoadoutService.Handle(Player, Platform.PlatformManager.InternalLocalUserIdentifier, _pos, _world, q, _capture, _window));
                 else
                 {
-                    if (action == LoadoutEditAction.AddItem) GameManager.Instance.doSendLocalPlayerData(Player);
+                    if (action == LoadoutEditAction.AddItem || action == LoadoutEditAction.BeginCapture) GameManager.Instance.doSendLocalPlayerData(Player);
                     ConnectionManager.Instance.SendToServer(NetPackageManager.GetPackage<NetPackageRscLoadoutEdit>()
                         .Setup(_world, _epoch, _window, _request, _pos, q));
                 }
@@ -119,11 +129,14 @@ namespace RefinedStorageControl.Game.UI
             var a = _active;
             if (a == null || !a._waiting || a._world != world || epoch != _epoch || window != a._window || id != a._request
                 || (!ConnectionManager.Instance.IsServer && ClientEvidenceFile.WorldId != world)) return;
-            bool changed = a._view.Selected != view.Selected;
-            a._waiting = false; a._view = view; a._message = view.Message;
-            if (changed || !a._nameDirty)
+            bool changed = a._view.Selected != view.Selected || a._view.DraftId != view.DraftId;
+            a._waiting = false; a._view = view;
+            if (a._sentAction != LoadoutEditAction.Query || changed || string.IsNullOrEmpty(a._message)
+                || (!string.IsNullOrEmpty(view.Message) && !view.Message.StartsWith("Draft only.", StringComparison.Ordinal)))
+                a._message = view.Message;
+            if (changed || (!a._nameDirty && !a.Capturing))
             {
-                if (a._name != null) a._name.Text = a.Profile?.Name ?? "";
+                if (a._name != null) a._name.Text = a.Capturing ? "Backpack supplies" : a.Profile?.Name ?? "";
                 a._nameDirty = false; a._nameRevision = a.Profile?.Revision ?? 0;
             }
             if (changed) { a._line = -1; a._picked = null; a._selection = ""; }
@@ -131,7 +144,7 @@ namespace RefinedStorageControl.Game.UI
         }
         private void MoveProfile(int direction)
         {
-            if (_waiting || _view.Profiles.Count == 0) return;
+            if (_waiting || Capturing || _view.Profiles.Count == 0) return;
             int i = _view.Profiles.FindIndex(p => p.Id == _view.Selected);
             i = (i + direction + _view.Profiles.Count) % _view.Profiles.Count;
             _view.Selected = _view.Profiles[i].Id; _lineStart = 0; _nameDirty = false; _line = -1; _picked = null; _selection = "";
@@ -151,14 +164,14 @@ namespace RefinedStorageControl.Game.UI
         }
         private void PickLine(int row)
         {
-            if (_waiting || row >= _view.Lines.Count || Profile == null) return;
+            if (_waiting || row >= _view.Lines.Count || Editing == null) return;
             var line = _view.Lines[row]; _line = line.Index; _picked = null;
-            _editProfile = Profile.Id; _editRevision = Profile.Revision; _selection = line.Label;
+            _editProfile = Editing.Id; _editRevision = Editing.Revision; _selection = line.Label;
             if (_target != null) _target.Text = line.Target.ToString(); RefreshBindings();
         }
         private void PickSource(int row)
         {
-            if (_waiting || Profile == null) return;
+            if (_waiting || Capturing || Profile == null) return;
             LoadoutItem item; string label;
             if (_backpackMode)
             {
@@ -171,13 +184,13 @@ namespace RefinedStorageControl.Game.UI
         private void Apply(bool remove)
         {
             if (_waiting) return;
-            if (Profile == null || _editProfile != Profile.Id || (_picked == null && _line < 0))
+            if (Editing == null || _editProfile != Editing.Id || (_picked == null && _line < 0))
             { _message = "Select a profile line or a supply first."; RefreshBindings(); return; }
             int target = 0;
             if (!remove && (!int.TryParse(_target?.Text, out target) || target < 0))
             { _message = "Target must be a nonnegative whole number."; RefreshBindings(); return; }
             if (remove) target = 0;
-            var action = _picked == null ? LoadoutEditAction.SetLine : LoadoutEditAction.AddItem;
+            var action = Capturing ? LoadoutEditAction.EditCaptureLine : _picked == null ? LoadoutEditAction.SetLine : LoadoutEditAction.AddItem;
             Send(action, new LoadoutEditRequest { Action = action, Profile = _editProfile, Revision = _editRevision,
                 Item = _picked, Line = _line, Target = target });
         }
@@ -193,8 +206,10 @@ namespace RefinedStorageControl.Game.UI
         private static string ItemLabel(LoadoutItem item) => LoadoutService.Resolve(item, out var value) ? value.ItemClass.GetLocalizedItemName() : item.ItemName;
         public override bool GetBindingValueInternal(ref string value, string name)
         {
+            if (name == "profilemode") { value = (!Capturing).ToString(); return true; }
+            if (name == "capturemode") { value = Capturing.ToString(); return true; }
             if (name.StartsWith("hasline") && int.TryParse(name.Substring(7), out int li)) { value = (li < _view.Lines.Count).ToString(); return true; }
-            if (name.StartsWith("hassource") && int.TryParse(name.Substring(9), out int si)) { value = (_backpackMode ? _bagStart + si < _bag.Count : si < _view.Stock.Count).ToString(); return true; }
+            if (name.StartsWith("hassource") && int.TryParse(name.Substring(9), out int si)) { value = (!Capturing && (_backpackMode ? _bagStart + si < _bag.Count : si < _view.Stock.Count)).ToString(); return true; }
             if (name.StartsWith("lineText") && int.TryParse(name.Substring(8), out int l))
             {
                 value = "";
@@ -212,7 +227,8 @@ namespace RefinedStorageControl.Game.UI
             }
             switch (name)
             {
-                case "profile": value = Profile == null ? "No profiles. Enter a name and Create." : Profile.Name + "  (" + (_view.Profiles.FindIndex(p => p.Id == Profile.Id) + 1) + "/" + _view.Profiles.Count + ")"; return true;
+                case "profile": value = Capturing ? "Backpack draft - " + _view.TotalLines + " supplies (not saved)" : Profile == null ? "No profiles. Enter a name and Create." : Profile.Name + "  (" + (_view.Profiles.FindIndex(p => p.Id == Profile.Id) + 1) + "/" + _view.Profiles.Count + ")"; return true;
+                case "modeHint": value = Localization.Get(Capturing ? "rscLoadoutCaptureHint" : "rscLoadoutPreviewOnly"); return true;
                 case "linePage": value = _view.TotalLines == 0 ? "No supplies yet" : (_view.LineStart + 1) + "-" + _view.NextLine + "/" + _view.TotalLines; return true;
                 case "sourcePage": value = _backpackMode ? "Backpack " + (_bag.Count == 0 ? "0/0" : (_bagStart + 1) + "-" + Math.Min(_bag.Count, _bagStart + 6) + "/" + _bag.Count)
                     : "Stock " + (_view.TotalStock == 0 ? "0/0" : (_view.StockStart + 1) + "-" + _view.NextStock + "/" + _view.TotalStock); return true;

@@ -1,5 +1,6 @@
 using System;
 using System.Linq;
+using System.Collections.Generic;
 
 namespace RefinedStorageControl.Loadouts
 {
@@ -12,9 +13,36 @@ namespace RefinedStorageControl.Loadouts
     public static class LoadoutEdits
     {
         // Actor and mayAdd are trusted game-adapter inputs, never client-provided authority.
-        public static LoadoutEditResult Apply(LoadoutStore store, string actor, LoadoutEditRequest request, Func<LoadoutItem, bool> mayAdd)
+        public static LoadoutEditResult Apply(LoadoutStore store, string actor, LoadoutEditRequest request, Func<LoadoutItem, bool> mayAdd,
+            LoadoutDraftSession capture = null, Func<IEnumerable<LoadoutCount>> backpack = null)
         {
             var q = LoadoutEditRequest.Read(request.Encode());
+            if (capture != null)
+            {
+                capture.AssertBound(store.WorldId, actor);
+                if (q.Action == LoadoutEditAction.BeginCapture)
+                {
+                    if (capture.Draft != null) throw new InvalidOperationException("Save or discard the current draft first.");
+                    capture.Begin(backpack?.Invoke(), store.Get(actor, q.Profile)?.Id ?? Guid.Empty);
+                    return new LoadoutEditResult(capture.ReturnProfile, "Backpack draft captured. Edit targets, then Save as new loadout. Current line limit: " + store.MaxLines + ".");
+                }
+                if (q.Action == LoadoutEditAction.EditCaptureLine)
+                { capture.SetTarget(q.Profile, q.Revision, q.Line, q.Target); return new LoadoutEditResult(capture.ReturnProfile, "Draft updated; nothing saved yet."); }
+                if (q.Action == LoadoutEditAction.ConfirmCapture)
+                    return new LoadoutEditResult(capture.Confirm(store, actor, q.Profile, q.Revision, q.Name).Id, "Captured loadout created.");
+                if (q.Action == LoadoutEditAction.DiscardCapture)
+                { capture.Discard(q.Profile, q.Revision); return new LoadoutEditResult(capture.ReturnProfile, "Draft discarded; existing profiles unchanged."); }
+                if (capture.Draft != null)
+                {
+                    if (q.Action == LoadoutEditAction.Query) return new LoadoutEditResult(capture.ReturnProfile,
+                        "Draft only. Current saved line limit: " + store.MaxLines + ". Edit targets, then save or discard.");
+                    throw new InvalidOperationException("Save or discard the capture draft before editing saved profiles.");
+                }
+                if (q.Action == LoadoutEditAction.Query && q.Profile != Guid.Empty && store.Get(actor, q.Profile) == null
+                    && capture.ReturnProfile != Guid.Empty)
+                    return new LoadoutEditResult(capture.ReturnProfile, "Capture result refreshed.");
+            }
+            if (q.Action >= LoadoutEditAction.BeginCapture) throw new InvalidOperationException("Capture session is unavailable.");
             var profile = store.Get(actor, q.Profile);
             switch (q.Action)
             {
