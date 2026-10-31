@@ -313,3 +313,20 @@ consumption alone is no longer sufficient for recovery UI success. This is live
 state, not a new durable inventory or grant. Do not replay Deliver intents or
 relax SAVE-02 gates. Remote Restock UI/host shortage/receipt integration is next;
 normal co-op Take now uses no-drop retained placement. Native tests deferred.
+
+## M2 final implementation handoff (supersedes pending slices above)
+
+M2 implementation is complete: host and remote Restock/Cancel, profiles/capture,
+previews, frozen targets, bounded protocol and exact applied receipts. Start with
+the current sections at the tops of M2-STATUS.md and M2-TEST-GUIDE.md. Native/co-op
+acceptance is deferred, not passed; M0/SAVE-02 limitations remain unchanged.
+RemoteRestockService owns actor/world/connection/window sessions and shared queued
+Take dispatch. Native remote bag snapshots are the count authority, never server
+EntityPlayer.bag. One proposal binds to one durable Take epoch/id; credit only a
+matching known full applied outcome. The client acknowledges only after retained
+placement and applied evidence. Replay/polls must never start another source take.
+Disconnect/lease/close cancels future dispatch, not committed custody. Existing
+proven recovery may retire matching volatile metadata; it grants no new inventory
+or automatic Deliver-intent replay/refund. New Take fields/packages require all
+peers to update. RSCL/recovery formats are unchanged. Next milestone is M3 routing
+presets; no M3 implementation started in this turn.

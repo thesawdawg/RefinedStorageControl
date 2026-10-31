@@ -227,11 +227,11 @@ LOADOUT EDITOR (M2 IN PROGRESS)
 - Every co-op peer must update for the new packages. Native UI/co-op/fault and
   performance acceptance remains pending; M0 testing is deferred by the owner.
 
-HOST RESTOCK (M2 IN PROGRESS)
-- Local host: Terminal -> Loadouts -> select a saved profile -> Restock backpack.
+HOST AND CO-OP RESTOCK
+- Host and remote clients: Terminal -> Loadouts -> select a saved profile -> Restock backpack.
   Only shortages enter the backpack. Cancel restock or close to stop future batches.
   Per-line got counts/states and the total delivered remain visible afterward.
-- Remote restock is not available yet; profile editing/capture still work remotely.
+- Remote restock is now implemented alongside profile editing/capture.
   All native acceptance testing for this slice remains pending.
 
 RETAINED CO-OP TAKES
@@ -239,4 +239,15 @@ RETAINED CO-OP TAKES
   backpack room; the held reply completes even after closing the terminal.
 - New transfers remain blocked until it completes. Preserve recovery evidence
   on uncertainty/disconnect; this adds no automatic crash refund/replay.
-- Store/disk return behavior is unchanged. Remote Restock is still forthcoming.
+- Store/disk return behavior is unchanged. See M2 completion notes below.
+
+M2 LOADOUTS - IMPLEMENTATION COMPLETE
+- Host and remote clients: Terminal -> Loadouts -> select a saved profile ->
+  Restock backpack. Cancel restock or close to stop future batches. Exact supplied
+  variants top up the backpack only; no auto-craft, surplus clearing or overflow drop.
+- Remote in-flight items wait if bag room or target capacity changes. Free room
+  or use/move matching supplies; other transfers stay blocked until full delivery.
+- Per-line got counts and total progress reflect confirmed full application.
+  Update all peers together for new Take fields/restock packages.
+- Native/co-op acceptance remains deferred. Preserve evidence on uncertain
+  disconnect/crash outcomes; no automatic replay/refund guarantee is added.

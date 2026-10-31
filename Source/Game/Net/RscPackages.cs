@@ -18,8 +18,8 @@ namespace RefinedStorageControl.Game.Net
     // Co-op client support. A client's backpack is owned by the client, so items
     // travel inside packages: a store removes the stack from the client's bag
     // first and the server returns whatever the network did not accept; a take
-    // removes items from the network and ships them to the client, which drops
-    // anything that no longer fits. Every request is re-validated on the server.
+    // removes items from the network and ships them to the client for retained
+    // no-drop placement. Every request is re-validated on the server.
     // Class names are unique because the game maps packages by type name.
 
     internal static class RemoteGuard
@@ -168,6 +168,8 @@ namespace RefinedStorageControl.Game.Net
     [Preserve]
     public class NetPackageRscTake : NetPackage
     {
+        private Guid _restockRun;
+        private long _restockTicket;
         private Vector3i _pos;
         private ItemKey? _key;
         private int _count, _room;
@@ -176,11 +178,12 @@ namespace RefinedStorageControl.Game.Net
 
         public override NetPackageDirection PackageDirection => NetPackageDirection.ToServer;
 
-        internal NetPackageRscTake Setup(Vector3i pos, ItemKey key, int count, int room, Guid epoch, long requestId)
+        internal NetPackageRscTake Setup(Vector3i pos, ItemKey key, int count, int room, Guid epoch, long requestId, Guid restockRun = default(Guid), long restockTicket = 0)
         {
             _pos = pos;
             _key = key;
             _count = count; _room = room; _epoch = epoch; _requestId = requestId;
+            _restockRun = restockRun; _restockTicket = restockTicket;
             return this;
         }
 
@@ -190,6 +193,7 @@ namespace RefinedStorageControl.Game.Net
             _key = RemoteGuard.ReadKey(_br);
             _count = _br.ReadInt32(); _room = _br.ReadInt32();
             _epoch = new Guid(_br.ReadBytes(16)); _requestId = _br.ReadInt64();
+            _restockRun = new Guid(_br.ReadBytes(16)); _restockTicket = _br.ReadInt64();
         }
 
         public override void write(PooledBinaryWriter _bw)
@@ -199,13 +203,20 @@ namespace RefinedStorageControl.Game.Net
             RemoteGuard.WriteKey(_bw, _key.Value);
             ((BinaryWriter)_bw).Write(_count); ((BinaryWriter)_bw).Write(_room);
             ((BinaryWriter)_bw).Write(_epoch.ToByteArray()); ((BinaryWriter)_bw).Write(_requestId);
+            ((BinaryWriter)_bw).Write(_restockRun.ToByteArray()); ((BinaryWriter)_bw).Write(_restockTicket);
         }
 
         public override void ProcessPackage(World _world, GameManager _callbacks)
         {
             if (!ConnectionManager.Instance.IsServer)
                 return;
-            if (!TerminalRequestGuard.TryBegin(Sender, _epoch, _requestId, "Take", _pos, _count, _key, "room=" + _room)) return;
+            if (!TerminalRequestGuard.TryBegin(Sender, _epoch, _requestId, "Take", _pos, _count, _key,
+                "room=" + _room + "; restock=" + _restockRun.ToString("N") + "/" + _restockTicket)) return;
+            if (_restockRun != Guid.Empty && _key.HasValue && _count > 0)
+            {
+                RemoteRestockService.Take(Sender, _restockRun, _restockTicket, _epoch, _requestId, _pos, _key.Value, _count, _room);
+                return;
+            }
             ItemValue taken = null;
             int moved = 0;
             TransferReceipt receipt = null;

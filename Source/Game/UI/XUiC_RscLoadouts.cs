@@ -59,11 +59,13 @@ namespace RefinedStorageControl.Game.UI
             Button("restock", () => {
                 if (_waiting || Capturing || Profile == null) return;
                 var window = _window;
-                HostRestockService.Start(Player, _pos, Profile.Id, Profile.Revision,
-                    () => _active == this && IsOpen && _window == window);
+                if (ConnectionManager.Instance.IsServer)
+                    HostRestockService.Start(Player, _pos, Profile.Id, Profile.Revision,
+                        () => _active == this && IsOpen && _window == window);
+                else RemoteRestockClient.Start(Profile.Id, Profile.Revision);
                 LocalRefresh();
             });
-            Button("restockCancel", () => { if (ConnectionManager.Instance.IsServer) HostRestockService.Cancel(); LocalRefresh(); });
+            Button("restockCancel", () => { if (ConnectionManager.Instance.IsServer) HostRestockService.Cancel(); else RemoteRestockClient.Cancel(); LocalRefresh(); });
             Button("profilePrev", () => MoveProfile(-1)); Button("profileNext", () => MoveProfile(1));
             Button("linePrev", () => { _lineStart = Math.Max(0, _view.LineStart - 6); Send(LoadoutEditAction.Query); });
             Button("lineNext", () => { if (_view.NextLine < _view.TotalLines) { _lineStart = _view.NextLine; Send(LoadoutEditAction.Query); } });
@@ -88,17 +90,22 @@ namespace RefinedStorageControl.Game.UI
             _view = new LoadoutEditorView(); _capture = new LoadoutDraftSession(); _waiting = _nameDirty = _backpackMode = false;
             _lineStart = _stockStart = _bagStart = 0; _line = -1; _picked = null; _selection = ""; _message = "";
             if (_name != null) _name.Text = ""; if (_target != null) _target.Text = "1";
+            if (!ConnectionManager.Instance.IsServer) { ClientSession.OpenTerminal(_pos); RemoteRestockClient.Open(_pos, _window); }
             Send(LoadoutEditAction.Query);
         }
         public override void OnClose()
         {
-            if (_active == this) { if (ConnectionManager.Instance.IsServer) HostRestockService.Cancel(); _active = null; }
+            if (_active == this) {
+                if (ConnectionManager.Instance.IsServer) HostRestockService.Cancel();
+                else { RemoteRestockClient.Close(); ClientSession.CloseTerminal(); }
+                _active = null;
+            }
             _window = Guid.Empty; base.OnClose();
         }
         public override void Update(float dt)
         {
             base.Update(dt); if (!IsOpen) return;
-            if (ConnectionManager.Instance.IsServer && HostRestockService.Run != null && Time.realtimeSinceStartupAsDouble >= _nextRunRefresh)
+            if (Time.realtimeSinceStartupAsDouble >= _nextRunRefresh)
             { _nextRunRefresh = Time.realtimeSinceStartupAsDouble + .5; LocalRefresh(); }
             if (Time.realtimeSinceStartupAsDouble >= _nextRefresh)
             {
@@ -235,6 +242,9 @@ namespace RefinedStorageControl.Game.UI
                     var run = ConnectionManager.Instance.IsServer ? HostRestockService.Run : null;
                     if (!Capturing && run?.ProfileId == Profile?.Id && run.ProfileRevision == Profile?.Revision && r.Index < run.Results.Length)
                     { var result = run.Results[r.Index]; value += " | got " + result.Delivered + " " + result.State; }
+                    var remote = RemoteRestockClient.View;
+                    if (!ConnectionManager.Instance.IsServer && !Capturing && remote.Profile == Profile?.Id && remote.Revision == Profile?.Revision && r.Index < remote.Delivered.Length)
+                        value += " | got " + remote.Delivered[r.Index] + " " + remote.Lines[r.Index];
                 }
                 return true;
             }
@@ -248,13 +258,13 @@ namespace RefinedStorageControl.Game.UI
             switch (name)
             {
                 case "profile": value = Capturing ? "Backpack draft - " + _view.TotalLines + " supplies (not saved)" : Profile == null ? "No profiles. Enter a name and Create." : Profile.Name + "  (" + (_view.Profiles.FindIndex(p => p.Id == Profile.Id) + 1) + "/" + _view.Profiles.Count + ")"; return true;
-                case "modeHint": value = Localization.Get(Capturing ? "rscLoadoutCaptureHint" : ConnectionManager.Instance.IsServer ? "rscLoadoutHostRestockHint" : "rscLoadoutPreviewOnly"); return true;
+                case "modeHint": value = Localization.Get(Capturing ? "rscLoadoutCaptureHint" : "rscLoadoutHostRestockHint"); return true;
                 case "linePage": value = _view.TotalLines == 0 ? "No supplies yet" : (_view.LineStart + 1) + "-" + _view.NextLine + "/" + _view.TotalLines; return true;
                 case "sourcePage": value = _backpackMode ? "Backpack " + (_bag.Count == 0 ? "0/0" : (_bagStart + 1) + "-" + Math.Min(_bag.Count, _bagStart + 6) + "/" + _bag.Count)
                     : "Stock " + (_view.TotalStock == 0 ? "0/0" : (_view.StockStart + 1) + "-" + _view.NextStock + "/" + _view.TotalStock); return true;
                 case "selection": value = _selection.Length == 0 ? "Select a line to edit, or a supply to add." : "Selected: " + _selection + ". Set target; zero removes this line."; return true;
                 case "status": value = (_waiting ? "Waiting for host... " : "") + _message
-                    + (ConnectionManager.Instance.IsServer ? "\n" + HostRestockService.Status : ""); return true;
+                    + "\n" + (ConnectionManager.Instance.IsServer ? HostRestockService.Status : RemoteRestockClient.Status); return true;
             }
             return base.GetBindingValueInternal(ref value, name);
         }

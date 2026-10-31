@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.Collections.Generic;
 using RefinedStorageControl.View;
 using RefinedStorageControl.Game.Crafting;
@@ -7,6 +8,7 @@ using RefinedStorageControl.Game.Persistence;
 using RefinedStorageControl.Routing;
 using RefinedStorageControl.Storage;
 using RefinedStorageControl.Diagnostics;
+using RefinedStorageControl.Loadouts;
 using UnityEngine;
 
 namespace RefinedStorageControl.Game.Net
@@ -333,6 +335,24 @@ namespace RefinedStorageControl.Game.Net
                 .Setup(TerminalPos.Value, entry.Key, count, room, _transferEpoch, requestId));
         }
 
+        internal static bool RestockReady => Pending == 0 && RecoveryPlayerAvailable && RequireRecovery();
+        internal static void TakeRestock(Vector3i pos, RestockReport view, ItemValue sample)
+        {
+            var player = Player;
+            if (player == null || !RestockReady) return;
+            TerminalPos = pos;
+            int room = new BagEndpoint(player).RoomFor(view.Item.Key, sample.ItemClass.MaxCount);
+            long held = LoadoutService.Backpack(player).Where(c => c.Item.Equals(view.Item)).Sum(c => c.Count);
+            room = (int)Math.Min(room, Math.Max(0L, view.Target - held));
+            if (!BeginReply(view.Item.Key, view.Count, false, out long requestId)) return;
+            RemoteRestockClient.Bind(_transferEpoch, requestId, view);
+            if (!ClientEvidenceFile.SourceObserved(_transferEpoch, requestId, "Take")) { EvidenceFailed(); return; }
+            GameManager.Instance.doSendLocalPlayerData(player);
+            Status = "Restocking...";
+            ConnectionManager.Instance.SendToServer(NetPackageManager.GetPackage<NetPackageRscTake>()
+                .Setup(pos, view.Item.Key, view.Count, room, _transferEpoch, requestId, view.Run, view.Ticket));
+        }
+
         public static void Store(IEnumerable<(int slot, ItemKey key)> slots)
         {
             if (Pending > 0 || Player == null || !TerminalPos.HasValue || !RequireRecovery()) return;
@@ -367,6 +387,7 @@ namespace RefinedStorageControl.Game.Net
         public static void Tick()
         {
             ApplyRetainedTake();
+            RemoteRestockClient.Tick();
             if (ApplyPendingResume()) UI.XUiC_RscRecovery.RecoveryChanged();
             RetryPendingResume();
             double now = Time.realtimeSinceStartupAsDouble;
@@ -530,10 +551,14 @@ namespace RefinedStorageControl.Game.Net
                 var bag = new BagEndpoint(player);
                 int room = held.Delivery.Remaining == 0 ? 0
                     : bag.RoomFor(ItemKeys.FromItemValue(held.Item), held.Item.ItemClass.MaxCount);
+                int physicalRoom = room;
+                room = RemoteRestockClient.TargetRoom(held.Epoch, held.Id, room);
                 if (!held.Delivery.TryApply(room, count => bag.Insert(held.Item, count)))
                 {
                     Status = held.Delivery.Uncertain ? "Take delivery uncertain; preserve recovery evidence and inspect inventory."
-                        : "Take retained: free backpack room for " + held.Delivery.Remaining + " items. Nothing was dropped.";
+                        : room < physicalRoom && room < held.Delivery.Remaining
+                            ? "Restock retained: use or move matching supplies so the pending batch fits its target."
+                            : "Take retained: free backpack room for " + held.Delivery.Remaining + " items. Nothing was dropped.";
                     TransferDetails = "Delivered " + held.Delivery.Delivered + "; retained " + held.Delivery.Remaining
                         + ". New transfers remain blocked. Closing the terminal does not discard delivery.";
                     return;
@@ -541,6 +566,7 @@ namespace RefinedStorageControl.Game.Net
                 // An applied observation means full bag placement, never source debit or a held reply.
                 if (!ClientEvidenceFile.AppliedObserved(held.Epoch, held.Id, "Take")) { held.Faulted = true; EvidenceFailed(); return; }
                 _retainedTake = null;
+                RemoteRestockClient.Applied(held.Epoch, held.Id, held.Receipt.Moved);
                 var summary = held.Receipt.Summary();
                 Status = summary.Caption("Took");
                 TransferDetails = summary.Details("Took", "From") + "\nDestination: backpack";
@@ -804,6 +830,7 @@ namespace RefinedStorageControl.Game.Net
 
         public static void Reset()
         {
+            RemoteRestockClient.Reset();
             UI.XUiC_RscLoadouts.ResetSession();
             if (_resume != null) RscLog.Warning("Unresolved terminal resume grant " + _resume.Epoch.ToString("N") + "/" + _resume.Id + "; no automatic retry.");
             if (_cabinetResume != null) RscLog.Warning("Unresolved cabinet resume grant " + _cabinetResume.Epoch.ToString("N") + "/" + _cabinetResume.Id + "; no automatic retry.");

@@ -1,11 +1,10 @@
 # Developer guide
 
 M2 is now authorized with M0 testing deferred. See [M2-STATUS.md](M2-STATUS.md).
-The profile/persistence foundation and terminal editor/co-op metadata endpoints
-and editable backpack capture are built. A pure restock coordinator is now built;
-Host/solo queued restock and retained no-drop co-op Take application are built;
-remote Restock authority/UI/application receipt integration is next.
-See M2-STATUS.md for current validation.
+M2 implementation is complete, including host/remote Restock and applied receipts.
+Native/co-op acceptance is deferred. See the current handoff/test guide:
+[M2-STATUS.md](M2-STATUS.md), [M2-TEST-GUIDE.md](M2-TEST-GUIDE.md).
+Validation: 7,536 automated checks; static layouts/localization pass.
 
 Current recovery implementation and remaining acceptance gates are consolidated
 in [M0-STATUS.md](M0-STATUS.md). The newest build passes 1,735 automated checks;
@@ -855,3 +854,14 @@ halts uncertain mutations. Existing reply evidence precedes placement; applied
 evidence follows full placement. Restart reconciliation limits remain unchanged.
 7,500 automated checks pass. Native/co-op tests remain deferred. Remote Restock
 UI plus host shortage/actual-delivery correlation is still the next slice.
+
+### M2 implementation finished
+
+Terminal -> Loadouts -> Restock backpack / Cancel restock now works through both
+host and remote adapters. Remote delivery uses retained no-drop application,
+current host validations, shared budgets/owner queue and exact durable-identity
+application receipts. Update all peers for new Take fields and restock packages.
+7,536 checks and static layout/localization validation pass. Native/co-op/fault/
+performance acceptance remains deferred; no new SAVE-02 guarantees. Current
+handoff/test run are at the tops of M2-STATUS.md and M2-TEST-GUIDE.md. M3 routing
+presets is next; do not silently count deferred tests as a completed acceptance.

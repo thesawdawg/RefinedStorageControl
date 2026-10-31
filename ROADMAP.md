@@ -119,8 +119,9 @@ from UI alone; inaccessible contents stay hidden; rename/save/reload works.
 
 Implementation authorized with M0 testing deferred. Profiles, persistence, the
 editor, co-op metadata endpoints, editable capture and a pure restock coordinator
-and host/solo queued restock are built. Co-op Take now retains overflow; remote
-Restock authority/UI/application receipt integration is next. See
+and host/remote restock with retained delivery and exact applied receipts are
+built. M2 implementation is complete; native/co-op/fault/performance acceptance
+is deferred. M3 routing presets is the next planned milestone. See
 [M2-STATUS.md](M2-STATUS.md). Native acceptance remains pending.
 
 | ID | Proposed requirement |

@@ -1245,3 +1245,23 @@ not inventory serialization or restart replay authority. Deliver intents after
 disconnect/crash retain existing uncertainty/manual reconciliation rules. Store/
 cabinet returns are unchanged. Next connect remote loadout runs with host-side
 shortage validation, shared scheduling and actual-delivery receipts.
+
+## M2 completed implementation: remote restock and applied receipts
+
+RemoteRestockService owns one bounded actor/world session, frozen profile and
+window/connection lease. Proposed exact-key batches bind once to the existing
+durable Take identity, then enter the shared TransferQueue. Native sender latest
+bag snapshots and live provider/room/target/budget checks constrain each dispatch.
+The proposal is not inventory. RemoteRestockClient uses ClientSession's normal
+prepare/source-observed/guard path and retained no-drop placement. It sends an
+applied receipt only after full bag placement and applied evidence. The host's
+RestockReceiptBinding validates exact known outcome count and identity once.
+
+Poll/state/application receipt messages use independent per-connection monotonic
+sequences and world/window correlation. Lost receipt responses resynchronize via
+explicit confirmed identities. Cancellation preserves pending custody; disconnect
+or missing heartbeat cancels dispatch. Original Take recovery may retire surviving
+metadata by original identity without resuming a run or granting more inventory.
+Run status is volatile, not a new save/recovery authority. Existing SAVE-02 limits
+remain. Update all peers for new Take fields/packages. LOAD-01..07 implementation
+is finished; native/Steam/fault/performance acceptance is still deferred.

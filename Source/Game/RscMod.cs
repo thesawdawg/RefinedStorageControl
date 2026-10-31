@@ -28,6 +28,8 @@ namespace RefinedStorageControl.Game
         {
             Net.LiveReplyRecovery.Reset();
             Net.NetPackageRscLoadoutEdit.Reset();
+            Net.NetPackageRscRestockCommand.Reset();
+            Net.RemoteRestockClient.Reset();
             UI.XUiC_RscLoadouts.ResetSession();
             Providers.HostRestockService.Reset();
             Net.NetPackageRscResumeReply.ResetDispatches();
@@ -60,6 +62,7 @@ namespace RefinedStorageControl.Game
             Providers.TransferService.Reset();
             Providers.HostRestockService.Reset();
             Providers.TransferQueue.Reset();
+            Net.NetPackageRscRestockCommand.Reset();
             Crafting.CraftService.Reset();
             RscJournal.Close();
             Providers.NetCommands.Reset();

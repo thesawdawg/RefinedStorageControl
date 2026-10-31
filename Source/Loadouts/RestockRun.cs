@@ -113,13 +113,15 @@ namespace RefinedStorageControl.Loadouts
         private static void Finish(Row row, RestockLineState state) { row.Done = true; row.State = state; }
         // Count only the adapter's confirmed delivery. Duplicate/stale receipts are inert.
         // stopLine means a final rejection/partial result; budget deferral may instead complete with zero and stopLine=false.
-        public bool Complete(Guid run, long sequence, int delivered, bool stopLine = false)
+        public bool Complete(Guid run, long sequence, int delivered, bool stopLine = false, RestockLineState? stoppedState = null)
         {
             if (Pending == null || run != Id || sequence != Pending.Sequence) return false;
             if (delivered < 0 || delivered > Pending.Count) throw new ArgumentOutOfRangeException(nameof(delivered));
+            if (stoppedState.HasValue && (!stopLine || !Enum.IsDefined(typeof(RestockLineState), stoppedState.Value)
+                || stoppedState == RestockLineState.Pending)) throw new ArgumentException("Invalid stopped line state.");
             var row = _rows[Pending.Line]; row.Delivered += delivered;
             row.State = row.Delivered > 0 ? RestockLineState.Partial : RestockLineState.Pending;
-            if (stopLine || delivered == 0 && _cancel) Finish(row, RestockLineState.Partial);
+            if (stopLine || delivered == 0 && _cancel) Finish(row, stoppedState ?? RestockLineState.Partial);
             Pending = null;
             if (_cancel) { State = RestockState.Cancelled; CancelRows(); }
             else State = _rows.All(r => r.Done) ? RestockState.Completed : RestockState.Ready;

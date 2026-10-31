@@ -1,5 +1,56 @@
 # M2 current handoff
 
+## Current status: M2 implementation complete; native acceptance deferred
+
+All LOAD-01..07 implementation work is built, including host and remote Restock.
+7,536 automated checks pass. Native UI, independent Steam co-op, fault injection
+and throughput acceptance are deferred, not passed. M0 remains unaccepted and
+existing SAVE-02/recovery limitations remain in force. Older sections below are
+slice history; this section supersedes their pending-implementation statements.
+
+Terminal -> Loadouts supports personal profiles, editable backpack capture,
+exact-variant shortage previews, Restock backpack and Cancel restock. Shared
+controller budgets/routing and owner turns govern batches. Runs freeze targets;
+completed counts remain visible, surplus stays untouched, and no crafting or
+world overflow drop is used. The first observed shortage caps each run.
+
+Remote restock is host-owned per authenticated actor/world. Start validates the
+owned profile revision and terminal. One proposed batch binds to one admitted
+Take epoch/id; current native sender bag snapshots and current room/target caps
+are checked before queued withdrawal. Every budget retry rechecks connection,
+window lease, reach, topology/power, provider ACL/in-use, counts and capacity.
+Room/target-capacity heartbeats can reduce a queued batch, never enlarge its
+admitted capacity. Final placement independently checks live capacity again.
+The server never uses a remote EntityPlayer.bag as the player's authoritative bag.
+
+Client evidence precedes transfer/placement. A retained reply is pending custody,
+not delivery credit. Only full bag placement and AppliedObserved trigger a matching
+applied receipt. The host checks actor/world/run/ticket/durable identity and exact
+outcome count before crediting once. Repeated polls and lost receipt acknowledgements
+resynchronize; they never replay a source withdrawal. Restock reports are bounded
+separate frames (one exact reference plus up to 200 small results), not expanded
+profile pages. Targets/space changing in flight retain the reply until safe.
+
+Cancel/close/disconnect or a six-second lost-window lease stops new dispatch.
+Unsubmitted proposals can be abandoned without inventory change. Queued bound
+requests finish with a durable zero refusal if cancelled before dispatch; already
+committed replies remain retained and can finish after closing. Native mutation
+or journal uncertainty blocks rather than guesses a refund. Existing proven Take
+recovery can acknowledge a surviving restock binding by original durable identity;
+it never restarts an old run or grants inventory from restock metadata. Applied
+receipts follow the existing vanilla-style client inventory trust boundary.
+
+Take packets gained run/ticket fields and new restock command/state packages.
+Update every peer together with the complete build. Profile files remain RSCL v1;
+no new inventory journal, backup fallback or recovery grant was introduced. Live
+run metadata is not persisted as custody. Disconnect/restart ambiguity stays
+subject to existing proof/manual reconciliation gates, not automatic compensation.
+
+Remaining M2 work: only deferred native/co-op acceptance and fixes from those
+results. Use the quick milestone run at the top of M2-TEST-GUIDE.md. M3 routing
+presets are the next planned implementation milestone, not started here.
+
+
 The owner explicitly deferred M0 testing and authorized M2 implementation.
 M0 remains unaccepted; its existing recovery safeguards and known SAVE-02
 limitations remain in force. No new testing or approval is required to continue

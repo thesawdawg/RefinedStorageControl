@@ -1,5 +1,69 @@
 # M2 acceptance plan
 
+## Current milestone test run (implementation finished; tests deferred)
+
+Install the complete same build on host and independent client; Take packet
+schema changed. No console commands are needed. Use a working RSC network with
+terminal and physical storage; include powered advanced storage for disk checks.
+The steps below supersede older pending-control statements in slice history.
+
+1. Open Terminal -> Loadouts. Create a named profile, add stackable supplies from
+   accessible stock/backpack, change targets, rename and copy. Copies must edit
+   independently; zero removes a line. Only the current player's profiles appear.
+   Try quality gear, armor, disks and nonstackable items: they are excluded.
+2. Put two stacks of one supply and an exact variant into the backpack, plus
+   supplies only in the toolbelt. Capture backpack. Check combined exact stacks,
+   separate variants, no toolbelt/equipment/preferences, and no inventory changes.
+   Edit targets/remove rows, name and Save as new loadout. Repeat with Discard.
+   Original profiles stay intact. Over-quota/invalid saves preserve the draft.
+3. Choose a saved profile with some missing and some surplus supplies. Click
+   Restock backpack on host, then remote client. Expect shortage-only stack
+   merging, per-line got counts/states and aggregate delivery; no craft/drop or
+   surplus clearing. Repeat with zero, partial and sufficient storage stock.
+4. Repeat with a full/partly full bag, unresolved reference, locked/in-use source
+   and denied disk permissions. Eligible lines should still work, blocked lines
+   must be attributable, and inaccessible contents must not leak into previews.
+   Toolbelt/equipment never satisfy targets or receive restock placements.
+5. Rapid-click Restock. Use a slow controller and change bag contents during a
+   budget wait. Fresh counts, native stack sizes, room and shared limits must
+   apply. A run never chases consumption past its initial observed shortages.
+   Profile changes affect future runs, not the frozen active target list.
+6. Fill bag space while a remote reply is in flight. The reply stays retained,
+   other transfers remain blocked and nothing drops. Free space to apply once.
+   Add matching supplies instead: the pending batch must wait until it fits the
+   target (move/use matching supplies), even when there are spare physical slots.
+7. Cancel, close the editor, walk out of reach, remove the terminal and revoke
+   power/access in separate multi-batch runs. No further source withdrawals
+   follow invalidation; committed replies can still arrive exactly once. Closing
+   a window must not discard retained items. Reopen to inspect final partial results.
+8. Two independent clients request the last stack together. Verify totals are
+   conserved and shared budgets/owner turns prevent either bypassing limits.
+   An exhausted controller must not block another controller's queued work.
+9. Delay/repeat proposals, Take packets, application acknowledgements and state
+   replies in controlled fixtures. Exactly one durable Take binds per proposal,
+   only full application credits the run, and lost acknowledgement responses
+   can resynchronize without taking again or double-crediting a partial result.
+10. Drop connection/heartbeats during queued work and during retained delivery.
+    New dispatch stops immediately on known disconnect or after the six-second
+    lease. Preserve both sides' evidence/native saves on uncertain outcomes.
+    Existing proven recovery may finish the original Take and release matching
+    metadata; it must not restart the old restock, replay an uncertain Deliver
+    intent or invent a refund. Retained state is not a durable inventory file.
+11. Save/reload: personal profiles, target variants and limits persist. Unsaved
+    capture drafts and live run metadata do not become inventory grants. M0's
+    known SAVE-02 limits still apply. Recheck Store/cabinet/crafting regressions.
+12. Review both UI modes/scales: no overlap, paging still works for large exact
+    references and up to 200 saved lines; progress decorations apply only to the
+    matching frozen profile id/revision. In normal operation a lost metadata
+    reply permits read-only refresh rather than an automatic repeated mutation.
+
+Evidence supplied: 7,536 automated checks, including protocol/receipt/cancellation
+models, plus static XML bounds/overlap/localization validation. These do not prove
+native rendering, independent Steam transport, crash atomicity or measured fairness.
+All native/co-op acceptance remains explicitly deferred until the combined run.
+
+## Earlier slice-specific notes
+
 M2 is authorized with M0 testing deferred. Profiles, metadata persistence,
 the terminal editor, authenticated co-op endpoints and shortage previews are
 implemented. Editable backpack capture is implemented; restock delivery is still pending.

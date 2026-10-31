@@ -36,7 +36,7 @@ do not replace the verification work below or authorize P5 automation.
 - [ ] Native claim/Configure revocation acceptance: [M0-TEST-GUIDE.md](M0-TEST-GUIDE.md).
 - [ ] Resolve in-flight client item loss/replay, run real co-op/contention and performance gates before M2.
 
-## M2 - restock loadouts (editor and capture built; delivery pending)
+## M2 - restock loadouts (implementation complete; native acceptance deferred)
 
 - [x] Personal immutable profiles with exact item references, create/rename/duplicate/delete, revision checks and configurable limits (pure core).
 - [x] World-bound loadouts.dat persistence, validated metadata backup handling and ordinary save/shutdown integration (built; native acceptance pending).
@@ -46,8 +46,8 @@ do not replace the verification work below or authorize P5 automation.
 - [x] Pure restock coordinator: frozen runs, bounded fresh batch intents, one pending receipt, round-robin lines, cancellation/uncertainty and exact partial results (simulated only).
 - [x] Host/solo Restock/Cancel UI, queued native Withdraw with fresh retry observations and shared controller budget/owner fairness (built; native acceptance pending).
 - [x] Retained no-drop co-op Take application with global pending gate, exact remainders and full-placement applied evidence (built; native/co-op acceptance pending).
-- [ ] Remote Restock UI/host shortage authority, shared scheduling and durable attempt/actual-application receipt correlation.
-- [ ] M2 native/co-op acceptance after the playable UI is integrated.
+- [x] Remote Restock UI/host shortage authority, shared scheduling, bounded command/state protocol and exact durable attempt/full-application receipt correlation (built; native/co-op acceptance deferred).
+- [ ] Deferred M2 native/co-op/fault/performance acceptance; combined walkthrough is at the top of M2-TEST-GUIDE.md.
 
 Current scope and next slice: [M2-STATUS.md](M2-STATUS.md). M0 tests are deferred by explicit owner instruction, not passed.
 

@@ -96,6 +96,7 @@ namespace RefinedStorageControl.Game.Providers
                 if (ConnectionManager.Instance.IsServer)
                 {
                     TransferQueue.Tick();
+                    Net.RemoteRestockService.Tick();
                     Crafting.CraftService.Tick();
                     RscJournal.Tick();
                 }

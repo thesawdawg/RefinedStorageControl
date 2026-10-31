@@ -881,9 +881,9 @@ accepted and no generic SAVE-02 crash/refund guarantee is added.
 | LOAD-01 | Personal named profiles with create/rename/duplicate/delete and zero-target removal; 20 profiles/40 lines by configurable default. | Core, terminal editor and authenticated endpoint built; native acceptance pending. |
 | LOAD-02 | Stackable supplies only; exact variants, no equipment/disks/substitution. | Exact names/keys and native supply/ownership/stock eligibility checks built; native acceptance pending. |
 | LOAD-03 | Show target, backpack held, missing and accessible stock without reservation. | Planner, local backpack and authorized network stock UI built; native acceptance pending. |
-| LOAD-04 | Explicit withdrawal of shortages only; no auto-craft, overflow drops or surplus clearing. | Execution pending. |
-| LOAD-05 | Revalidate access, reach, topology, power, counts and stock per transfer; share budgets/fairness and stop pending work on close/disconnect. | Execution integration pending; existing safeguards remain required. |
-| LOAD-06 | Repeated clicks/retries cannot duplicate restocks; cancellation preserves completed transfers. | Profile edit revisions built; delivery protocol pending. |
+| LOAD-04 | Explicit withdrawal of shortages only; no auto-craft, overflow drops or surplus clearing. | Host/remote implementation complete; native/co-op acceptance deferred. |
+| LOAD-05 | Revalidate access, reach, topology, power, counts and stock per transfer; share budgets/fairness and stop pending work on close/disconnect. | Queued host/remote dispatch implemented; native/co-op/fault/performance acceptance deferred. |
+| LOAD-06 | Repeated clicks/retries cannot duplicate restocks; cancellation preserves completed transfers. | Frozen runs, exact durable/application receipts and cancellation implemented; native/co-op acceptance deferred. |
 | LOAD-07 | Host profiles per world/stable player identity; private edits; versioned reference-only saves; unresolved mods preserved/skipped. | RSCL v1 persistence and authenticated endpoint built; native acceptance pending. |
 
 Foundation details: positive per-profile edit revision; immutable snapshots;
@@ -1036,3 +1036,37 @@ reconciliation limits. Store and cabinet return behavior is unchanged. Remote
 restock UI, host shortage validation and actual-application progress correlation
 remain pending. 7,500 checks pass, including pure quantity/evidence fixtures;
 native/co-op/no-drop acceptance remains open.
+
+### M2 completion record: LOAD-01 through LOAD-07 implemented
+
+Remote Restock is now integrated with bounded private command/state messages,
+authenticated actor/world/profile revision, one frozen host run and one bound
+Take per proposal. The existing durable Take journal and reply guard remain the
+inventory admission boundary. Queued withdrawal revalidates current native sender
+backpack, connection/window lease, reach, topology/power, provider permissions/
+in-use, stock, room and controller budget. Batches share owner turns and preserve
+per-owner ordering. Remote server EntityPlayer.bag is never the bag authority.
+
+Application credit requires the exact bound epoch/id and full known outcome,
+not a proposal, source debit or received reply. The client emits it only after
+full retained placement and applied evidence. Duplicate/late receipts are inert;
+missing receipt responses can be polled/retried without another withdrawal.
+In-flight target changes also constrain retained application. Zero-room results
+end a blocked line rather than continuously proposing the same unfillable batch.
+
+Cancel/close/known disconnect or a six-second heartbeat lease stops dispatch;
+already committed custody remains deliverable. Native/journal uncertainty blocks
+new work rather than creating compensation. A proven original Take recovered
+through existing M0 gates may acknowledge a surviving binding by original durable
+identity; this conveys metadata progress only, never a grant/replay of inventory.
+All receipts retain the existing client-owned inventory trust model.
+
+Take's wire schema changes; all peers update together. RSCL v1 and recovery file
+formats/grants remain unchanged. Implementation is complete; native RM-A04/A05,
+UI/co-op/fault/performance acceptance is deferred, not passed. 7,536 checks plus
+static layout/localization validation pass. Current authoritative handoff and
+combined test run are at the tops of M2-STATUS.md and M2-TEST-GUIDE.md.
+
+Room heartbeats bind to the pending durable transfer and may reduce its queued
+capacity but never raise it above admission. Full placement rechecks live room
+and target capacity independently; remote snapshots remain point-in-time inputs.
