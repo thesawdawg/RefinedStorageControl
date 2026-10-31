@@ -1315,3 +1315,19 @@ old selectable proposals; metadata failures do not become recovery grants.
 
 RULE-01..05 implementation is now present. Native UI/co-op/lifecycle/authority and
 regression acceptance remains deferred. M4 is next; not started in this turn.
+
+## M4 first slice: personal targets and explicit manual replenishment
+
+StockTargetStore separates world/actor/controller Guid plans from inventory,
+keeps empty revision tombstones and exposes immutable exact-state targets.
+StockPreview has no backpack input, counts only authorized stored stock and
+shows visible attributable work separately without satisfying shortages.
+StockCraftPlan keeps recipe alternatives explicit, rounds by effective batch
+and bounds one request by normal caps. StockCraftConfirmation refreshes facts,
+consumes before one trusted native request and never auto-replenishes or retries.
+
+Native bindings/persistence/UI are still pending. In particular current CraftJob
+records positions and output name/quality: these cannot be blindly attributed to
+new durable controller/exact-state plans. Establish identity and reliable new-job
+attribution before exposing progress. Signature/readiness are native adapter
+outputs, not client grants. Existing manual crafting and recovery remain unchanged.

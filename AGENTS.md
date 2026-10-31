@@ -371,3 +371,17 @@ TARGET, not staged values. Preserve labels/ACL/items and ordinary routing policy
 Only Query may resynchronize after timeout; never auto-retry mutations. All peers
 must update for new packages/window. Native/Steam/lifecycle/regression acceptance
 stays deferred; M0/M2 gates and SAVE-02 limits remain unchanged. M4 is next.
+
+## Current M4 start (supersedes M3-next notes)
+
+M4 is authorized. Start at M4-STATUS.md and M4-TEST-GUIDE.md. Source/Stock contains
+pure target sets, stored-only previews, explicit recipe/batch planning and one-
+shot manual confirmation. No native file/UI/RPC integration exists yet. Durable
+placed-controller Guid binding must be established; do not reassign plans by
+position/label/NodeId. Legacy CraftJob position/name/quality is insufficient for
+exact controller/output attribution. Count actual authorized stored items only,
+never backpack or uncollected work; warn on relevant visible work separately.
+Native refresh/signatures/readiness are trusted adapter inputs, never proof from
+a client. Route actual confirmation through the existing validated manual craft
+request/countdown once. No recursive/automatic jobs, retries/refunds or recovery
+gate relaxation. Native M0/M2/M3 acceptance remains deferred, not passed.

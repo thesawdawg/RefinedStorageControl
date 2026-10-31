@@ -1135,3 +1135,30 @@ full pagination and prior file/session fixtures; static layout/localization
 validation passes. Native UI/Steam/permission/save lifecycle/target replacement
 and regressions remain deferred. Current handoff/test run are at the tops of
 M3-STATUS.md and M3-TEST-GUIDE.md. No M0/M2 acceptance or recovery guarantees change.
+
+## M4 started: STOCK-01 through STOCK-05 pure foundation
+
+Owner direction continue to m4 authorizes this milestone after M3 implementation;
+deferred native acceptance is not a pass. Personal world/actor/controller Guid
+sets hold exact M2 item targets with revision/tombstone protection and quotas.
+The native durable controller binding is pending; never substitute coordinates,
+labels or NodeId hashing for instance identity before native persistence/UI.
+
+Shortage uses currently accessible STORED quantities only. Backpack and pending/
+uncollected output do not count. Viewer-visible work may provide separate own
+attributable output and a relevance warning, not stock/reservation/exclusivity.
+Unknown references remain unresolved. All candidate exact-output recipes remain
+explicit choices. Rounded-up goal and bounded manual batch use long arithmetic;
+current request cap and readiness still apply. Explicit smaller batches are allowed.
+
+Confirmation refreshes scope/revision, shortage/work, selected recipe/batch and
+native review signature before one ordinary manual request. Publication consumes
+the confirmation even if its outcome throws; never recursively replenish or auto-
+retry/compensate. Native permission/unlock/tools/fuel/cost/station/reserve/countdown
+checks remain required at actual request. Pure CanSubmit/signature is no authority.
+
+Fixed first-slice bounds: 64 scopes/player, 64 lines/scope, 1,024 owners/4,096
+scopes/16,384 lines/world, 8 MiB accounted reference metadata; empty scopes retain
+revisions. No native files/UI/RPC/job side effects exist yet. Next: durable identity,
+metadata lifecycle, safe native stock/recipe/work adapters and UI/co-op. See
+M4-STATUS.md and M4-TEST-GUIDE.md; native tests remain deferred.

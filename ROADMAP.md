@@ -161,6 +161,10 @@ expected deposit route, then change a filter without moving existing contents.
 
 ## M4: keep-stock targets and manual replenishment
 
+Started by owner direction. Pure private target/shortage/recipe-selection and
+manual-confirmation models are built. Durable controller identity, metadata
+persistence, native adapters and UI/co-op remain; see [M4-STATUS.md](M4-STATUS.md).
+
 | ID | Proposed requirement |
 |---|---|
 | STOCK-01 | Let a player save personal per-controller item targets. Show target, currently accessible stored quantity and shortage; exclude backpack stock and do not expose inaccessible providers. |

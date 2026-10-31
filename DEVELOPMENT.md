@@ -1,5 +1,13 @@
 # Developer guide
 
+Current work: M4 keep-stock/manual replenishment started. Pure target/shortage/
+manual-batch confirmation foundation is built; native identity, persistence,
+adapters and UI/co-op are next. Start at M4-STATUS.md and M4-TEST-GUIDE.md. All
+previously deferred native acceptance remains deferred, not passed.
+
+Earlier milestone handoffs follow.
+
+
 Current work: M3 implementation is complete, including authenticated co-op and
 private preset/copy-paste UI. Native/Steam/lifecycle acceptance is deferred.
 Start at M3-STATUS.md and M3-TEST-GUIDE.md; M0/M2 acceptance also remains deferred. Older sections retain slice history.
@@ -896,3 +904,8 @@ publication. Update all peers for new packages/window. 7,982 checks plus static
 layout/localization validation pass. Native/Steam/lifecycle acceptance is deferred.
 Current walkthrough/handoff are at the tops of M3-TEST-GUIDE.md and M3-STATUS.md.
 M4 keep-stock/manual replenishment is next; no M4 work started here.
+
+M4 foundation validation: 8,024 automated checks pass, including personal scopes,
+revision tombstones, exact-state stored/progress separation, recipe alternatives,
+batch rounding/caps and refresh/one-shot callback guards. Native integration
+and native/Steam acceptance are still pending.

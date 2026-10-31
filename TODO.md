@@ -36,6 +36,18 @@ do not replace the verification work below or authorize P5 automation.
 - [ ] Native claim/Configure revocation acceptance: [M0-TEST-GUIDE.md](M0-TEST-GUIDE.md).
 - [ ] Resolve in-flight client item loss/replay, run real co-op/contention and performance gates before M2.
 
+## M4 - keep-stock targets and manual replenishment (started)
+
+- [x] Pure personal world/controller target sets, optimistic revisions/tombstones, exact references and quotas.
+- [x] Stored-only shortage/progress preview, explicit recipe/batch arithmetic and guarded one-shot manual confirmation (native adapter pending).
+- [ ] Durable placed-controller identity/retirement binding; no coordinate-only plan reassignment.
+- [ ] World-bound target metadata serialization and validated file lifecycle.
+- [ ] Native accessible stock/recipe/station/ingredient preview and reliable exact work attribution.
+- [ ] Terminal target/replenishment UI plus authenticated private co-op commands, explicit selection/confirmation into normal manual crafting.
+- [ ] Deferred native/co-op/lifecycle/permission/regression acceptance; see M4-TEST-GUIDE.md.
+
+Current handoff: M4-STATUS.md. No native keep-stock controls are exposed yet.
+
 ## M3 - storage rules and configuration presets (implementation complete; acceptance deferred)
 
 - [x] Immutable explicit priority/filter snapshots, private world/player libraries, revisions/quotas and bounded RSCP v1 serialization (pure foundation).
