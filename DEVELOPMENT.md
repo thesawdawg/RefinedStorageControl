@@ -909,3 +909,20 @@ M4 foundation validation: 8,024 automated checks pass, including personal scopes
 revision tombstones, exact-state stored/progress separation, recipe alternatives,
 batch rounding/caps and refresh/one-shot callback guards. Native integration
 and native/Steam acceptance are still pending.
+
+### M4 target persistence and controller identity adapter
+
+Current handoff: M4-STATUS.md. RSCK v1 stocktargets.dat loads after disk world
+identity and saves dirty plans at World.Save/early shutdown; candidate validation,
+metadata-only backup fallback and corruption preservation are implemented. Never
+apply that backup policy to inventory/evidence. No target file before edits.
+
+ControllerIdentity persists random IDs through native ChunkCustomData, with a
+world/chunk-scoped key and bounded RSCI payload (40 KiB/2,048 controller records),
+server-only and non-expiring. Add/remove hooks mint/retire IDs; unload preserves.
+No native powered TE format changes. Missing legacy bindings mint on first M4 use;
+replacements never borrow old plans. This is inspected/compiled, not native proven.
+Plan/chunk files are not one crash-atomic transaction. Orphans grant nothing.
+8,064 automated checks pass; native save/reload/reset/copy/co-op acceptance remains
+deferred. Next native stock/recipe/exact work adapters, then authenticated terminal
+target controls and explicit manual confirmation. No keep-stock UI exists yet.

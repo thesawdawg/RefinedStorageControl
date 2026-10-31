@@ -162,8 +162,9 @@ expected deposit route, then change a filter without moving existing contents.
 ## M4: keep-stock targets and manual replenishment
 
 Started by owner direction. Pure private target/shortage/recipe-selection and
-manual-confirmation models are built. Durable controller identity, metadata
-persistence, native adapters and UI/co-op remain; see [M4-STATUS.md](M4-STATUS.md).
+manual-confirmation models, world-bound target persistence and native chunk-backed
+controller identity adapter are built. Identity lifecycle acceptance, native
+stock/recipe/work adapters and UI/co-op remain; see [M4-STATUS.md](M4-STATUS.md).
 
 | ID | Proposed requirement |
 |---|---|

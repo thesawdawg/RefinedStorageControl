@@ -1331,3 +1331,26 @@ records positions and output name/quality: these cannot be blindly attributed to
 new durable controller/exact-state plans. Establish identity and reliable new-job
 attribution before exposing progress. Signature/readiness are native adapter
 outputs, not client grants. Existing manual crafting and recovery remain unchanged.
+
+## M4 second slice: durable metadata adapters
+
+Targets now use RSCK v1 stocktargets.dat with deterministic bounded whole-file
+validation, revision tombstones, preserved unresolved exact references and dirty
+host lifecycle saves. A validated same-world backup can recover personal plans
+only; candidate conflicts and corrupt generations are preserved. This is separate
+from inventory and transfer-evidence authority.
+
+ControllerIdentity uses the existing native ChunkCustomData extension channel:
+random per-placement Guid, server-only/non-expiring, key and bounded RSCI payload
+scoped to world/chunk. Blocks and IDs share native chunk persistence without adding
+bytes to powered tile entities. Placement/removal hooks mint/retire; unloading does
+not. Legacy missing bindings mint on first M4 resolution. Runtime duplicate/retired
+tracking rejects ambiguous reuse; old plans survive as unattached metadata. No
+position/label-derived ID or client-supplied Guid establishes permissions.
+
+Source inspection establishes framed custom-data support, not runtime durability.
+Verify placement/remove/reset/unload/reload/copy and native read alignment later.
+Chunk and target files are not one atomic save; orphaned metadata never authorizes
+rebinding or compensation. 8,064 checks cover codecs/files/replacement isolation
+and framing fixtures. Native stock/recipe/job attribution and terminal/co-op UI
+are next; no keep-stock controls/jobs or recovery changes are introduced.

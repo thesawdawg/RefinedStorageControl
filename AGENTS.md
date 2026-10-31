@@ -385,3 +385,17 @@ Native refresh/signatures/readiness are trusted adapter inputs, never proof from
 a client. Route actual confirmation through the existing validated manual craft
 request/countdown once. No recursive/automatic jobs, retries/refunds or recovery
 gate relaxation. Native M0/M2/M3 acceptance remains deferred, not passed.
+
+## Current M4 persistence/identity slice (supersedes pending notes)
+
+RSCK v1 stocktargets.dat and StockTargetFile lifecycle are built. StockTargetFiles
+is metadata-only backup policy, never inventory/evidence recovery. Preserve bad
+generations/candidate conflicts and revision tombstones. No file until dirty.
+ControllerIdentity uses native server-only ChunkCustomData, random per-placement
+Guid with world/chunk-scoped key/payload; no powered TE serialization patch.
+BlockRscNode placement/removal hooks mint/retire, unload preserves, legacy missing
+binding mints on first native resolve. Never reattach plans by position or accept
+an RPC Guid as current native authority. Native lifecycle acceptance is pending;
+8,064 checks cover models/codecs/files/framing fixtures only. Next native stock/
+recipe/reliable work attribution and target UI/co-op. No keep-stock UI exists yet.
+Read M4-STATUS.md/M4-TEST-GUIDE.md; deferred acceptance and SAVE-02 remain open.

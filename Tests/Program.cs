@@ -40,6 +40,7 @@ internal static class Program
             RoutingPresetFileTests.Run();
             PresetProtocolTests.Run();
             StockPlanningTests.Run();
+            StockPersistenceTests.Run();
             StackPlacementTests.Run();
             CoreTests.Run();
             ConduitTests.Run();

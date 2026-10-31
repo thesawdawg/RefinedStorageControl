@@ -1,8 +1,8 @@
 # M4 acceptance plan
 
-Only the pure target/preview/manual batch/confirmation foundation is built. No
-keep-stock controls or native target persistence exist yet. These are queued
-acceptance steps; existing M3 controls remain the newest playable feature.
+Pure planning, target-file lifecycle and a native chunk-backed controller identity
+adapter are built. Keep-stock controls are not exposed yet. All steps below are
+queued native acceptance after integration; M3 remains the newest playable UI.
 
 1. Save personal concrete-mix and ammo targets for a controller. A second player
    may have different targets on that controller. Another controller/world must
@@ -38,10 +38,37 @@ acceptance steps; existing M3 controls remain the newest playable feature.
    corruption. Fail whole, preserve data, leave ordinary storage/M0 safeguards alone.
 10. Recheck M2 restock, M3 routing/labels/ACLs, manual crafting and native co-op.
 
-Current tests cover pure data and callback boundaries only. Native identity,
-readiness, full job attribution, UI/Steam and file lifecycle remain unverified.
+Automated tests cover pure models, codecs, callback boundaries and filesystem
+fixtures. Native identity lifecycle, readiness, attribution, UI/Steam and native
+file lifecycle remain unverified.
 
 M4 foundation validation: 8,024 automated checks pass, including personal scopes,
 revision tombstones, exact-state stored/progress separation, recipe alternatives,
 batch rounding/caps and refresh/one-shot callback guards. Native integration
 and native/Steam acceptance are still pending.
+
+## Queued identity and target-file acceptance
+
+After target UI/service integration, create a personal plan, save/reload and unload/
+reload the controller chunk: the same placed controller retains its ID and plan.
+Rotate/change same-type state without replacement: identity stays. Pick up, destroy
+or replace the controller at the same position: the new controller gets no old
+plan; old metadata is retained without reattachment. Check both host and remote
+players; another actor must never read/edit plans by supplying a Guid.
+
+Use a disposable whole-save copy for metadata faults. Wrong-world or copied-chunk
+identity payloads must not be borrowed; malformed matching custom data must stay
+preserved and block identity operations. Check native block/TE/chunk read alignment,
+including a subsequent vanilla save, and regression-test M0 composite readback.
+Verify actual 3.3 b18 placement/remove/reset callbacks; source inspection is not
+proof. Existing legacy controllers receive a fresh identity on first M4 use.
+
+Target metadata: no edit means no new stocktargets.dat. Edit/save/restart preserves
+private exact variants and empty revision tombstones. Corrupt the primary with a
+valid same-world backup: load plans from backup without overwriting either file;
+explicit edit/save preserves backup and archives the unreadable primary. Both
+invalid or an orphan/conflicting .tmp must not silently create empty plans or
+overwrite evidence. These are plan-only recoveries, never inventory recovery.
+Controller chunk and plan-file rollback may orphan metadata, never authorize
+coordinate-based rebinding, automatic jobs or compensation. Native tests remain
+deferred; 8,064 checks are automated evidence only.

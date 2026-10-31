@@ -38,10 +38,28 @@ namespace RefinedStorageControl.Stock
             var s = _owners.TryGetValue(actor, out var scopes) && scopes.TryGetValue(controller, out var state) ? state : null;
             return new StockTargetSet(World, actor, controller, s?.Revision ?? 0, s?.Lines ?? Enumerable.Empty<LoadoutLine>());
         }
+        internal IEnumerable<StockTargetSet> Entries => _owners.OrderBy(o => o.Key, StringComparer.Ordinal)
+            .SelectMany(o => o.Value.OrderBy(s => s.Key).Select(s => new StockTargetSet(World, o.Key, s.Key, s.Value.Revision, s.Value.Lines)));
+        internal void AddLoaded(string actor, Guid controller, long revision, IEnumerable<LoadoutLine> lines)
+        {
+            Scope(actor, controller);
+            if (revision < 1 || lines == null) throw new ArgumentException("Invalid persisted target scope.");
+            var rows = lines.Take(MaxLines + 1).ToArray();
+            if (rows.Length > MaxLines || rows.Any(l => l == null || l.Item.Key.ToArray().Length == 0) || rows.Select(l => l.Item).Distinct().Count() != rows.Length)
+                throw new ArgumentException("Invalid persisted target lines.");
+            _owners.TryGetValue(actor, out var scopes);
+            int size = Encoding.UTF8.GetByteCount(actor) + 48 + rows.Sum(l => l.Item.Size);
+            if ((scopes == null && _owners.Count >= MaxPlayers) || (scopes?.Count ?? 0) >= MaxPerPlayer || scopes?.ContainsKey(controller) == true
+                || _sets >= MaxSets || rows.Length > MaxTargets - _lines || size > MaxBytes - _bytes)
+                throw new InvalidOperationException("Target quota or scope identity conflict.");
+            if (scopes == null) _owners.Add(actor, scopes = new Dictionary<Guid, State>());
+            var state = new State { Revision = revision }; state.Lines.AddRange(rows); scopes.Add(controller, state);
+            _sets++; _lines += rows.Length; _bytes += size;
+        }
         public StockTargetSet Set(string actor, Guid controller, long revision, LoadoutItem item, int target)
         {
             Scope(actor, controller);
-            if (item == null || target < 0 || revision < 0) throw new ArgumentException("Invalid stock target.");
+            if (item == null || item.Key.ToArray().Length == 0 || target < 0 || revision < 0) throw new ArgumentException("Invalid stock target.");
             _owners.TryGetValue(actor, out var scopes); State s = null; scopes?.TryGetValue(controller, out s);
             if ((s?.Revision ?? 0) != revision || revision == long.MaxValue) throw new InvalidOperationException("Stock targets changed; refresh first.");
             int index = s?.Lines.FindIndex(l => l.Item.Equals(item)) ?? -1;

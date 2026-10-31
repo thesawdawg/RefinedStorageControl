@@ -27,6 +27,7 @@ namespace RefinedStorageControl.Game
         private static void OnGameStartDone(ref ModEvents.SGameStartDoneData data)
         {
             Net.LiveReplyRecovery.Reset();
+            Topology.ControllerIdentity.Reset();
             Net.NetPackageRscLoadoutEdit.Reset();
             Net.NetPackageRscPresetEdit.Reset();
             Net.NetPackageRscRestockCommand.Reset();
@@ -41,6 +42,8 @@ namespace RefinedStorageControl.Game
             Persistence.DiskFile.Load();
             Persistence.LoadoutFile.Load();
             Persistence.RoutingPresetFile.Load();
+            Persistence.StockTargetFile.Load();
+            Topology.ControllerIdentity.StartWorld();
             Persistence.TransferRecoveryFile.Load();
             Persistence.CabinetOutboxFile.Load();
             Persistence.TerminalOutboxFile.Load();
@@ -57,6 +60,7 @@ namespace RefinedStorageControl.Game
             Persistence.DiskFile.SaveIfNeeded();
             Persistence.LoadoutFile.SaveIfNeeded();
             Persistence.RoutingPresetFile.SaveIfNeeded();
+            Persistence.StockTargetFile.SaveIfNeeded();
             Persistence.CabinetOutboxFile.CheckpointAfterDiskSave();
             Persistence.TerminalOutboxFile.CheckpointAfterDiskSave();
             Persistence.CabinetOutboxFile.Close();
@@ -72,6 +76,7 @@ namespace RefinedStorageControl.Game
             Net.ClientSession.Reset();
             Persistence.LoadoutFile.Close();
             Persistence.RoutingPresetFile.Close();
+            Persistence.StockTargetFile.Close();
             Net.NetPackageRscPresetEdit.Reset();
             Net.TerminalRequestGuard.Reset();
             Net.LiveReplyRecovery.Reset();
@@ -88,6 +93,7 @@ namespace RefinedStorageControl.Game
             Topology.ConduitTopology.Reset();
             Topology.ConduitVisuals.Reset();
             Topology.ConnectionMode.Reset();
+            Topology.ControllerIdentity.Reset();
         }
     }
 }

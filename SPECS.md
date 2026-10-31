@@ -1141,8 +1141,9 @@ M3-STATUS.md and M3-TEST-GUIDE.md. No M0/M2 acceptance or recovery guarantees ch
 Owner direction continue to m4 authorizes this milestone after M3 implementation;
 deferred native acceptance is not a pass. Personal world/actor/controller Guid
 sets hold exact M2 item targets with revision/tombstone protection and quotas.
-The native durable controller binding is pending; never substitute coordinates,
-labels or NodeId hashing for instance identity before native persistence/UI.
+The native chunk-backed controller binding adapter is now built; lifecycle
+acceptance is pending. Never substitute coordinates, labels or NodeId hashing
+for instance identity or native permissions.
 
 Shortage uses currently accessible STORED quantities only. Backpack and pending/
 uncollected output do not count. Viewer-visible work may provide separate own
@@ -1159,6 +1160,26 @@ checks remain required at actual request. Pure CanSubmit/signature is no authori
 
 Fixed first-slice bounds: 64 scopes/player, 64 lines/scope, 1,024 owners/4,096
 scopes/16,384 lines/world, 8 MiB accounted reference metadata; empty scopes retain
-revisions. No native files/UI/RPC/job side effects exist yet. Next: durable identity,
-metadata lifecycle, safe native stock/recipe/work adapters and UI/co-op. See
+revisions. Target persistence and controller chunk metadata are now implemented;
+no target UI/RPC/job side effects exist yet. Next: identity lifecycle acceptance,
+safe native stock/recipe/work adapters and UI/co-op. See
 M4-STATUS.md and M4-TEST-GUIDE.md; native tests remain deferred.
+
+### STOCK-01 persistence and placed-instance binding
+
+Host stocktargets.dat uses bounded RSCK v1 world/actor/controller-Guid/revision/
+exact-reference records. Validate the entire file before publication. Preserve
+unknown references and empty revision tombstones; reject wrong-world, duplicate,
+invalid, oversized and trailing data. Validated metadata-only backup fallback is
+allowed; conflicting candidates and invalid generations remain preserved. Save
+only dirty plans, never use a plan file to reconstruct inventory or authority.
+
+Native placed-controller IDs are random Guids stored in server-only, non-expiring
+ChunkCustomData under a world/chunk-scoped key and validated RSCI v1 payload.
+Bound payload below native UInt16 framing; preserve powered tile-entity format.
+New placement mints an ID, removal retires it, unload/state changes preserve it;
+legacy missing bindings mint on first use. Replacement never inherits plans by
+position. Invalid/duplicate/copied bindings fail closed. Native save/reload/reset
+acceptance is outstanding. Plan file/chunk metadata are not crash-atomic; orphaned
+metadata grants no reassignment, job/retry/refund or inventory. Authentication,
+current network/stock permissions and SAVE-02 remain unchanged.

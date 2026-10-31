@@ -1,9 +1,10 @@
 # M4 current handoff
 
 M4 is authorized by the owner's continue to m4 instruction. M3 implementation is
-complete; native M0/M2/M3 acceptance remains deferred, not passed. This first M4
-slice adds pure personal target/shortage/manual-batch models only. No new in-game
-keep-stock controls, automatic jobs or native save files are introduced yet.
+complete; native M0/M2/M3 acceptance remains deferred, not passed. Pure planning,
+world-bound target persistence and a native chunk-backed controller identity
+adapter are built. Native identity/save acceptance and stock/recipe/work/UI
+integration remain. No new in-game keep-stock controls or automatic jobs exist.
 
 ## Implemented foundation
 
@@ -37,13 +38,12 @@ Existing M2 stackable-item eligibility must still be applied by the native adapt
 
 ## Next implementation slices
 
-1. Establish/verify durable placed-controller identity and retirement across save,
-   reload, removal/pickup/replacement. The core requires a Guid, NOT coordinates,
-   NodeId hashing or a label. This binding is not implemented yet. Do not silently
-   attach old plans to a new controller at the same position. Reuse the eventual
-   identity boundary for M5; do not claim coordinate-only metadata is durable.
-2. World-bound target serialization, validated metadata file lifecycle and native
-   actor/controller selection. Targets are plans, never inventory/recovery grants.
+1. Verify native controller identity lifecycle: placement, lazy legacy assignment,
+   save/reload/unload, removal/pickup/replacement and copied/corrupt chunks. The
+   adapter is built; native persistence is inspected/compiled, not runtime-proven.
+2. Bind authenticated actor and the current network controller through that native
+   identity boundary; never trust an uploaded Guid as access proof. Reuse this
+   boundary for M5 only after its native lifecycle acceptance.
 3. Native accessible-stock and recipe/station/ingredient adapters plus precise
    attributable work. Existing CraftJob stores controller positions and output
    name/quality, not durable controller identity/full exact output. Legacy jobs
@@ -66,3 +66,41 @@ M4 foundation validation: 8,024 automated checks pass, including personal scopes
 revision tombstones, exact-state stored/progress separation, recipe alternatives,
 batch rounding/caps and refresh/one-shot callback guards. Native integration
 and native/Steam acceptance are still pending.
+
+## Target persistence and controller identity slice
+
+StockTargetSerializer uses bounded world-bound RSCK v1 records, deterministic
+ordering, exact item references and positive revisions, including empty revision
+tombstones. Unknown item references remain metadata, not reconstructed inventory.
+StockTargetFile loads after DiskFile and saves dirty plans on World.Save and early
+shutdown. No stocktargets.dat is created until a plan is edited. StockTargetFiles
+validates a durably flushed exclusive candidate before publication; valid same-
+world backup may restore plans only. Preserve conflicting .tmp, invalid generations
+and a good backup when replacing an unreadable primary. Never use this policy
+for inventory, transfer evidence, refunds or permission grants.
+
+ControllerIdentity stores random per-placement Guids in native ChunkCustomData,
+server-only, expiry ulong.MaxValue. Key and RSCI v1 payload bind world and chunk;
+local positions locate records but never derive identity. Payload cap is 40 KiB /
+2,048 controllers, below the native UInt16 framing bound. Runtime duplicate and
+retired-ID tracking is bounded at 16,384 identities, failing closed on exhaustion.
+Placement mints a fresh ID; removal retires/removes it; unload leaves it alone.
+Legacy missing records get a fresh ID on first native M4 resolution. Old target
+plans remain unattached metadata after replacement, never inherited by location.
+Corrupt/mismatched metadata is preserved and blocks identity use, not normal wiring.
+
+Inspected 3.3 b18 APIs: ChunkCustomData.Read/Write frame key/expiry/network flag/
+UInt16-length bytes; Chunk.Read/Write carries these alongside native blocks.
+BlockRscNode uses native OnBlockAdded/OnBlockRemoved; same-type value changes and
+unload do not mint IDs. Powered tile-entity serialization is unchanged. Existing
+CompositeStorageReader already skips framed custom data. These are source/compile
+findings, not proof of native save/reload, reset/copy behavior or Steam acceptance.
+Chunk metadata and stocktargets.dat are not one atomic transaction: crash rollback
+may leave orphaned plans; never guess a replacement binding or grant inventory.
+
+Current validation: 8,064 automated checks pass, including metadata round trips,
+wrong-world/duplicate/truncated refusal, revision preservation, file generation/
+recovery/candidate conflicts, replacement isolation and native-envelope framing.
+No target UI/RPC or crafting side effects were added. Next implement trusted native
+stock/recipe/work adapters and authenticated terminal controls. All native acceptance
+and existing SAVE-02 limits remain open.
