@@ -301,3 +301,15 @@ of guessing rollback. Remote Restock is still absent: ordinary ClientSession.Giv
 can drop overflow and must not be reused unchanged. Next add retained no-drop
 co-op delivery with actual-delivery receipts and existing durable recovery IDs.
 Do not claim a new host SAVE-02 guarantee or native/Steam acceptance.
+
+## Current M2 retained remote Take prerequisite
+
+ClientSession routes Take replies to RetainedDelivery after existing reply
+validation/evidence; all retained remainders count as Pending. Never route Take
+through the Store overflow-drop path. Wait for whole remaining capacity, retain
+exact partial prefixes/remainders and write AppliedObserved only after full bag
+placement. Exceptions/evidence failure block rather than retry/refund. Guard
+consumption alone is no longer sufficient for recovery UI success. This is live
+state, not a new durable inventory or grant. Do not replay Deliver intents or
+relax SAVE-02 gates. Remote Restock UI/host shortage/receipt integration is next;
+normal co-op Take now uses no-drop retained placement. Native tests deferred.

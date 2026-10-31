@@ -170,3 +170,33 @@ until UI/host/co-op adapters reuse guarded transfers and existing recovery.
 
 These steps are deferred, not passed. Static geometry and pure harness evidence
 only accompany this build; RM-A04/A05 remain open.
+
+## Retained remote Take delivery checks (queued native/co-op acceptance)
+
+1. On an independent client, request a normal terminal Take with room, then fill
+   that space before the server reply arrives (controlled latency/debug fixture
+   may be needed). Expect a retained-delivery message, no world item drop and
+   no partial bag addition while known room is smaller than the whole reply.
+2. Attempt another Take/Store, cabinet exchange and recovery operation while it
+   is retained: all must remain blocked. Free enough ordinary backpack room and
+   verify the original exact variant arrives once, then transfers become usable.
+3. Close the terminal before freeing space. Tick must still deliver the held
+   reply once room exists. Reopen to inspect results. Repeat/delay the same wire
+   response: guard correlation prevents a second held stack or application.
+4. In controlled insertion fixtures, report a partial insert. Only the exact
+   remainder remains held; prefix quantities are never reapplied or dropped.
+   Throw during insertion or fail evidence writes: expect blocked uncertainty,
+   no automatic retry/refund and preserved evidence. An applied record must not
+   precede full placement. A zero-item rejection must release pending normally.
+5. Inspect evidence while waiting: reply intent exists without applied outcome.
+   After successful full placement, the outcome can appear. It is a memory
+   observation, not proof that native .ttp saving completed.
+6. Disconnect/restart while holding a reply or after placement before save.
+   Preserve both sides' logs/native saves and expect existing uncertainty gates;
+   this slice does not grant automatic replay/refund of a recorded Deliver intent.
+   Never clear/reset evidence merely to make the test pass.
+7. Recheck ordinary Store returns and cabinet exchanges (unchanged behavior).
+   Remote Restock controls remain unavailable until the next integration slice.
+
+All these native/co-op checks remain deferred. The pure quantity/evidence
+fixtures passing is not independent-client or crash-recovery acceptance.

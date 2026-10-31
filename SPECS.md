@@ -1017,3 +1017,22 @@ an in-flight overflow without dropping or crediting undelivered items. Ordinary
 remote Take behavior is not a compliant restock transport. No new journal/profile
 format or durable host SAVE-02 guarantee is introduced. Current suite: 7,473
 checks plus static layout/localization checks; native RM-A04/A05 remain pending.
+
+### M2 retained delivery prerequisite for remote restock
+
+LOAD-04's no-overflow-drop requirement now has a co-op Take application path.
+After authenticated reply validation and durable reply observation, retain the
+payload as one pending delivery; wait for full remaining backpack capacity before
+insertion. Never mark application at source debit, reply receipt or guard
+consumption. Credit application only after all items enter the backpack. Track
+unexpected partial insertion by exact remainder; replayed replies cannot create
+another held payload. Mutation/evidence uncertainty blocks further work rather
+than guessing an outcome or refund. Close does not discard retained items.
+
+Use existing reply evidence and identity checks. No new inventory custody file,
+wire/file schema, startup grant or replay of Deliver intents is introduced.
+Disconnected/crashed retained delivery stays subject to current SAVE-02/manual
+reconciliation limits. Store and cabinet return behavior is unchanged. Remote
+restock UI, host shortage validation and actual-application progress correlation
+remain pending. 7,500 checks pass, including pure quantity/evidence fixtures;
+native/co-op/no-drop acceptance remains open.

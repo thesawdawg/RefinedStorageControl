@@ -10,6 +10,7 @@ internal static class Program
             AccessTests.Run();
             DeviceConfigurationAccessTests.Run();
             TransferProtocolTests.Run();
+            RetainedDeliveryTests.Run();
             CabinetProtocolTests.Run();
             TransferRecoveryTests.Run();
             ClientEvidenceTests.Run();

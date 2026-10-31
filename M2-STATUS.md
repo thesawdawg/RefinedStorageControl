@@ -179,3 +179,38 @@ Validation: 7,473 automated checks pass, including budget-yield FIFO tests and
 prior restock simulations. Static host/client profile/capture layouts fit without
 overlap and resolve unique localization keys. Native UI/storage/co-op acceptance
 has not been run. M0 testing remains deferred; M2 is not complete.
+
+## Current slice: retained co-op Take delivery (restock transport prerequisite)
+
+ClientSession now routes every authenticated Take reply through RetainedDelivery,
+not the ordinary store-return drop branch. Reply evidence is recorded before
+placement; the reply guard consumes once and the retained payload counts as
+pending work. If the whole remaining stack cannot fit, no bag mutation occurs.
+Freeing room allows Tick to apply it, even after the terminal closes. Replayed
+wire replies cannot create another payload. An unexpected partial native insert
+keeps only its exact remainder, so its already placed prefix is never repeated.
+
+AppliedObserved is recorded only after the full reply enters the backpack.
+Until then terminal/cabinet/store/recovery initiation stays blocked by Pending.
+Mutation exceptions or invalid insertion results stop the retained application;
+evidence-write failure also blocks, without another insertion or assumed refund.
+Recovery UI no longer treats guard consumption alone as proof of application.
+Zero-item refusals complete without constructing inventory. Store/disk return
+behavior is unchanged. No network payload or file format has changed.
+
+The retained payload is live connection state backed by the existing immutable
+reply evidence, not a new durable inventory/escrow file. Disconnect/restart may
+leave an uncertain delivery requiring existing inspection/reconciliation gates;
+this slice does not authorize replay of Deliver intents, backup fallback, saved
+snapshot replacement or automatic refunds. Existing SAVE-02 limits still apply.
+
+Validation: 7,500 automated checks pass. New fixtures cover full-room deferral,
+exact remainder accounting, duplicate/reentrant application, exceptions, quantity
+bounds and the reply-intent/applied-evidence boundary. These are pure/model tests;
+no actual Steam co-op overflow/disconnect test was run.
+
+Next: connect remote Restock UI/run attempts to this delivery path, validate
+current authenticated profile/backpack shortage on the host, share scheduling
+and correlate run progress with actual applied receipts. Remote Restock is still
+unavailable; host/solo Restock and remote ordinary Take are available. M2 remains
+incomplete, and M0/native acceptance is still deferred.

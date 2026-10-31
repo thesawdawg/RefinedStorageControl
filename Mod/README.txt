@@ -233,3 +233,10 @@ HOST RESTOCK (M2 IN PROGRESS)
   Per-line got counts/states and the total delivered remain visible afterward.
 - Remote restock is not available yet; profile editing/capture still work remotely.
   All native acceptance testing for this slice remains pending.
+
+RETAINED CO-OP TAKES
+- If a Take reply no longer fits, it waits instead of dropping overflow. Free
+  backpack room; the held reply completes even after closing the terminal.
+- New transfers remain blocked until it completes. Preserve recovery evidence
+  on uncertainty/disconnect; this adds no automatic crash refund/replay.
+- Store/disk return behavior is unchanged. Remote Restock is still forthcoming.

@@ -3,7 +3,8 @@
 M2 is now authorized with M0 testing deferred. See [M2-STATUS.md](M2-STATUS.md).
 The profile/persistence foundation and terminal editor/co-op metadata endpoints
 and editable backpack capture are built. A pure restock coordinator is now built;
-Host/solo queued restock is built; no-drop co-op delivery is next.
+Host/solo queued restock and retained no-drop co-op Take application are built;
+remote Restock authority/UI/application receipt integration is next.
 See M2-STATUS.md for current validation.
 
 Current recovery implementation and remaining acceptance gates are consolidated
@@ -844,3 +845,13 @@ owner/controller budgets. Remote buttons remain unavailable until co-op delivery
 retains overflow instead of ordinary Give's drop behavior. 7,473 automated checks
 and static layout/localization validation pass. Native testing remains deferred;
 M2 is incomplete. Use the newest M2-STATUS.md and M2-TEST-GUIDE.md sections.
+
+### Retained co-op Take prerequisite
+
+Co-op Take replies now wait in ClientSession when backpack room is insufficient,
+without dropping overflow. They block new work until complete; closing the
+terminal does not discard them. Pure RetainedDelivery tracks exact remainder and
+halts uncertain mutations. Existing reply evidence precedes placement; applied
+evidence follows full placement. Restart reconciliation limits remain unchanged.
+7,500 automated checks pass. Native/co-op tests remain deferred. Remote Restock
+UI plus host shortage/actual-delivery correlation is still the next slice.

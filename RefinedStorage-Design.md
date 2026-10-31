@@ -1228,3 +1228,20 @@ host-only Restock/Cancel, frozen-revision row results and aggregate status.
 Remote integration is deliberately next: current ordinary Give drops overflow,
 so restock needs retained no-drop delivery plus durable attempt correlation.
 There is no new host cross-file/crash recovery claim. Native tests stay deferred.
+
+## M2 retained Take reply application
+
+ClientSession now separates Take delivery from the Store return/drop branch.
+RetainedDelivery owns quantity-only remaining/delivered accounting after existing
+authenticated guard/evidence admission. The live held payload contributes to
+Pending even though its reply guard was consumed. It waits for full remaining
+room, applies once, and only then records AppliedObserved. Exact partial remnants
+are retained; exceptions or evidence failures remain blocked. Closing a window
+cannot discard the held payload or create another Take. Recovery status checks
+actual completion rather than guard consumption alone.
+
+Existing client reply evidence remains the durable boundary; the new object is
+not inventory serialization or restart replay authority. Deliver intents after
+disconnect/crash retain existing uncertainty/manual reconciliation rules. Store/
+cabinet returns are unchanged. Next connect remote loadout runs with host-side
+shortage validation, shared scheduling and actual-delivery receipts.

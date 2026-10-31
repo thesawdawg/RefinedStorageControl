@@ -15,7 +15,8 @@ namespace RefinedStorageControl.Game.Net
     // one stack at a time: the stack leaves the backpack, the server answers
     // with whatever it did not accept, and a budget answer puts the slot back at
     // the front of the line for a short retry. Returned items that no longer
-    // fit are dropped at the player's feet rather than lost.
+    // fit are dropped at the player's feet rather than lost. Take replies use
+    // retained no-drop placement and block new work until fully applied.
     internal static class ClientSession
     {
         private const float RetryDelay = 0.3f;
@@ -55,8 +56,6 @@ namespace RefinedStorageControl.Game.Net
         private static ResumeReplyInbox _resumeInbox;
         private static double _nextResumeRetry;
         public static string RecoveryStatus { get; private set; } = "";
-        private static bool _takePending;
-        private static int _takeGeneration;
         private sealed class DeferredReply
         {
             public ItemValue Item;
@@ -68,6 +67,16 @@ namespace RefinedStorageControl.Game.Net
             public Guid Epoch;
         }
         private static DeferredReply _deferredReply;
+        private sealed class RetainedTake
+        {
+            public ItemValue Item;
+            public Guid Epoch;
+            public long Id;
+            public TransferReceipt Receipt;
+            public RetainedDelivery Delivery;
+            public bool Faulted;
+        }
+        private static RetainedTake _retainedTake;
         private static float _nextAttempt;
         private static bool _recoveryReady, _evidenceNoticeShown;
         private static Guid _recoveryWorld;
@@ -112,7 +121,7 @@ namespace RefinedStorageControl.Game.Net
         }
 
         public static int Pending => StoreQueue.Count + (_replyGuard != null && !_replyGuard.Consumed ? 1 : 0) + (_cabinetFlight != null ? 1 : 0)
-            + (_resume != null || _cabinetResume != null ? 1 : 0);
+            + (_resume != null || _cabinetResume != null ? 1 : 0) + (_retainedTake != null ? 1 : 0);
 
         private static bool HasEmptyDiskSlot()
         {
@@ -204,7 +213,7 @@ namespace RefinedStorageControl.Game.Net
                 // A historical result must never replace the currently authorized cabinet view.
                 _cabinetFlight = new CabinetFlight { Guard = guard, Pos = pos, Generation = -1 };
                 reply.ProcessPackage(GameManager.Instance.World, GameManager.Instance);
-                RecoveryStatus = guard.Consumed && ClientEvidenceFile.Error == null
+                RecoveryStatus = guard.Consumed && _retainedTake == null && ClientEvidenceFile.Error == null
                     ? "Original cabinet exchange reply applied once. No install/remove was repeated; cabinet details refresh with current permissions."
                     : "Disk delivery could not be confirmed. Preserve evidence; no speculative refund or retry.";
             }
@@ -257,7 +266,6 @@ namespace RefinedStorageControl.Game.Net
                 if (candidate.Operation == "Store")
                     _inFlight = new InFlight { Id = id, Slot = candidate.Slot,
                         Line = new StoreLine { Id = 0, Slot = candidate.Slot, Key = candidate.Key, Count = candidate.Count } };
-                else { _takePending = true; _takeGeneration = _generation; }
                 reply.ProcessPackage(GameManager.Instance.World, GameManager.Instance);
                 RecoveryStatus = guard.Consumed && ClientEvidenceFile.Error == null
                     ? "Original terminal reply applied once. Storage routing was not repeated. Native save/provider durability still requires its own checks."
@@ -319,7 +327,6 @@ namespace RefinedStorageControl.Game.Net
                 return;
             }
             if (!BeginReply(entry.Key, count, false, out long requestId)) return;
-            _takePending = true; _takeGeneration = _generation;
             if (!ClientEvidenceFile.SourceObserved(_transferEpoch, requestId, "Take")) { EvidenceFailed(); return; }
             Status = "Taking..."; TransferDetails = "";
             ConnectionManager.Instance.SendToServer(NetPackageManager.GetPackage<NetPackageRscTake>()
@@ -359,6 +366,7 @@ namespace RefinedStorageControl.Game.Net
         // Runs every frame on clients (GameManager.Update hook).
         public static void Tick()
         {
+            ApplyRetainedTake();
             if (ApplyPendingResume()) UI.XUiC_RscRecovery.RecoveryChanged();
             RetryPendingResume();
             double now = Time.realtimeSinceStartupAsDouble;
@@ -377,7 +385,7 @@ namespace RefinedStorageControl.Game.Net
                 var reply = _deferredReply; _deferredReply = null;
                 OnGive(reply.Item, reply.Count, reply.Message, reply.Id, reply.Budget, reply.Receipt, reply.Epoch);
             }
-            if (_cabinetFlight != null || (_replyGuard != null && !_replyGuard.Consumed) || StoreQueue.Count == 0 || !TerminalPos.HasValue || Time.time < _nextAttempt)
+            if (_retainedTake != null || _cabinetFlight != null || (_replyGuard != null && !_replyGuard.Consumed) || StoreQueue.Count == 0 || !TerminalPos.HasValue || Time.time < _nextAttempt)
                 return;
             var player = Player;
             if (player == null)
@@ -458,6 +466,13 @@ namespace RefinedStorageControl.Game.Net
                 _deferredReply = null;
             }
             else { RscLog.Warning("Ignored uncorrelated inventory delivery."); return; }
+            if (!isStoreReply)
+            {
+                _retainedTake = new RetainedTake { Item = item, Epoch = epoch, Id = requestId,
+                    Receipt = receipt, Delivery = new RetainedDelivery(count) };
+                ApplyRetainedTake();
+                return;
+            }
             string deliveryNote = null;
             if (player != null && item != null && count > 0)
             {
@@ -502,19 +517,41 @@ namespace RefinedStorageControl.Game.Net
                 }
                 _inFlight = null;
             }
-            else if (terminalReply && _takePending)
-            {
-                _takePending = false;
-                if (TerminalPos.HasValue && _takeGeneration == _generation)
-                {
-                    var summary = receipt.Summary();
-                    Status = summary.Caption("Took");
-                    TransferDetails = summary.Details("Took", "From") + "\nDestination: backpack"
-                        + (deliveryNote == null ? "" : "\n" + deliveryNote);
-                }
-            }
             else if (message != null) Status = message;
             RequestList();
+        }
+
+        private static void ApplyRetainedTake()
+        {
+            var held = _retainedTake; var player = Player;
+            if (held == null || !RecoveryPlayerAvailable || held.Faulted) return;
+            try
+            {
+                var bag = new BagEndpoint(player);
+                int room = held.Delivery.Remaining == 0 ? 0
+                    : bag.RoomFor(ItemKeys.FromItemValue(held.Item), held.Item.ItemClass.MaxCount);
+                if (!held.Delivery.TryApply(room, count => bag.Insert(held.Item, count)))
+                {
+                    Status = held.Delivery.Uncertain ? "Take delivery uncertain; preserve recovery evidence and inspect inventory."
+                        : "Take retained: free backpack room for " + held.Delivery.Remaining + " items. Nothing was dropped.";
+                    TransferDetails = "Delivered " + held.Delivery.Delivered + "; retained " + held.Delivery.Remaining
+                        + ". New transfers remain blocked. Closing the terminal does not discard delivery.";
+                    return;
+                }
+                // An applied observation means full bag placement, never source debit or a held reply.
+                if (!ClientEvidenceFile.AppliedObserved(held.Epoch, held.Id, "Take")) { held.Faulted = true; EvidenceFailed(); return; }
+                _retainedTake = null;
+                var summary = held.Receipt.Summary();
+                Status = summary.Caption("Took");
+                TransferDetails = summary.Details("Took", "From") + "\nDestination: backpack";
+                RequestList();
+            }
+            catch (Exception e)
+            {
+                held.Faulted = true;
+                Status = "Take delivery stopped; preserve recovery evidence: " + e.Message;
+                RscLog.Error("retained take delivery failed: " + e);
+            }
         }
 
         public static void OpenInterface(Vector3i pos)
@@ -786,7 +823,7 @@ namespace RefinedStorageControl.Game.Net
                 RscLog.Warning("Unresolved cabinet request " + _transferEpoch.ToString("N") + "/" + (_nextId - 1)
                     + " at disconnect; no automatic refund was attempted.");
             _cabinetFlight = null; _deferredCabinet = null;
-            _inFlight = null; _replyGuard = null; _deferredReply = null; _takePending = false;
+            _inFlight = null; _replyGuard = null; _deferredReply = null; _retainedTake = null;
             ClientEvidenceFile.Close();
             _transferEpoch = Guid.NewGuid(); _nextId = 1; _nextAttempt = 0;
             _recoveryReady = _evidenceNoticeShown = false; _recoveryWorld = Guid.Empty; _recoveryAt = _nextRecoveryQuery = 0;
