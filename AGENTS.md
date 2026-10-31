@@ -343,3 +343,16 @@ Configure and stale routing, preserve current label and refuse unknown selection
 rather than silently drop them. Failed/denied targets stay unchanged; consumed
 publisher confirmations cannot be replayed. Keep Overflow as ordinary priority
 100 and names as labels, without automatic categories or redistribution.
+
+## Current M3 persistence/service slice
+
+RoutingPresetFile now loads/saves/closes presets.dat on normal lifecycle; validated
+metadata backup policy is in RoutingPresetFiles (not inventory recovery). Preserve
+candidate conflicts and invalid generations; never clear files to force a save.
+RoutingPresetSession holds connection-private actor/world clipboard across windows,
+clears previews on window change and freezes reviewed after-values. Native
+RoutingPresetService is the adapter boundary for copy/library/preview/Apply; use
+current reach and RoutingSettingsService/DeviceInspection authority and never
+publish directly from an RPC payload. Derive actor/player from host/Sender.
+UI/authenticated endpoints are still pending. Native tests remain deferred.
+Next implement bounded private RPCs and paginated before/after preset UI.

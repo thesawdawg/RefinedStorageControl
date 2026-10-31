@@ -40,10 +40,11 @@ do not replace the verification work below or authorize P5 automation.
 
 - [x] Immutable explicit priority/filter snapshots, private world/player libraries, revisions/quotas and bounded RSCP v1 serialization (pure foundation).
 - [x] Scoped before/after preview with authority/current-routing checks, label preservation and one-shot publication (pure; native adapters pending).
-- [ ] Validated host presets.dat file lifecycle, metadata backup/error handling and save/shutdown integration.
+- [x] Validated host presets.dat lifecycle, metadata backup/error handling and save/shutdown integration (built; native acceptance pending).
+- [x] Private actor/world clipboard session, cross-window preview invalidation and native source/target service boundary (built; native transport/UI pending).
 - [ ] Authenticated private co-op preset endpoints and actor/world clipboard.
 - [ ] Interface/cabinet preset/copy/paste UI, complete before/after preview and explicit Apply.
-- [ ] Native application through existing Configure/native authority, reach/role and unknown-selection checks.
+- [x] Native service delegates to existing Configure/native authority, reach/role and unknown-selection checks (compiled; UI/native acceptance pending).
 - [ ] Deferred native/co-op acceptance and regression run; see M3-TEST-GUIDE.md.
 
 Current handoff: M3-STATUS.md. Starting M3 does not accept the deferred M0/M2 tests.

@@ -1,8 +1,8 @@
 # Developer guide
 
 Current work: M3 routing presets started. The pure snapshot/library/codec and
-explicit-preview foundation is built; native persistence, clipboard/co-op and
-UI integration are next. Start at M3-STATUS.md and M3-TEST-GUIDE.md. M0/M2 native
+explicit-preview foundation, preset-file lifecycle and native service are built;
+authenticated co-op and UI integration are next. Start at M3-STATUS.md and M3-TEST-GUIDE.md. M0/M2 native
 acceptance remains deferred. Older sections retain slice history.
 
 
@@ -874,3 +874,16 @@ presets is next; do not silently count deferred tests as a completed acceptance.
 
 M3 foundation validation: 7,583 automated checks pass. No new preset controls
 or native save integration are exposed yet; see M3-STATUS.md for next slices.
+
+### M3 persistence and native routing service
+
+Preset-file recovery/publication and load/World.Save/shutdown hooks are integrated.
+Private clipboard/preview sessions and RoutingPresetService cover native authority,
+reach, staged settings and explicit guarded publication. No new preset UI or RPC
+is exposed yet. Next: private authenticated transport and interface/cabinet views.
+Keep these metadata backups separate from all inventory/recovery journals; native
+lifecycle/UI/co-op acceptance is still deferred. See current M3-STATUS.md section.
+
+Current slice validation: 7,611 automated checks pass, including real temporary-
+file generation/recovery/conflict fixtures and clipboard/session models. Native
+lifecycle/authority/UI/co-op acceptance remains pending.

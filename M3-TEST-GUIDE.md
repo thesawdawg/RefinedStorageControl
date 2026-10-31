@@ -1,8 +1,8 @@
 # M3 acceptance plan
 
-Only pure preset/codec/preview foundations are built. No new in-game controls or
-presets.dat save integration exist yet. The steps below are queued acceptance,
-not currently playable functionality or completed native/co-op evidence.
+Preset models, validated presets.dat lifecycle and native service are built.
+No new preset controls or authenticated RPCs are exposed yet. The steps below
+are queued acceptance, not completed native/co-op evidence.
 
 1. Configure a source interface with explicit ammunition selections and priority.
    Copy/save as Ammo. Change the source afterward: saved preset must not change.
@@ -38,3 +38,32 @@ Steam transport, disk Configure or persistence lifecycle acceptance.
 
 Validation for this slice: 7,583 automated checks pass (pure models/codec and
 existing suite). Native lifecycle/UI/co-op tests are not run.
+
+## Persistence/session slice checks (queued native acceptance)
+
+File helpers, normal save/shutdown hooks, clipboard sessions and native service
+are now implemented; the older first-slice status above is historical. There are
+still no new preset controls or authenticated RPCs. Future UI acceptance should:
+
+- Save presets, save/reload the world and restart server: same world/player library
+  and revisions persist, without changing nodes/disks/items. An untouched library
+  need not create presets.dat. Wrong-world files must not load as a new library.
+- Corrupt primary with valid backup: use backup without automatic resave. On an
+  explicit edit/save, preserve the good backup and archive the bad primary. Two
+  invalid generations/orphan candidate disable presets while normal storage works.
+  Existing .tmp must never be overwritten to make saving succeed.
+- Copy interface -> change window -> preview cabinet: clipboard survives, previous
+  preview ticket does not. Recopy while previewing must not change reviewed values.
+  New connection/world/player starts a separate context. Closing/cancel/new review
+  must invalidate prior confirmation; repeat/failing publication never replays.
+- Move out of reach, remove/replace target, revoke Configure/native authority or
+  remove a referenced item type before applying. Source/target reads and final
+  publication must refuse correctly, leave target settings/items/ACL untouched,
+  and request fresh review instead of silently dropping selections.
+
+Pure filesystem/session fixtures verify these data/state boundaries; compiling
+native hooks/services does not prove actual World.Save/Steam/UI behavior.
+
+Current slice validation: 7,611 automated checks pass, including real temporary-
+file generation/recovery/conflict fixtures and clipboard/session models. Native
+lifecycle/authority/UI/co-op acceptance remains pending.

@@ -37,6 +37,7 @@ internal static class Program
             DiskItemAllocationTests.Run();
             RoutingTests.Run();
             RoutingPresetTests.Run();
+            RoutingPresetFileTests.Run();
             StackPlacementTests.Run();
             CoreTests.Run();
             ConduitTests.Run();

@@ -1092,3 +1092,22 @@ whole. Unknown names persist in metadata without instantiation or substitution.
 RSCP reader rejects unknown version/world, malformed counts/text, duplicate ids,
 trailing or truncated data. Native file lifecycle/UI/co-op integration remains
 pending. Current status and acceptance plan: M3-STATUS.md, M3-TEST-GUIDE.md.
+
+### M3 persistence, clipboard and native service integration
+
+RULE-01/05 now have presets.dat host lifecycle and a trusted native service layer.
+Load after disk world binding; save dirty metadata on World.Save/early shutdown;
+reject cross-world/path writes. Primary/validated metadata backup recovery must
+preserve invalid generations, orphan/existing .tmp and known-good backups. Flush
+and validate a new exclusive candidate before publication. Unreadable libraries
+or save failures do not disable normal storage/recovery. No inventory/journal
+backup fallback is introduced.
+
+A per-actor/world/connection RoutingPresetSession keeps clipboard across device
+windows but invalidates prior preview on window change. Recopying does not mutate
+reviewed after-values. The native RoutingPresetService revalidates reach and
+existing Configure/native authority on source capture, preview and publication;
+unknown selections are preserved in libraries but refused by native application,
+never silently omitted. Labels, disk ACLs/owners and contents are not copied.
+Callers must supply authenticated actor/player and connection-private context.
+UI/co-op endpoints remain pending. Native lifecycle/permission tests are deferred.

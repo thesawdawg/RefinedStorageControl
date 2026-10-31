@@ -1282,3 +1282,19 @@ Supplies names classify nothing. No category inference, automatic redistribution
 ACL/ownership copying or deposit/withdraw ordering change is introduced. Limits
 and the remaining native persistence, co-op/clipboard and UI steps are recorded
 in M3-STATUS.md. Native/co-op acceptance remains unrun.
+
+## M3 persistence and native service slice
+
+presets.dat uses validated, world-bound metadata generations with exclusive .tmp,
+flushed/revalidated replacement and preserved bad-primary/good-backup recovery.
+RoutingPresetFile wires load, dirty World.Save/early shutdown and close while
+checking current world/save path. Failure isolates presets, not ordinary storage.
+RoutingPresetSession adds a private cross-window clipboard and scoped one-shot
+preview; new windows invalidate previews, new contexts start empty.
+
+RoutingPresetService owns trusted list/source-save/copy/prepare/confirm operations
+and calls existing RoutingSettingsService/DeviceInspection authority at native
+reads/publication. Reach, world, scope, fresh settings and unknown-name checks
+remain required. No native inventory, label or access grant is copied. Transport
+must derive actor/player from the authenticated connection and keep each session
+private. Co-op endpoints and interface/cabinet UI are the next slice.
