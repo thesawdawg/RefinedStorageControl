@@ -1,4 +1,5 @@
 using System;
+using System.Runtime.CompilerServices;
 using RefinedStorageControl.Game.Persistence;
 using RefinedStorageControl.Game.Topology;
 using RefinedStorageControl.Routing;
@@ -10,6 +11,8 @@ namespace RefinedStorageControl.Game.Providers
     // No uploaded rule or clipboard is accepted as native configuration authority.
     internal static class RoutingPresetService
     {
+        private sealed class TargetStamp { public Guid Preview; public object Entity; public int BlockType; }
+        private static readonly ConditionalWeakTable<RoutingPresetSession, TargetStamp> Targets = new ConditionalWeakTable<RoutingPresetSession, TargetStamp>();
         public static RoutingPresetSession CreateSession(PlatformUserIdentifierAbs actor)
         {
             var store = Store(actor); return new RoutingPresetSession(store.World, actor.CombinedString);
@@ -34,6 +37,8 @@ namespace RefinedStorageControl.Game.Providers
             return Store(actor, session);
         }
         public static RoutingPreset[] List(PlatformUserIdentifierAbs actor) => Store(actor).List(actor.CombinedString);
+        public static NodeConfig Inspect(PlatformUserIdentifierAbs actor, EntityPlayer player, Vector3i pos, RoutingPresetSession session)
+        { ScopedStore(actor, session); return Read(actor, player, pos); }
         public static void Copy(PlatformUserIdentifierAbs actor, EntityPlayer player, Vector3i source, RoutingPresetSession session)
         { ScopedStore(actor, session); session.Copy(Read(actor, player, source)); }
         public static RoutingPreset SaveSource(PlatformUserIdentifierAbs actor, EntityPlayer player, Vector3i source,
@@ -63,12 +68,20 @@ namespace RefinedStorageControl.Game.Providers
                 desired = p.Rule;
             }
             else desired = session.Clipboard ?? throw new InvalidOperationException("Copy routing settings first.");
-            return session.Stage(window, RscBlocks.ToNodeId(target).Value, current, desired);
+            var entity = GameManager.Instance.World.GetTileEntity(target);
+            if (entity == null) throw new InvalidOperationException("Target tile entity unavailable; reload before reviewing routing.");
+            var preview = session.Stage(window, RscBlocks.ToNodeId(target).Value, current, desired);
+            Targets.Remove(session); Targets.Add(session, new TargetStamp { Preview = preview, Entity = entity, BlockType = GameManager.Instance.World.GetBlock(target).type });
+            return preview;
         }
+        public static bool SameTarget(RoutingPresetSession session, Guid preview, Vector3i target)
+            => Targets.TryGetValue(session, out var stamp) && stamp.Preview == preview && GameManager.Instance.World != null
+                && ReferenceEquals(stamp.Entity, GameManager.Instance.World.GetTileEntity(target)) && stamp.BlockType == GameManager.Instance.World.GetBlock(target).type;
         public static void Apply(PlatformUserIdentifierAbs actor, EntityPlayer player, Vector3i target,
             RoutingPresetSession session, Guid window, Guid preview)
         {
             var store = ScopedStore(actor, session);
+            if (!SameTarget(session, preview, target)) throw new InvalidOperationException("Target was replaced or reloaded; review again.");
             session.Apply(store.World, actor.CombinedString, window, preview, RscBlocks.ToNodeId(target).Value,
                 () => { Read(actor, player, target); return true; }, () => Read(actor, player, target),
                 config => { if (!RoutingSettingsService.TryApply(actor, target, config, out var reason)) throw new InvalidOperationException(reason); });

@@ -356,3 +356,18 @@ current reach and RoutingSettingsService/DeviceInspection authority and never
 publish directly from an RPC payload. Derive actor/player from host/Sender.
 UI/authenticated endpoints are still pending. Native tests remain deferred.
 Next implement bounded private RPCs and paginated before/after preset UI.
+
+## Current M3 UI/co-op integration (supersedes pending slices)
+
+M3 implementation is present. Start at the tops of M3-STATUS.md/M3-TEST-GUIDE.md.
+Settings -> Presets on interface/cabinet uses XUiC_RscPresets, PresetProtocol and
+PresetEditorService with native authority via RoutingPresetService. RPC actor/
+player comes from Sender; sequence ids span windows. No uploaded rule or owner.
+Copy/clipboard is private per connection/world; a source read needs Configure.
+Apply uses server preview id, fresh settings/authority, and a live tile entity/
+block-type stamp so replacement/reload requires new review. Pages include all
+explicit names, 12 per column, bounded 60 KiB frames. Save current/replace capture
+TARGET, not staged values. Preserve labels/ACL/items and ordinary routing policy.
+Only Query may resynchronize after timeout; never auto-retry mutations. All peers
+must update for new packages/window. Native/Steam/lifecycle/regression acceptance
+stays deferred; M0/M2 gates and SAVE-02 limits remain unchanged. M4 is next.

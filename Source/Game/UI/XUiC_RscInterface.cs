@@ -36,6 +36,7 @@ namespace RefinedStorageControl.Game.UI
             Button("btnMode", CycleMode);
             Button("btnAddHeld", AddHeld);
             Button("btnClear", () => SetFilter(FilterMode.None, new string[0], "Filter cleared"));
+            Button("btnPresets", () => XUiC_RscPresets.Open(xui.playerUI.entityPlayer, _pendingPos));
         }
 
         public override void OnOpen()

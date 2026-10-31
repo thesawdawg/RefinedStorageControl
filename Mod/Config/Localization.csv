@@ -117,3 +117,19 @@ rscLoadoutCaptureReview,UI,Window,,,Review the captured targets above. Select a 
 rscLoadoutRestock,UI,UI,false,false,Restock backpack
 rscLoadoutRestockCancel,UI,UI,false,false,Cancel restock
 rscLoadoutHostRestockHint,UI,UI,false,false,Restock withdraws shortages only. Close or Cancel stops further batches.
+rscPresets,UI,UI,false,false,Presets
+rscPresetsTitle,UI,UI,false,false,Private routing presets
+rscPresetBack,UI,UI,false,false,Settings
+rscPresetSave,UI,UI,false,false,Save current
+rscPresetReplace,UI,UI,false,false,Replace from target
+rscPresetRename,UI,UI,false,false,Rename
+rscPresetDelete,UI,UI,false,false,Delete
+rscPresetCopy,UI,UI,false,false,Copy current
+rscPresetPaste,UI,UI,false,false,Preview paste
+rscPresetUse,UI,UI,false,false,Preview saved
+rscPresetOverflow,UI,UI,false,false,Preview Overflow (100)
+rscPresetApply,UI,UI,false,false,Apply
+rscPresetDiscard,UI,UI,false,false,Discard
+rscPresetRefresh,UI,UI,false,false,Refresh
+rscPresetReviewHint,UI,UI,false,false,Review priority / filter mode and all names before Apply. Empty Allow accepts nothing. Names do not classify items.
+rscPresetFooter,UI,UI,false,false,Future deposits only. No items move. Lower numbers win; Overflow (100) shares normal ties. Names/access stay unchanged.

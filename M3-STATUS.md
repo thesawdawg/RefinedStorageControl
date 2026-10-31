@@ -1,5 +1,54 @@
 # M3 current handoff
 
+## Current status: M3 implementation complete; native acceptance pending
+
+Interface E -> settings -> Presets now opens the private preset editor. For a
+drive cabinet use its Settings button, then Presets. Host and remote adapters
+support Save current, Replace from target, Rename/Delete, Copy current, Preview
+paste, Preview saved, Preview Overflow, page review, explicit Apply and Discard.
+No console commands are needed. Empty Allow accepts nothing; names such as Ammo
+or Building Supplies classify nothing. Overflow is unfiltered priority 100 with
+ordinary matching/position ties, never a special guaranteed-last provider.
+
+Before/after mode, priority, counts and sorted explicit names are shown in
+12-name pages. All 4,096 possible selections can be reviewed without truncating
+stored snapshots. A saved/clipboard view without a staged preview cannot enable
+Apply. Changes in target routing mark a review stale; device names may change
+independently and the latest label is preserved. Replacement/reload of the live
+tile entity or block type invalidates the native preview even with equal settings.
+Applying publishes routing only; it neither moves inventory nor copies ACL/owner.
+
+Co-op requests derive actor/player from Sender and keep session/clipboard private
+to connection/world. Monotonic command identities span windows; responses bind
+world/epoch/window/request. No uploaded owner or rule is trusted. Every native
+read/application rechecks reach, role and existing Configure/native policy.
+Closing/discard/new window invalidates the preview while clipboard stays within
+the current connection. Host context resets on world changes. Mutation replies
+are never automatically replayed; timeout polling only reads current state.
+
+Frames cap at 60 KiB, twenty summaries and twelve names per before/after column.
+Independent strings/counts/enums/flags/selection/can-apply invariants are validated.
+One-time server preview ids remain the apply boundary. Save/replace capture the
+CURRENT TARGET settings, not uncommitted after-values; Apply first if you want to
+save the staged result. Presets persist through existing presets.dat lifecycle.
+Metadata save errors are surfaced; unreadable preset storage still leaves normal
+storage/recovery available. Unknown names persist but native apply refuses them.
+
+Validation: 7,982 automated checks pass, including full 4,096-name pagination,
+large UTF-8 pages, malformed frames and apply state flags, plus previous file/
+session/authority/conflict fixtures. Static window registration, both Apply
+visibility modes, bounds/separation and localization pass. Compilation/static
+checks do not prove native rendering, target lifecycle or actual Steam transport.
+
+Remaining: deferred native UI/co-op/authority/save lifecycle and regression
+acceptance, using the quick run at the top of M3-TEST-GUIDE.md. All RULE-01..05
+implementation is present; M0/M2 deferred acceptance is not retroactively passed.
+Update every peer with the complete build for new window/packages. M4 keep-stock
+targets/manual replenishment is the next planned milestone, not started here.
+
+## Earlier slice history
+
+
 M3 is authorized by the owner's Start M3 instruction. M0/M2 native acceptance
 remains deferred, not passed. M2 implementation is complete; M3 has started with
 the pure foundation plus preset-file lifecycle and native routing service.

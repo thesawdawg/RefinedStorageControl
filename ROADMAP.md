@@ -143,9 +143,9 @@ nearly full bags and competing clients, preserving exact items and total counts.
 
 ## M3: storage rules and configuration presets
 
-Started by owner instruction. Pure snapshot/library/codec and scoped explicit
-preview foundations, metadata persistence and native service are built; private
-authenticated co-op and UI remain.
+M3 implementation is complete: private saved routing, copy/paste, host/co-op UI,
+complete before/after review and explicit guarded Apply. Native/Steam/lifecycle
+acceptance remains deferred. M4 keep-stock/manual replenishment is next.
 See [M3-STATUS.md](M3-STATUS.md). Deferred M0/M2 tests are not acceptance.
 
 | ID | Proposed requirement |

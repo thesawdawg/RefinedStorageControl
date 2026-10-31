@@ -36,14 +36,14 @@ do not replace the verification work below or authorize P5 automation.
 - [ ] Native claim/Configure revocation acceptance: [M0-TEST-GUIDE.md](M0-TEST-GUIDE.md).
 - [ ] Resolve in-flight client item loss/replay, run real co-op/contention and performance gates before M2.
 
-## M3 - storage rules and configuration presets (started)
+## M3 - storage rules and configuration presets (implementation complete; acceptance deferred)
 
 - [x] Immutable explicit priority/filter snapshots, private world/player libraries, revisions/quotas and bounded RSCP v1 serialization (pure foundation).
 - [x] Scoped before/after preview with authority/current-routing checks, label preservation and one-shot publication (pure; native adapters pending).
 - [x] Validated host presets.dat lifecycle, metadata backup/error handling and save/shutdown integration (built; native acceptance pending).
 - [x] Private actor/world clipboard session, cross-window preview invalidation and native source/target service boundary (built; native transport/UI pending).
-- [ ] Authenticated private co-op preset endpoints and actor/world clipboard.
-- [ ] Interface/cabinet preset/copy/paste UI, complete before/after preview and explicit Apply.
+- [x] Authenticated private co-op endpoints, connection/world clipboard and request/window/reply guards (built; native acceptance pending).
+- [x] Interface/cabinet preset/copy/paste UI, complete 12-row before/after pagination and explicit Apply/Discard with live target stamps (built; native acceptance pending).
 - [x] Native service delegates to existing Configure/native authority, reach/role and unknown-selection checks (compiled; UI/native acceptance pending).
 - [ ] Deferred native/co-op acceptance and regression run; see M3-TEST-GUIDE.md.
 

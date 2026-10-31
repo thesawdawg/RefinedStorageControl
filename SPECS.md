@@ -1111,3 +1111,27 @@ unknown selections are preserved in libraries but refused by native application,
 never silently omitted. Labels, disk ACLs/owners and contents are not copied.
 Callers must supply authenticated actor/player and connection-private context.
 UI/co-op endpoints remain pending. Native lifecycle/permission tests are deferred.
+
+### M3 implementation complete: RULE-01 through RULE-05
+
+Host and authenticated co-op preset UI is integrated at interface/cabinet Settings
+-> Presets. Personal saved snapshots support current-source capture/replace,
+rename/delete, connection-private copy/paste, saved/Overflow preview and explicit
+Apply/Discard. Before/after priority/mode/counts and complete sorted explicit
+selections are paginated twelve per column, with twenty summaries and 60 KiB
+frames. Names grant no classification. Overflow keeps ordinary priority-100 ties.
+
+Sender-derived actor/player and world/epoch/window/request correlation bind RPCs;
+monotonic command sequences span windows. Uploaded rules/owners are not inputs.
+Native authority/reach/role and item names are revalidated. Stale routing and
+replaced/reloaded live tile entity/block type invalidate confirmation. Labels,
+ACL/owner and inventory remain outside routing snapshots/publication. A consumed
+confirmation cannot repeat; lost replies permit queries, not automatic mutations.
+Close/discard/window/world changes clear appropriate preview/session state.
+
+New packages/window require complete same builds on every peer. RSCP metadata
+format is unchanged. Current evidence: 7,982 automated checks including protocol,
+full pagination and prior file/session fixtures; static layout/localization
+validation passes. Native UI/Steam/permission/save lifecycle/target replacement
+and regressions remain deferred. Current handoff/test run are at the tops of
+M3-STATUS.md and M3-TEST-GUIDE.md. No M0/M2 acceptance or recovery guarantees change.

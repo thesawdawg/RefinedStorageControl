@@ -1298,3 +1298,20 @@ reads/publication. Reach, world, scope, fresh settings and unknown-name checks
 remain required. No native inventory, label or access grant is copied. Transport
 must derive actor/player from the authenticated connection and keep each session
 private. Co-op endpoints and interface/cabinet UI are the next slice.
+
+## M3 host/co-op preset editor integration
+
+PresetProtocol carries bounded commands and private summary/before-after pages,
+never uploaded ownership/rules. PresetEditorService captures source natively and
+uses RoutingPresetService for staged publication. Native preview stamps bind live
+tile entity/block type as well as actor/world/window/target and routing snapshot.
+NetPackageRscPresetEdit/State use per-connection monotonic ids and correlated
+responses. Private clipboard survives device windows, not connection/world reset.
+XUiC_RscPresets is reached through Settings -> Presets for interfaces/cabinets.
+Save/replace capture current target; named/paste/Overflow actions stage immutable
+review, then explicit Apply publishes routing only. All names are reviewable in
+12-row before/after pages. Query timeouts never replay a mutation. Errors clear
+old selectable proposals; metadata failures do not become recovery grants.
+
+RULE-01..05 implementation is now present. Native UI/co-op/lifecycle/authority and
+regression acceptance remains deferred. M4 is next; not started in this turn.

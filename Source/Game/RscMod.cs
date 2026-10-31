@@ -28,6 +28,7 @@ namespace RefinedStorageControl.Game
         {
             Net.LiveReplyRecovery.Reset();
             Net.NetPackageRscLoadoutEdit.Reset();
+            Net.NetPackageRscPresetEdit.Reset();
             Net.NetPackageRscRestockCommand.Reset();
             Net.RemoteRestockClient.Reset();
             UI.XUiC_RscLoadouts.ResetSession();
@@ -71,6 +72,7 @@ namespace RefinedStorageControl.Game
             Net.ClientSession.Reset();
             Persistence.LoadoutFile.Close();
             Persistence.RoutingPresetFile.Close();
+            Net.NetPackageRscPresetEdit.Reset();
             Net.TerminalRequestGuard.Reset();
             Net.LiveReplyRecovery.Reset();
             Net.NetPackageRscLoadoutEdit.Reset();

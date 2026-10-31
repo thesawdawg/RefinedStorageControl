@@ -38,6 +38,7 @@ internal static class Program
             RoutingTests.Run();
             RoutingPresetTests.Run();
             RoutingPresetFileTests.Run();
+            PresetProtocolTests.Run();
             StackPlacementTests.Run();
             CoreTests.Run();
             ConduitTests.Run();

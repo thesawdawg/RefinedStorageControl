@@ -251,3 +251,15 @@ M2 LOADOUTS - IMPLEMENTATION COMPLETE
   Update all peers together for new Take fields/restock packages.
 - Native/co-op acceptance remains deferred. Preserve evidence on uncertain
   disconnect/crash outcomes; no automatic replay/refund guarantee is added.
+
+ROUTING PRESETS (M3)
+- Open interface settings or a drive cabinet's Settings, then Presets.
+- Name and Save current to capture that target's priority/filter. Replace from
+  target, Rename and Delete edit only your private saved presets.
+- Copy current, open another device, then Preview paste; or select a saved rule
+  and Preview saved. Preview Overflow stages unfiltered priority 100 with normal ties.
+- Review priority/mode and every page of names, then Apply explicitly. Discard
+  changes nothing further. No contents, device names or access permissions are copied.
+- Names such as Ammo do not classify items. Save current captures the target,
+  not uncommitted after-values. A changed/replaced target requires a fresh review.
+- Update all peers together. Native/co-op acceptance testing remains pending.

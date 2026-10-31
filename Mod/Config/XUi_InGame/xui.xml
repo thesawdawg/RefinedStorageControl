@@ -21,5 +21,8 @@
     <window_group name="rscLoadouts" close_compass_on_open="true">
       <window name="windowRscLoadouts" />
     </window_group>
+    <window_group name="rscPresets" close_compass_on_open="true">
+      <window name="windowRscPresets" />
+    </window_group>
   </append>
 </configs>

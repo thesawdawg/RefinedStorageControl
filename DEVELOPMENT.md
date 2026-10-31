@@ -1,9 +1,8 @@
 # Developer guide
 
-Current work: M3 routing presets started. The pure snapshot/library/codec and
-explicit-preview foundation, preset-file lifecycle and native service are built;
-authenticated co-op and UI integration are next. Start at M3-STATUS.md and M3-TEST-GUIDE.md. M0/M2 native
-acceptance remains deferred. Older sections retain slice history.
+Current work: M3 implementation is complete, including authenticated co-op and
+private preset/copy-paste UI. Native/Steam/lifecycle acceptance is deferred.
+Start at M3-STATUS.md and M3-TEST-GUIDE.md; M0/M2 acceptance also remains deferred. Older sections retain slice history.
 
 
 M2 is now authorized with M0 testing deferred. See [M2-STATUS.md](M2-STATUS.md).
@@ -887,3 +886,13 @@ lifecycle/UI/co-op acceptance is still deferred. See current M3-STATUS.md sectio
 Current slice validation: 7,611 automated checks pass, including real temporary-
 file generation/recovery/conflict fixtures and clipboard/session models. Native
 lifecycle/authority/UI/co-op acceptance remains pending.
+
+### M3 host/co-op UI integration complete
+
+Interface/cabinet Settings -> Presets now exposes the private library, copy/paste,
+complete paginated before/after review and explicit Apply/Discard. Native role/
+reach/Configure, source/target freshness and live entity/type checks protect
+publication. Update all peers for new packages/window. 7,982 checks plus static
+layout/localization validation pass. Native/Steam/lifecycle acceptance is deferred.
+Current walkthrough/handoff are at the tops of M3-TEST-GUIDE.md and M3-STATUS.md.
+M4 keep-stock/manual replenishment is next; no M4 work started here.

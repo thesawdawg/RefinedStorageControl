@@ -112,7 +112,8 @@
       <rect name="header" height="43" depth="1">
         <headerbg />
         <sprite depth="2" name="windowIcon" style="icon32px" pos="4,-5" sprite="ui_game_symbol_wrench" />
-        <label style="header.name" text="{title}" width="460" />
+        <label style="header.name" text="{title}" width="310" overflow="shrinkcontent" />
+        <simplebutton name="btnPresets" depth="3" pos="376,-5" width="132" height="30" font_size="18" caption_key="rscPresets" />
       </rect>
 
       <rect name="content" pos="0,-46" height="314" depth="1">
@@ -353,5 +354,65 @@
       </rect>
     </window>
 
+    <window name="windowRscPresets" width="900" height="760" pos="-450,380" anchor="Center" depth="16" cursor_area="true"
+            controller="RefinedStorageControl.Game.UI.RscPresets, RefinedStorageControl">
+      <rect name="header" height="43" depth="1">
+        <headerbg />
+        <label style="header.name" text_key="rscPresetsTitle" width="820" />
+      </rect>
+      <rect name="content" pos="0,-46" height="714" depth="1">
+        <sprite depth="0" color="[darkGrey]" type="sliced" width="900" height="714" />
+        <label text="{selection}" pos="12,-10" width="608" height="32" font_size="20" overflow="shrinkcontent" />
+        <simplebutton name="previous" depth="3" pos="638,-10" width="50" height="32" font_size="17" caption="&lt;" />
+        <simplebutton name="next" depth="3" pos="696,-10" width="50" height="32" font_size="17" caption="&gt;" />
+        <simplebutton name="back" depth="3" pos="754,-10" width="130" height="32" font_size="17" caption_key="rscPresetBack" />
+        <textfield name="presetName" pos="12,-54" width="310" height="32" depth="3" />
+        <simplebutton name="save" depth="3" pos="336,-54" width="160" height="32" font_size="17" caption_key="rscPresetSave" />
+        <simplebutton name="replace" depth="3" pos="508,-54" width="170" height="32" font_size="17" caption_key="rscPresetReplace" />
+        <simplebutton name="rename" depth="3" pos="690,-54" width="90" height="32" font_size="17" caption_key="rscPresetRename" />
+        <simplebutton name="delete" depth="3" pos="792,-54" width="90" height="32" font_size="17" caption_key="rscPresetDelete" />
+        <simplebutton name="copy" depth="3" pos="12,-100" width="180" height="32" font_size="17" caption_key="rscPresetCopy" />
+        <simplebutton name="paste" depth="3" pos="204,-100" width="190" height="32" font_size="17" caption_key="rscPresetPaste" />
+        <simplebutton name="use" depth="3" pos="406,-100" width="210" height="32" font_size="17" caption_key="rscPresetUse" />
+        <simplebutton name="overflow" depth="3" pos="628,-100" width="250" height="32" font_size="17" caption_key="rscPresetOverflow" />
+        <label text_key="rscPresetReviewHint" pos="12,-146" width="872" height="36" font_size="17" overflow="shrinkcontent" />
+        <label text="{beforeTitle}" pos="12,-190" width="420" height="26" font_size="21" overflow="shrinkcontent" />
+        <label text="{afterTitle}" pos="460,-190" width="420" height="26" font_size="21" overflow="shrinkcontent" />
+        <label text="{beforeInfo}" pos="12,-222" width="420" height="40" font_size="17" overflow="shrinkcontent" />
+        <label text="{afterInfo}" pos="460,-222" width="420" height="40" font_size="17" overflow="shrinkcontent" />
+        <label text="{beforeName0}" tooltip="{beforeName0}" pos="12,-278" width="420" height="20" font_size="17" overflow="shrinkcontent" />
+        <label text="{afterName0}" tooltip="{afterName0}" pos="460,-278" width="420" height="20" font_size="17" overflow="shrinkcontent" />
+        <label text="{beforeName1}" tooltip="{beforeName1}" pos="12,-300" width="420" height="20" font_size="17" overflow="shrinkcontent" />
+        <label text="{afterName1}" tooltip="{afterName1}" pos="460,-300" width="420" height="20" font_size="17" overflow="shrinkcontent" />
+        <label text="{beforeName2}" tooltip="{beforeName2}" pos="12,-322" width="420" height="20" font_size="17" overflow="shrinkcontent" />
+        <label text="{afterName2}" tooltip="{afterName2}" pos="460,-322" width="420" height="20" font_size="17" overflow="shrinkcontent" />
+        <label text="{beforeName3}" tooltip="{beforeName3}" pos="12,-344" width="420" height="20" font_size="17" overflow="shrinkcontent" />
+        <label text="{afterName3}" tooltip="{afterName3}" pos="460,-344" width="420" height="20" font_size="17" overflow="shrinkcontent" />
+        <label text="{beforeName4}" tooltip="{beforeName4}" pos="12,-366" width="420" height="20" font_size="17" overflow="shrinkcontent" />
+        <label text="{afterName4}" tooltip="{afterName4}" pos="460,-366" width="420" height="20" font_size="17" overflow="shrinkcontent" />
+        <label text="{beforeName5}" tooltip="{beforeName5}" pos="12,-388" width="420" height="20" font_size="17" overflow="shrinkcontent" />
+        <label text="{afterName5}" tooltip="{afterName5}" pos="460,-388" width="420" height="20" font_size="17" overflow="shrinkcontent" />
+        <label text="{beforeName6}" tooltip="{beforeName6}" pos="12,-410" width="420" height="20" font_size="17" overflow="shrinkcontent" />
+        <label text="{afterName6}" tooltip="{afterName6}" pos="460,-410" width="420" height="20" font_size="17" overflow="shrinkcontent" />
+        <label text="{beforeName7}" tooltip="{beforeName7}" pos="12,-432" width="420" height="20" font_size="17" overflow="shrinkcontent" />
+        <label text="{afterName7}" tooltip="{afterName7}" pos="460,-432" width="420" height="20" font_size="17" overflow="shrinkcontent" />
+        <label text="{beforeName8}" tooltip="{beforeName8}" pos="12,-454" width="420" height="20" font_size="17" overflow="shrinkcontent" />
+        <label text="{afterName8}" tooltip="{afterName8}" pos="460,-454" width="420" height="20" font_size="17" overflow="shrinkcontent" />
+        <label text="{beforeName9}" tooltip="{beforeName9}" pos="12,-476" width="420" height="20" font_size="17" overflow="shrinkcontent" />
+        <label text="{afterName9}" tooltip="{afterName9}" pos="460,-476" width="420" height="20" font_size="17" overflow="shrinkcontent" />
+        <label text="{beforeName10}" tooltip="{beforeName10}" pos="12,-498" width="420" height="20" font_size="17" overflow="shrinkcontent" />
+        <label text="{afterName10}" tooltip="{afterName10}" pos="460,-498" width="420" height="20" font_size="17" overflow="shrinkcontent" />
+        <label text="{beforeName11}" tooltip="{beforeName11}" pos="12,-520" width="420" height="20" font_size="17" overflow="shrinkcontent" />
+        <label text="{afterName11}" tooltip="{afterName11}" pos="460,-520" width="420" height="20" font_size="17" overflow="shrinkcontent" />
+        <simplebutton name="pagePrev" depth="3" pos="12,-564" width="50" height="32" font_size="17" caption="&lt;" />
+        <simplebutton name="pageNext" depth="3" pos="70,-564" width="50" height="32" font_size="17" caption="&gt;" />
+        <label text="{page}" pos="132,-570" width="304" height="24" font_size="17" />
+        <simplebutton name="refresh" depth="3" pos="448,-564" width="150" height="32" font_size="17" caption_key="rscPresetRefresh" />
+        <simplebutton name="apply" depth="3" pos="612,-564" width="130" height="32" font_size="17" caption_key="rscPresetApply" visible="{canApply}" />
+        <simplebutton name="discard" depth="3" pos="756,-564" width="126" height="32" font_size="17" caption_key="rscPresetDiscard" />
+        <label text="{status}" pos="12,-612" width="872" height="60" font_size="17" overflow="shrinkcontent" />
+        <label text_key="rscPresetFooter" pos="12,-684" width="872" height="22" font_size="16" overflow="shrinkcontent" />
+      </rect>
+    </window>
   </append>
 </configs>
