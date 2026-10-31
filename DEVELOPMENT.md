@@ -1,5 +1,11 @@
 # Developer guide
 
+Current work: M3 routing presets started. The pure snapshot/library/codec and
+explicit-preview foundation is built; native persistence, clipboard/co-op and
+UI integration are next. Start at M3-STATUS.md and M3-TEST-GUIDE.md. M0/M2 native
+acceptance remains deferred. Older sections retain slice history.
+
+
 M2 is now authorized with M0 testing deferred. See [M2-STATUS.md](M2-STATUS.md).
 M2 implementation is complete, including host/remote Restock and applied receipts.
 Native/co-op acceptance is deferred. See the current handoff/test guide:
@@ -865,3 +871,6 @@ application receipts. Update all peers for new Take fields and restock packages.
 performance acceptance remains deferred; no new SAVE-02 guarantees. Current
 handoff/test run are at the tops of M2-STATUS.md and M2-TEST-GUIDE.md. M3 routing
 presets is next; do not silently count deferred tests as a completed acceptance.
+
+M3 foundation validation: 7,583 automated checks pass. No new preset controls
+or native save integration are exposed yet; see M3-STATUS.md for next slices.

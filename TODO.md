@@ -36,6 +36,18 @@ do not replace the verification work below or authorize P5 automation.
 - [ ] Native claim/Configure revocation acceptance: [M0-TEST-GUIDE.md](M0-TEST-GUIDE.md).
 - [ ] Resolve in-flight client item loss/replay, run real co-op/contention and performance gates before M2.
 
+## M3 - storage rules and configuration presets (started)
+
+- [x] Immutable explicit priority/filter snapshots, private world/player libraries, revisions/quotas and bounded RSCP v1 serialization (pure foundation).
+- [x] Scoped before/after preview with authority/current-routing checks, label preservation and one-shot publication (pure; native adapters pending).
+- [ ] Validated host presets.dat file lifecycle, metadata backup/error handling and save/shutdown integration.
+- [ ] Authenticated private co-op preset endpoints and actor/world clipboard.
+- [ ] Interface/cabinet preset/copy/paste UI, complete before/after preview and explicit Apply.
+- [ ] Native application through existing Configure/native authority, reach/role and unknown-selection checks.
+- [ ] Deferred native/co-op acceptance and regression run; see M3-TEST-GUIDE.md.
+
+Current handoff: M3-STATUS.md. Starting M3 does not accept the deferred M0/M2 tests.
+
 ## M2 - restock loadouts (implementation complete; native acceptance deferred)
 
 - [x] Personal immutable profiles with exact item references, create/rename/duplicate/delete, revision checks and configurable limits (pure core).

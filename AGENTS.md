@@ -330,3 +330,16 @@ proven recovery may retire matching volatile metadata; it grants no new inventor
 or automatic Deliver-intent replay/refund. New Take fields/packages require all
 peers to update. RSCL/recovery formats are unchanged. Next milestone is M3 routing
 presets; no M3 implementation started in this turn.
+
+## Current M3 start (supersedes M2-next statements)
+
+Owner requested Start M3. See M3-STATUS.md and M3-TEST-GUIDE.md. Only pure preset/
+codec/preview foundations are built; native presets.dat lifecycle, authenticated
+clipboard/co-op and interface/cabinet UI are next. M0/M2 native acceptance stays
+deferred. RoutingRule must stay immutable and contain only priority/filter names,
+not device labels, ACL/owner or inventory. Capture native settings only through
+RoutingSettingsService authority. Each explicit Apply must recheck role/reach/
+Configure and stale routing, preserve current label and refuse unknown selections
+rather than silently drop them. Failed/denied targets stay unchanged; consumed
+publisher confirmations cannot be replayed. Keep Overflow as ordinary priority
+100 and names as labels, without automatic categories or redistribution.

@@ -143,6 +143,10 @@ nearly full bags and competing clients, preserving exact items and total counts.
 
 ## M3: storage rules and configuration presets
 
+Started by owner instruction. Pure snapshot/library/codec and scoped explicit
+preview foundations are built; native persistence, co-op/clipboard and UI remain.
+See [M3-STATUS.md](M3-STATUS.md). Deferred M0/M2 tests are not acceptance.
+
 | ID | Proposed requirement |
 |---|---|
 | RULE-01 | Provide named presets for the existing deposit filter and priority, plus copy/paste settings between interfaces and cabinets. Show a before/after preview and require an explicit Apply action. |

@@ -1265,3 +1265,20 @@ metadata by original identity without resuming a run or granting more inventory.
 Run status is volatile, not a new save/recovery authority. Existing SAVE-02 limits
 remain. Update all peers for new Take fields/packages. LOAD-01..07 implementation
 is finished; native/Steam/fault/performance acceptance is still deferred.
+
+## M3 first slice: routing presets and explicit preview
+
+Start M3 authorizes implementation despite deferred M0/M2 native acceptance.
+RoutingRule snapshots only existing priority/filter fields with an immutable
+canonical name list. RoutingPresetStore adds personal world-bound named versions
+and bounded publication. RoutingPresetSerializer is a strict metadata-only RSCP v1
+codec; it does not yet create a native save file. RoutingChangePreview freezes
+routing before/after and scope, rechecks authority/current routing, preserves
+current target label and consumes confirmation before publication. Native adapters
+must still use RoutingSettingsService.TryRead/TryApply and DeviceInspection.
+
+Overflow retains normal unfiltered priority-100 semantics. Ammo and Building
+Supplies names classify nothing. No category inference, automatic redistribution,
+ACL/ownership copying or deposit/withdraw ordering change is introduced. Limits
+and the remaining native persistence, co-op/clipboard and UI steps are recorded
+in M3-STATUS.md. Native/co-op acceptance remains unrun.

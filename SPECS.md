@@ -1070,3 +1070,25 @@ combined test run are at the tops of M2-STATUS.md and M2-TEST-GUIDE.md.
 Room heartbeats bind to the pending durable transfer and may reduce its queued
 capacity but never raise it above admission. Full placement rechecks live room
 and target capacity independently; remote snapshots remain point-in-time inputs.
+
+## M3 started: RULE-01 through RULE-05 foundation
+
+Owner authorization: Start M3 after M2 implementation. Deferred M0/M2 acceptance
+is not a pass. M3 starts with immutable priority/filter snapshots, private per-
+world/player libraries with revisions/quotas, bounded world-bound RSCP v1 codec
+and explicit one-target before/after confirmation. Names are suggestions only;
+Overflow is unfiltered priority 100 with normal equal-priority matching/ties.
+
+A snapshot contains explicit canonical item names/mode/priority only, no label,
+ACL, owner or quantities. Apply revalidates trusted authority before reading the
+target, requires matching actor/world/target and unchanged routing, preserves
+latest label and consumes confirmation before publisher invocation. Native adapters
+still must verify role/reach/Configure and resolve or refuse missing item names.
+The pure types never authorize native settings or move inventory themselves.
+
+Bounds: 20 presets/player, 1,024 owners/4,096 presets/world, 8 MiB accounted
+metadata, up to 4,096 explicit names and 48 KiB/rule. Refuse oversized snapshots
+whole. Unknown names persist in metadata without instantiation or substitution.
+RSCP reader rejects unknown version/world, malformed counts/text, duplicate ids,
+trailing or truncated data. Native file lifecycle/UI/co-op integration remains
+pending. Current status and acceptance plan: M3-STATUS.md, M3-TEST-GUIDE.md.
