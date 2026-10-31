@@ -1212,3 +1212,19 @@ never reserves stock, changes profiles, serializes recovery or bypasses existing
 shared controller budgets. Next integrate native host/co-op guarded withdrawals,
 global pending limits and UI using real durable transfer identities. No new
 Restock action is exposed by this foundation slice.
+
+## M2 host restock adapter slice
+
+HostRestockService binds the local authenticated host/world to a persistent-in-
+session RestockSession and validates actor-owned profile id/revision. Each step
+uses the shared TransferQueue owner scheduling, fresh Observe and synchronous
+Withdraw into BagEndpoint. Budget waits reobserve before retry. Cancellation or
+window generation changes suppress future steps without reversing delivered
+items. Native mutation exceptions retain uncertain state rather than retry.
+
+Budget deferral now yields to other owner turns without changing per-owner FIFO;
+frame work is bounded by initial queue size and the existing maximum. XUi exposes
+host-only Restock/Cancel, frozen-revision row results and aggregate status.
+Remote integration is deliberately next: current ordinary Give drops overflow,
+so restock needs retained no-drop delivery plus durable attempt correlation.
+There is no new host cross-file/crash recovery claim. Native tests stay deferred.

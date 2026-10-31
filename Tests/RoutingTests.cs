@@ -75,6 +75,16 @@ internal static class RoutingTests
         Check(q.TryDequeue(out var z, out int zi) && z == "z" && zi == 5, "Returning for a new owner must work.");
         q.Clear();
         Check(q.Count == 0 && !q.TryDequeue(out _, out _), "Clear must empty the queue.");
+        q.Enqueue("a", 1); q.Enqueue("a", 2); q.Enqueue("b", 3);
+        q.TryDequeue(out var deferred, out var deferredItem); q.ReturnAfterTurn(deferred, deferredItem);
+        Check(q.Count == 3 && q.CountFor("a") == 2, "Deferred budget work preserves owner/total counts.");
+        Check(q.TryDequeue(out var yielded, out var yieldedItem) && yielded == "b" && yieldedItem == 3,
+            "A budget-limited owner yields to another owner's controller.");
+        Check(q.TryDequeue(out var retryOwner, out var retryItem) && retryOwner == "a" && retryItem == 1,
+            "Budget retry stays before later work belonging to the same owner.");
+        Check(q.TryDequeue(out _, out var tailItem) && tailItem == 2 && q.Count == 0, "Yielding preserves per-owner FIFO without duplicates.");
+        q.ReturnAfterTurn("new", 4);
+        Check(q.TryDequeue(out var newOwner, out var newItem) && newOwner == "new" && newItem == 4, "Budget return supports an owner with no remaining queue.");
     }
 
     private static void FilterTests()

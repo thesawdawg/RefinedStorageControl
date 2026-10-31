@@ -222,7 +222,14 @@ LOADOUT EDITOR (M2 IN PROGRESS)
   in host Settings.xml; lower limits preserve existing data.
 - Capture backpack opens an editable supply draft. Review targets, remove rows,
   name it and Save as new loadout, or Discard. Existing profiles stay unchanged.
-- Restock delivery is not available yet. All editor/capture actions change
+- Editor/capture actions change
   profile metadata only; they never move items or auto-craft.
 - Every co-op peer must update for the new packages. Native UI/co-op/fault and
   performance acceptance remains pending; M0 testing is deferred by the owner.
+
+HOST RESTOCK (M2 IN PROGRESS)
+- Local host: Terminal -> Loadouts -> select a saved profile -> Restock backpack.
+  Only shortages enter the backpack. Cancel restock or close to stop future batches.
+  Per-line got counts/states and the total delivered remain visible afterward.
+- Remote restock is not available yet; profile editing/capture still work remotely.
+  All native acceptance testing for this slice remains pending.

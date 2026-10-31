@@ -999,3 +999,21 @@ Pure fixtures cover bounded batches, live count drift, line fairness, partial
 stock/room, budget wait, blocked lines, duplicate/wrong receipts, cancel/late ack,
 uncertainty and finite consumption. Native adapter/UI integration and RM-A04/A05
 remain pending; M0 testing remains deferred.
+
+### M2 host restock integration status
+
+LOAD-04..06 now have host/solo UI and queued synchronous delivery, pending native
+acceptance. Validate the actor-owned profile revision, freeze targets, and use
+backpack-only holdings and exact reference variants. Recheck live world/window/
+terminal/reach, topology/power, access/in-use stock, counts and room for every
+queued dispatch and budget retry. Reuse TransferService.Withdraw and the shared
+controller budget. Yield exhausted-budget owner turns while preserving owner
+FIFO; bound frame attempts. Cancel/close stops future work and retains actual
+completed counts; native mutation uncertainty blocks rather than replays.
+
+Expose Restock backpack, Cancel restock and per-line/aggregate delivery results
+to the local host. Remote controls remain absent until co-op delivery can retain
+an in-flight overflow without dropping or crediting undelivered items. Ordinary
+remote Take behavior is not a compliant restock transport. No new journal/profile
+format or durable host SAVE-02 guarantee is introduced. Current suite: 7,473
+checks plus static layout/localization checks; native RM-A04/A05 remain pending.

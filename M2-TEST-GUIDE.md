@@ -134,3 +134,39 @@ selection, budget waits, blocked/partial results, duplicate/stale receipts,
 cancellation with late acknowledgement and uncertain-delivery blocking. It does
 not move native items. There is still no Restock button. RM-A04/A05 stay pending
 until UI/host/co-op adapters reuse guarded transfers and existing recovery.
+
+## Host/solo restock walkthrough (queued native acceptance)
+
+1. As local host, connect a terminal to eligible storage. Save a profile with
+   multiple stackable supplies and distinct exact variants. Put some matching
+   supplies in the backpack and leave surplus of one line. Toolbelt/equipment
+   must not satisfy targets. Select the profile and click Restock backpack.
+2. Expect shortages only, normal stack merging and no drops. Per-line got counts
+   and states plus aggregate delivered status update. Surplus stays untouched.
+   Repeat Restock: already satisfied lines must transfer nothing. Rapid repeated
+   clicks must not replace an outstanding run or overfill a target.
+3. Repeat with insufficient/zero stock, unknown reference and full/partly full
+   backpack. Expect attributable blocked/partial lines, retained delivered totals
+   and no overflow. Move supplies while waiting for a slow controller budget:
+   the next batch must use current counts/room, not the old preview.
+4. Use a multi-stack target and click Cancel restock during a budget wait. Close
+   the editor, walk out of reach, remove the terminal, cut power, lock/open a
+   source container or revoke disk permissions in separate runs. Committed
+   deliveries stay; pending batches stop or use only currently eligible providers.
+   Reopen to inspect results. A fresh run requires completion/cancellation first.
+5. Queue bulk deposits for another owner/controller while one controller is out
+   of budget. Verify other controllers progress, same-owner FIFO stays intact,
+   and shared controller wattage/throughput limits are not bypassed.
+6. Change a profile while its run is active: the run keeps its original targets;
+   future runs use the edited revision. Current-row result decorations only apply
+   when the shown profile id/revision matches the run. Consumption during a run
+   cannot increase total delivery beyond each line's first observed shortage.
+7. In a controlled native mutation failure, expect uncertainty to block that run,
+   no guessed receipt or automatic refund/retry. Inspect native state/logs; this
+   slice adds no durable host recovery guarantee beyond existing SAVE-02 limits.
+8. As a remote client, Restock/Cancel buttons must be absent; profile editing and
+   capture remain available. Remote restock stays queued until retained no-drop
+   co-op delivery is integrated. Do not treat host checks as Steam co-op proof.
+
+These steps are deferred, not passed. Static geometry and pure harness evidence
+only accompany this build; RM-A04/A05 remain open.

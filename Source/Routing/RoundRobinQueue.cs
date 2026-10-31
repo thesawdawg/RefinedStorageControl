@@ -50,6 +50,13 @@ namespace RefinedStorageControl.Routing
         // Puts a request that could not run yet back at the head of the line, so
         // the same owner is served next and its order is unchanged.
         public void ReturnToFront(TOwner owner, TItem item)
+            => Return(owner, item, true);
+
+        // Keep the owner's FIFO but yield its turn when a shared budget is exhausted.
+        public void ReturnAfterTurn(TOwner owner, TItem item)
+            => Return(owner, item, false);
+
+        private void Return(TOwner owner, TItem item, bool first)
         {
             if (_queues.TryGetValue(owner, out var queue))
             {
@@ -65,7 +72,7 @@ namespace RefinedStorageControl.Routing
                 _queues[owner] = queue = new Queue<TItem>();
                 queue.Enqueue(item);
             }
-            _turns.AddFirst(owner);
+            if (first) _turns.AddFirst(owner); else _turns.AddLast(owner);
             Count++;
         }
 

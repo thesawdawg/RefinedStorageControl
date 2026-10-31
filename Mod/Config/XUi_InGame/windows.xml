@@ -309,7 +309,9 @@
         </rect>
         <simplebutton name="linePrev" depth="3" pos="12,-412" width="50" height="32" font_size="17" caption_key="rscLoadoutPrev" />
         <simplebutton name="lineNext" depth="3" pos="70,-412" width="50" height="32" font_size="17" caption_key="rscLoadoutNext" />
-        <label text="{linePage}" pos="132,-418" width="710" height="24" font_size="18" />
+        <label text="{linePage}" pos="132,-418" width="300" height="24" font_size="18" />
+        <simplebutton name="restock" depth="3" pos="450,-412" width="200" height="32" font_size="17" caption_key="rscLoadoutRestock" visible="{hostprofilemode}" />
+        <simplebutton name="restockCancel" depth="3" pos="666,-412" width="218" height="32" font_size="17" caption_key="rscLoadoutRestockCancel" visible="{hostmode}" />
         <label text="{selection}" pos="12,-458" width="872" height="26" font_size="18" overflow="shrinkcontent" />
         <label text_key="rscLoadoutTarget" pos="12,-496" width="72" height="24" font_size="18" />
         <textfield name="targetCount" pos="90,-490" width="140" height="32" depth="3" />

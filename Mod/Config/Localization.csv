@@ -114,3 +114,6 @@ rscLoadoutSaveCapture,UI,Window,,,Save as new loadout
 rscLoadoutDiscardCapture,UI,Window,,,Discard draft
 rscLoadoutCaptureHint,UI,Window,,,Draft only. Save as new loadout commits it; existing profiles stay unchanged.
 rscLoadoutCaptureReview,UI,Window,,,Review the captured targets above. Select a line to change its target or remove it. Enter a name before saving. Only supported backpack supplies were captured; inventory is unchanged.
+rscLoadoutRestock,UI,UI,false,false,Restock backpack
+rscLoadoutRestockCancel,UI,UI,false,false,Cancel restock
+rscLoadoutHostRestockHint,UI,UI,false,false,Host restock withdraws shortages only. Close or Cancel stops further batches.

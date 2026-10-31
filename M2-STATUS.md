@@ -144,3 +144,38 @@ debit alone. A disconnected/restarted coordinator is not recovery authority;
 existing transfer evidence/outboxes remain authoritative. No Restock button yet.
 
 Current validation: 7,468 automated checks pass, including deterministic restock simulations. No native/restock gameplay acceptance is claimed.
+
+## Current slice: host/solo restock integrated, native acceptance pending
+
+Terminal -> Loadouts -> Restock backpack now runs a saved profile for the local
+host. Cancel restock and closing the editor stop future batches; per-line got
+counts/states and aggregate status remain visible after completion/reopening.
+The selected profile id/revision is checked against the current actor's store.
+The run uses a frozen profile and never changes targets or clears surplus.
+
+HostRestockService enqueues one step in TransferQueue's existing owner queue.
+Each dispatch and budget retry rechecks world, terminal role/reach, open-window
+generation, topology/power, accessible stock, reference validity, backpack-only
+held counts and insertion room. Native Withdraw rechecks provider ACL/in-use,
+room and shared controller budgets before synchronous bag placement. No overflow
+drop path or remote server EntityPlayer.bag is used. Ordinary host SAVE-02/crash
+limits remain; this is not a new atomic cross-file inventory transaction.
+
+Budget-limited work now yields its owner turn while preserving owner FIFO.
+Other owners/controllers can run rather than waiting behind an exhausted budget.
+Frame attempts are bounded by the initial queue size and existing 16-attempt cap.
+Completed batches are counted once; pending cancellation cancels a queued intent
+without inventing items. Native mutation exceptions block the run as uncertain
+for inspection; no automatic retry/refund or new host recovery promise exists.
+
+Remote Restock remains unavailable: ClientSession.Give currently drops overflow
+if room changes while a normal Take reply is in flight. Reusing it would violate
+LOAD-04. Next implement a no-drop retained delivery contract, correlate each run
+attempt with durable transfer identity, and credit only actual bag application.
+Keep existing transfer recovery evidence authoritative and global pending guards.
+Remote profiles/capture and ordinary manual transfers remain as before.
+
+Validation: 7,473 automated checks pass, including budget-yield FIFO tests and
+prior restock simulations. Static host/client profile/capture layouts fit without
+overlap and resolve unique localization keys. Native UI/storage/co-op acceptance
+has not been run. M0 testing remains deferred; M2 is not complete.

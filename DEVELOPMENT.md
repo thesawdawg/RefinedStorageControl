@@ -3,7 +3,8 @@
 M2 is now authorized with M0 testing deferred. See [M2-STATUS.md](M2-STATUS.md).
 The profile/persistence foundation and terminal editor/co-op metadata endpoints
 and editable backpack capture are built. A pure restock coordinator is now built;
-UI/host/co-op delivery integration is next. See M2-STATUS.md for current validation.
+Host/solo queued restock is built; no-drop co-op delivery is next.
+See M2-STATUS.md for current validation.
 
 Current recovery implementation and remaining acceptance gates are consolidated
 in [M0-STATUS.md](M0-STATUS.md). The newest build passes 1,735 automated checks;
@@ -833,3 +834,13 @@ suite, including deterministic consumption/receipt simulations. It does not
 expose a Restock button or move native items. Next wire UI/host/co-op adapters
 to guarded withdrawals, shared budgets and durable delivery receipts. Existing
 profile/capture gameplay remains available; native acceptance stays pending.
+
+### Host/solo restock slice
+
+Local host can now use Terminal -> Loadouts -> Restock backpack and Cancel restock.
+Per-line/aggregate delivered results appear; closure stops future batches. The
+adapter uses guarded Withdraw, fresh observations after budget waits and shared
+owner/controller budgets. Remote buttons remain unavailable until co-op delivery
+retains overflow instead of ordinary Give's drop behavior. 7,473 automated checks
+and static layout/localization validation pass. Native testing remains deferred;
+M2 is incomplete. Use the newest M2-STATUS.md and M2-TEST-GUIDE.md sections.

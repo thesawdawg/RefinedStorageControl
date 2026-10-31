@@ -31,6 +31,7 @@ namespace RefinedStorageControl.Game.UI
         private LoadoutItem _picked;
         private string _selection = "", _message = "";
         private double _sentAt, _nextRefresh;
+        private double _nextRunRefresh;
         private List<LoadoutCount> _bag = new List<LoadoutCount>();
         private EntityPlayerLocal Player => xui.playerUI.entityPlayer;
         private LoadoutSummary Profile => _view.Profiles.FirstOrDefault(p => p.Id == _view.Selected);
@@ -55,6 +56,14 @@ namespace RefinedStorageControl.Game.UI
             Button("copy", () => Send(LoadoutEditAction.Duplicate));
             Button("delete", () => Send(LoadoutEditAction.Delete));
             Button("refresh", () => Send(LoadoutEditAction.Query));
+            Button("restock", () => {
+                if (_waiting || Capturing || Profile == null) return;
+                var window = _window;
+                HostRestockService.Start(Player, _pos, Profile.Id, Profile.Revision,
+                    () => _active == this && IsOpen && _window == window);
+                LocalRefresh();
+            });
+            Button("restockCancel", () => { if (ConnectionManager.Instance.IsServer) HostRestockService.Cancel(); LocalRefresh(); });
             Button("profilePrev", () => MoveProfile(-1)); Button("profileNext", () => MoveProfile(1));
             Button("linePrev", () => { _lineStart = Math.Max(0, _view.LineStart - 6); Send(LoadoutEditAction.Query); });
             Button("lineNext", () => { if (_view.NextLine < _view.TotalLines) { _lineStart = _view.NextLine; Send(LoadoutEditAction.Query); } });
@@ -82,10 +91,15 @@ namespace RefinedStorageControl.Game.UI
             Send(LoadoutEditAction.Query);
         }
         public override void OnClose()
-        { if (_active == this) _active = null; _window = Guid.Empty; base.OnClose(); }
+        {
+            if (_active == this) { if (ConnectionManager.Instance.IsServer) HostRestockService.Cancel(); _active = null; }
+            _window = Guid.Empty; base.OnClose();
+        }
         public override void Update(float dt)
         {
             base.Update(dt); if (!IsOpen) return;
+            if (ConnectionManager.Instance.IsServer && HostRestockService.Run != null && Time.realtimeSinceStartupAsDouble >= _nextRunRefresh)
+            { _nextRunRefresh = Time.realtimeSinceStartupAsDouble + .5; LocalRefresh(); }
             if (Time.realtimeSinceStartupAsDouble >= _nextRefresh)
             {
                 _nextRefresh = Time.realtimeSinceStartupAsDouble + 2;
@@ -206,6 +220,8 @@ namespace RefinedStorageControl.Game.UI
         private static string ItemLabel(LoadoutItem item) => LoadoutService.Resolve(item, out var value) ? value.ItemClass.GetLocalizedItemName() : item.ItemName;
         public override bool GetBindingValueInternal(ref string value, string name)
         {
+            if (name == "hostmode") { value = ConnectionManager.Instance.IsServer.ToString(); return true; }
+            if (name == "hostprofilemode") { value = (ConnectionManager.Instance.IsServer && !Capturing).ToString(); return true; }
             if (name == "profilemode") { value = (!Capturing).ToString(); return true; }
             if (name == "capturemode") { value = Capturing.ToString(); return true; }
             if (name.StartsWith("hasline") && int.TryParse(name.Substring(7), out int li)) { value = (li < _view.Lines.Count).ToString(); return true; }
@@ -215,7 +231,11 @@ namespace RefinedStorageControl.Game.UI
                 value = "";
                 if (l < _view.Lines.Count) { var r = _view.Lines[l]; long held = Held(r.Item), missing = Math.Max(0, r.Target - held);
                     value = Short(r.Label, 28) + " #" + Variant(r.Item) + "   target " + r.Target + " | held " + held + " | need " + missing
-                        + (r.Resolved ? " | stock " + r.Available : " | unresolved"); }
+                        + (r.Resolved ? " | stock " + r.Available : " | unresolved");
+                    var run = ConnectionManager.Instance.IsServer ? HostRestockService.Run : null;
+                    if (!Capturing && run?.ProfileId == Profile?.Id && run.ProfileRevision == Profile?.Revision && r.Index < run.Results.Length)
+                    { var result = run.Results[r.Index]; value += " | got " + result.Delivered + " " + result.State; }
+                }
                 return true;
             }
             if (name.StartsWith("sourceText") && int.TryParse(name.Substring(10), out int s))
@@ -228,12 +248,13 @@ namespace RefinedStorageControl.Game.UI
             switch (name)
             {
                 case "profile": value = Capturing ? "Backpack draft - " + _view.TotalLines + " supplies (not saved)" : Profile == null ? "No profiles. Enter a name and Create." : Profile.Name + "  (" + (_view.Profiles.FindIndex(p => p.Id == Profile.Id) + 1) + "/" + _view.Profiles.Count + ")"; return true;
-                case "modeHint": value = Localization.Get(Capturing ? "rscLoadoutCaptureHint" : "rscLoadoutPreviewOnly"); return true;
+                case "modeHint": value = Localization.Get(Capturing ? "rscLoadoutCaptureHint" : ConnectionManager.Instance.IsServer ? "rscLoadoutHostRestockHint" : "rscLoadoutPreviewOnly"); return true;
                 case "linePage": value = _view.TotalLines == 0 ? "No supplies yet" : (_view.LineStart + 1) + "-" + _view.NextLine + "/" + _view.TotalLines; return true;
                 case "sourcePage": value = _backpackMode ? "Backpack " + (_bag.Count == 0 ? "0/0" : (_bagStart + 1) + "-" + Math.Min(_bag.Count, _bagStart + 6) + "/" + _bag.Count)
                     : "Stock " + (_view.TotalStock == 0 ? "0/0" : (_view.StockStart + 1) + "-" + _view.NextStock + "/" + _view.TotalStock); return true;
                 case "selection": value = _selection.Length == 0 ? "Select a line to edit, or a supply to add." : "Selected: " + _selection + ". Set target; zero removes this line."; return true;
-                case "status": value = (_waiting ? "Waiting for host... " : "") + _message; return true;
+                case "status": value = (_waiting ? "Waiting for host... " : "") + _message
+                    + (ConnectionManager.Instance.IsServer ? "\n" + HostRestockService.Status : ""); return true;
             }
             return base.GetBindingValueInternal(ref value, name);
         }

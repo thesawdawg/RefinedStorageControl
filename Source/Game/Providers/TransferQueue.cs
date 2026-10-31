@@ -20,6 +20,7 @@ namespace RefinedStorageControl.Game.Providers
             public Func<bool> Valid;
             public Action<TransferService.Result> Finished;
             public ItemKey Expected; // skip if the slot changed while queued
+            public Func<TransferService.Result> Execute;
         }
 
         private const int MaxAttemptsPerFrame = 16;
@@ -44,14 +45,29 @@ namespace RefinedStorageControl.Game.Providers
             Pending.Clear();
         }
 
+        // Host restock uses the same owner turns and controller budget as bulk deposits.
+        public static void EnqueueWork(PlatformUserIdentifierAbs user, Func<bool> valid,
+            Func<TransferService.Result> execute, Action<TransferService.Result> finished)
+        {
+            Pending.Enqueue(user.CombinedString, new Request { User = user, Valid = valid, Execute = execute, Finished = finished });
+        }
+
         public static void Tick()
         {
             if (Pending.Count == 0 || !ConnectionManager.Instance.IsServer)
                 return;
-            for (int i = 0; i < MaxAttemptsPerFrame && Pending.TryDequeue(out var owner, out var request); i++)
+            int attempts = Math.Min(MaxAttemptsPerFrame, Pending.Count);
+            for (int i = 0; i < attempts && Pending.TryDequeue(out var owner, out var request); i++)
             {
                 if (!request.Valid())
                 { request.Finished(TransferService.Result.Fail("action cancelled or terminal out of reach")); continue; }
+                if (request.Execute != null)
+                {
+                    var work = request.Execute();
+                    if (work.BudgetLimited) Pending.ReturnAfterTurn(owner, request);
+                    else request.Finished(work);
+                    continue;
+                }
                 if (request.Slot < 0 || request.Slot >= request.Source.Grid.Length)
                 { request.Finished(TransferService.Result.Fail("source slot is no longer available")); continue; }
                 var current = request.Source.KeyAt(request.Slot);
@@ -61,8 +77,8 @@ namespace RefinedStorageControl.Game.Providers
                 var result = TransferService.Deposit(request.User, request.NodePos, request.Source, request.Slot);
                 if (result.BudgetLimited)
                 {
-                    Pending.ReturnToFront(owner, request);
-                    return; // wait for the budget window; retry next frame
+                    Pending.ReturnAfterTurn(owner, request);
+                    continue; // yield the turn; do not block unrelated controllers
                 }
                 request.Finished(result);
             }

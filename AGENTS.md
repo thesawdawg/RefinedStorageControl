@@ -289,3 +289,15 @@ one session per authenticated actor/world across windows, enforce global pending
 limits and use the existing controller budget/fair queue and durable delivery IDs.
 No new profile grants or inventory custody lives in this model. Gameplay UI/host/
 co-op integration is next; native tests are still deferred.
+
+## Current M2 host restock integration
+
+Host/solo Restock/Cancel and queued native Withdraw are integrated. See newest
+M2-STATUS.md section. HostRestockService holds one local host/world session across
+windows; closure cancels, metadata revision freezes targets, each budget retry
+revalidates fresh counts/room/access. TransferQueue budget waits now yield owner
+turns with FIFO intact; frame work is bounded. Mutation exceptions block instead
+of guessing rollback. Remote Restock is still absent: ordinary ClientSession.Give
+can drop overflow and must not be reused unchanged. Next add retained no-drop
+co-op delivery with actual-delivery receipts and existing durable recovery IDs.
+Do not claim a new host SAVE-02 guarantee or native/Steam acceptance.

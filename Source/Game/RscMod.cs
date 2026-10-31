@@ -29,6 +29,7 @@ namespace RefinedStorageControl.Game
             Net.LiveReplyRecovery.Reset();
             Net.NetPackageRscLoadoutEdit.Reset();
             UI.XUiC_RscLoadouts.ResetSession();
+            Providers.HostRestockService.Reset();
             Net.NetPackageRscResumeReply.ResetDispatches();
             Net.RecoveryAdmission.Reset();
             Topology.ConnectionMode.Load();
@@ -57,6 +58,7 @@ namespace RefinedStorageControl.Game
             Persistence.TerminalOutboxFile.Close();
             Prototypes.ProtoCommands.OnWorldShuttingDown();
             Providers.TransferService.Reset();
+            Providers.HostRestockService.Reset();
             Providers.TransferQueue.Reset();
             Crafting.CraftService.Reset();
             RscJournal.Close();
