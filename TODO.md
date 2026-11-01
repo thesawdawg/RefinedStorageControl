@@ -39,10 +39,10 @@ do not replace the verification work below or authorize P5 automation.
 ## M4 - keep-stock targets and manual replenishment (started)
 
 - [x] Pure personal world/controller target sets, optimistic revisions/tombstones, exact references and quotas.
-- [x] Stored-only shortage/progress preview, explicit recipe/batch arithmetic and guarded one-shot manual confirmation (native adapter pending).
+- [x] Stored-only shortage/progress preview, explicit recipe/batch arithmetic and guarded one-shot manual confirmation (native service built; acceptance pending).
 - [x] Native chunk-backed placed-controller identity/retirement adapter; no coordinate-derived IDs (native lifecycle acceptance pending).
 - [x] World-bound RSCK v1 target metadata codec and validated stocktargets.dat lifecycle (native lifecycle acceptance pending).
-- [ ] Native accessible stock/recipe/station/ingredient preview and reliable exact work attribution.
+- [x] Native stored-only stock/recipe/station/ingredient adapters and exact new-job attribution; private server review/confirm service (native acceptance pending).
 - [ ] Terminal target/replenishment UI plus authenticated private co-op commands, explicit selection/confirmation into normal manual crafting.
 - [ ] Deferred native/co-op/lifecycle/permission/regression acceptance; see M4-TEST-GUIDE.md.
 

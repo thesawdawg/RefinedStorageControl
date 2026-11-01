@@ -1,7 +1,7 @@
 # M4 acceptance plan
 
-Pure planning, target-file lifecycle and a native chunk-backed controller identity
-adapter are built. Keep-stock controls are not exposed yet. All steps below are
+Pure planning, persistence, native identity/stock/recipe/work adapters and a server
+review/confirm service are built. Keep-stock UI/RPC is not exposed yet. Steps are
 queued native acceptance after integration; M3 remains the newest playable UI.
 
 1. Save personal concrete-mix and ammo targets for a controller. A second player
@@ -72,3 +72,39 @@ overwrite evidence. These are plan-only recoveries, never inventory recovery.
 Controller chunk and plan-file rollback may orphan metadata, never authorize
 coordinate-based rebinding, automatic jobs or compensation. Native tests remain
 deferred; 8,064 checks are automated evidence only.
+
+## Queued native adapter and attribution checks
+
+The adapter service is compiled; the target UI/RPC still needs integration. When
+available, verify additions come from eligible visible stored items, exact variants
+stay distinct and locked/in-use/unpowered/inaccessible providers disappear. Give
+an actor Withdraw without Craft on a disk: stock may be visible but those items
+cannot fund crafting. Backpack quantities never satisfy stock or craft ingredients.
+
+Compare recipe alternatives and effective output/time/cost with native stats.
+Check perk/output modifiers, unlocks, immediate shortages, forge materials, tools,
+fuel, full/in-use queues and pending reservations. Blocked recipes remain readable;
+selecting a smaller feasible batch is explicit. Preview never reserves or moves
+items. Change selected station/queue structure, tools/fuel readiness or effective
+recipe before confirm: require fresh review; continuous time/fuel ticks alone must
+not constantly invalidate it. Reload/replace the terminal or reconnect the player:
+old reviews must fail. Confirmation publishes at most one ordinary countdown.
+
+Replace the controller during an identified countdown: cancel without consumption.
+Replace a bound controller after dispatch: RSC stops tracking/collection, native
+work/output stays at the station under the existing manual handling rule. Check
+identity failure also fails closed without refunds or automatic requeue.
+
+Use a copied pre-v2 save with active jobs and banked XP. v1 loads without invented
+exact attribution; normal job/XP handling remains. Newly eligible jobs carry v2
+world/controller/output/batch metadata at dispatch. Save/restart and compare live
+queue tags, unharvested completions and owed output; no guessed total-minus-ledger
+progress. Collecting into storage moves stock up and outstanding down. Taking
+output by hand reduces the physical bound. Unknown legacy or in-use/unloaded work
+is a warning, not a quantity. A second actor sees no private job details. Neither
+own progress nor another player's plans reserve fulfillment or reduce shortage.
+
+jobs.dat v2 is forward-only; do not load it with an older mod build or roll back
+that file alone. Use the whole-save backup with its matching build to roll back.
+8,098 automated checks validate pure/codec/file boundaries only. Native/Steam and
+SAVE-02 acceptance remain deferred, not passed.

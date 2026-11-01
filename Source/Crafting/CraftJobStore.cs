@@ -24,6 +24,7 @@ namespace RefinedStorageControl.Crafting
         public int Completed;   // crafts finished so far
         public int Owed;        // finished items still waiting in the station output
         public bool QueueDone;  // no queue entry with this job's tag remains
+        public CraftOutputAttribution Attribution; // absent for legacy or unsupported outputs
     }
 
     // Crafting XP waiting for its player (CRAFT-10).
@@ -142,7 +143,7 @@ namespace RefinedStorageControl.Crafting
 
     public static class CraftJobSerializer
     {
-        public const int CurrentVersion = 1;
+        public const int CurrentVersion = 2;
 
         private const int MaxJobs = 1 << 20;
         private const int MaxGrants = 1 << 16;
@@ -176,6 +177,8 @@ namespace RefinedStorageControl.Crafting
                 writer.Write(j.Completed);
                 writer.Write(j.Owed);
                 writer.Write(j.QueueDone);
+                writer.Write(j.Attribution != null);
+                j.Attribution?.Write(writer);
             }
             var players = store.BankedPlayers.OrderBy(p => p, StringComparer.Ordinal).ToList();
             writer.Write(players.Count);
@@ -204,7 +207,7 @@ namespace RefinedStorageControl.Crafting
                 if (magic.Length != Magic.Length || !magic.SequenceEqual(Magic))
                     throw new InvalidDataException("Bad craft job magic.");
                 int version = reader.ReadInt32();
-                if (version != CurrentVersion)
+                if (version != 1 && version != CurrentVersion)
                     throw new InvalidDataException("Unknown craft job version: " + version);
                 var store = new CraftJobStore();
                 int nextId = reader.ReadInt32();
@@ -235,6 +238,7 @@ namespace RefinedStorageControl.Crafting
                     j.Completed = reader.ReadInt32();
                     j.Owed = reader.ReadInt32();
                     j.QueueDone = reader.ReadBoolean();
+                    if (version >= 2 && reader.ReadBoolean()) j.Attribution = CraftOutputAttribution.Read(reader);
                     if (j.Id <= 0 || j.Id >= CraftTags.MaxId || j.Owed < 0 || j.Crafts < 0 || j.Completed < 0)
                         throw new InvalidDataException("Invalid job record " + j.Id);
                     if (store.Get(j.Id) != null)

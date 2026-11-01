@@ -1354,3 +1354,32 @@ Chunk and target files are not one atomic save; orphaned metadata never authoriz
 rebinding or compensation. 8,064 checks cover codecs/files/replacement isolation
 and framing fixtures. Native stock/recipe/job attribution and terminal/co-op UI
 are next; no keep-stock controls/jobs or recovery changes are introduced.
+
+## M4 third slice: native planning and exact progress metadata
+
+StockService is the native trusted-actor/reach/network/controller scope boundary.
+It reads only viewable, non-in-use stored supply references and aggregates long
+counts; target edits require current scope/revision and eligible references.
+Recipe review lives in the CraftService partial adapter, sharing actual formulas,
+station selection and ingredient/reservation checks. Alternatives stay explicit;
+a current server signature and original terminal/player/station instances protect
+one ordinary Request/countdown after fresh review. Preview is read-only apart from
+legacy controller identity metadata assignment; no inventory/reservations move.
+
+New optional CraftOutputAttribution freezes exact eligible output, effective batch,
+world and placed-controller Guid at native dispatch. RSCJ v2 writes this metadata;
+v1 job/XP readers stay supported and do not guess missing bindings. Identified
+countdowns and bound jobs detect loaded controller replacement. Existing native
+work continues after RSC detaches, with manual output handling. Ordinary new
+requests can remain unbound if identity metadata is unavailable. This is not a
+new inventory journal, ownership grant or recovery path; v2 downgrade needs the
+matching whole-save/build backup.
+
+Own-only work projection reads actual matching tagged queues/completion records
+and jointly caps completions plus owed by present exact output. Pending, legacy and unavailable observations
+warn only. Legacy name/position can establish a potential relevant-work warning
+at a connected station, never exact output quantity or controller attribution.
+No own/other plan reserves stock; uncollected output never satisfies target stock.
+8,098 checks include backward job/XP compatibility and exact progress/refusal guards.
+Native compilation is not native lifecycle/Steam proof. UI and authenticated bounded
+sessions are next; acceptance remains deferred.

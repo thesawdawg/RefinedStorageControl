@@ -41,6 +41,7 @@ internal static class Program
             PresetProtocolTests.Run();
             StockPlanningTests.Run();
             StockPersistenceTests.Run();
+            StockAttributionTests.Run();
             StackPlacementTests.Run();
             CoreTests.Run();
             ConduitTests.Run();

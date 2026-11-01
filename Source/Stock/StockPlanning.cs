@@ -5,6 +5,18 @@ using RefinedStorageControl.Loadouts;
 
 namespace RefinedStorageControl.Stock
 {
+    public sealed class StockWorkHint
+    {
+        public Guid World { get; }
+        public Guid Controller { get; }
+        public string ItemName { get; }
+        public StockWorkHint(Guid world, Guid controller, string itemName)
+        {
+            if (world == Guid.Empty || controller == Guid.Empty || string.IsNullOrEmpty(itemName) || itemName.Length > 256
+                || itemName.Trim() != itemName || itemName.Any(c => char.IsControl(c) || char.IsSurrogate(c))) throw new ArgumentException("Invalid work hint.");
+            World = world; Controller = controller; ItemName = itemName;
+        }
+    }
     public sealed class StockWork
     {
         public Guid World { get; }
@@ -40,7 +52,7 @@ namespace RefinedStorageControl.Stock
         private static long Add(long a, long b) => a > long.MaxValue - b ? long.MaxValue : a + b;
         // Only currently authorized STORED stock and viewer-visible work may be supplied. No backpack input.
         public static StockShortage[] Build(StockTargetSet scope, IEnumerable<LoadoutCount> accessibleStored,
-            IEnumerable<StockWork> visibleWork, Func<LoadoutItem, bool> resolve)
+            IEnumerable<StockWork> visibleWork, Func<LoadoutItem, bool> resolve, IEnumerable<StockWorkHint> visibleHints = null)
         {
             if (scope == null || resolve == null) throw new ArgumentNullException();
             var totals = new Dictionary<LoadoutItem, long>();
@@ -48,10 +60,13 @@ namespace RefinedStorageControl.Stock
             { if (c == null) throw new ArgumentException("Missing stock count."); totals.TryGetValue(c.Item, out var n); totals[c.Item] = Add(n, c.Count); }
             var work = (visibleWork ?? Array.Empty<StockWork>()).ToArray();
             if (work.Any(w => w == null)) throw new ArgumentException("Missing work record.");
+            var hints = (visibleHints ?? Array.Empty<StockWorkHint>()).ToArray();
+            if (hints.Any(h => h == null)) throw new ArgumentException("Missing work hint.");
             return scope.Lines.Select(line => {
                 var related = work.Where(w => w.World == scope.World && w.Controller == scope.Controller && w.Output.Equals(line.Item) && w.Outstanding > 0).ToArray();
                 long progress = 0; foreach (var w in related.Where(w => w.Actor == scope.Actor)) progress = Add(progress, w.Outstanding);
-                return new StockShortage(scope, line, totals.TryGetValue(line.Item, out var n) ? n : 0, progress, related.Length > 0, resolve(line.Item));
+                bool warning = related.Length > 0 || hints.Any(h => h.World == scope.World && h.Controller == scope.Controller && h.ItemName == line.Item.ItemName);
+                return new StockShortage(scope, line, totals.TryGetValue(line.Item, out var n) ? n : 0, progress, warning, resolve(line.Item));
             }).ToArray();
         }
     }

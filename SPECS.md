@@ -1183,3 +1183,33 @@ position. Invalid/duplicate/copied bindings fail closed. Native save/reload/rese
 acceptance is outstanding. Plan file/chunk metadata are not crash-atomic; orphaned
 metadata grants no reassignment, job/retry/refund or inventory. Authentication,
 current network/stock permissions and SAVE-02 remain unchanged.
+
+### STOCK-02 through STOCK-05 native review boundary
+
+StockService binds host-derived actor/player, live reachable terminal, current
+powered network and native controller identity to private targets. Stock is current
+viewable/non-in-use provider inventory only, accumulated without int overflow;
+never backpack, pending or station output. New references must be eligible and
+visible in storage; existing unresolved lines may be removed. RPC/UI integration
+is pending; a supplied Guid/signature is never authority.
+
+Native recipe reviews reuse actual effective crafting formulas, compatible station
+selection, reservation and ingredient/tool/fuel/queue checks. List exact-output
+alternatives explicitly, including blockers. Review the rounded/capped requested
+batch; revalidate server facts, scope/revision, exact output and original player/
+terminal/station instances before one consumed ordinary manual Request. Continuous
+countdown/fuel amounts do not themselves expire a valid review. No preview-time
+reservation, recursive crafting, auto retry or extra dispatch path is introduced.
+
+RSCJ v2 adds optional progress-only world/controller Guid/exact output/effective
+batch at dispatch; read v1 jobs/XP without inventing attribution. Identified pending
+requests cancel on controller identity change; bound active jobs stop RSC tracking
+on a loaded controller mismatch, leaving native work/output for manual handling.
+Metadata failure does not block new unbound ordinary manual requests. Unsupported
+outputs retain existing collection behavior and have no exact keep-stock progress.
+Own-only projection uses matching live queue tags/completion state plus owed capped
+by present exact output. Unknown/pending/in-use/unloaded work is warning-only;
+legacy hints need current station relevance. Other actors' private jobs stay hidden.
+None of this is stored stock, exclusive fulfillment, a native save checkpoint or
+inventory recovery authority. v2 saves require this or newer readers; rollback
+requires the matching whole save/build. Native/Steam acceptance is outstanding.

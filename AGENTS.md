@@ -399,3 +399,22 @@ an RPC Guid as current native authority. Native lifecycle acceptance is pending;
 8,064 checks cover models/codecs/files/framing fixtures only. Next native stock/
 recipe/reliable work attribution and target UI/co-op. No keep-stock UI exists yet.
 Read M4-STATUS.md/M4-TEST-GUIDE.md; deferred acceptance and SAVE-02 remain open.
+
+## Current M4 native planning slice (supersedes adapter-pending notes)
+
+StockService now provides trusted actor/player + reachable live terminal + current
+powered network/controller scope, stored-only counts, guarded target edits and
+recipe/review/one-shot confirmation APIs. StockCraftAdapter shares CraftService
+formulas/planner/chooser. Never accept a client signature, actor or Guid as native
+authority; next add bounded private window/connection sessions and terminal UI.
+Capture original terminal/player/station instances; no preview-time reservations.
+
+jobs.dat writes RSCJ v2 optional CraftOutputAttribution; reads v1 without inventing
+bindings and preserves XP/ledger. Freeze eligible exact output/effective batch and
+world/controller identity at dispatch. Own-only work uses live matching tags/
+completions plus owed jointly bounded by physical output; unknown/pending/legacy/in-use/
+unloaded is warning-only. Never derive exact progress from position/name or count
+it as stored. Bound countdowns/jobs reject controller replacement. v2 is forward-
+only: restore matching whole save/build to roll back, never an inventory refund.
+8,098 automated checks pass; native acceptance remains deferred. No keep-stock UI/
+RPC exists yet. M4-STATUS.md/M4-TEST-GUIDE.md are current; M4 is not finished.

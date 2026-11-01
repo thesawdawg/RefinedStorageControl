@@ -37,7 +37,7 @@ namespace RefinedStorageControl.Game.Crafting
     // The station does the work under its native rules; this service collects
     // the job's finished items into storage, passes the XP to the requester and
     // keeps the claimed area active while the job is still queued.
-    internal static class CraftService
+    internal static partial class CraftService
     {
         public static int MaxCraftsPerRequest => Config.RscSettings.Current.MaxCraftsPerRequest;
         private static double CountdownSeconds => Config.RscSettings.Current.CraftCountdownSeconds;
@@ -53,6 +53,8 @@ namespace RefinedStorageControl.Game.Crafting
             public string ItemName;
             public int Crafts;
             public int Entity;
+            public Guid World;
+            public Guid ControllerId;
         }
 
         // A recipe with the requester's perks applied (CRAFT-10).
@@ -174,7 +176,7 @@ namespace RefinedStorageControl.Game.Crafting
         }
 
         public static bool Request(PlatformUserIdentifierAbs user, EntityPlayer player, Vector3i terminal, int recipeIndex,
-            string itemName, int crafts, out string message)
+            string itemName, int crafts, out string message, Guid expectedController = default(Guid))
         {
             if (Jobs == null || player == null || user == null)
             {
@@ -208,6 +210,11 @@ namespace RefinedStorageControl.Game.Crafting
                 return false;
             }
             var chosen = candidates[pick];
+            Guid worldId = DiskFile.Store?.WorldId ?? Guid.Empty;
+            bool identified = ControllerIdentity.TryResolve(RscBlocks.FromNodeId(net.Controller), out var controllerId, out var identityError);
+            if (expectedController != Guid.Empty && (!identified || controllerId != expectedController))
+            { message = identityError ?? "The controller changed; review again."; return false; }
+            if (!identified) controllerId = Guid.Empty; // Ordinary manual crafting still works without M4 metadata.
             int id = _nextRequestId++;
             Pending.Add(new PendingRequest(id, user.CombinedString, net.Controller.Value, chosen.Station.SortKey,
                 Now + CountdownSeconds, chosen.Plan, chosen.Materials)
@@ -215,7 +222,8 @@ namespace RefinedStorageControl.Game.Crafting
                 Payload = new Details
                 {
                     Terminal = terminal, StationPos = chosen.Station.Position, Node = chosen.Iface,
-                    RecipeIndex = recipeIndex, ItemName = itemName, Crafts = crafts, Entity = player.entityId
+                    RecipeIndex = recipeIndex, ItemName = itemName, Crafts = crafts, Entity = player.entityId,
+                    World = worldId, ControllerId = controllerId
                 }
             });
             message = "Crafting " + crafts + "x " + Name(recipe) + " at the " + chosen.Station.Label + " in "
@@ -378,12 +386,20 @@ namespace RefinedStorageControl.Game.Crafting
                 return "the recipe is gone";
             if (!recipe.IsUnlocked(player))
                 return "you have not learned this recipe";
+            if (d.ControllerId != Guid.Empty && (DiskFile.Store?.WorldId != d.World
+                || !ControllerIdentity.TryResolve(RscBlocks.FromNodeId(net.Controller), out var currentId, out _)
+                || currentId != d.ControllerId)) return "the controller instance changed or its identity is unavailable";
             var eff = Resolve(recipe, player, timing: true); // F05: frozen at dispatch
             var c = Evaluate(world, net, user, eff, d.Crafts).Find(x => x.Station.Position == d.StationPos);
             if (c == null)
                 return "the station is gone or no longer connected";
             if (c.Problem != null)
                 return c.Problem;
+            CraftOutputAttribution attribution = null;
+            var stockClass = recipe.GetOutputItemClass();
+            if (d.ControllerId != Guid.Empty && stockClass != null && stockClass.CanStack() && !stockClass.HasQuality
+                && LoadoutService.TryItem(new ItemValue(recipe.itemValueType), out var stockOutput))
+                attribution = new CraftOutputAttribution(d.World, d.ControllerId, stockOutput, eff.PerCraft);
 
             if (c.Plan != null && !TakeFromNetwork(net, user, c.Plan))
                 return "storage changed; try again";
@@ -429,7 +445,8 @@ namespace RefinedStorageControl.Game.Crafting
                 Recipe = recipe.GetName(),
                 OutputItem = output.GetItemName(),
                 OutputQuality = output.HasQuality ? eff.Tier : 0,
-                Crafts = d.Crafts
+                Crafts = d.Crafts,
+                Attribution = attribution
             };
             Jobs.Add(job);
             RscLog.Event("craft", "craft job " + jobId + ": " + d.Crafts + "x '" + job.Recipe + "' queued at " + c.Station.Position
@@ -595,6 +612,14 @@ namespace RefinedStorageControl.Game.Crafting
         private static bool Detached(World world, CraftJob job, out string why)
         {
             var controllerPos = Unpack(job.Controller);
+            if (job.Attribution != null && Loaded(world, controllerPos)
+                && (job.Attribution.World != DiskFile.Store?.WorldId
+                    || !ControllerIdentity.TryResolve(controllerPos, out var identity, out _)
+                    || identity != job.Attribution.Controller))
+            {
+                why = "the controller instance changed or its identity is unavailable";
+                return true;
+            }
             if (Loaded(world, controllerPos)
                 && !(RscBlocks.TryGetRole(world.GetBlock(controllerPos).Block, out var kind, out _) && kind == NodeKind.Controller))
             {

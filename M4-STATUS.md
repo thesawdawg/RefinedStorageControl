@@ -3,8 +3,9 @@
 M4 is authorized by the owner's continue to m4 instruction. M3 implementation is
 complete; native M0/M2/M3 acceptance remains deferred, not passed. Pure planning,
 world-bound target persistence and a native chunk-backed controller identity
-adapter are built. Native identity/save acceptance and stock/recipe/work/UI
-integration remain. No new in-game keep-stock controls or automatic jobs exist.
+adapter are built. Native stock/recipe/work adapters and a server review/confirm
+service are also built. Terminal UI/authenticated RPC integration and native
+acceptance remain. No new keep-stock controls or automatic jobs exist.
 
 ## Implemented foundation
 
@@ -38,23 +39,16 @@ Existing M2 stackable-item eligibility must still be applied by the native adapt
 
 ## Next implementation slices
 
-1. Verify native controller identity lifecycle: placement, lazy legacy assignment,
-   save/reload/unload, removal/pickup/replacement and copied/corrupt chunks. The
-   adapter is built; native persistence is inspected/compiled, not runtime-proven.
-2. Bind authenticated actor and the current network controller through that native
-   identity boundary; never trust an uploaded Guid as access proof. Reuse this
-   boundary for M5 only after its native lifecycle acceptance.
-3. Native accessible-stock and recipe/station/ingredient adapters plus precise
-   attributable work. Existing CraftJob stores controller positions and output
-   name/quality, not durable controller identity/full exact output. Legacy jobs
-   must not be guessed into exact-state progress; warn only when visibility and
-   relevance are established. Capture reliable attribution for new work.
-4. Terminal UI/authenticated co-op: select/edit targets; choose among compatible
-   recipes; review rounded batch, ingredients, station and existing work; then
-   explicit confirm into the unchanged normal manual crafting/countdown path.
-   Native signatures and readiness are trusted adapter outputs, not client fields.
-5. Native/co-op/lifecycle/permission and regression acceptance after integration.
-   Initial queued walkthrough is in M4-TEST-GUIDE.md.
+1. Integrate terminal controls and bounded authenticated private RPC sessions: add/
+   edit targets, page recipe alternatives, review immediate inputs/station/rounded
+   output and explicitly confirm. Resolve actor/player from Sender or local host
+   identity, never uploaded actor/controller authority. Store reviews server-side;
+   scope them to window/connection/world and discard them on close/reset.
+2. Verify native controller identity/save lifecycle, accessible counts, real recipe
+   effects/station selection and own-work projection including legacy/restarted/
+   in-use jobs. Compiled adapters and fixtures are not native proof.
+3. Run the combined native/co-op/permission/regression acceptance after integration;
+   M0/M2/M3 tests and SAVE-02 limits remain deferred/open. See M4-TEST-GUIDE.md.
 
 Native dispatch must still validate current unlocks, perks/time/cost, tools, fuel,
 reserves, stock/provider permissions, power/network/reach and request limits.
@@ -104,3 +98,52 @@ recovery/candidate conflicts, replacement isolation and native-envelope framing.
 No target UI/RPC or crafting side effects were added. Next implement trusted native
 stock/recipe/work adapters and authenticated terminal controls. All native acceptance
 and existing SAVE-02 limits remain open.
+
+## Native stock, recipe and job-attribution slice
+
+StockService now binds a trusted native actor/player, live terminal within 8 blocks,
+current powered network and controller Guid to that actor's targets. Read aggregates
+only currently viewable, non-in-use provider entries in long/saturating counts;
+backpack and station output never enter STORED. New targets require eligible,
+currently visible stored references; existing unresolved references may be removed.
+No UI/RPC accepts these calls yet. Native callers must derive actor/player from
+authenticated Sender or host-local identity, never payload fields.
+
+StockCraftAdapter shares CraftService's actual effective recipe formulas, native
+station chooser, immediate ingredient planner and reservation checks. Exact output
+recipes remain separate choices, including blocked/locked options. Review uses the
+requested rounded/capped batch and displays per-craft inputs/time, output and a
+station/blocker. Its server-generated signature covers chosen live station nonce,
+queue structure, tools/fuel readiness, effective tier/cost/time/output and planned
+inputs; continuous timer/fuel ticks are excluded. Confirmation refreshes all facts,
+checks the original player/terminal instances and scope/revision, consumes once,
+and calls ordinary CraftService.Request/countdown. No reservation or input move
+happens during planning. Normal dispatch rechecks remain required.
+
+RSCJ jobs.dat now writes v2 optional CraftOutputAttribution: world/controller Guid,
+exact eligible output and effective per-craft count frozen at dispatch. v1 jobs and
+XP still load; their missing attribution stays missing. Ordinary requests capture
+identity when available; absent metadata does not prevent a new ordinary request.
+An identified countdown cancels on controller replacement/identity failure; bound
+jobs stop RSC tracking/collection after a loaded controller mismatch, leaving native
+station work/output for manual handling. Unsupported outputs remain unattributed.
+Forward-only file upgrade: older builds cannot read v2; whole-save backup restoration
+is the rollback path, not jobs.dat-only rollback or fabricated inventory recovery.
+
+Projection preserves existing own-only craft visibility. For matching world/placed
+controller it reads live tagged queues and exact tagged unharvested completions,
+with all produced output (completions plus owed) jointly capped by current exact
+physical output. These are separate
+outstanding estimates, never stored stock or exclusive fulfillment. Pending, legacy,
+unloaded/in-use or mismatched output gives warning-only metadata when relevant;
+legacy position/name never becomes exact progress. Other players' private jobs are
+not exposed. Legacy warnings require a currently connected station. Cross-world/
+replacement-controller bindings do not contribute. Saved metadata/native queues
+are not atomic proof of inventory ownership or crash-safe completion.
+
+Validation: 8,098 automated checks pass, including v1-to-v2 job/XP migration,
+optional attribution roundtrip and bounded malformed/truncated refusal, exact
+progress mismatch/overflow, physical-output bounds and warning-only stale-review
+checks. Native adapters compile; actual recipe/perk/tool/fuel/access, replacement,
+restart, co-op and regression acceptance remains deferred. Next: terminal UI and
+bounded authenticated session protocol. M4 implementation is not complete yet.

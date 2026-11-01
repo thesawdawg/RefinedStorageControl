@@ -163,8 +163,8 @@ expected deposit route, then change a filter without moving existing contents.
 
 Started by owner direction. Pure private target/shortage/recipe-selection and
 manual-confirmation models, world-bound target persistence and native chunk-backed
-controller identity adapter are built. Identity lifecycle acceptance, native
-stock/recipe/work adapters and UI/co-op remain; see [M4-STATUS.md](M4-STATUS.md).
+controller identity and stock/recipe/work adapters are built. Identity/native
+acceptance and terminal UI/co-op remain; see [M4-STATUS.md](M4-STATUS.md).
 
 | ID | Proposed requirement |
 |---|---|

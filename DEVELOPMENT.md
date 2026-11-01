@@ -926,3 +926,21 @@ Plan/chunk files are not one crash-atomic transaction. Orphans grant nothing.
 8,064 automated checks pass; native save/reload/reset/copy/co-op acceptance remains
 deferred. Next native stock/recipe/exact work adapters, then authenticated terminal
 target controls and explicit manual confirmation. No keep-stock UI exists yet.
+
+### M4 native stock/recipe/progress adapters
+
+StockService supplies the native trusted-actor/terminal/reach/network/controller
+boundary and target/edit/recipe/review/confirm API. StockCraftAdapter shares real
+CraftService formulas/planner/chooser; server snapshots/signatures refresh before
+one ordinary manual request. Terminal UI and authenticated bounded RPC sessions
+remain next. Read M4-STATUS.md and queued M4-TEST-GUIDE.md for current limits.
+
+jobs.dat now writes RSCJ v2 optional world/controller/exact-output/effective-batch
+attribution; v1 jobs/XP remain readable without invented bindings. Older builds
+cannot read v2: whole-save backup with matching build is the rollback path. Native
+queue and metadata files are not atomic inventory proof. Private own-work snapshots
+read actual tags and jointly cap completions plus owed by present output; unavailable/legacy/
+pending work warns only. No new keep-stock UI, auto jobs, retries or recovery grant.
+8,098 checks pass, including compatibility/malformed metadata/progress fixtures.
+Native/Steam permission, recipe-effects, replacement and restart acceptance remains
+deferred. Existing known warnings and SAVE-02 limits remain unchanged.
