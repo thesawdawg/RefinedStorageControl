@@ -31,6 +31,8 @@ namespace RefinedStorageControl.Game
             Net.NetPackageRscLoadoutEdit.Reset();
             Net.NetPackageRscPresetEdit.Reset();
             Net.NetPackageRscStockEdit.Reset();
+            Net.NetPackageRscSupplyEdit.Reset();
+            Providers.SupplyContributions.Reset();
             Net.NetPackageRscRestockCommand.Reset();
             Net.RemoteRestockClient.Reset();
             UI.XUiC_RscLoadouts.ResetSession();
@@ -44,6 +46,7 @@ namespace RefinedStorageControl.Game
             Persistence.LoadoutFile.Load();
             Persistence.RoutingPresetFile.Load();
             Persistence.StockTargetFile.Load();
+            Persistence.SupplyBoardFile.Load();
             Topology.ControllerIdentity.StartWorld();
             Persistence.TransferRecoveryFile.Load();
             Persistence.CabinetOutboxFile.Load();
@@ -62,6 +65,8 @@ namespace RefinedStorageControl.Game
             Persistence.LoadoutFile.SaveIfNeeded();
             Persistence.RoutingPresetFile.SaveIfNeeded();
             Persistence.StockTargetFile.SaveIfNeeded();
+            Providers.SupplyContributions.Shutdown();
+            Persistence.SupplyBoardFile.SaveIfNeeded();
             Persistence.CabinetOutboxFile.CheckpointAfterDiskSave();
             Persistence.TerminalOutboxFile.CheckpointAfterDiskSave();
             Persistence.CabinetOutboxFile.Close();
@@ -78,6 +83,9 @@ namespace RefinedStorageControl.Game
             Persistence.LoadoutFile.Close();
             Persistence.RoutingPresetFile.Close();
             Persistence.StockTargetFile.Close();
+            Persistence.SupplyBoardFile.Close();
+            Net.NetPackageRscSupplyEdit.Reset();
+            Providers.SupplyContributions.Reset();
             Net.NetPackageRscStockEdit.Reset();
             Net.NetPackageRscPresetEdit.Reset();
             Net.TerminalRequestGuard.Reset();

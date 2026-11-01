@@ -74,6 +74,7 @@ namespace RefinedStorageControl.Game.Topology
             {
                 var map = Read(chunk, DiskFile.Store.WorldId); ushort local = Local(pos); var old = map.Remove(local);
                 Retire(old, pos);
+                if (old != Guid.Empty) SupplyBoardFile.Archive(old);
                 var id = Guid.NewGuid(); map.Put(local, id); Write(chunk, map); Register(id, pos);
             }
             catch (Exception e) { RscLog.Warning("Controller placement metadata unavailable; normal wiring unaffected: " + e.Message); }
@@ -87,6 +88,7 @@ namespace RefinedStorageControl.Game.Topology
                 var map = Read(chunk, DiskFile.Store.WorldId); var old = map.Remove(Local(pos));
                 if (old == Guid.Empty) return;
                 Retire(old, pos);
+                SupplyBoardFile.Archive(old);
                 Write(chunk, map);
             }
             catch (Exception e) { RscLog.Warning("Controller retirement metadata unavailable; preserve chunk data: " + e.Message); }

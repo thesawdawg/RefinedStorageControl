@@ -179,7 +179,12 @@ fuel/tools and power remain understandable; crossing below target starts no job.
 
 ## M5: co-op supply requests
 
-| ID | Proposed requirement |
+Owner authorized completion of M5. TEAM-01..06 implementation is present, including
+terminal/co-op controls and contribution receipt persistence. Native/Steam exit
+acceptance remains deferred; see [M5-STATUS.md](M5-STATUS.md) and
+[M5-TEST-GUIDE.md](M5-TEST-GUIDE.md). Implementation does not count as a native pass.
+
+| ID | Requirement |
 |---|---|
 | TEAM-01 | Add a per-controller supply board with requester, short project title, item/count lines and Open, In progress, Fulfilled or Cancelled state. Initial scope is material requests, not craft jobs or stock reservations. |
 | TEAM-02 | Use an explicit board owner and allowlist, separate from disk ACLs. Board membership permits viewing project requests; it grants no storage permission. Creation requires native controller modification authority; unresolved authority follows the M1 rule. Only members see requests or fulfillment activity. |

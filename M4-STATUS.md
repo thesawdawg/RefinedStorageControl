@@ -45,8 +45,8 @@ Existing M2 stackable-item eligibility must still be applied by the native adapt
    and job progress/legacy migration. Use M4-TEST-GUIDE.md for the no-console run.
 2. Combined M0/M2/M3/M4 fault, permission, lifecycle and regression acceptance is
    still open. Static fixtures do not prove Steam, native persistence or SAVE-02.
-3. M5 co-op supply requests is the next planned feature stage. Reuse durable
-   controller identity only with its outstanding native acceptance acknowledged.
+3. M5 co-op supply requests implementation is now complete; see M5-STATUS.md.
+   Native controller identity acceptance remains outstanding for both stages.
 
 Native dispatch must still validate current unlocks, perks/time/cost, tools, fuel,
 reserves, stock/provider permissions, power/network/reach and request limits.

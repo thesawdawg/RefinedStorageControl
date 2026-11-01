@@ -16,8 +16,7 @@ namespace RefinedStorageControl.Game.Net
     // Client-side state for the open terminal or interface window. Stores run
     // one stack at a time: the stack leaves the backpack, the server answers
     // with whatever it did not accept, and a budget answer puts the slot back at
-    // the front of the line for a short retry. Returned items that no longer
-    // fit are dropped at the player's feet rather than lost. Take replies use
+    // the front of the line for a short retry. All returns and Take replies use
     // retained no-drop placement and block new work until fully applied.
     internal static class ClientSession
     {
@@ -33,6 +32,7 @@ namespace RefinedStorageControl.Game.Net
         {
             public int Id, Slot, Count;
             public ItemKey Key;
+            public Guid SupplyPermit;
         }
 
         // Terminal
@@ -40,6 +40,7 @@ namespace RefinedStorageControl.Game.Net
         public static List<TransferService.Entry> Entries { get; private set; } = new List<TransferService.Entry>();
         public static string Error { get; private set; }
         public static string Status { get; set; } = "";
+        internal static string SupplyStatus { get; private set; } = "";
         public static int Version { get; private set; }
 
         public static string TransferDetails { get; private set; } = "";
@@ -77,6 +78,9 @@ namespace RefinedStorageControl.Game.Net
             public TransferReceipt Receipt;
             public RetainedDelivery Delivery;
             public bool Faulted;
+            public bool Store;
+            public bool Budget;
+            public string Message;
         }
         private static RetainedTake _retainedTake;
         private static float _nextAttempt;
@@ -369,6 +373,30 @@ namespace RefinedStorageControl.Game.Net
             TransferDetails = "";
         }
 
+        // A single explicit approved supply contribution uses the ordinary Store custody channel.
+        // Clamp BEFORE debit; excess stays in its original slot. No automatic budget retry.
+        internal static void ContributeSupply(Vector3i pos, Guid permit, LoadoutItem reference, int approved)
+        {
+            if (permit == Guid.Empty || reference == null || approved < 1 || !RestockReady) return;
+            var bag = new BagEndpoint(Player);
+            for (int slot = 0; slot < bag.Grid.Length; slot++)
+            {
+                if (bag.SlotLocked(slot) || !bag.KeyAt(slot).HasValue || bag.KeyAt(slot).Value != reference.Key) continue;
+                int count = Math.Min(approved, bag.Grid[slot].count); if (count < 1) continue;
+                TerminalPos = pos;
+                if (!BeginReply(reference.Key, count, true, out long id, slot, "supply=" + permit.ToString("N"))) return;
+                _batch = new TransferSummary(); _batchGeneration = _generation; _batch.Add(0, count);
+                var line = new StoreLine { Id = 0, Slot = slot, Count = count, Key = reference.Key, SupplyPermit = permit };
+                _inFlight = new InFlight { Id = id, Slot = slot, Line = line };
+                var item = bag.Grid[slot].itemValue.Clone(); bag.Take(slot, count); bag.MarkModified();
+                if (!ClientEvidenceFile.SourceObserved(_transferEpoch, id, "Store")) { EvidenceFailed(); return; }
+                Status = SupplyStatus = "Contributing supplies...";
+                ConnectionManager.Instance.SendToServer(NetPackageManager.GetPackage<NetPackageRscStore>().Setup(pos, id, item, count, _transferEpoch, permit));
+                return;
+            }
+            Status = SupplyStatus = "No unlocked matching backpack stack. No contribution sent; approval will expire.";
+        }
+
         private static void FinishLine(StoreLine line, int moved, string reason, System.Collections.Generic.IEnumerable<TransferDestination> routes = null)
         {
             _batch?.Finish(line.Id, moved, reason, routes);
@@ -447,12 +475,12 @@ namespace RefinedStorageControl.Game.Net
             Version++;
         }
 
-        private static bool BeginReply(ItemKey key, int count, bool store, out long id, int slot = -1)
+        private static bool BeginReply(ItemKey key, int count, bool store, out long id, int slot = -1, string detail = "")
         {
             id = 0;
             if ((_replyGuard != null && !_replyGuard.Consumed) || count <= 0 || _nextId > long.MaxValue / 2) return false;
             id = _nextId++;
-            if (!ClientEvidenceFile.Prepare(_transferEpoch, id, store ? "Store" : "Take", TerminalPos.Value, key, count, slot, ""))
+            if (!ClientEvidenceFile.Prepare(_transferEpoch, id, store ? "Store" : "Take", TerminalPos.Value, key, count, slot, detail))
             { EvidenceFailed(); return false; }
             _replyGuard = new TransferReplyGuard(_transferEpoch, id, key, count, store);
             RscLog.Out("terminal request " + _transferEpoch.ToString("N") + "/" + id
@@ -487,59 +515,32 @@ namespace RefinedStorageControl.Game.Net
                 _deferredReply = null;
             }
             else { RscLog.Warning("Ignored uncorrelated inventory delivery."); return; }
-            if (!isStoreReply)
-            {
-                _retainedTake = new RetainedTake { Item = item, Epoch = epoch, Id = requestId,
-                    Receipt = receipt, Delivery = new RetainedDelivery(count) };
-                ApplyRetainedTake();
-                return;
-            }
-            string deliveryNote = null;
-            if (player != null && item != null && count > 0)
+            _retainedTake = new RetainedTake { Item = item, Epoch = epoch, Id = requestId, Store = isStoreReply, Budget = budgetLimited,
+                Message = message, Receipt = receipt, Delivery = new RetainedDelivery(count) };
+            ApplyRetainedTake();
+        }
+
+        private static void FinishStoreReturn(RetainedTake held, EntityPlayerLocal player)
+        {
+            var line = _inFlight.Line;
+            bool retry = false;
+            if (held.Receipt.Reason != null) Status = held.Message;
+            if (held.Budget && line.SupplyPermit == Guid.Empty && TerminalPos.HasValue && player != null && _batchGeneration == _generation)
             {
                 var bag = new BagEndpoint(player);
-                int left = count;
-                // A returned store goes back to its own slot when that is still free.
-                if (isStoreReply && _inFlight.Slot < bag.Grid.Length && GridEndpoint.IsEmpty(bag.Grid[_inFlight.Slot])
-                    && !bag.SlotLocked(_inFlight.Slot))
-                {
-                    int put = Mathf.Min(left, item.ItemClass?.MaxCount ?? left);
-                    bag.Grid[_inFlight.Slot] = new ItemStack(item.Clone(), put);
-                    bag.MarkModified();
-                    left -= put;
-                }
-                if (left > 0)
-                    left = bag.Insert(item, left);
-                if (left > 0)
-                {
-                    Drops.Drop(item, left, player.GetPosition(), player.entityId);
-                    deliveryNote = left + " dropped (backpack full)";
-                    message = (message != null ? message + "; " : "") + deliveryNote;
-                }
+                var key = line.Slot >= 0 && line.Slot < bag.Grid.Length ? bag.KeyAt(line.Slot) : null;
+                retry = key.HasValue && key.Value.Equals(line.Key) && bag.Grid[line.Slot].count == line.Count && !bag.SlotLocked(line.Slot);
+                if (retry) { StoreQueue.AddFirst(line); _nextAttempt = Time.time + RetryDelay; }
             }
-            if (!ClientEvidenceFile.AppliedObserved(epoch, requestId, operation)) { EvidenceFailed(); return; }
-            if (isStoreReply)
+            if (!retry)
             {
-                var line = _inFlight.Line;
-                bool retry = false;
-                if (budgetLimited && TerminalPos.HasValue && player != null && _batchGeneration == _generation)
-                {
-                    var bag = new BagEndpoint(player);
-                    var key = line.Slot >= 0 && line.Slot < bag.Grid.Length ? bag.KeyAt(line.Slot) : null;
-                    retry = key.HasValue && key.Value.Equals(line.Key) && bag.Grid[line.Slot].count == line.Count && !bag.SlotLocked(line.Slot);
-                    if (retry) { StoreQueue.AddFirst(line); _nextAttempt = Time.time + RetryDelay; }
-                }
-                if (!retry)
-                {
-                    string reason = receipt?.Reason ?? message;
-                    if (budgetLimited) reason = "budget retry cancelled: returned items moved or terminal closed";
-                    if (deliveryNote != null) reason = (reason == null ? "" : reason + "; ") + deliveryNote;
-                    FinishLine(line, receipt?.Moved ?? System.Math.Max(0, line.Count - count), reason, receipt?.Routes);
-                }
-                _inFlight = null;
+                string reason = held.Receipt.Reason ?? held.Message;
+                if (held.Budget) reason = "budget unavailable; contribution returned or ordinary retry cancelled";
+                FinishLine(line, held.Receipt.Moved, reason, held.Receipt.Routes);
             }
-            else if (message != null) Status = message;
-            RequestList();
+            _inFlight = null;
+            if (line.SupplyPermit != Guid.Empty)
+                Status = SupplyStatus = "Last contribution: " + (held.Message ?? "accepted " + held.Receipt.Moved + "; returned " + (held.Receipt.Requested - held.Receipt.Moved));
         }
 
         private static void ApplyRetainedTake()
@@ -552,20 +553,21 @@ namespace RefinedStorageControl.Game.Net
                 int room = held.Delivery.Remaining == 0 ? 0
                     : bag.RoomFor(ItemKeys.FromItemValue(held.Item), held.Item.ItemClass.MaxCount);
                 int physicalRoom = room;
-                room = RemoteRestockClient.TargetRoom(held.Epoch, held.Id, room);
-                if (!held.Delivery.TryApply(room, count => bag.Insert(held.Item, count)))
+                if (!held.Store) room = RemoteRestockClient.TargetRoom(held.Epoch, held.Id, room);
+                if (!held.Delivery.TryApply(room, count => InsertReturn(held, bag, count)))
                 {
-                    Status = held.Delivery.Uncertain ? "Take delivery uncertain; preserve recovery evidence and inspect inventory."
+                    Status = held.Delivery.Uncertain ? "Delivery uncertain; preserve recovery evidence and inspect inventory."
                         : room < physicalRoom && room < held.Delivery.Remaining
                             ? "Restock retained: use or move matching supplies so the pending batch fits its target."
-                            : "Take retained: free backpack room for " + held.Delivery.Remaining + " items. Nothing was dropped.";
+                            : "Return/delivery retained: free backpack room for " + held.Delivery.Remaining + " items. Nothing was dropped.";
                     TransferDetails = "Delivered " + held.Delivery.Delivered + "; retained " + held.Delivery.Remaining
                         + ". New transfers remain blocked. Closing the terminal does not discard delivery.";
                     return;
                 }
                 // An applied observation means full bag placement, never source debit or a held reply.
-                if (!ClientEvidenceFile.AppliedObserved(held.Epoch, held.Id, "Take")) { held.Faulted = true; EvidenceFailed(); return; }
+                if (!ClientEvidenceFile.AppliedObserved(held.Epoch, held.Id, held.Store ? "Store" : "Take")) { held.Faulted = true; EvidenceFailed(); return; }
                 _retainedTake = null;
+                if (held.Store) { FinishStoreReturn(held, player); RequestList(); return; }
                 RemoteRestockClient.Applied(held.Epoch, held.Id, held.Receipt.Moved);
                 var summary = held.Receipt.Summary();
                 Status = summary.Caption("Took");
@@ -575,9 +577,36 @@ namespace RefinedStorageControl.Game.Net
             catch (Exception e)
             {
                 held.Faulted = true;
-                Status = "Take delivery stopped; preserve recovery evidence: " + e.Message;
-                RscLog.Error("retained take delivery failed: " + e);
+                Status = "Inventory delivery stopped; preserve recovery evidence: " + e.Message;
+                RscLog.Error("retained inventory delivery failed: " + e);
             }
+        }
+
+        private static int InsertReturn(RetainedTake held, BagEndpoint bag, int count)
+        {
+            int left = count;
+            // Preserve ordinary Store budget retries by preferring its original slot,
+            // and merge contribution returns with the excess that never left that slot.
+            if (held.Store && _inFlight != null)
+            {
+                int slot = _inFlight.Slot;
+                if (slot >= 0 && slot < bag.Grid.Length && !bag.SlotLocked(slot))
+                {
+                    bool empty = GridEndpoint.IsEmpty(bag.Grid[slot]); var key = bag.KeyAt(slot);
+                    if (empty || key.HasValue && key.Value == ItemKeys.FromItemValue(held.Item))
+                    {
+                        int existing = empty ? 0 : bag.Grid[slot].count;
+                        int put = Math.Min(left, Math.Max(0, held.Item.ItemClass.MaxCount - existing));
+                        if (put > 0)
+                        {
+                            if (empty) bag.Grid[slot] = new ItemStack(held.Item.Clone(), put);
+                            else bag.Grid[slot].count += put;
+                            left -= put; bag.MarkModified();
+                        }
+                    }
+                }
+            }
+            return left > 0 ? bag.Insert(held.Item, left) : 0;
         }
 
         public static void OpenInterface(Vector3i pos)
@@ -855,7 +884,7 @@ namespace RefinedStorageControl.Game.Net
             _transferEpoch = Guid.NewGuid(); _nextId = 1; _nextAttempt = 0;
             _recoveryReady = _evidenceNoticeShown = false; _recoveryWorld = Guid.Empty; _recoveryAt = _nextRecoveryQuery = 0;
             _recoveryError = "Checking host recovery storage; try again shortly.";
-            _batch = null; TransferDetails = ""; TransferProblem = null;
+            _batch = null; TransferDetails = ""; TransferProblem = null; SupplyStatus = "";
             Entries = new List<TransferService.Entry>();
         }
     }

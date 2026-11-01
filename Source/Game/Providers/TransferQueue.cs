@@ -97,6 +97,7 @@ namespace RefinedStorageControl.Game.Providers
                 {
                     TransferQueue.Tick();
                     Net.RemoteRestockService.Tick();
+                    SupplyContributions.Tick();
                     Crafting.CraftService.Tick();
                     RscJournal.Tick();
                 }

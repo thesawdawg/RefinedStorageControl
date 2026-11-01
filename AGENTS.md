@@ -1,5 +1,9 @@
 # RefinedStorageControl
 
+Current feature handoff: M5-STATUS.md. M5 implementation is complete; native/Steam
+acceptance remains deferred. M5-TEST-GUIDE.md has the queued no-console run. Dated
+notes below preserve slice history and do not supersede this current handoff.
+
 Owner direction: M0 native testing is deferred and M2 implementation is now
 authorized despite its outstanding acceptance gates. This supersedes earlier
 instructions to block M2 work. Preserve existing recovery safeguards and known
@@ -434,3 +438,28 @@ All peers update. Keep numeric target edits and review separate; no auto-craft.
 localization and IDs, not native font/scale/Steam. M4-STATUS.md is current; the
 no-console run starts M4-TEST-GUIDE.md. Native M0/M2/M3/M4 acceptance and SAVE-02
 limits remain open. Next planned feature stage is M5; it is not started here.
+
+## Current M5 complete (supersedes M4-next notes)
+
+Read M5-STATUS.md and M5-TEST-GUIDE.md. TEAM-01..06 implementation is present;
+native/Steam/fault/lifecycle acceptance is deferred. Source/Supply is pure, with
+RSCB v1 supplyboards.dat metadata/receipt replay boundaries. SupplyBoardFiles must
+never fallback/promote/reset/evict history to unblock operations. All mutations
+commit immediately; preserve candidate/primary/backup on errors. Pending consumed
+operations never reroute, auto-credit or refund; known unused approvals may settle
+zero. Board membership and disk ACLs are separate; native controller modification
+authority is required to create, host-derived identity for every action.
+
+SupplyEditorService/Access and SupplyContributions use current native controller
+Guid, terminal/player/reach/network and owner/member scope. Terminal Supply uses
+opaque reference tickets and private correlated metadata sessions. Material search
+includes public eligible catalog defaults and authorized exact stored variants;
+public references grant no items. Contribution approvals bind exact selected line,
+actor/window/controller and cap request headroom before backpack debit. Existing
+Store source/outcome/reply custody is reused; Store now carries a permit Guid.
+Credit only actual accepted outcomes once. All Store returns now retain without
+drops, with original-slot preference and application evidence after full placement;
+ordinary budget retries remain, supply attempts never auto-retry. Update all peers.
+
+8,787 checks and static Supply(61)/Stock(50) element checks pass; no native proof.
+Known SAVE-02 and previous milestone gates stay open. M6 is next, not started.

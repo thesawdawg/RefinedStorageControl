@@ -10,6 +10,7 @@ using RefinedStorageControl.Game.Topology;
 using RefinedStorageControl.Routing;
 using RefinedStorageControl.Storage;
 using UnityEngine;
+using CraftSupply = RefinedStorageControl.Crafting.Supply;
 
 namespace RefinedStorageControl.Game.Crafting
 {
@@ -823,16 +824,16 @@ namespace RefinedStorageControl.Game.Crafting
 
         // Items the requester may spend: containers by native access, disks by
         // their craft permission. Modded items are skipped, as at a station.
-        private static List<Supply> NetworkSupplies(TransferService.Network net, PlatformUserIdentifierAbs user)
+        private static List<CraftSupply> NetworkSupplies(TransferService.Network net, PlatformUserIdentifierAbs user)
         {
             var byKey = new Dictionary<ItemKey, TransferService.Entry>();
             foreach (var p in net.Providers)
                 if (!p.InUse && p.CanCraft(user))
                     p.AddEntries(byKey);
-            var supplies = new List<Supply>();
+            var supplies = new List<CraftSupply>();
             foreach (var e in byKey.Values)
                 if (!(e.Sample.HasModSlots && e.Sample.HasMods()))
-                    supplies.Add(new Supply(e.Key, e.Sample.type, e.Count));
+                    supplies.Add(new CraftSupply(e.Key, e.Sample.type, e.Count));
             return supplies;
         }
 

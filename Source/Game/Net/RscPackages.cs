@@ -249,6 +249,7 @@ namespace RefinedStorageControl.Game.Net
     [Preserve]
     public class NetPackageRscStore : NetPackage
     {
+        private Guid _supplyPermit;
         private Vector3i _pos;
         private long _requestId;
         private Guid _epoch;
@@ -257,12 +258,13 @@ namespace RefinedStorageControl.Game.Net
 
         public override NetPackageDirection PackageDirection => NetPackageDirection.ToServer;
 
-        internal NetPackageRscStore Setup(Vector3i pos, long requestId, ItemValue item, int count, Guid epoch)
+        internal NetPackageRscStore Setup(Vector3i pos, long requestId, ItemValue item, int count, Guid epoch, Guid supplyPermit = default(Guid))
         {
             _pos = pos;
             _requestId = requestId; _epoch = epoch;
             _item = item;
             _count = count;
+            _supplyPermit = supplyPermit;
             return this;
         }
 
@@ -274,6 +276,7 @@ namespace RefinedStorageControl.Game.Net
             _item = new ItemValue();
             _item.Read(_br);
             _count = _br.ReadInt32();
+            _supplyPermit = new Guid(_br.ReadBytes(16));
         }
 
         public override void write(PooledBinaryWriter _bw)
@@ -284,6 +287,7 @@ namespace RefinedStorageControl.Game.Net
             ((BinaryWriter)_bw).Write(_epoch.ToByteArray());
             _item.Write(_bw);
             ((BinaryWriter)_bw).Write(_count);
+            ((BinaryWriter)_bw).Write(_supplyPermit.ToByteArray());
         }
 
         public override void ProcessPackage(World _world, GameManager _callbacks)
@@ -291,7 +295,8 @@ namespace RefinedStorageControl.Game.Net
             if (!ConnectionManager.Instance.IsServer)
                 return;
             if (!TerminalRequestGuard.TryBegin(Sender, _epoch, _requestId, "Store", _pos, _count,
-                _item == null || _item.IsEmpty() ? (ItemKey?)null : ItemKeys.FromItemValue(_item), "")) return;
+                _item == null || _item.IsEmpty() ? (ItemKey?)null : ItemKeys.FromItemValue(_item),
+                _supplyPermit == Guid.Empty ? "" : "supply=" + _supplyPermit.ToString("N"))) return;
             // Malformed uploads never reach routing. Valid clients send one real stack.
             if (_count <= 0 || _item == null || _item.IsEmpty() || _item.ItemClass == null)
             { RscLog.Warning("Rejected invalid terminal store payload."); return; }
@@ -299,10 +304,22 @@ namespace RefinedStorageControl.Game.Net
             TransferReceipt receipt = null;
             ProviderMutationEvidence providers = null;
             bool budget = false;
+            SupplyGrant contribution = null;
             string message;
             if (RemoteGuard.TryAuthorize(Sender, _pos, NodeKind.Terminal, out var user, out message))
             {
-                var result = TransferService.DepositItem(user, _pos, _item, _count);
+                TransferService.Result result;
+                try
+                {
+                    if (_supplyPermit != Guid.Empty)
+                    {
+                        if (Sender.disconnecting || !ReferenceEquals(ConnectionManager.Instance.Clients.ForEntityId(Sender.entityId), Sender)
+                            || !LoadoutService.TryItem(_item, out var supplyItem)) throw new InvalidOperationException("Supply source/connection unavailable.");
+                        contribution = SupplyContributions.Consume(user, _world.GetEntity(Sender.entityId) as EntityPlayer, _pos, _supplyPermit, supplyItem, _count);
+                    }
+                    result = TransferService.DepositItem(user, _pos, _item, _count);
+                }
+                catch (InvalidOperationException e) when (contribution == null) { result = TransferService.Result.Fail(e.Message); }
                 accepted = result.Ok ? result.Moved : 0;
                 providers = result.ProviderEvidence;
                 budget = result.BudgetLimited;
@@ -311,7 +328,17 @@ namespace RefinedStorageControl.Game.Net
             }
             // Everything not accepted goes straight back to the client.
             if (!TransferRecoveryFile.Complete(Sender, _epoch, _requestId, "Store", _pos, accepted, _count - accepted,
-                _count > accepted ? _item : null, "budget=" + budget + "; " + message, providers)) return;
+                _count > accepted ? _item : null, "budget=" + budget + "; "
+                    + (_supplyPermit == Guid.Empty ? "" : "supply=" + _supplyPermit.ToString("N") + "; ") + message, providers)) return;
+            if (contribution != null)
+            {
+                try { SupplyContributions.Complete(contribution, accepted); }
+                catch (Exception e)
+                {
+                    message = (message ?? "") + "; contribution credit needs attention; no routing retry. " + e.Message;
+                    receipt = new TransferReceipt(_count, accepted, message, receipt?.Routes);
+                }
+            }
             RscLog.Event("terminal-receipt", _epoch.ToString("N") + "/" + _requestId + " store requested=" + _count
                 + " accepted=" + accepted + " returned=" + (_count - accepted) + " budget=" + budget
                 + " for=" + Sender.InternalId.CombinedString);

@@ -36,6 +36,21 @@ do not replace the verification work below or authorize P5 automation.
 - [ ] Native claim/Configure revocation acceptance: [M0-TEST-GUIDE.md](M0-TEST-GUIDE.md).
 - [ ] Resolve in-flight client item loss/replay, run real co-op/contention and performance gates before M2.
 
+## M5 - co-op supply requests (implementation complete; acceptance deferred)
+
+- [x] TEAM-01: world/controller boards, private member projects, exact material lines and four request states.
+- [x] TEAM-02: explicit owner/allowlist independent of disk access; native creation authority and denied-view privacy.
+- [x] TEAM-03: explicit selected-line contributions through existing deposit routing, pending headroom, accepted-only one-time credit and no-drop returns.
+- [x] TEAM-04: historical contribution fulfillment, no inventory reservations or automatic credit from existing stock/withdrawal.
+- [x] TEAM-05: requester/owner cancellation, owner membership, stable receipt IDs and strict no-rollback primary persistence.
+- [x] TEAM-06: native GUID binding, unavailable/archive hooks and no location-based reassignment.
+- [x] Searchable public material references plus authorized visible variants, terminal UI and bounded authenticated co-op packages.
+- [x] 8,787 automated checks, static Supply (61 controls) and Stock (50 controls) checks; build/package validation.
+- [ ] Deferred real two-client, native authority/privacy, source/return, save/replacement, fault and combined regression acceptance.
+
+Current feature handoff: M5-STATUS.md; queued native run: M5-TEST-GUIDE.md.
+M6 Drone Re-Supply remains the next planned feature stage, not started here.
+
 ## M4 - keep-stock targets and manual replenishment (implementation complete; acceptance deferred)
 
 - [x] Pure personal world/controller target sets, optimistic revisions/tombstones, exact references and quotas.

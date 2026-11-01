@@ -1235,3 +1235,52 @@ and response window/epoch/world/id matching reject forged/stale frames.
 All peers update for StockEdit/StockState and rscStock window. Static tests and
 Tools/Check-StockUi.py do not prove native layout, actor permissions, Steam or save
 atomicity. Test run is queued in M4-TEST-GUIDE.md; existing SAVE-02 limits stand.
+
+## M5 adopted and implemented: TEAM-01 through TEAM-06
+
+Owner direction to complete M5 authorizes its roadmap requirements. Implementation
+is present; native/Steam/permission/lifecycle/fault acceptance remains deferred.
+
+| ID | Implemented behavior |
+|---|---|
+| TEAM-01 | Personal requester/project title and exact material/count lines on a shared world/placed-controller board; Open, In progress, Fulfilled, Cancelled. |
+| TEAM-02 | Explicit board owner and separate member allowlist; creation requires resolved native modification authority at the current controller. Only members see projects/activity; membership grants no storage/craft permission. |
+| TEAM-03 | Explicit selected-request-line contribution from one matching unlocked backpack stack, pre-debit durable allowance cap, existing deposit routing, accepted-only receipt credit once; failed/excess quantities remain or return without drops. |
+| TEAM-04 | Historical accepted deposits satisfy a project, not reserved stock. Later withdrawals do not reopen it; authorized visible network stock is informational only. |
+| TEAM-05 | Requester cancels own request; owner cancels any and manages membership. Host checks current membership/network/reach/identity, stable request/operation IDs and permanent receipts. |
+| TEAM-06 | M4 random native placed-controller binding, removal archive/unavailable state, no board reassignment by position/label and no inventory mutation from archive. |
+
+Material selection combines server-defined public eligible stackable catalog
+references with currently viewable stored exact variants, with search/paging.
+Catalog entries grant no items; displayed stock obeys viewer permissions. Members
+create an empty named Open project and its requester appends up to 16 exact lines
+before contribution activity. Started/receipt-bearing lines are not rewritten or
+reindexed. Existing stock is never contribution credit. No additional keepalive.
+
+The host durably records a unique pending operation/headroom before approval. One
+use routes via normal deposit permissions/filters/priority/capacity/in-use/power/
+budget checks. Remote Store uploads carry an opaque permit; its existing intent,
+accepted/returned outcome, one-time replies and evidence path stay authoritative
+for inventory custody. Credit follows actual accepted routing, after the remote
+outcome is durable. Retry/recovered replies never route or credit again. Host
+contributions remove only accepted quantities. Source debit is capped before
+removal so excess never leaves its slot. All Store remainders now use retained
+no-drop placement; application evidence requires full return placement. Preserve
+ordinary original-slot budget retry behavior; supply contributions never auto-retry.
+
+Known unused approvals settle zero on close/revocation/expiry/clean shutdown.
+Interrupted consumed operations remain pending/held, not guessed accepted credit,
+refunds, cleared receipts or automatic rerouting. RSCB v1 supplyboards.dat persists
+all membership/requests/closed history/operations with checksum/world validation,
+exclusive flushed/readback-validated candidate and primary hash conflict checks.
+No old-backup fallback or candidate promotion is allowed for this replay boundary.
+Failure pauses M5 without resetting data or expanding inventory recovery guarantees.
+Native player/provider/board saves are not one atomic transaction; SAVE-02 stands.
+
+Native RPCs bind live registered Sender, private connection/window/world, monotonic
+ids and response correlation. Dirty field revisions stay frozen; only Query
+resynchronizes timeouts. Only the current explicit Prepare response triggers local
+source custody; generic refresh never does. Nonmember frames omit request/member/
+activity data and actual board revision. All peers update for Supply packages and
+the new Store permit field. Fixed quotas and full test plan: M5-STATUS.md and
+M5-TEST-GUIDE.md. 8,787 automated checks and static layout checks are not Steam proof.

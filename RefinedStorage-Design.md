@@ -1406,3 +1406,44 @@ world-window-correlated replies. Lost replies allow Query only, never blind retr
 complete; actual UI fonts/scales/interaction, Steam/private scope, replacement/
 restart and combined regression acceptance remains deferred. All peers update.
 No inventory recovery policy, autonomous jobs or native acceptance claim is added.
+
+## M5 implementation complete: shared supply requests
+
+The owner authorized M5 completion. SupplyBoardStore/Serializer/Files isolate pure
+world/controller membership, projects, exact lines, immutable views, revisions,
+receipts and quotas. SupplyEditorService/Access bind native controller identity,
+reachable live terminal/player and authenticated actor. Native MayConfigure is
+required to create; explicit board ownership manages its separate membership list.
+Disk access is never inherited. Nonmembers see no project/fulfillment information.
+
+Terminal Supply offers named projects, requester/state, searchable public eligible
+material references plus authorized stored variants, exact count lines, membership
+management and explicit selected-line contributions. Public references are not
+inventory. Existing stored counts do not fulfill requests. Requester-only draft
+append preserves receipt line identity; requester/owner cancellation retains all
+history and leaves existing items alone. Fulfillment records accepted historical
+contributions, so later withdrawals do not reopen a project.
+
+Contribution Prepare durably reserves only request headroom with a stable unique
+operation, before source debit. Actor/window/controller/terminal/player-bound
+one-use approvals cap a single matching backpack stack. Routing uses existing
+DepositCore/Store checks and budgets. Host removes only moved amounts; remote
+Store records its existing durable outcome before publishing accepted-only credit.
+Returned quantities use shared retained no-drop delivery and prefer the original
+slot, preserving ordinary Store retry behavior. Supply attempts do not auto-retry.
+Replies/recovery cannot reroute or credit another request. Client trust remains the
+existing vanilla-compatible model; this is not a new anti-cheat inventory authority.
+
+Strict checksummed RSCB v1 supplyboards.dat commits metadata after each mutation.
+Primary hash/candidate conflicts fail closed; forensic .bak never rolls back
+contribution tombstones. Known unused approvals settle zero; interrupted consumed
+ones remain visibly held without automatic completion, refund or replay. Native
+player/provider/board persistence is not atomic and SAVE-02 is unchanged. Removal
+archives the bound board without moving contents; a new controller never inherits
+by coordinates. No additional claim residency/keepalive is introduced.
+
+8,787 checks cover pure models/files/protocol and composed routing-result/return
+fixtures. Static Supply UI checks cover 61 explicit elements and M4 remains at 50;
+source compilation succeeds with existing warnings. Native two-client/permissions/
+source/return/identity/save/fault acceptance remains deferred. Current handoff/run:
+M5-STATUS.md / M5-TEST-GUIDE.md. M6 Drone Re-Supply is next, not implemented here.

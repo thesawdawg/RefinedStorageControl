@@ -7,10 +7,11 @@
       <rect name="header" height="43" depth="1">
         <headerbg />
         <sprite depth="2" name="windowIcon" style="icon32px" pos="4,-5" sprite="ui_game_symbol_loot_sack" />
-        <label style="header.name" text="{title}" width="326" overflow="shrinkcontent" />
-        <simplebutton name="btnStock" depth="3" pos="384,-5" width="126" height="30" font_size="18" caption_key="rscStock" />
-        <simplebutton name="btnLoadouts" depth="3" pos="520,-5" width="116" height="30" font_size="18" caption_key="rscLoadouts" />
-        <simplebutton name="btnRecovery" depth="3" pos="646,-5" width="102" height="30" font_size="18" caption_key="rscRecovery" />
+        <label style="header.name" text="{title}" width="200" font_size="24" overflow="shrinkcontent" />
+        <simplebutton name="btnStock" depth="3" pos="256,-5" width="126" height="30" font_size="18" caption_key="rscStock" />
+        <simplebutton name="btnLoadouts" depth="3" pos="388,-5" width="116" height="30" font_size="18" caption_key="rscLoadouts" />
+        <simplebutton name="btnRecovery" depth="3" pos="510,-5" width="102" height="30" font_size="18" caption_key="rscRecovery" />
+        <simplebutton name="btnSupply" depth="3" pos="618,-5" width="130" height="30" font_size="18" caption_key="rscSupply" />
       </rect>
 
       <rect name="content" pos="0,-46" height="858" depth="1">
@@ -475,6 +476,85 @@
         <label text="{detail}" pos="12,-696" width="1012" height="96" font_size="17" />
         <label text="{status}" pos="12,-798" width="1012" height="44" font_size="16" overflow="shrinkcontent" />
         <label text_key="rscStockFooter" pos="12,-850" width="1012" height="20" font_size="15" overflow="shrinkcontent" />
+      </rect>
+    </window>
+
+    <!-- M5 supply board: membership is distinct from storage access. -->
+    <window name="windowRscSupply" width="1040" height="940" pos="-520,470" anchor="Center" depth="18" cursor_area="true"
+            controller="RefinedStorageControl.Game.UI.RscSupply, RefinedStorageControl">
+      <rect name="header" height="43" depth="1">
+        <headerbg />
+        <label style="header.name" text_key="rscSupplyTitle" width="850" />
+        <simplebutton name="back" depth="3" pos="900,-5" width="126" height="30" font_size="18" caption_key="rscStockBack" />
+      </rect>
+      <rect name="content" pos="0,-46" width="1040" height="894" depth="1">
+        <sprite depth="0" sprite="menu_empty3px" width="1040" height="894" color="[black]" type="sliced" fillcenter="false" />
+        <sprite depth="0" sprite="menu_empty" width="1040" height="894" color="[darkGrey]" type="sliced" />
+        <label name="boardInfo" text="{board}" pos="12,-8" width="744" height="24" font_size="17" overflow="shrinkcontent" />
+        <simplebutton name="createBoard" caption_key="rscSupplyCreateBoard" pos="770,-4" width="254" height="32" depth="3" font_size="17" visible="{canCreateBoard}"/>
+      <rect name="membership" pos="0,-40" width="1040" height="136" visible="{owner}">
+        <label name="membershipHint" text_key="rscSupplyMembership" pos="12,-0" width="492" height="24" font_size="17" overflow="shrinkcontent" />
+        <textfield name="supplyPerson" pos="12,-32" width="300" height="32" depth="3" />
+        <simplebutton name="allow" caption_key="rscSupplyAllow" pos="324,-32" width="88" height="32" depth="3" font_size="17" enabled="{canEdit}"/>
+        <simplebutton name="revoke" caption_key="rscSupplyRevoke" pos="424,-32" width="80" height="32" depth="3" font_size="17" enabled="{canEdit}"/>
+        <label name="membershipHelp" text_key="rscSupplyMemberHint" pos="12,-76" width="492" height="52" font_size="17" overflow="shrinkcontent" />
+        <label name="memberList" text="{members}" pos="532,-0" width="492" height="96" font_size="17" overflow="shrinkcontent" />
+        <simplebutton name="memberPrev" caption="&lt;" pos="532,-102" width="48" height="30" depth="3" font_size="17" />
+        <simplebutton name="memberNext" caption="&gt;" pos="588,-102" width="48" height="30" depth="3" font_size="17" />
+        <label name="memberPageInfo" text="{memberPage}" pos="652,-106" width="372" height="24" font_size="17" overflow="shrinkcontent" />
+      </rect>
+      <rect name="activity" pos="0,-184" width="1040" height="552" visible="{member}">
+        <label name="titleHint" text_key="rscSupplyProjectTitle" pos="12,-4" width="92" height="24" font_size="17" overflow="shrinkcontent" />
+        <textfield name="supplyTitle" pos="112,-0" width="360" height="32" depth="3" />
+        <simplebutton name="createRequest" caption_key="rscSupplyCreateRequest" pos="484,-0" width="174" height="32" depth="3" font_size="17" enabled="{canEdit}"/>
+        <simplebutton name="cancelRequest" caption_key="rscSupplyCancel" pos="670,-0" width="174" height="32" depth="3" font_size="17" enabled="{canEdit}"/>
+        <simplebutton name="refresh" caption_key="rscStockRefresh" pos="856,-0" width="168" height="32" depth="3" font_size="17" />
+        <label name="projectSelection" text="{project}" pos="12,-42" width="492" height="28" font_size="20" overflow="shrinkcontent" />
+        <textfield name="supplySearch" pos="532,-42" width="380" height="28" depth="3" />
+        <simplebutton name="search" caption_key="rscStockSearch" pos="924,-42" width="100" height="28" depth="3" font_size="17" />
+        <label name="rscSupplyProjects" text_key="rscSupplyProjects" pos="12,-78" width="320" height="26" font_size="20" overflow="shrinkcontent" />
+        <label name="rscSupplyStock" text_key="rscSupplyStock" pos="350,-78" width="330" height="26" font_size="20" overflow="shrinkcontent" />
+        <label name="rscSupplyLines" text_key="rscSupplyLines" pos="700,-78" width="324" height="26" font_size="20" overflow="shrinkcontent" />
+        <simplebutton name="project0" caption="{projectRow0}" pos="12,-112" width="320" height="32" depth="3" font_size="17" tooltip="{projectRow0}"/>
+        <simplebutton name="stock0" caption="{stockRow0}" pos="350,-112" width="330" height="32" depth="3" font_size="17" tooltip="{stockRow0}"/>
+        <simplebutton name="line0" caption="{lineRow0}" pos="700,-112" width="324" height="32" depth="3" font_size="17" tooltip="{lineRow0}"/>
+        <simplebutton name="project1" caption="{projectRow1}" pos="12,-148" width="320" height="32" depth="3" font_size="17" tooltip="{projectRow1}"/>
+        <simplebutton name="stock1" caption="{stockRow1}" pos="350,-148" width="330" height="32" depth="3" font_size="17" tooltip="{stockRow1}"/>
+        <simplebutton name="line1" caption="{lineRow1}" pos="700,-148" width="324" height="32" depth="3" font_size="17" tooltip="{lineRow1}"/>
+        <simplebutton name="project2" caption="{projectRow2}" pos="12,-184" width="320" height="32" depth="3" font_size="17" tooltip="{projectRow2}"/>
+        <simplebutton name="stock2" caption="{stockRow2}" pos="350,-184" width="330" height="32" depth="3" font_size="17" tooltip="{stockRow2}"/>
+        <simplebutton name="line2" caption="{lineRow2}" pos="700,-184" width="324" height="32" depth="3" font_size="17" tooltip="{lineRow2}"/>
+        <simplebutton name="project3" caption="{projectRow3}" pos="12,-220" width="320" height="32" depth="3" font_size="17" tooltip="{projectRow3}"/>
+        <simplebutton name="stock3" caption="{stockRow3}" pos="350,-220" width="330" height="32" depth="3" font_size="17" tooltip="{stockRow3}"/>
+        <simplebutton name="line3" caption="{lineRow3}" pos="700,-220" width="324" height="32" depth="3" font_size="17" tooltip="{lineRow3}"/>
+        <simplebutton name="project4" caption="{projectRow4}" pos="12,-256" width="320" height="32" depth="3" font_size="17" tooltip="{projectRow4}"/>
+        <simplebutton name="stock4" caption="{stockRow4}" pos="350,-256" width="330" height="32" depth="3" font_size="17" tooltip="{stockRow4}"/>
+        <simplebutton name="line4" caption="{lineRow4}" pos="700,-256" width="324" height="32" depth="3" font_size="17" tooltip="{lineRow4}"/>
+        <simplebutton name="project5" caption="{projectRow5}" pos="12,-292" width="320" height="32" depth="3" font_size="17" tooltip="{projectRow5}"/>
+        <simplebutton name="stock5" caption="{stockRow5}" pos="350,-292" width="330" height="32" depth="3" font_size="17" tooltip="{stockRow5}"/>
+        <simplebutton name="line5" caption="{lineRow5}" pos="700,-292" width="324" height="32" depth="3" font_size="17" tooltip="{lineRow5}"/>
+        <simplebutton name="projectPrev" caption="&lt;" pos="12,-334" width="48" height="30" depth="3" font_size="17" />
+        <simplebutton name="projectNext" caption="&gt;" pos="68,-334" width="48" height="30" depth="3" font_size="17" />
+        <label name="projectPageInfo" text="{projectPage}" pos="128,-338" width="204" height="24" font_size="17" overflow="shrinkcontent" />
+        <simplebutton name="stockPrev" caption="&lt;" pos="350,-334" width="48" height="30" depth="3" font_size="17" />
+        <simplebutton name="stockNext" caption="&gt;" pos="406,-334" width="48" height="30" depth="3" font_size="17" />
+        <label name="stockPageInfo" text="{stockPage}" pos="466,-338" width="214" height="24" font_size="17" overflow="shrinkcontent" />
+        <simplebutton name="linePrev" caption="&lt;" pos="700,-334" width="48" height="30" depth="3" font_size="17" />
+        <simplebutton name="lineNext" caption="&gt;" pos="756,-334" width="48" height="30" depth="3" font_size="17" />
+        <label name="linePageInfo" text="{linePage}" pos="816,-338" width="208" height="24" font_size="17" overflow="shrinkcontent" />
+        <label name="stockSelection" text="{selectedStock}" pos="12,-380" width="1012" height="28" font_size="19" overflow="shrinkcontent" />
+        <label name="targetHint" text_key="rscSupplyTarget" pos="12,-424" width="118" height="24" font_size="17" overflow="shrinkcontent" />
+        <textfield name="supplyTarget" pos="142,-420" width="110" height="32" depth="3" />
+        <simplebutton name="addLine" caption_key="rscSupplyAddLine" pos="264,-420" width="250" height="32" depth="3" font_size="17" enabled="{canAdd}"/>
+        <label name="lineSelection" text="{selectedLine}" pos="12,-462" width="1012" height="40" font_size="18" overflow="shrinkcontent" />
+        <simplebutton name="selectedPrev" caption="&lt;" pos="12,-514" width="48" height="32" depth="3" font_size="17" />
+        <simplebutton name="selectedNext" caption="&gt;" pos="68,-514" width="48" height="32" depth="3" font_size="17" />
+        <label name="countHint" text_key="rscSupplyCount" pos="132,-518" width="210" height="24" font_size="17" overflow="shrinkcontent" />
+        <textfield name="supplyCount" pos="354,-514" width="140" height="32" depth="3" />
+        <simplebutton name="contribute" caption_key="rscSupplyContribute" pos="508,-514" width="200" height="32" depth="3" font_size="17" enabled="{canContribute}"/>
+      </rect>
+        <label name="supplyStatus" text="{status}" pos="12,-750" width="1012" height="76" font_size="17" overflow="shrinkcontent" />
+        <label name="supplyFooter" text_key="rscSupplyFooter" pos="12,-834" width="1012" height="48" font_size="17" overflow="shrinkcontent" />
       </rect>
     </window>
   </append>

@@ -149,3 +149,21 @@ rscStockRecipes,UI,UI,false,false,Recipe choices - select explicitly; max is cra
 rscStockConfirm,UI,UI,false,false,Confirm craft
 rscStockDiscard,UI,UI,false,false,Discard review
 rscStockFooter,UI,UI,false,false,Personal plans reserve nothing; other players may craft independently. No automatic replenishment. Cancel countdowns in Craft.
+rscSupply,UI,UI,false,false,Supply board
+rscSupplyTitle,UI,UI,false,false,Supply board - shared projects and contributions
+rscSupplyCreateBoard,UI,UI,false,false,Create supply board
+rscSupplyMembership,UI,UI,false,false,Membership - exact known player name / platform ID
+rscSupplyAllow,UI,UI,false,false,Allow
+rscSupplyRevoke,UI,UI,false,false,Revoke
+rscSupplyMemberHint,UI,UI,false,false,Owner only. Enter one exact known name or ID. Membership does not grant storage access.
+rscSupplyProjectTitle,UI,UI,false,false,Title
+rscSupplyCreateRequest,UI,UI,false,false,Create project
+rscSupplyCancel,UI,UI,false,false,Cancel project
+rscSupplyProjects,UI,UI,false,false,Projects
+rscSupplyStock,UI,UI,false,false,Material references
+rscSupplyLines,UI,UI,false,false,Project lines - credited / target
+rscSupplyTarget,UI,UI,false,false,Line target
+rscSupplyAddLine,UI,UI,false,false,Add selected item as line
+rscSupplyCount,UI,UI,false,false,Contribution amount
+rscSupplyContribute,UI,UI,false,false,Contribute
+rscSupplyFooter,UI,UI,false,false,Select one exact item per line (up to 16). Empty projects may gain lines later. Contribute uses your backpack; held amounts are pending and never credited until confirmed.

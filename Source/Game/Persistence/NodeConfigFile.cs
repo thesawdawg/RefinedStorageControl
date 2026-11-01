@@ -56,6 +56,7 @@ namespace RefinedStorageControl.Game.Persistence
             LoadoutFile.SaveIfNeeded();
             RoutingPresetFile.SaveIfNeeded();
             StockTargetFile.SaveIfNeeded();
+            SupplyBoardFile.SaveIfNeeded();
             CraftFile.SaveIfNeeded();
             RscJournal.Flush();
         }

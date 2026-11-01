@@ -961,3 +961,27 @@ labels for bounds/overlap and localization/IDs/group wiring, not native renderin
 M4 implementation is complete with all native/Steam acceptance deferred. Start
 M4-STATUS.md and M4-TEST-GUIDE.md for handoff/testing. jobs.dat v2 remains forward-
 only; use matching whole-save/build backup for rollback. M5 is the next feature.
+
+### M5 co-op supply requests complete
+
+Current feature handoff: M5-STATUS.md. Terminal -> Supply opens owner/member boards,
+projects, public material search, exact count lines and explicit contributions.
+Native/Steam acceptance remains deferred; M5-TEST-GUIDE.md is the no-console run.
+Update every peer: new Supply metadata packages and a Guid in ordinary Store wire
+bodies require matching DLLs. Source/Supply is pure; Game adapters own authority,
+identity, source custody and routing. Native crafting Supply type uses an explicit
+CraftSupply alias to avoid the new namespace collision.
+
+supplyboards.dat RSCB v1 is a persistent replay boundary, not editable plan backup.
+Never delete it, fallback to .bak, promote .tmp, evict receipts or create an empty
+store over failed history. Pending interrupted contribution headroom remains held
+without automatic inventory/credit replay. SAVE-02 is not expanded. Store returns
+now retain without dropping and prefer their original slot; recheck normal Store,
+Take/restock/cabinet and saved original-reply recovery in combined acceptance.
+
+pwsh ./Tools/Build.ps1 [-Install] builds/packages/runs 8,787 checks. Optional static
+layout/registration checks with Python 3: python ./Tools/Check-SupplyUi.py and
+python ./Tools/Check-StockUi.py. Supply checks 61 explicit elements plus header/
+bindings/localization; Stock checks 50. Native fonts/scales, real independent Steam
+accounts, permissions, replacement/restart/faults and performance remain unproven.
+No game assemblies ship. M6 Drone Re-Supply remains the next planned stage.

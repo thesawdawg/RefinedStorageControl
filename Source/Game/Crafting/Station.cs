@@ -4,6 +4,7 @@ using RefinedStorageControl.Core;
 using RefinedStorageControl.Crafting;
 using RefinedStorageControl.Game.Providers;
 using RefinedStorageControl.Storage;
+using CraftSupply = RefinedStorageControl.Crafting.Supply;
 
 namespace RefinedStorageControl.Game.Crafting
 {
@@ -110,12 +111,12 @@ namespace RefinedStorageControl.Game.Crafting
             return total;
         }
 
-        public List<Supply> InputSupplies()
+        public List<CraftSupply> InputSupplies()
         {
-            var supplies = new List<Supply>();
+            var supplies = new List<CraftSupply>();
             foreach (var stack in Te.Input)
                 if (!GridEndpoint.IsEmpty(stack))
-                    supplies.Add(new Supply(ItemKeys.FromItemValue(stack.itemValue), stack.itemValue.type, stack.count));
+                    supplies.Add(new CraftSupply(ItemKeys.FromItemValue(stack.itemValue), stack.itemValue.type, stack.count));
             return supplies;
         }
 

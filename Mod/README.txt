@@ -276,3 +276,21 @@ KEEP STOCK (M4)
   an uncertain confirmation. Update all peers for the new packages/window.
 - Native/Steam acceptance remains deferred. jobs.dat v2 requires a matching reader;
   use the matching whole-save/build backup for rollback, not individual files.
+
+SUPPLY BOARD (M5)
+- Terminal -> Supply. Native controller build authority is required to Create board.
+- The board owner adds/revokes exact known player names or IDs. Only members see
+  projects; board membership gives no storage/deposit/crafting permissions.
+- Create a named project, search material references, select and Add line/count.
+  Catalog references grant no items. Only the requester edits unstarted drafts.
+- Select a material line and Contribute a positive amount from one unlocked
+  matching backpack stack. Outstanding demand and source size cap the amount.
+- Credit only accepted deposits. Excess stays in its slot; refused remainders
+  return without drops (retained until room exists if backpack contents change).
+- Fulfillment is historical, not a stock reservation. Withdrawals do not reopen it.
+- Requesters cancel theirs; owners cancel any. No auto-retry, craft or keepalive.
+- Update every peer for Supply packages and the new Store permit field. Recheck
+  ordinary Store/Take/restock/cabinet behavior after the shared retained-return change.
+- Preserve supplyboards.dat and all generations/candidates. Interrupted pending
+  headroom needs inspection, never a guessed credit/refund/replay or backup rollback.
+- Native/Steam/lifecycle/fault acceptance remains deferred; implementation is built.

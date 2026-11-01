@@ -11,7 +11,7 @@ using placed **Storage Conduit**. Existing RSC saves keep vanilla data wires
 until explicit host conversion. See [CONDUIT-TEST-GUIDE.md](CONDUIT-TEST-GUIDE.md)
 before testing or converting; native power and co-op validation are pending.
 
-The owner confirmed normal co-op storage/crafting/transfers and the earlier terminal UI. M4 keep-stock planning is now implemented; subsequent native/co-op/fault/lifecycle and full regression acceptance remains deferred. See [M4-STATUS.md](M4-STATUS.md) and [M4-TEST-GUIDE.md](M4-TEST-GUIDE.md) for current scope and the no-console walkthrough.
+The owner confirmed normal co-op storage/crafting/transfers and the earlier terminal UI. M4 keep-stock planning and M5 co-op supply requests are now implemented; subsequent native/co-op/fault/lifecycle and full regression acceptance remains deferred. See [M5-STATUS.md](M5-STATUS.md) and [M5-TEST-GUIDE.md](M5-TEST-GUIDE.md) for current scope and the no-console walkthrough.
 
 ## What it does
 
@@ -91,3 +91,15 @@ Read every detail page and Confirm once to submit normal manual crafting. Target
 0 removes a line; Crafts 0 uses the capped shortage batch. Stock excludes backpack
 and pending/uncollected output. Personal plans reserve nothing and never start
 jobs automatically. Update all peers; native/Steam acceptance remains pending.
+
+## Co-op supply board (M5)
+
+Terminal -> Supply lets a board owner add members and members post named material
+projects. Search material references, add exact item/count lines and explicitly
+Contribute a matching backpack stack. Membership grants no storage access. Only
+accepted deposits count; fulfilled requests reserve nothing and stay fulfilled
+after later withdrawals. Failed/excess items stay or return without drops, with
+retained delivery if backpack space changes. There is no automatic contribution,
+crafting or keepalive. All peers need this updated build. Implementation is built;
+real multiplayer/native acceptance is deferred. See [M5-STATUS.md](M5-STATUS.md)
+and [the test guide](M5-TEST-GUIDE.md).
