@@ -944,3 +944,20 @@ pending work warns only. No new keep-stock UI, auto jobs, retries or recovery gr
 8,098 checks pass, including compatibility/malformed metadata/progress fixtures.
 Native/Steam permission, recipe-effects, replacement and restart acceptance remains
 deferred. Existing known warnings and SAVE-02 limits remain unchanged.
+
+### M4 keep-stock terminal/co-op integration complete
+
+Terminal -> Keep stock opens the private target/manual replenishment window.
+XUiC_RscStock -> StockEditorService -> StockService uses host-held item/recipe/
+review tickets with native authority and ordinary crafting. StockEdit/StockState
+RPCs are bounded metadata frames; registered Sender supplies actor/player.
+Update every peer. World/window/connection/lease/revision guards clear stale
+reviews; only Query can resync an uncertain response. No automatic retry/jobs.
+
+Run pwsh ./Tools/Build.ps1 [-Install] as usual; 8,169 automated checks pass.
+Optional read-only layout/localization check: python ./Tools/Check-StockUi.py
+(no external packages; run with standard Python 3). It checks 50 explicit controls/
+labels for bounds/overlap and localization/IDs/group wiring, not native rendering.
+M4 implementation is complete with all native/Steam acceptance deferred. Start
+M4-STATUS.md and M4-TEST-GUIDE.md for handoff/testing. jobs.dat v2 remains forward-
+only; use matching whole-save/build backup for rollback. M5 is the next feature.

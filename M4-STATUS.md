@@ -3,9 +3,10 @@
 M4 is authorized by the owner's continue to m4 instruction. M3 implementation is
 complete; native M0/M2/M3 acceptance remains deferred, not passed. Pure planning,
 world-bound target persistence and a native chunk-backed controller identity
-adapter are built. Native stock/recipe/work adapters and a server review/confirm
-service are also built. Terminal UI/authenticated RPC integration and native
-acceptance remain. No new keep-stock controls or automatic jobs exist.
+adapter, native planning and terminal/co-op integration are built. M4 implementation
+is complete; native visual, permission, lifecycle, Steam and combined regression
+acceptance remains deferred, not passed. Keep stock is reached from the terminal.
+No automatic jobs are added.
 
 ## Implemented foundation
 
@@ -39,16 +40,13 @@ Existing M2 stackable-item eligibility must still be applied by the native adapt
 
 ## Next implementation slices
 
-1. Integrate terminal controls and bounded authenticated private RPC sessions: add/
-   edit targets, page recipe alternatives, review immediate inputs/station/rounded
-   output and explicitly confirm. Resolve actor/player from Sender or local host
-   identity, never uploaded actor/controller authority. Store reviews server-side;
-   scope them to window/connection/world and discard them on close/reset.
-2. Verify native controller identity/save lifecycle, accessible counts, real recipe
-   effects/station selection and own-work projection including legacy/restarted/
-   in-use jobs. Compiled adapters and fixtures are not native proof.
-3. Run the combined native/co-op/permission/regression acceptance after integration;
-   M0/M2/M3 tests and SAVE-02 limits remain deferred/open. See M4-TEST-GUIDE.md.
+1. Deferred native acceptance: UI at supported scales, real station/perk/tool/fuel
+   behavior, private co-op/reconnect/replay, controller identity/save replacement
+   and job progress/legacy migration. Use M4-TEST-GUIDE.md for the no-console run.
+2. Combined M0/M2/M3/M4 fault, permission, lifecycle and regression acceptance is
+   still open. Static fixtures do not prove Steam, native persistence or SAVE-02.
+3. M5 co-op supply requests is the next planned feature stage. Reuse durable
+   controller identity only with its outstanding native acceptance acknowledged.
 
 Native dispatch must still validate current unlocks, perks/time/cost, tools, fuel,
 reserves, stock/provider permissions, power/network/reach and request limits.
@@ -147,3 +145,36 @@ progress mismatch/overflow, physical-output bounds and warning-only stale-review
 checks. Native adapters compile; actual recipe/perk/tool/fuel/access, replacement,
 restart, co-op and regression acceptance remains deferred. Next: terminal UI and
 bounded authenticated session protocol. M4 implementation is not complete yet.
+
+## Terminal/co-op integration completion
+
+Terminal -> Keep stock opens XUiC_RscStock. Six-row target/stock pages, search,
+private target editing, explicit recipe selection, numeric batch input, paged full
+recipe details and separate Review/Confirm are wired through StockEditorService.
+Every item/recipe row is an opaque host ticket; no item bytes/actor/signature are
+uploaded. Exact variants remain separate and receive distinct scoped labels.
+Target typing freezes its controller/selection/revision so polling cannot silently
+rebase an edit. No preview/target edit moves inventory or reserves ingredients.
+
+StockEditorSession isolates world/actor/connection/window/controller. It clears
+reviews on target revision, selection/recipe/window/controller change, close or a
+15-second idle lease; native context also checks live terminal/player instances.
+Only server-held reviews may publish once; the ticket is removed before native
+confirmation, including refused/uncertain publication. Stock/work changes visible
+on refresh clear the review; final native confirmation still refreshes all facts.
+
+New StockEdit/StockState packages use bounded 32 KiB strict framing, six rows per
+column, full totals and complete pages. Derive actor/player from live registered
+Sender; reject disconnecting/stale ClientInfo, duplicate/reordered ids and epoch
+changes. Response world/epoch/window/id gates discard stale/closed replies.
+Only Query may resynchronize after timeout. Close never replays a mutation, and
+world start/shutdown resets sessions. All peers must update for these packages.
+
+Validation: 8,169 checks pass, covering command/frame limits, maximum Unicode,
+all 64 target rows, long detail preservation, row/recipe/review forgery/refusal,
+private scope, lease/close/revision/controller changes and replay ordering.
+Tools/Check-StockUi.py checks 50 explicit control/label bounds without overlap,
+unique IDs and localization/window-group resolution. Compile/XML/static checks
+are not native layout/font/scale or Steam proof. The no-console walkthrough is at
+the top of M4-TEST-GUIDE.md. M4 implementation is complete, acceptance deferred;
+M5 supply requests remains a future stage. SAVE-02 guarantees do not change.

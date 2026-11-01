@@ -133,3 +133,19 @@ rscPresetDiscard,UI,UI,false,false,Discard
 rscPresetRefresh,UI,UI,false,false,Refresh
 rscPresetReviewHint,UI,UI,false,false,Review priority / filter mode and all names before Apply. Empty Allow accepts nothing. Names do not classify items.
 rscPresetFooter,UI,UI,false,false,Future deposits only. No items move. Lower numbers win; Overflow (100) shares normal ties. Names/access stay unchanged.
+rscStock,UI,UI,false,false,Keep stock
+rscStockTitle,UI,UI,false,false,Keep stock - personal targets / manual replenishment
+rscStockBack,UI,UI,false,false,Terminal
+rscStockTargets,UI,UI,false,false,Personal targets
+rscStockStored,UI,UI,false,false,Visible stored supplies
+rscStockPickHint,UI,UI,false,false,Select an exact item. Pending output never satisfies stock.
+rscStockSearch,UI,UI,false,false,Search
+rscStockRefresh,UI,UI,false,false,Refresh
+rscStockTarget,UI,UI,false,false,Target (0 removes)
+rscStockSave,UI,UI,false,false,Save target
+rscStockCrafts,UI,UI,false,false,Crafts (0 = shortage)
+rscStockReview,UI,UI,false,false,Review batch
+rscStockRecipes,UI,UI,false,false,Recipe choices - select explicitly; max is crafts available now
+rscStockConfirm,UI,UI,false,false,Confirm craft
+rscStockDiscard,UI,UI,false,false,Discard review
+rscStockFooter,UI,UI,false,false,Personal plans reserve nothing; other players may craft independently. No automatic replenishment. Cancel countdowns in Craft.

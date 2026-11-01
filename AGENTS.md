@@ -418,3 +418,19 @@ it as stored. Bound countdowns/jobs reject controller replacement. v2 is forward
 only: restore matching whole save/build to roll back, never an inventory refund.
 8,098 automated checks pass; native acceptance remains deferred. No keep-stock UI/
 RPC exists yet. M4-STATUS.md/M4-TEST-GUIDE.md are current; M4 is not finished.
+
+## Current M4 integration complete (supersedes UI-pending notes)
+
+M4 implementation is complete. Terminal -> Keep stock uses XUiC_RscStock,
+StockEditorService and StockEditorSession with live native authority via StockService.
+New StockEdit/StockState packages derive actor/player from registered Sender;
+no uploaded item bytes/signature/actor. Opaque host row/recipe/review tickets,
+private connection/window scope, revision freeze while typing, close/15s lease
+cleanup and response epoch/world/window/id matching protect editing/submission.
+Confirm clears its ticket before publication; only Query resyncs after timeout.
+All peers update. Keep numeric target edits and review separate; no auto-craft.
+
+8,169 checks pass; Tools/Check-StockUi.py validates 50 explicit element bounds,
+localization and IDs, not native font/scale/Steam. M4-STATUS.md is current; the
+no-console run starts M4-TEST-GUIDE.md. Native M0/M2/M3/M4 acceptance and SAVE-02
+limits remain open. Next planned feature stage is M5; it is not started here.

@@ -30,6 +30,7 @@ namespace RefinedStorageControl.Game
             Topology.ControllerIdentity.Reset();
             Net.NetPackageRscLoadoutEdit.Reset();
             Net.NetPackageRscPresetEdit.Reset();
+            Net.NetPackageRscStockEdit.Reset();
             Net.NetPackageRscRestockCommand.Reset();
             Net.RemoteRestockClient.Reset();
             UI.XUiC_RscLoadouts.ResetSession();
@@ -77,6 +78,7 @@ namespace RefinedStorageControl.Game
             Persistence.LoadoutFile.Close();
             Persistence.RoutingPresetFile.Close();
             Persistence.StockTargetFile.Close();
+            Net.NetPackageRscStockEdit.Reset();
             Net.NetPackageRscPresetEdit.Reset();
             Net.TerminalRequestGuard.Reset();
             Net.LiveReplyRecovery.Reset();

@@ -1161,8 +1161,8 @@ checks remain required at actual request. Pure CanSubmit/signature is no authori
 Fixed first-slice bounds: 64 scopes/player, 64 lines/scope, 1,024 owners/4,096
 scopes/16,384 lines/world, 8 MiB accounted reference metadata; empty scopes retain
 revisions. Target persistence and controller chunk metadata are now implemented;
-no target UI/RPC/job side effects exist yet. Next: identity lifecycle acceptance,
-safe native stock/recipe/work adapters and UI/co-op. See
+native planning and terminal/co-op controls are also implemented. Native identity,
+permission, crafting-effects and lifecycle acceptance remains open. See
 M4-STATUS.md and M4-TEST-GUIDE.md; native tests remain deferred.
 
 ### STOCK-01 persistence and placed-instance binding
@@ -1191,7 +1191,7 @@ powered network and native controller identity to private targets. Stock is curr
 viewable/non-in-use provider inventory only, accumulated without int overflow;
 never backpack, pending or station output. New references must be eligible and
 visible in storage; existing unresolved lines may be removed. RPC/UI integration
-is pending; a supplied Guid/signature is never authority.
+is implemented; a supplied Guid/signature is never authority.
 
 Native recipe reviews reuse actual effective crafting formulas, compatible station
 selection, reservation and ingredient/tool/fuel/queue checks. List exact-output
@@ -1213,3 +1213,25 @@ legacy hints need current station relevance. Other actors' private jobs stay hid
 None of this is stored stock, exclusive fulfillment, a native save checkpoint or
 inventory recovery authority. v2 saves require this or newer readers; rollback
 requires the matching whole save/build. Native/Steam acceptance is outstanding.
+
+### STOCK-01 through STOCK-05 terminal/co-op integration
+
+M4 implementation is complete; native/Steam acceptance remains deferred. Terminal
+Keep stock edits personal per-controller targets from eligible visible stored
+references, shows stored/shortage and separate own outstanding/warnings, and
+requires explicit recipe selection, Review and Confirm into ordinary manual
+crafting. Six-row target/stock/recipe pages and full detail pages do not truncate
+acceptance data; duplicate exact variants remain separate selections.
+
+Host-owned row/recipe/review tickets carry no client item/actor/signature authority.
+Validate live registered Sender, player/terminal/reach, current world/network/
+controller/revision and permissions. Scope context to authenticated connection/
+window/world/player/terminal, clear reviews on changes/close/15-second idle lease,
+and remove confirmation tickets before publication. Freeze edit revision when
+numeric typing begins. Mutations have no automatic retry; Query alone resyncs
+uncertain replies. Bounded strict 32 KiB messages, complete pages, monotonic ids
+and response window/epoch/world/id matching reject forged/stale frames.
+
+All peers update for StockEdit/StockState and rscStock window. Static tests and
+Tools/Check-StockUi.py do not prove native layout, actor permissions, Steam or save
+atomicity. Test run is queued in M4-TEST-GUIDE.md; existing SAVE-02 limits stand.

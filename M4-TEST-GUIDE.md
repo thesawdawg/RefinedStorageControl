@@ -1,8 +1,42 @@
 # M4 acceptance plan
 
-Pure planning, persistence, native identity/stock/recipe/work adapters and a server
-review/confirm service are built. Keep-stock UI/RPC is not exposed yet. Steps are
-queued native acceptance after integration; M3 remains the newest playable UI.
+M4 implementation is present, including terminal controls and authenticated co-op.
+This guide is ready for the deferred combined native run. 8,169 automated checks
+and static XML/control-bounds checks pass; actual game/Steam acceptance is open.
+Install this build on every peer; the new packages/window require matching mods.
+
+## No-console walkthrough
+
+1. Use your working powered network with a terminal, storage and an interface next
+   to a supported workbench/forge/campfire. Pick an unlocked stackable supply you
+   already craft successfully in the terminal's Craft tab. Deposit some into
+   storage first; leave more of the same item in your backpack for comparison.
+2. Press E on the terminal, then Keep stock in its header. Search visible stock on
+   the right and press Search. Select a row, enter a target higher than its stored
+   quantity, then Save target. Target 0 removes a line; no inventory should move.
+3. Select the saved target on the left. Check target/stored/shortage and separate
+   own outstanding work in the summary. Backpack quantity must not count. Page
+   through all targets/stock; exact variants get distinct variant labels/tickets.
+4. Click a recipe choice explicitly. Read its per-craft output and current max.
+   Leave Crafts at 0 for the capped shortage batch, then Review batch. Use the
+   Details arrows to inspect every ingredient/time/station/blocker page and the
+   rounded full goal versus this request's output. Missing conditions block Confirm.
+5. For a ready batch, Confirm craft once. Return with Terminal, open Craft and
+   inspect the normal countdown. Cancel there if desired, or let it dispatch.
+   Once output reaches storage, stored rises and shortage falls. Waiting below
+   target must never start a further job. Closing Keep stock discards only its
+   unsubmitted review; it does not cancel an already accepted manual countdown.
+6. Try an explicitly smaller positive Crafts value, then Review again. Change
+   stock/work/recipe/station after review; stale conditions must refuse confirmation
+   or clear the review. Refresh after errors/timeouts; mutations are never auto-
+   retried. Do not blindly repeat an uncertain confirmation; inspect Craft first.
+7. Save/restart, reopen Keep stock on the same controller and check private targets.
+   Replace the controller at the same position: new controller gets no old plan.
+   Open/close/reopen during review: old tickets cannot confirm. Check the same
+   controls with a real second player: independent private targets and no leaked
+   actor/job details. Each peer needs this exact updated build.
+
+## Full acceptance scenarios
 
 1. Save personal concrete-mix and ammo targets for a controller. A second player
    may have different targets on that controller. Another controller/world must
@@ -49,7 +83,7 @@ and native/Steam acceptance are still pending.
 
 ## Queued identity and target-file acceptance
 
-After target UI/service integration, create a personal plan, save/reload and unload/
+During the deferred native run, create a personal plan, save/reload and unload/
 reload the controller chunk: the same placed controller retains its ID and plan.
 Rotate/change same-type state without replacement: identity stays. Pick up, destroy
 or replace the controller at the same position: the new controller gets no old
@@ -75,8 +109,8 @@ deferred; 8,064 checks are automated evidence only.
 
 ## Queued native adapter and attribution checks
 
-The adapter service is compiled; the target UI/RPC still needs integration. When
-available, verify additions come from eligible visible stored items, exact variants
+The adapter service and target UI/RPC are built. In the deferred native run,
+verify additions come from eligible visible stored items, exact variants
 stay distinct and locked/in-use/unpowered/inaccessible providers disappear. Give
 an actor Withdraw without Craft on a disk: stock may be visible but those items
 cannot fund crafting. Backpack quantities never satisfy stock or craft ingredients.

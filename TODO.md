@@ -36,17 +36,17 @@ do not replace the verification work below or authorize P5 automation.
 - [ ] Native claim/Configure revocation acceptance: [M0-TEST-GUIDE.md](M0-TEST-GUIDE.md).
 - [ ] Resolve in-flight client item loss/replay, run real co-op/contention and performance gates before M2.
 
-## M4 - keep-stock targets and manual replenishment (started)
+## M4 - keep-stock targets and manual replenishment (implementation complete; acceptance deferred)
 
 - [x] Pure personal world/controller target sets, optimistic revisions/tombstones, exact references and quotas.
 - [x] Stored-only shortage/progress preview, explicit recipe/batch arithmetic and guarded one-shot manual confirmation (native service built; acceptance pending).
 - [x] Native chunk-backed placed-controller identity/retirement adapter; no coordinate-derived IDs (native lifecycle acceptance pending).
 - [x] World-bound RSCK v1 target metadata codec and validated stocktargets.dat lifecycle (native lifecycle acceptance pending).
 - [x] Native stored-only stock/recipe/station/ingredient adapters and exact new-job attribution; private server review/confirm service (native acceptance pending).
-- [ ] Terminal target/replenishment UI plus authenticated private co-op commands, explicit selection/confirmation into normal manual crafting.
+- [x] Terminal target/replenishment UI plus authenticated private co-op commands, explicit selection/confirmation into normal manual crafting (native acceptance pending).
 - [ ] Deferred native/co-op/lifecycle/permission/regression acceptance; see M4-TEST-GUIDE.md.
 
-Current handoff: M4-STATUS.md. No native keep-stock controls are exposed yet.
+Current handoff: M4-STATUS.md. Terminal -> Keep stock is implemented; native/Steam acceptance remains deferred.
 
 ## M3 - storage rules and configuration presets (implementation complete; acceptance deferred)
 

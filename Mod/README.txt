@@ -263,3 +263,16 @@ ROUTING PRESETS (M3)
 - Names such as Ammo do not classify items. Save current captures the target,
   not uncommitted after-values. A changed/replaced target requires a fresh review.
 - Update all peers together. Native/co-op acceptance testing remains pending.
+
+KEEP STOCK (M4)
+- Terminal -> Keep stock. Select visible stored supply and Save target; 0 removes.
+- Targets are personal per controller. Stored excludes backpack and station output.
+- Select a recipe explicitly. Crafts 0 uses the capped shortage batch; positive
+  values request an explicit smaller batch. Review every Details page, then Confirm.
+- One ordinary manual countdown/job is submitted. Use the terminal Craft tab to
+  inspect/cancel countdowns. Closing Keep stock discards unsubmitted reviews only.
+- No automatic replenishment, ingredient recursion or reservation across plans.
+- Refresh after a timeout; mutations are not retried. Inspect Craft before repeating
+  an uncertain confirmation. Update all peers for the new packages/window.
+- Native/Steam acceptance remains deferred. jobs.dat v2 requires a matching reader;
+  use the matching whole-save/build backup for rollback, not individual files.

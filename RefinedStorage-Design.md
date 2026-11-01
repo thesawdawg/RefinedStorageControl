@@ -1383,3 +1383,26 @@ No own/other plan reserves stock; uncollected output never satisfies target stoc
 8,098 checks include backward job/XP compatibility and exact progress/refusal guards.
 Native compilation is not native lifecycle/Steam proof. UI and authenticated bounded
 sessions are next; acceptance remains deferred.
+
+## M4 terminal and authenticated co-op completion
+
+Keep stock now opens from the terminal header. The separate window gives targets
+and visible stock independent six-row pages, explicit recipe choices, editable
+personal quantities and manual batch size, full paged details and a separate
+Confirm. Target input keeps the revision/selection captured when typing starts;
+stock polling cannot silently rebase edits. Different exact variants use distinct
+server selections and scoped variant labels. Recipe details remain fully readable
+through paging, not a truncated confirm tooltip. No automatic work is queued.
+
+StockEditorSession and StockEditorService own opaque row/recipe/review tickets per
+actor/world/connection/window/current controller, with close/change/lease cleanup.
+Native reviews stay on the host and confirmation consumes the editor ticket before
+fresh ordinary manual submission. Live registered Sender supplies player/actor;
+no client item bytes, crafting signature or actor claim is accepted. New bounded
+StockEdit/StockState packages serialize metadata only and gate monotonic commands/
+world-window-correlated replies. Lost replies allow Query only, never blind retry.
+
+8,169 pure/codec tests and static XML/control-bounds checks pass. Implementation is
+complete; actual UI fonts/scales/interaction, Steam/private scope, replacement/
+restart and combined regression acceptance remains deferred. All peers update.
+No inventory recovery policy, autonomous jobs or native acceptance claim is added.

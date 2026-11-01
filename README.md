@@ -11,7 +11,7 @@ using placed **Storage Conduit**. Existing RSC saves keep vanilla data wires
 until explicit host conversion. See [CONDUIT-TEST-GUIDE.md](CONDUIT-TEST-GUIDE.md)
 before testing or converting; native power and co-op validation are pending.
 
-P1 (physical storage), P2 (digital disks) and P3 (terminal crafting) are built and host-tested in game; co-op and the full acceptance run are still to do. P4 (verification and release preparation) is in progress. Blocks have their own icons and models (built with Blender and Unity; not yet checked in game).
+The owner confirmed normal co-op storage/crafting/transfers and the earlier terminal UI. M4 keep-stock planning is now implemented; subsequent native/co-op/fault/lifecycle and full regression acceptance remains deferred. See [M4-STATUS.md](M4-STATUS.md) and [M4-TEST-GUIDE.md](M4-TEST-GUIDE.md) for current scope and the no-console walkthrough.
 
 ## What it does
 
@@ -82,3 +82,12 @@ Remove `Mods/RefinedStorageControl`. Worlds that used the mod lose its blocks an
 - [Design and decision record](RefinedStorage-Design.md): the source of truth for decisions.
 - [P0 findings](P0-FINDINGS.md), and in-game test guides for [P2](P2-TEST-GUIDE.md) and [P3](P3-TEST-GUIDE.md).
 - [Original research](RefinedStorage-Research.md) and [answered questionnaire](RefinedStorage-Questions.md), kept for history.
+
+## Personal keep-stock planning (M4)
+
+Open the terminal and choose Keep stock. Select visible stored supplies, save a
+personal target, select an exact-output recipe and Review the shortage batch.
+Read every detail page and Confirm once to submit normal manual crafting. Target
+0 removes a line; Crafts 0 uses the capped shortage batch. Stock excludes backpack
+and pending/uncollected output. Personal plans reserve nothing and never start
+jobs automatically. Update all peers; native/Steam acceptance remains pending.

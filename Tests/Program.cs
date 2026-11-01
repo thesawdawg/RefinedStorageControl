@@ -42,6 +42,7 @@ internal static class Program
             StockPlanningTests.Run();
             StockPersistenceTests.Run();
             StockAttributionTests.Run();
+            StockEditorTests.Run();
             StackPlacementTests.Run();
             CoreTests.Run();
             ConduitTests.Run();
