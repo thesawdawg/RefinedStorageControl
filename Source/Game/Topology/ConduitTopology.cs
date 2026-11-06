@@ -81,14 +81,14 @@ namespace RefinedStorageControl.Game.Topology
         public static byte VisibleFaces(WorldBase world, Vector3i pos)
         {
             var value = world.GetBlock(pos);
-            if (!RscBlocks.TryGetRole(value.Block, out var kind, out var tier)) return 0;
-            var part = new ConduitGraph.Part { Kind = kind, Caps = (byte)(value.meta2and1 & 63), Tier = tier };
+            if (value.ischild || !RscBlocks.TryGetRole(value.Block, out var kind, out _)) return 0;
+            var part = new ConduitGraph.Part { Kind = kind, Caps = kind == NodeKind.Conduit ? (byte)(value.meta2and1 & 63) : (byte)0 };
             byte result = 0;
             for (int f = 0; f < 6; f++)
             {
                 var p = new Vector3i(pos.x + ConduitGraph.Dx[f], pos.y + ConduitGraph.Dy[f], pos.z + ConduitGraph.Dz[f]);
                 var n = world.GetBlock(p);
-                if (!RscBlocks.TryGetRole(n.Block, out var nk, out _)) continue;
+                if (n.ischild || !RscBlocks.TryGetRole(n.Block, out var nk, out _)) continue;
                 var other = new ConduitGraph.Part { Kind = nk, Caps = nk == NodeKind.Conduit ? (byte)(n.meta2and1 & 63) : (byte)0 };
                 if (ConduitGraph.Joins(part, other, f)) result |= (byte)(1 << f);
             }
@@ -187,8 +187,8 @@ namespace RefinedStorageControl.Game.Topology
             var id = RscBlocks.ToNodeId(pos);
             if (!graph.Contains(id)) return "Disconnected";
             var state = graph.GetStatus(id);
-            if (state.State == NodeState.Conflict) return "Conflict: remove a conduit joining controllers";
-            if (!state.Controller.HasValue) return "Disconnected: connect conduit to one controller";
+            if (state.State == NodeState.Conflict) return "Conflict: separate the paths joining controllers";
+            if (!state.Controller.HasValue) return "Disconnected: connect this device to one controller";
             if (!Complete(id)) return "Unverified: part of the conduit path is not loaded";
             var controller = state.Controller.Value;
             bool advanced = graph.TierOf(controller) == ControllerTier.Advanced;

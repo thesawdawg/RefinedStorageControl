@@ -44,6 +44,9 @@
               <sprite depth="2" name="bg" sprite="menu_empty" color="{bgcolor}" type="sliced" pos="1,-1" width="56" height="56" />
               <sprite depth="4" name="icon" atlas="ItemIconAtlas" sprite="{itemicon}" color="{itemiconcolor}" pos="29,-28" width="46" height="46" pivot="center" visible="{hasitem}" foregroundlayer="true" />
               <sprite depth="5" name="quality" sprite="menu_empty" color="{qualitycolor}" type="sliced" pos="3,-52" width="52" height="4" visible="{hasquality}" />
+              <sprite depth="6" name="durabilityBackground" sprite="menu_empty" color="28,28,28,255" type="sliced" pos="3,-52" width="52" height="4" visible="{hasdurability}" />
+              <filledsprite depth="7" name="durabilityBar" sprite="menu_empty" color="{qualitycolor}" type="filled" fill="{durabilityfill}" pos="3,-52" width="52" height="4" visible="{hasdurability}" />
+              <label depth="7" name="qualityLevel" text="{itemquality}" color="{qualitycolor}" pos="35,-2" width="20" height="18" justify="right" font_size="17" effect="outline" visible="{hasquality}" />
               <label depth="6" name="count" text="{itemcount}" pos="2,-32" width="54" height="20" justify="right" font_size="20" effect="outline"  overflow="shrinkcontent" />
               <sprite depth="6" name="favorite" sprite="server_favorite" pos="2,-2" width="18" height="18" foregroundlayer="true" visible="{isfavorite}" />
             </rect>
@@ -76,6 +79,9 @@
               <sprite depth="2" name="bg" sprite="menu_empty" color="{bgcolor}" type="sliced" pos="1,-1" width="56" height="56" />
               <sprite depth="4" name="icon" atlas="ItemIconAtlas" sprite="{itemicon}" color="{itemiconcolor}" pos="29,-28" width="46" height="46" pivot="center" visible="{hasitem}" foregroundlayer="true" />
               <sprite depth="5" name="quality" sprite="menu_empty" color="{qualitycolor}" type="sliced" pos="3,-52" width="52" height="4" visible="{hasquality}" />
+              <sprite depth="6" name="durabilityBackground" sprite="menu_empty" color="28,28,28,255" type="sliced" pos="3,-52" width="52" height="4" visible="{hasdurability}" />
+              <filledsprite depth="7" name="durabilityBar" sprite="menu_empty" color="{qualitycolor}" type="filled" fill="{durabilityfill}" pos="3,-52" width="52" height="4" visible="{hasdurability}" />
+              <label depth="7" name="qualityLevel" text="{itemquality}" color="{qualitycolor}" pos="35,-2" width="20" height="18" justify="right" font_size="17" effect="outline" visible="{hasquality}" />
               <label depth="6" name="count" text="{itemcount}" pos="2,-32" width="54" height="20" justify="right" font_size="20" effect="outline"  overflow="shrinkcontent" />
               <sprite depth="6" name="lock" sprite="ui_game_symbol_lock" pos="40,-2" width="16" height="16" color="[lightGrey]" visible="{locked}" />
             </rect>
@@ -162,6 +168,9 @@
             <sprite depth="2" name="bg" sprite="menu_empty" color="{bgcolor}" type="sliced" pos="1,-1" width="56" height="56" />
             <sprite depth="4" name="icon" atlas="ItemIconAtlas" sprite="{itemicon}" color="{itemiconcolor}" pos="29,-28" width="46" height="46" pivot="center" visible="{hasitem}" foregroundlayer="true" />
             <sprite depth="5" name="quality" sprite="menu_empty" color="{qualitycolor}" type="sliced" pos="3,-52" width="52" height="4" visible="{hasquality}" />
+            <sprite depth="6" name="durabilityBackground" sprite="menu_empty" color="28,28,28,255" type="sliced" pos="3,-52" width="52" height="4" visible="{hasdurability}" />
+            <filledsprite depth="7" name="durabilityBar" sprite="menu_empty" color="{qualitycolor}" type="filled" fill="{durabilityfill}" pos="3,-52" width="52" height="4" visible="{hasdurability}" />
+            <label depth="7" name="qualityLevel" text="{itemquality}" color="{qualitycolor}" pos="35,-2" width="20" height="18" justify="right" font_size="17" effect="outline" visible="{hasquality}" />
             <label depth="6" name="count" text="{itemcount}" pos="2,-32" width="54" height="20" justify="right" font_size="20" effect="outline" />
             <sprite depth="6" name="selected" sprite="menu_empty3px" color="[white]" type="sliced" fillcenter="false" width="58" height="58" visible="{isfavorite}" />
           </rect>
@@ -202,6 +211,9 @@
             <sprite depth="2" name="bg" sprite="menu_empty" color="{bgcolor}" type="sliced" pos="1,-1" width="56" height="56" />
             <sprite depth="4" name="icon" atlas="ItemIconAtlas" sprite="{itemicon}" color="{itemiconcolor}" pos="29,-28" width="46" height="46" pivot="center" visible="{hasitem}" foregroundlayer="true" />
             <sprite depth="5" name="quality" sprite="menu_empty" color="{qualitycolor}" type="sliced" pos="3,-52" width="52" height="4" visible="{hasquality}" />
+            <sprite depth="6" name="durabilityBackground" sprite="menu_empty" color="28,28,28,255" type="sliced" pos="3,-52" width="52" height="4" visible="{hasdurability}" />
+            <filledsprite depth="7" name="durabilityBar" sprite="menu_empty" color="{qualitycolor}" type="filled" fill="{durabilityfill}" pos="3,-52" width="52" height="4" visible="{hasdurability}" />
+            <label depth="7" name="qualityLevel" text="{itemquality}" color="{qualitycolor}" pos="35,-2" width="20" height="18" justify="right" font_size="17" effect="outline" visible="{hasquality}" />
             <label depth="6" name="count" text="{itemcount}" pos="2,-32" width="54" height="20" justify="right" font_size="20" effect="outline" />
             <sprite depth="6" name="lock" sprite="ui_game_symbol_lock" pos="40,-2" width="16" height="16" color="[lightGrey]" visible="{locked}" />
           </rect>

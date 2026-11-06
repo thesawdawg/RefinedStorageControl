@@ -222,7 +222,7 @@ crafting, persistence guarantees and open F08/F09/F12 decisions remain in force.
 
 | ID | Requirement |
 |---|---|
-| CON-01 | New RSC worlds use six-face Storage Conduit adjacency. Conduit joins conduit or an RSC device; touching devices alone and diagonal neighbors do not connect. One voxel per conduit; corners/junctions are automatic. |
+| CON-01 | Conduit-mode worlds link face-adjacent RSC devices and conduits. Devices pass connections through to their neighbors. Diagonal neighbors are disconnected. One voxel per conduit; corners/junctions are automatic. |
 | CON-02 | One controller serves a usable component; loops deduplicate membership. Normal local placement and port opening reject controller conflicts. A conflict from a remote placement race or externally edited save denies access without destroying blocks, deleting inventory or manufacturing refunds. |
 | CON-03 | Conduit face caps use six world-axis bits in native saved/replicated block metadata. Host validates reach, current mask, native build/claim authority and conflict checks. Closing a face remains possible to repair Conflict. |
 | CON-04 | Vanilla wires supply controllers only; conduit and other RSC devices reject native data wires in conduit mode. Devices retain identifiers and existing pickup/destruction semantics. |

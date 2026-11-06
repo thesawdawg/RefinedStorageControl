@@ -22,7 +22,7 @@ namespace RefinedStorageControl.Core
         }
 
         public static bool Joins(Part a, Part b, int face) =>
-            face >= 0 && face < 6 && (a.Kind == NodeKind.Conduit || b.Kind == NodeKind.Conduit)
+            face >= 0 && face < 6
             && (a.Caps & (1 << face)) == 0 && (b.Caps & (1 << (face ^ 1))) == 0;
 
         public static NetworkRegistry Build(IEnumerable<Part> parts)

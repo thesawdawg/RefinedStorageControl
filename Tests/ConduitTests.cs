@@ -46,8 +46,14 @@ internal static class ConduitTests
         Check(!ConduitGraph.Build(vertical).IsConnected(top.Id, vertical[0].Id), "Upper cap interrupts vertical riser");
         var controller = Part(0, 30, 0, NodeKind.Controller, ControllerTier.Advanced, watts: 10);
         var adjacent = Part(1, 30, 0, NodeKind.Terminal, watts: 3);
-        Check(ConduitGraph.Build(new[] { controller, adjacent }).GetStatus(adjacent.Id).State == NodeState.Disconnected,
-            "Touching devices alone never join");
+        Check(ConduitGraph.Build(new[] { controller, adjacent }).IsConnected(adjacent.Id, controller.Id),
+            "Face-adjacent devices join directly");
+        var downstream = Part(2, 30, 0, NodeKind.Interface);
+        Check(ConduitGraph.Build(new[] { controller, adjacent, downstream }).IsConnected(downstream.Id, controller.Id),
+            "A device passes the connection through to its neighbor");
+        var touchingController = Part(-1, 30, 0, NodeKind.Controller, ControllerTier.Simple);
+        Check(ConduitGraph.HasConflict(ConduitGraph.Build(new[] { controller, touchingController })),
+            "Touching controllers produce a conflict");
         var diagonal = Part(1, 30, 1);
         Check(ConduitGraph.Build(new[] { controller, diagonal }).GetStatus(diagonal.Id).State == NodeState.Disconnected,
             "Diagonals never join");

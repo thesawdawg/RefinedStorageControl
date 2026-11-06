@@ -21,8 +21,9 @@ This report does not close the separate power, migration, co-op or scale tests.
    options. Shapes should form straight runs, corners and branches automatically.
 4. Open the terminal. Deposit and withdraw supplies. No RSC-to-RSC wires should
    be present. A relay alone touching a chest must not register that chest.
-5. Put two devices next to each other without conduit: mere device adjacency
-   must not connect them. Add a conduit touching both to connect them.
+5. Place a terminal against a controller and an interface against the terminal.
+   Verify both devices join the network. Move the terminal so it touches the
+   controller only diagonally and verify that the path disconnects.
 
 ## 2. Caps, breaks, loops and conflicts
 
