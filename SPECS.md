@@ -1284,3 +1284,28 @@ source custody; generic refresh never does. Nonmember frames omit request/member
 activity data and actual board revision. All peers update for Supply packages and
 the new Store permit field. Fixed quotas and full test plan: M5-STATUS.md and
 M5-TEST-GUIDE.md. 8,787 automated checks and static layout checks are not Steam proof.
+
+
+## M6 started: owner decisions and spike gate
+
+Owner accepted these on November 1, 2026. They amend the ROADMAP M6 proposals;
+DRONE-01..12 stay proposed except where amended. Nothing below is implemented
+except the dev-only spike probe; no engine behavior is verified yet.
+
+| ID | Accepted decision | Amends |
+|---|---|---|
+| DRONE-D1 | A short native spike precedes the custody design. Other native tests stay deferred, not passed. | Feasibility gate |
+| DRONE-D2 | The destination buffer lives in a host save file, so cargo can arrive while the base is unloaded. It drains into containers/disks once the base is next loaded. | Unloaded-bases row, DRONE-07 |
+| DRONE-D3 | The courier is dock-side visuals plus host-simulated travel: no entity, no vanilla EntityDrone, no second cargo copy. | Courier/Travel rows |
+| DRONE-D4 | The crafted dock includes its courier, behind an Advanced Engineering gate. Each launch costs a consumable from source storage plus power, scaled by distance. All values configurable. | Range and cost row |
+| DRONE-D5 | One dock block: any powered dock can receive; it can also send when on an advanced RSC network. | Endpoint progression row |
+| DRONE-D6 | Cargo enters the buffer given room and a valid route, regardless of dock power. Draining needs power. | DRONE-07, DRONE-09 |
+| DRONE-D7 | Draining uses the dock owner's stored identity under current Deposit rules. The sender gains nothing; denied cargo stays in the buffer with a visible reason. | DRONE-06 |
+| DRONE-D8 | Starting limits: 8 courier slots, 16 buffer slots, one active shipment per source dock, all configurable. | Limits row (values kept) |
+| DRONE-D9 | Cargo includes exact-state equipment as well as stackable supplies. Storage disks and nested cargo containers stay excluded. M6 needs its own eligibility rule, not the M2 check. | Cargo row |
+
+Known limit: cargo moves between native region files and the shipment file, which
+are not saved together. SAVE-02 applies; no crash-conservation guarantee is
+claimed. Dock identity follows the M4 chunk-backed pattern and resolves only while
+its chunk is loaded, so an unloaded dock's route or destruction is confirmed at
+next load. Spike questions and results: M6-STATUS.md and M6-TEST-GUIDE.md.

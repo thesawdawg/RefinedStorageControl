@@ -1,8 +1,10 @@
 # RefinedStorageControl
 
-Current feature handoff: M5-STATUS.md. M5 implementation is complete; native/Steam
-acceptance remains deferred. M5-TEST-GUIDE.md has the queued no-console run. Dated
-notes below preserve slice history and do not supersede this current handoff.
+Current feature handoff: M6-STATUS.md. M6 has started: decisions DRONE-D1..D9 are in
+SPECS and only the dev-only `rsc proto dock` spike is built; do not lock the custody
+design before its results. M5 implementation is complete; native/Steam acceptance
+remains deferred. M5-TEST-GUIDE.md has the queued no-console run. Dated notes below
+preserve slice history and do not supersede this current handoff.
 
 Owner direction: M0 native testing is deferred and M2 implementation is now
 authorized despite its outstanding acceptance gates. This supersedes earlier

@@ -36,6 +36,15 @@ do not replace the verification work below or authorize P5 automation.
 - [ ] Native claim/Configure revocation acceptance: [M0-TEST-GUIDE.md](M0-TEST-GUIDE.md).
 - [ ] Resolve in-flight client item loss/replay, run real co-op/contention and performance gates before M2.
 
+## M6 - Drone Re-Supply (started; waiting on native spike)
+
+- [x] Record owner decisions DRONE-D1..D9 in SPECS and the design.
+- [x] Build dev-only `rsc proto dock` spike probe (compiled; no native result yet).
+- [ ] Owner runs M6-TEST-GUIDE.md; record findings; promote DRONE-01..12 to SPECS.
+- [ ] Build pure core, local freight, remote freight, then player workflow.
+
+Current handoff: M6-STATUS.md.
+
 ## M5 - co-op supply requests (implementation complete; acceptance deferred)
 
 - [x] TEAM-01: world/controller boards, private member projects, exact material lines and four request states.
@@ -49,7 +58,6 @@ do not replace the verification work below or authorize P5 automation.
 - [ ] Deferred real two-client, native authority/privacy, source/return, save/replacement, fault and combined regression acceptance.
 
 Current feature handoff: M5-STATUS.md; queued native run: M5-TEST-GUIDE.md.
-M6 Drone Re-Supply remains the next planned feature stage, not started here.
 
 ## M4 - keep-stock targets and manual replenishment (implementation complete; acceptance deferred)
 

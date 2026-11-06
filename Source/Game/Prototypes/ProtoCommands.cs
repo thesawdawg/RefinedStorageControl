@@ -32,7 +32,7 @@ namespace RefinedStorageControl.Game.Prototypes
             }
             if (args.Count == 0)
             {
-                Say("usage: rsc proto <look|power|container|move|disk|station|queue|net|observe|unobserve|observers> ...");
+                Say("usage: rsc proto <look|power|container|move|disk|station|queue|net|observe|unobserve|observers|dock> ...");
                 return;
             }
             var rest = args.GetRange(1, args.Count - 1);
@@ -49,12 +49,14 @@ namespace RefinedStorageControl.Game.Prototypes
                 case "unobserve": Unobserve(rest); break;
                 case "observers": ListObservers(); break;
                 case "look": Look(player); break;
+                case "dock": DockSpike.Dispatch(rest, senderInfo); break;
                 default: Say("unknown proto subcommand '" + args[0] + "'"); break;
             }
         }
 
         public static void OnWorldShuttingDown()
         {
+            DockSpike.OnWorldShuttingDown();
             var chunkManager = GameManager.Instance.World?.m_ChunkManager;
             if (chunkManager != null)
                 foreach (var observer in Observers.Values)

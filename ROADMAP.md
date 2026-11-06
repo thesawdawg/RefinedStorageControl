@@ -199,9 +199,13 @@ remains private. No additional claim keepalive is introduced.
 
 ## M6: Drone Re-Supply
 
-Added at the owner's request. Concept approved for exploration; the mechanics
-below are recommendations, not accepted implementation decisions or verified
-game-engine capabilities. M6 is the seventh milestone (M0-M6).
+Added at the owner's request. M6 is the seventh milestone (M0-M6). Started
+November 1, 2026: **owner decisions in [SPECS](SPECS.md#m6-started-owner-decisions-and-spike-gate)
+supersede the conflicting recommendations below** (host-file destination buffer,
+one dock block, dock-side visuals only, buffer accepts regardless of power,
+exact-state equipment cargo). Remaining mechanics stay recommendations and no
+engine capability is verified until the native spike reports. See
+[M6-STATUS.md](M6-STATUS.md).
 
 ### Player experience
 

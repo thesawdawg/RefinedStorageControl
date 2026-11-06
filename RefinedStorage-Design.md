@@ -1447,3 +1447,17 @@ fixtures. Static Supply UI checks cover 61 explicit elements and M4 remains at 5
 source compilation succeeds with existing warnings. Native two-client/permissions/
 source/return/identity/save/fault acceptance remains deferred. Current handoff/run:
 M5-STATUS.md / M5-TEST-GUIDE.md. M6 Drone Re-Supply is next, not implemented here.
+
+
+## M6 started: Drone Re-Supply decisions (November 1, 2026)
+
+Owner accepted DRONE-D1..D9 (see SPECS). Rationale: a host-file buffer delivers
+with nobody at the destination without adding chunk keepalive, and also makes
+arrival independent of unreadable unloaded power, hence D6. Vanilla EntityDrone is
+built around a player owner (OwnerID, follow orders, DroneManager, 32-block active
+range), hence D3. One block removes a second recipe/model and makes reverse
+shipping symmetric (D5). Containers check id-based lock owner/allowlists, so
+owner-identity draining (D7) looks possible from code reading; the host debug-menu
+bypass in TEFeatureLockable.IsUserAllowed means host-identity results can mislead.
+The native spike must prove this with a real offline client before custody design.
+Equipment (D9) requires raw ItemValue bytes through every custody stage.

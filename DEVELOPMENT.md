@@ -1,6 +1,10 @@
 # Developer guide
 
-Current work: M4 keep-stock/manual replenishment started. Pure target/shortage/
+Current work: M6 Drone Re-Supply is waiting on its native spike. Start at
+M6-STATUS.md and M6-TEST-GUIDE.md. Earlier deferred native acceptance is still
+deferred, not passed.
+
+Earlier: M4 keep-stock/manual replenishment started. Pure target/shortage/
 manual-batch confirmation foundation is built; native identity, persistence,
 adapters and UI/co-op are next. Start at M4-STATUS.md and M4-TEST-GUIDE.md. All
 previously deferred native acceptance remains deferred, not passed.
