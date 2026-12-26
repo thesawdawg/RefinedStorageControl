@@ -6,6 +6,8 @@
     <Version>0.1.0-dev</Version>
     <AssemblyVersion>0.1.0.0</AssemblyVersion>
     <FileVersion>0.1.0.0</FileVersion>
+    <!-- Shared builds must not contain the local source folder. -->
+    <PathMap>$(MSBuildProjectDirectory)=/_</PathMap>
     <GameManaged Condition="'$(GameManaged)' == ''">$(MSBuildThisFileDirectory)..\..\..\7DaysToDie_Data\Managed</GameManaged>
   </PropertyGroup>
   <ItemGroup>
