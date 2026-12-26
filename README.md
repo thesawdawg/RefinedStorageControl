@@ -1,6 +1,6 @@
 # Refined Storage Control
 
-A storage-network mod for 7 Days to Die 3.3.0 b18, inspired by Minecraft's Simple Storage Network and Refined Storage. Windows PC, solo and player-hosted co-op (up to six players), EAC disabled.
+A storage-network mod for 7 Days to Die 3.5.0 b16, inspired by Minecraft's Simple Storage Network and Refined Storage. Windows PC, solo and player-hosted co-op (up to six players), EAC disabled.
 
 Centralized storage access is the primary goal. v1 covers wired physical storage, powered digital disks, and manual terminal crafting through native stations. Pattern automation and tiered crafters are planned for v2.
 

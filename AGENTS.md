@@ -19,7 +19,7 @@ not passed; the owner has now authorized M2 implementation despite that deferral
 
 7 Days to Die mod: a wired storage network for centralized access to connected
 containers and powered digital disks, with manual terminal crafting via native
-stations. Targets game 3.3.0; managed assembly references come from
+stations. Targets game 3.5.0; managed assembly references come from
 `<GameRoot>\7DaysToDie_Data\Managed` via the `GameManaged` msbuild property.
 
 ## Start here
@@ -87,7 +87,7 @@ stations. Targets game 3.3.0; managed assembly references come from
   re-exports the Blender models and builds `Mod/Resources/rsc.unity3d` in
   batch mode. The bundle is committed, so `Tools/Build.ps1` does not need
   Unity; re-run `pwsh ./Tools/Unity/BuildBundle.ps1` after changing models.
-  The Unity version must match the game's (3.3 b18: 2022.3.62).
+  The Unity version must match the game's (3.5 b16: 2022.3.62).
 - `Release/` — release drafts (Nexus page); never packaged or published by the build.
 - `Artifacts/RefinedStorageControl/` — packaged mod produced by the build
   (gitignored).

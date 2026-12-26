@@ -25,7 +25,7 @@ The last row is outside v1. Deferral is not a commitment to include every featur
 
 | ID | Requirement |
 |---|---|
-| ENV-01 | Target 7 Days to Die **3.3.0 b18**, Windows PC, solo and Windows player-hosted co-op. |
+| ENV-01 | Target 7 Days to Die **3.5.0 b16**, Windows PC, solo and Windows player-hosted co-op. |
 | ENV-02 | Support up to **six players**. The normal performance benchmark uses three players; it does not lower the supported player count. |
 | ENV-03 | Require installation on all participating clients/host and allow EAC to be disabled. Dedicated servers and other operating systems are not first-release requirements. |
 | ENV-04 | New saves are acceptable; existing-save support is not required. Development test worlds may be reset. |

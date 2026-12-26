@@ -150,7 +150,7 @@ investigation; this patch does not guess or migrate recorded identities.
 
 | Tool | Version used | Needed for |
 |---|---|---|
-| 7 Days to Die | 3.3.0 b18 (Steam, Windows) | game assemblies to compile against; running the mod |
+| 7 Days to Die | 3.5.0 b16 (Steam; Windows, or Proton on Linux) | game assemblies to compile against; running the mod |
 | .NET SDK | 6.0.4xx or later | `Tools/Build.ps1` (`dotnet build`) |
 | .NET Framework 4.8 Developer Pack (targeting pack) | 4.8 | compiling the net48 mod and tests (Visual Studio's .NET desktop workload also installs it) |
 | PowerShell | 7.x (`pwsh`) | build scripts |
