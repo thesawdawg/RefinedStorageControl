@@ -1,7 +1,8 @@
 # M6 current handoff
 
-M6 Drone Re-Supply started November 1, 2026 on `design/storage-conduits`. Only the
-dev-only native spike is built. No dock, shipment, Logistics UI or courier exists.
+M6 Drone Re-Supply started November 1, 2026 on `design/storage-conduits`.
+The dev-only native spike and a game-independent route approval model are built.
+Production docks, shipments, Logistics UI and courier visuals are pending.
 All M0-M5 native/Steam acceptance stays deferred, not passed; SAVE-02 is unchanged.
 
 Accepted decisions: DRONE-D1..D9 in SPECS. They override the conflicting ROADMAP M6
@@ -34,7 +35,15 @@ container access checks, so they are not part of draining.
 4. Remote freight: distance/time, unloaded handling, power and destruction.
 5. Player workflow: Logistics UI, manifests, visuals, recipes, costs and test guide.
 
+## Route approval foundation
+
+`Source/Logistics/DockRouteApproval.cs` binds an approval ID to one world and
+one ordered pair of placed dock IDs. Matching rejects reversed routes, replaced
+docks, foreign worlds and superseded approval IDs. The game adapter will need
+to resolve the current approval and verify on-site pairing authority. The model
+has no inventory or game dependencies, so it can be validated before the spike.
+
 ## Validation
 
-8,787 automated checks pass and the build installs. The spike adds no tests: it is
-Game-layer dev code, and none of its questions have an answer outside the game.
+The route approval build passes 8,800 automated checks, including 11 new route
+approval cases. The spike still requires the in-game run described above.
