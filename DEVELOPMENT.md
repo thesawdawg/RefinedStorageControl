@@ -172,6 +172,10 @@ You only need Blender and Unity to change the art: the icons and `Mod/Resources/
    git -C RefinedStorageControl checkout develop
    ```
    `Tools/Build.ps1` finds the game two folders up. A clone elsewhere works with `-GameRoot "<game folder>"`. The repo root has no `ModInfo.xml`, so the game never loads the dev tree itself (keep it that way).
+   On Linux, run the game through Proton and keep the clone outside the Steam folder:
+   `pwsh ./Tools/Build.ps1 -GameRoot "<game folder>" -Install`. This needs the .NET 10 SDK;
+   the tests run on .NET 10 there, and the .NET Framework targeting pack comes from NuGet.
+   The mod uses the game's own `Mods/0_TFP_Harmony`; do not package another 0Harmony.dll.
 3. Build and install the dev copy:
    ```
    pwsh ./Tools/Build.ps1 -Install

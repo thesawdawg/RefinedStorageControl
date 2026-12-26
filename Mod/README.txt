@@ -42,7 +42,8 @@ UNINSTALL
 - Everything stored on DISKS IS LOST when the mod is removed. Move items
   into ordinary containers first, then delete this folder.
 
-Harmony (0Harmony.dll) is included under its own license: Harmony-LICENSE.txt.
+Requires the game's own Mods/0_TFP_Harmony folder. If it is missing, verify the game
+files in Steam to restore it.
 
 Device inspection and names (experimental M1 increment)
 E on a controller, relay or conduit opens Inspect. Hold E on a terminal,

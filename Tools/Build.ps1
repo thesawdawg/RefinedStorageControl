@@ -28,10 +28,14 @@ if ($LASTEXITCODE -ne 0) { throw 'Source build failed.' }
 
 # The test build intentionally receives no game references: it is the purity
 # boundary check for the Core/Storage/Access/Routing modules.
+# Matches the framework choice in the test project file.
+$testFramework = if ($IsLinux -or $IsMacOS) { 'net10.0' } else { 'net48' }
 & dotnet build (Join-Path $projectRoot 'Tests\RefinedStorageControl.Tests.csproj') -c $Configuration --nologo
 if ($LASTEXITCODE -ne 0) { throw 'Tests build failed.' }
 
-& (Join-Path $projectRoot "Tests\bin\$Configuration\net48\RefinedStorageControl.Tests.exe")
+$testOutput = Join-Path $projectRoot "Tests\bin\$Configuration\$testFramework"
+if ($testFramework -eq 'net48') { & (Join-Path $testOutput 'RefinedStorageControl.Tests.exe') }
+else { & dotnet (Join-Path $testOutput 'RefinedStorageControl.Tests.dll') }
 if ($LASTEXITCODE -ne 0) { throw 'Tests failed.' }
 
 $artifact = Join-Path $projectRoot 'Artifacts\RefinedStorageControl'
@@ -40,17 +44,8 @@ New-Item -ItemType Directory -Path $artifact | Out-Null
 Copy-Item -Path (Join-Path $projectRoot 'Mod\*') -Destination $artifact -Recurse
 Copy-Item -LiteralPath (Join-Path $projectRoot "Source\bin\$Configuration\net48\RefinedStorageControl.dll") -Destination $artifact
 
-# Lib.Harmony dependency (required by the wire-policy patches).
-$harmonyDll = Join-Path $projectRoot "Source\bin\$Configuration\net48\0Harmony.dll"
-if (Test-Path -LiteralPath $harmonyDll) {
-    Copy-Item -LiteralPath $harmonyDll -Destination $artifact
-} else {
-    throw "0Harmony.dll not found in build output at $harmonyDll"
-}
-$harmonyLicense = Get-ChildItem -LiteralPath (Join-Path $env:USERPROFILE '.nuget\packages\lib.harmony') -Recurse -Filter 'LICENSE' -ErrorAction SilentlyContinue | Select-Object -First 1
-if ($harmonyLicense) {
-    Copy-Item -LiteralPath $harmonyLicense.FullName -Destination (Join-Path $artifact 'Harmony-LICENSE.txt')
-}
+# 0Harmony.dll is deliberately not packaged: the game ships its own newer copy in
+# Mods/0_TFP_Harmony, and loading two Harmony versions side by side is unsafe.
 
 $managedNames = @{}
 Get-ChildItem -LiteralPath $managed -File | ForEach-Object { $managedNames[$_.Name.ToLowerInvariant()] = $true }
@@ -63,8 +58,11 @@ if ($offenders) {
 "Artifact: $artifact"
 
 if ($Install) {
+    if (-not (Test-Path -LiteralPath (Join-Path $GameRoot 'Mods\0_TFP_Harmony\0Harmony.dll'))) {
+        throw "The game's Mods/0_TFP_Harmony is missing; verify the game files in Steam to restore it."
+    }
     $installDir = Join-Path $GameRoot 'Mods\RefinedStorageControl_Dev'
-    if ([IO.Path]::GetFullPath($installDir).TrimEnd('\') -ieq [IO.Path]::GetFullPath($projectRoot).TrimEnd('\')) {
+    if ([IO.Path]::GetFullPath($installDir).TrimEnd('\', '/') -ieq [IO.Path]::GetFullPath($projectRoot).TrimEnd('\', '/')) {
         throw "Install target would overwrite the dev repo: $installDir"
     }
     if (Test-Path -LiteralPath $installDir -PathType Container) {
@@ -84,10 +82,10 @@ if ($Install) {
         Copy-Item -Path (Join-Path $artifact '*') -Destination $installDir -Recurse -Force
         $wanted = @{}
         Get-ChildItem -LiteralPath $artifact -Recurse -File | ForEach-Object {
-            $wanted[$_.FullName.Substring($artifact.Length).TrimStart('\').ToLowerInvariant()] = $true
+            $wanted[$_.FullName.Substring($artifact.Length).TrimStart('\', '/').ToLowerInvariant()] = $true
         }
         Get-ChildItem -LiteralPath $installDir -Recurse -File |
-            Where-Object { -not $wanted.ContainsKey($_.FullName.Substring($installDir.Length).TrimStart('\').ToLowerInvariant()) } |
+            Where-Object { -not $wanted.ContainsKey($_.FullName.Substring($installDir.Length).TrimStart('\', '/').ToLowerInvariant()) } |
             Remove-Item -Force
     }
     catch {

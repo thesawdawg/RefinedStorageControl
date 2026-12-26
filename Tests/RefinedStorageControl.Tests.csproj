@@ -2,6 +2,8 @@
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <TargetFramework>net48</TargetFramework>
+    <!-- .NET Framework executables only run on Windows. -->
+    <TargetFramework Condition="'$(OS)' != 'Windows_NT'">net10.0</TargetFramework>
     <LangVersion>latest</LangVersion>
     <AssemblyName>RefinedStorageControl.Tests</AssemblyName>
   </PropertyGroup>

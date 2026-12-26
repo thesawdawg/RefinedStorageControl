@@ -23,8 +23,7 @@ $temporaryZip = Join-Path $artifacts ('.package-' + [Guid]::NewGuid().ToString('
 & (Join-Path $PSScriptRoot 'Build.ps1')
 
 $required = @(
-    'ModInfo.xml', 'RefinedStorageControl.dll', '0Harmony.dll',
-    'Harmony-LICENSE.txt', 'README.txt', 'Settings.xml',
+    'ModInfo.xml', 'RefinedStorageControl.dll', 'README.txt', 'Settings.xml',
     'Config/blocks.xml', 'Config/items.xml', 'Config/recipes.xml',
     'Config/progression.xml', 'Config/Localization.csv', 'Resources/rsc.unity3d'
 )
