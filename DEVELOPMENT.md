@@ -1,5 +1,8 @@
 # Developer guide
 
+The move to game 3.5.0 b16 is complete: see [GAME-3.5.md](GAME-3.5.md) for changes,
+results, known issues and how to host from Linux.
+
 Current work: M6 Drone Re-Supply is waiting on its native spike. Start at
 M6-STATUS.md and M6-TEST-GUIDE.md. Earlier deferred native acceptance is still
 deferred, not passed.

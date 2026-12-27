@@ -8,7 +8,7 @@ Draft only. Publishing is a separate step that needs the owner's go-ahead (ENV-0
 |---|---|
 | Name | Refined Storage Control |
 | Game | 7 Days to Die |
-| Game version | 3.3.0 b18 |
+| Game version | 3.5.0 b16 |
 | Mod version | [from ModInfo.xml at release] |
 | Category | [Gameplay / Items and objects] |
 | Requirements | EAC off; installed on host and every client |

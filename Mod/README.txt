@@ -1,4 +1,4 @@
-Refined Storage Control - 7 Days to Die 3.3.0 b18
+Refined Storage Control - 7 Days to Die 3.5.0 b16
 =================================================
 
 A wired storage network: reach every connected container and storage disk
