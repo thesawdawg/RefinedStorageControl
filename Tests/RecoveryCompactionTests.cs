@@ -53,6 +53,40 @@ internal static class RecoveryCompactionTests
         Reject<IOException>(() => log.WriteCompacted(new MemoryStream(), () => { throw new IOException("flush fault"); }), "Replacement flush failure cannot publish success.");
         Reject<InvalidOperationException>(() => log.WriteCompacted(source, () => { }), "Source is never rewritten in place.");
         FilePublication(world, epoch);
+        OutdatedEntriesFreeCapacity(world, epoch);
+    }
+    private static void OutdatedEntriesFreeCapacity(Guid world, Guid epoch)
+    {
+        string path = Path.Combine(Path.GetTempPath(), "rsc-outbox-" + Guid.NewGuid().ToString("N") + ".dat");
+        const long limit = 8L << 20; const int last = CabinetDeliveryOutbox.Capacity; var otherEpoch = Guid.NewGuid();
+        Func<Guid, long, RecoveryRecord> host = (session, id) => new RecoveryRecord("alice", session, id, true, "Take", new byte[0]);
+        Func<string, Guid, RecoveryRecord> cursor = (user, session) => host(session, session == epoch ? last - 1 : 1);
+        Func<TransferRecoveryLog, Func<RecoveryRecord, bool>> retire = log => CabinetDeliveryOutbox.Superseded(log, cursor, terminal: true);
+        try
+        {
+            using (var file = RecoveryLogFiles.Open(path, world, limit))
+            {
+                var outbox = new CabinetDeliveryOutbox(new TransferRecoveryLog(file, world, limit, () => file.Flush(true)), terminal: true);
+                for (long id = 1; id < last; id++) outbox.Stage("alice", epoch, id, "Take", new byte[] { 1 }, host(epoch, id));
+                outbox.ClaimLive("alice", epoch, last - 1, "Take", host(epoch, last - 1));
+                outbox.Stage("alice", otherEpoch, 1, "Take", new byte[] { 7 }, host(otherEpoch, 1));
+                Check(outbox.Full && !outbox.Stage("alice", epoch, last, "Take", new byte[] { 1 }, host(epoch, last)), "A full outbox refuses new replies.");
+            }
+            using (var file = RecoveryLogFiles.Open(path, world, limit, false, retire))
+            {
+                var outbox = new CabinetDeliveryOutbox(new TransferRecoveryLog(file, world, limit, () => file.Flush(true)), terminal: true);
+                Check(outbox.Entries.Length == 2, "Only outdated entries are cleared.");
+                Check(outbox.Find("alice", otherEpoch, 1).Payload.SequenceEqual(new byte[] { 7 }), "Another session's current reply is kept intact.");
+                Check(outbox.Find("alice", epoch, last - 1).Claimed && !outbox.ClaimLive("alice", epoch, last - 1, "Take", host(epoch, last - 1)), "A used current grant cannot be issued again.");
+                Check(!outbox.ClaimLive("alice", epoch, 5, "Take", cursor("alice", epoch)), "A cleared entry has no authority.");
+                Check(outbox.Stage("alice", epoch, last, "Take", new byte[] { 1 }, host(epoch, last)), "New replies are recorded again.");
+            }
+        }
+        finally
+        {
+            foreach (string suffix in new[] { "", ".compact.tmp", ".precompact" })
+                if (File.Exists(path + suffix)) File.Delete(path + suffix);
+        }
     }
     private static void FilePublication(Guid world, Guid epoch)
     {
