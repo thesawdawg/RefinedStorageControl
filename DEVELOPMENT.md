@@ -161,7 +161,7 @@ investigation; this patch does not guess or migrate recorded identities.
 | Blender | 5.0 (4.2+ works) | icons, previews and FBX models (`Tools/Art`) |
 | Unity | **2022.3.62** with Windows Build Support, plus an activated licence (Personal is fine) | the model bundle (`Tools/Unity`). Must match the game's Unity minor release: 3.3 b18 ships 2022.3.62f2; 2022.3.62f3 has been used successfully. Check `UnityPlayer.dll` → Properties → Details after a game update. |
 | ilspycmd | 8.2.0.7535 (optional) | decompiling the game for research (`Investigation/`) |
-| git | any | GitHub remote `origin` (thesawdawg/RefinedStorageControl), branch `develop` |
+| git | any | GitHub remote `origin` (thesawdawg/RefinedStorageControl), branch `main` |
 
 You only need Blender and Unity to change the art: the icons and `Mod/Resources/rsc.unity3d` are committed, so a code-only machine just needs the game, the .NET SDK and PowerShell.
 
@@ -172,7 +172,7 @@ You only need Blender and Unity to change the art: the icons and `Mod/Resources/
    ```
    cd "<Steam>\steamapps\common\7 Days To Die\Mods"
    git clone https://github.com/thesawdawg/RefinedStorageControl.git
-   git -C RefinedStorageControl checkout develop
+   git -C RefinedStorageControl checkout main
    ```
    `Tools/Build.ps1` finds the game two folders up. A clone elsewhere works with `-GameRoot "<game folder>"`. The repo root has no `ModInfo.xml`, so the game never loads the dev tree itself (keep it that way).
    On Linux, run the game through Proton and keep the clone outside the Steam folder:
@@ -278,7 +278,7 @@ Game conventions that the builder already handles, learned the hard way:
 
 ## 9. Git and commits
 
-- Work on `develop`. `main` still holds only the first planning commit; merging to it is a release decision for the owner. The remote is `origin` on GitHub. Pushing, opening PRs and publishing to Nexus need the owner's go-ahead.
+- `main` holds the build that was released (mod pack v2026.12.26) and played in co-op, plus docs. It includes the unfinished M6 parts that shipped with that build: the `rsc proto dock` test commands and the route approval model. New work goes on its own branch from `main` and is merged after it passes in game; merging is the owner's decision. `develop` is the older alpha line, fully contained in `main`. The remote is `origin` on GitHub. Pushing, opening PRs and publishing to Nexus need the owner's go-ahead.
 - Keep build output out of git (`bin/`, `obj/`, `Artifacts/`, Unity `Library/`, `Temp/`, `Logs/`, `UserSettings/`, `Assets/RSC/`, `BundleOut/`, `*.blend1`, `Investigation/`, `.tools/`).
 - One logical change per commit, with the message explaining why. Agent commits end with the co-author line the harness provides.
 
