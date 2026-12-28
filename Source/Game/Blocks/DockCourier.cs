@@ -15,15 +15,16 @@ namespace RefinedStorageControl.Game.Blocks
         private static bool _missing;
         private readonly List<Transform> _rotors = new List<Transform>();
         private Transform _drone;
-        private float _pad, _height, _target; // 0 = parked, 1 = out of sight
+        private Vector3 _stand;
+        private float _height, _target; // 0 = parked, 1 = out of sight
 
         /// <summary>Shows a drone on a landing deck, or lets it land or take off.</summary>
         /// <param name="root">The block's model, or null when it is not displayed.</param>
-        /// <param name="padHeight">Height of the deck above the block's centre.</param>
+        /// <param name="stand">Where a parked drone stands, from the block's centre.</param>
         /// <param name="here">Whether a drone is on the deck.</param>
         /// <param name="visitor">Whether that drone came from another dock, so it is shown arriving.</param>
         /// <param name="animate">False when the model has just appeared and should start in its final state.</param>
-        public static void Show(Transform root, float padHeight, bool here, bool visitor, bool animate)
+        public static void Show(Transform root, Vector3 stand, bool here, bool visitor, bool animate)
         {
             if (root == null || GameManager.IsDedicatedServer)
                 return;
@@ -33,7 +34,7 @@ namespace RefinedStorageControl.Game.Blocks
                 courier = root.gameObject.AddComponent<DockCourier>();
                 courier._height = here && !visitor ? 0 : 1;
             }
-            courier._pad = padHeight;
+            courier._stand = stand;
             courier._target = here ? 0 : 1;
             if (!animate)
                 courier._height = courier._target;
@@ -60,7 +61,7 @@ namespace RefinedStorageControl.Game.Blocks
                 return;
             _drone.gameObject.SetActive(_height < 1);
             // Slow near the pad, fast higher up.
-            _drone.localPosition = Vector3.up * (_pad + _height * _height * FlightHeight);
+            _drone.localPosition = _stand + Vector3.up * (_height * _height * FlightHeight);
         }
 
         private bool Build()

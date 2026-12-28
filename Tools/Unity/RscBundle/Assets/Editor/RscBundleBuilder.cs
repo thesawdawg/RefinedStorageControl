@@ -31,12 +31,12 @@ public static class RscBundleBuilder
 
     private static readonly string[] Blocks =
     {
-        "rscControllerSimple", "rscControllerAdvanced", "rscHub", "rscInterface", "rscTerminal", "rscDriveCabinet", "rscConduit", Dock
+        "rscControllerSimple", "rscControllerAdvanced", "rscHub", "rscInterface", "rscTerminal", "rscDriveCabinet", "rscConduit", Dock, BeaconPad
     };
 
     // Models the mod's own code places; not blocks, so no collider or wire point.
     private static readonly string[] Parts = { "rscDockDrone" };
-    private const string Dock = "rscDroneDock";
+    private const string Dock = "rscDroneDock", BeaconPad = "rscBeaconPad";
 
     // Emission is toned down from the Blender renders: the game adds its own
     // bloom, and icons are rendered separately.
@@ -158,7 +158,7 @@ public static class RscBundleBuilder
         // centred on x/z, whatever the exporter's pivot. Taller parts stick
         // out at the top only.
         var bounds = Bounds(model);
-        bool voxelModel = name != "rscHub";
+        bool voxelModel = name != "rscHub" && name != BeaconPad;
         model.transform.localPosition -= voxelModel ? bounds.center
             : new Vector3(bounds.center.x, bounds.min.y + 0.5f, bounds.center.z);
         bounds = Bounds(model);
@@ -170,6 +170,11 @@ public static class RscBundleBuilder
         // target) with the block entity's transform, which is this root.
         rootGo.tag = BlockTag;
         rootGo.layer = 0;
+        if (name == BeaconPad)
+        {
+            FitBeaconPad(rootGo, model);
+            return SavePrefab(name, rootGo, bounds);
+        }
         var box = rootGo.AddComponent<BoxCollider>();
         // Use voxel targeting/placement faces, not the inset decorative mesh.
         // A short collider's upper face caused vertical adjacency failures.
@@ -182,6 +187,32 @@ public static class RscBundleBuilder
         wire.transform.localPosition = new Vector3(0f, Mathf.Min(bounds.max.y, 0.5f) - 0.03f, 0f);
 
         return SavePrefab(name, rootGo, bounds);
+    }
+
+    // A pad joins no conduits. Its colliders follow the low case, so that players can step on it and no
+    // invisible block surrounds it. DockCourier puts the drone at "DroneStand".
+    private static void FitBeaconPad(GameObject rootGo, GameObject model)
+    {
+        foreach (string part in new[] { "case_base", "case_lid" })
+        {
+            var bounds = Part(model, part).bounds;
+            var box = rootGo.AddComponent<BoxCollider>();
+            box.center = bounds.center - rootGo.transform.position;
+            box.size = bounds.size;
+        }
+        var stand = new GameObject("DroneStand");
+        stand.transform.SetParent(rootGo.transform, false);
+        var ring = Part(model, "landing_ring").bounds;
+        stand.transform.localPosition = new Vector3(ring.center.x, ring.max.y, ring.center.z) - rootGo.transform.position;
+        Debug.Log("[RSC] beacon pad: drone stands at " + stand.transform.localPosition.ToString("F3"));
+    }
+
+    private static Renderer Part(GameObject model, string name)
+    {
+        foreach (var renderer in model.GetComponentsInChildren<Renderer>())
+            if (renderer.name.StartsWith(name, StringComparison.Ordinal))
+                return renderer;
+        throw new Exception("the model has no part " + name);
     }
 
     private static Bounds Bounds(GameObject go)

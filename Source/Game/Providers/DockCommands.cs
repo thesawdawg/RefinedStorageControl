@@ -20,7 +20,7 @@ namespace RefinedStorageControl.Game.Providers
             "rsc dock <x y z> <search|rename> <text> - find stock, or name the dock\n" +
             "rsc dock <x y z> <unloadall|cancel|recall|recover> - press that button\n" +
             "Beacon-Pads take the same commands: routes <row> picks a dock, stock/bay/saved edit the order, and\n" +
-            "rsc dock <x y z> <call|sendhome> - call the drone, or end its wait";
+            "rsc dock <x y z> <call|sendhome|take> - call the drone, end its wait, or pick the pad up";
 
         public static void Dispatch(List<string> args, CommandSenderInfo sender)
         {
@@ -82,6 +82,10 @@ namespace RefinedStorageControl.Game.Providers
                     if (rest.Count > 0)
                         UI.XUiC_RscDock.SelectTab(rest[0]);
                     Say("window opened");
+                    return;
+                case "take" when beacon:
+                    Blocks.BlockRscBeacon.PickUp(GameManager.Instance.World.GetPrimaryPlayer(), pos);
+                    Say("picking up");
                     return;
                 case "search": request = new DockRequest { Search = string.Join(" ", rest) }; break;
                 case "rename": request = new DockRequest { Action = DockAction.Rename, Text = string.Join(" ", rest) }; break;

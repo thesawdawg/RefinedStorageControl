@@ -2,7 +2,7 @@
 
 The Beacon-Pad extends M6 (see [M6-STATUS.md](M6-STATUS.md)): a player places it anywhere, picks a Drone Dock
 they may use, and its drone brings items and takes others back. It is built on `feat/beacon-pad`, not merged
-and not released. Requirements DRONE-13..18 and decisions DRONE-D11..D15 are in [SPECS.md](SPECS.md).
+and not released. Requirements DRONE-13..18 and decisions DRONE-D11..D16 are in [SPECS.md](SPECS.md).
 
 ## How it fits together
 
@@ -38,12 +38,17 @@ Game 3.5.0 b16 under Proton, one player, a world that uses conduits, test kit su
 - An empty drone can be called to send things home. Fuel was charged for both ways each time.
 - When the pad was destroyed under an approaching drone, the drone turned back with its cargo. A new pad in the
   same spot knew nothing of it.
+- Suites `beacon-look` and `beacon-limits`: the drone lands on the case clear of its lid, and leaves by itself when
+  the wait is over (30 seconds in that run). Without enough gas, or without power, nothing takes off, the window
+  says why and loaded items are back in storage.
+- The pad refuses pickup while a drone is there or something is in its box. Empty, it can be picked up without a
+  land claim.
 
 ## Not tested
 
-- Its own model: the pad still shows the dock's model, which hides the landed drone.
-- Picking the pad up, the timeout, two calls at once, a base without power or fuel.
+- A person using it: [BEACON-TEST-GUIDE.md](BEACON-TEST-GUIDE.md).
 - A second player: the box lock, someone else's dock, the window and the drone on their screen.
+- Two calls at once, the limit on loaded areas, loadouts on an order.
 - Wire worlds, dedicated servers, crashes, and balance.
 
 ## Known limits

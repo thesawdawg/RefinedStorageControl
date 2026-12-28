@@ -13,7 +13,7 @@ namespace RefinedStorageControl.Game.Blocks
     public class BlockRscDock : BlockRscNode
     {
         private const string DockCommand = "rsc_open";
-        private const float DeckHeight = 0.4f;
+        private static readonly Vector3 Deck = new Vector3(0, 0.4f, 0);
 
         public override void OnBlockAdded(WorldBase world, Chunk chunk, Vector3i pos, BlockValue value, PlatformUserIdentifierAbs addedBy)
         {
@@ -44,7 +44,7 @@ namespace RefinedStorageControl.Game.Blocks
         {
             var look = (DockService.Look)value.meta2;
             bool visitor = (look & DockService.Look.Visitor) != 0;
-            DockCourier.Show(root, DeckHeight, visitor || (look & DockService.Look.CourierAway) == 0, visitor, animate);
+            DockCourier.Show(root, Deck, visitor || (look & DockService.Look.CourierAway) == 0, visitor, animate);
         }
 
         public override BlockActivationCommand[] GetBlockActivationCommands(WorldBase world, BlockValue value, Vector3i pos, EntityAlive focusing)

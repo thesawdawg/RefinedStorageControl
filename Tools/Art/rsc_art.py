@@ -157,7 +157,10 @@ BLOCKS = [
     ("rscDriveCabinet", lambda n: salvage.drive_cabinet(n, "C060C0")),
     ("rscConduit", lambda n: salvage.conduit(n, "587B8B")),
     ("rscDroneDock", lambda n: salvage.drone_dock(n, "50F080")),
+    ("rscBeaconPad", lambda n: salvage.beacon_pad(n, "50F080")),
 ]
+# Blocks that join no conduit, or show their own arms, and so need not fill their voxel.
+COMPACT = {"rscHub", "rscBeaconPad"}
 
 # Models that are not blocks: exported for the bundle, without an icon of their own.
 PARTS = [
@@ -293,7 +296,7 @@ def validate_models(roots):
             assert lo.x >= -0.500001 and hi.x <= 0.500001, (r.name, 'X bounds', lo, hi)
             assert lo.y >= -0.500001 and hi.y <= 0.500001, (r.name, 'Y bounds', lo, hi)
             assert lo.z >= -0.001 and hi.z <= 1.001, (r.name, 'Z bounds', lo, hi)
-            if r.name != 'rscHub':
+            if r.name not in COMPACT:
                 assert (lo - Vector((-0.5, -0.5, 0))).length < 0.00001, (r.name, 'voxel minimum', lo)
                 assert (hi - Vector((0.5, 0.5, 1))).length < 0.00001, (r.name, 'voxel maximum', hi)
         triangles = 0

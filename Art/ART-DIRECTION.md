@@ -27,6 +27,7 @@ from industrial scrap: dependable storage assembled by a resourceful survivor.
 | Storage Conduit (experimental branch) | Steel cable tray, bundled insulation, rusty brackets and visible brass face caps; runtime enables the six authored arms from actual adjacency |
 | Drone Dock | Helipad on four legs over a slim grey cabinet: hazard-striped edge, painted H, green corner lamps |
 | Dock drone | Olive six-rotor scout with a cargo crate, black dome and red strobe; stands on the deck, flown by `DockCourier` |
+| Beacon-Pad | Open grey field case: orange landing marks in the base, green screen, knobs and aerial in the lid |
 
 ## Reproduction and compatibility
 
@@ -43,10 +44,14 @@ the voxel's top, with only the corner lamps reaching the full height. The drone
 is a separate, collider-free prefab (`PARTS` in `rsc_art.py`). Its blades are named
 `rotor_blade` so the mod can spin them.
 
+The Beacon-Pad joins no conduits and does not fill its voxel. Its colliders follow the parts `case_base` and
+`case_lid`, so a player can step on it. The drone stands at `DroneStand`, which the Unity builder places in the
+middle of `landing_ring`: slightly forward, so the rear rotor stays clear of the lid.
+
 `Tools/Art/rsc_art.py` owns render/export; `Tools/Art/rsc_salvage.py` owns geometry.
 Use the normal Blender/Unity workflow in [DEVELOPMENT.md](../DEVELOPMENT.md).
-All eight blocks, the dock's drone and six cartridge meshes export as FBX, previews and inventory
-icons. The Unity bundle deploys the eight placeable block models and the drone; held
+All nine blocks, the dock's drone and six cartridge meshes export as FBX, previews and inventory
+icons. The Unity bundle deploys the nine placeable block models and the drone; held
 and dropped disk items retain their vanilla model until item-prefab integration
 is separately implemented and tested. Their new cartridge geometry is available
 in the Blender scene and FBX files, and their inventory icons are updated.

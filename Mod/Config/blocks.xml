@@ -130,8 +130,8 @@
       <property name="DisplayType" value="blockElectrical" />
       <property name="Material" value="Mmetal_weak" />
       <property name="Shape" value="ModelEntity" />
-      <property name="Model" value="#@modfolder:Resources/rsc.unity3d?Assets/RSC/Prefabs/rscDroneDock.prefab" />
-      <property name="CustomIcon" value="rscDroneDock" />
+      <property name="Model" value="#@modfolder:Resources/rsc.unity3d?Assets/RSC/Prefabs/rscBeaconPad.prefab" />
+      <property name="CustomIcon" value="rscBeaconPad" />
       <property name="ImposterDontBlock" value="true" />
       <property name="WaterFlow" value="permitted" />
       <property name="Collide" value="movement,melee,bullet,arrow,rocket" />

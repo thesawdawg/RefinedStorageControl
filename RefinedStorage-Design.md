@@ -1495,4 +1495,6 @@ building:
 - **A trip is one flight with a landed phase**, not two flights. The return leg reuses the recall path, so
   arrival at home, unloading and recovery needed no new rules.
 - **Orders are not saved.** They reserve nothing, so losing one in a restart loses no items.
+- **DRONE-D16, the pad's look:** the owner chose an open field case from four rendered designs. It is distinct
+  from the dock and from storage blocks, and low enough to step on, so it has its own two colliders.
 - **RSCF version 2** appends pads at the end and still reads version 1.

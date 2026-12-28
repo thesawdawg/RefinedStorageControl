@@ -1334,6 +1334,7 @@ Accepted decisions:
 | DRONE-D13 | The pad is reusable and carried: its owner can pick it up anywhere, without a land claim. | DRONE-11 for pads |
 | DRONE-D14 | The dock's storage pays the fuel for both ways up front. | DRONE-D4 |
 | DRONE-D15 | The pad's storage is one of the game's own boxes with 16 slots; the drone carries its usual 8. | DRONE-D8 |
+| DRONE-D16 | The pad is an open field case with the landing deck in its base and the controls in its lid. | Pad look |
 
 Known limit: cargo moves between native region files and the shipment file, which
 are not saved together. SAVE-02 applies; no crash-conservation guarantee is

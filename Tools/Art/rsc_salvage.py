@@ -221,7 +221,7 @@ def interface(name, accent):
 
 
 HAZARD = 'D9A520'
-DOCK_DECK = 0.9  # height the drone stands at; DockCourier.PadHeight is this minus the block's centre
+DOCK_DECK = 0.9  # height the drone stands at; BlockRscDock.Deck is this minus the block's centre
 
 
 def drone_dock(name, accent):
@@ -260,6 +260,38 @@ def drone_dock(name, accent):
         box(r, 'port_neck', (0.138 if x else 0.15, 0.138 if y else 0.15, 0.15), (x * 0.419, y * 0.419, 0.5), dark(), 0.003)
         box(r, 'receiver_face', (0.012 if x else 0.19, 0.012 if y else 0.19, 0.19), (x * 0.494, y * 0.494, 0.5), steel(), 0)
     box(r, 'receiver_face', (0.19, 0.19, 0.012), (0, 0, 0.006), steel(), 0)
+    return r
+
+
+def beacon_pad(name, accent):
+    """Open field case for a called drone: landing deck in the base, controls and aerial in the lid.
+
+    'case_base' and 'case_lid' become the block's colliders, and the drone stands in the middle of 'landing_ring'.
+    """
+    r = root(name)
+    case, trim, black = paint('2F3432', 0.1, 0.85), paint('D86A24', 0.1, 0.75), dark()
+    front, lean, y = (math.pi / 2, 0, 0), (-0.14, 0, 0), -0.05
+    box(r, 'case_base', (0.96, 0.86, 0.1), (0, y, 0.05), case, 0.025)
+    box(r, 'deck', (0.86, 0.76, 0.02), (0, y, 0.106), paint('555B57', 0.3, 0.9), 0.004)
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            box(r, 'corner_mark', (0.12, 0.022, 0.008), (sx * 0.35, y + sy * 0.349, 0.118), trim, 0)
+            box(r, 'corner_mark', (0.022, 0.098, 0.008), (sx * 0.399, y + sy * 0.289, 0.118), trim, 0)
+    torus(r, 'landing_ring', 0.2, 0.008, (0, y, 0.116), trim)
+    # Leaning back keeps the lid clear of the drone's rear rotor.
+    box(r, 'case_lid', (0.96, 0.05, 0.5), (0, 0.44, 0.33), case, 0.02, rot=lean)
+    box(r, 'lid_panel', (0.86, 0.02, 0.4), (0, 0.412, 0.335), paint('454B48', 0.1, 0.95), 0.006, rot=lean)
+    box(r, 'screen_bezel', (0.38, 0.012, 0.24), (-0.2, 0.404, 0.36), black, 0.006, rot=lean)
+    box(r, 'screen', (0.34, 0.015, 0.2), (-0.2, 0.398, 0.36), lamp(accent), 0.004, rot=lean)
+    for i in range(3):
+        cylinder(r, 'knob', 0.028, 0.03, (0.1 + i * 0.1, 0.4, 0.42), steel(), rot=front, verts=16)
+    label(r, 'CALL HOME', 0.2, 0.39, 0.29, 0.28)
+    cylinder(r, 'aerial', 0.008, 0.36, (0.43, 0.475, 0.7), steel(), verts=8)
+    cylinder(r, 'aerial_tip', 0.018, 0.03, (0.43, 0.475, 0.89), lamp('F04040'), verts=12)
+    for x in (-0.3, 0.3):
+        box(r, 'latch', (0.09, 0.03, 0.05), (x, -0.485, 0.06), steel(), 0.006)
+        box(r, 'hinge', (0.12, 0.05, 0.03), (x, 0.4, 0.085), steel(), 0.006)
+    box(r, 'handle', (0.22, 0.02, 0.03), (0, -0.49, 0.06), trim, 0.006)
     return r
 
 

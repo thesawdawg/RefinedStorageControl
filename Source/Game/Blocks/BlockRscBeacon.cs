@@ -13,7 +13,7 @@ namespace RefinedStorageControl.Game.Blocks
     public class BlockRscBeacon : BlockCompositeTileEntity
     {
         private const string CallCommand = "rsc_call", TakeCommand = "rsc_take", BoxCommand = "TEFeatureStorage:Search";
-        private const float DeckHeight = -0.38f, TakeSeconds = 2;
+        private const float TakeSeconds = 2;
 
         public override void OnBlockAdded(WorldBase world, Chunk chunk, Vector3i pos, BlockValue value, PlatformUserIdentifierAbs addedBy)
         {
@@ -39,14 +39,20 @@ namespace RefinedStorageControl.Game.Blocks
         public override void OnBlockEntityTransformAfterActivated(WorldBase world, Vector3i pos, BlockValue value, BlockEntityData data)
         {
             base.OnBlockEntityTransformAfterActivated(world, pos, value, data);
-            DockCourier.Show(data?.transform, DeckHeight, Has(value, DockService.Look.Visitor), visitor: true, animate: false);
+            Show(data?.transform, value, animate: false);
         }
 
         public override void OnBlockValueChanged(WorldBase world, Chunk chunk, Vector3i pos, BlockValue oldValue, BlockValue value)
         {
             base.OnBlockValueChanged(world, chunk, pos, oldValue, value);
             if (oldValue.meta2 != value.meta2)
-                DockCourier.Show(chunk?.GetBlockEntity(pos)?.transform, DeckHeight, Has(value, DockService.Look.Visitor), visitor: false, animate: true);
+                Show(chunk?.GetBlockEntity(pos)?.transform, value, animate: true);
+        }
+
+        private static void Show(Transform root, BlockValue value, bool animate)
+        {
+            var stand = root == null ? null : root.Find("DroneStand"); // set in the model, clear of the open lid
+            DockCourier.Show(root, stand == null ? Vector3.zero : stand.localPosition, Has(value, DockService.Look.Visitor), visitor: !animate, animate);
         }
 
         // The first command is the one a short press runs: the box while a drone is here, otherwise the call window.
@@ -83,11 +89,16 @@ namespace RefinedStorageControl.Game.Blocks
         }
 
         /// <summary>Opens the pad's box, as the game's own Search command does.</summary>
-        internal static void OpenBox(EntityPlayerLocal player, Vector3i pos)
+        internal static void OpenBox(EntityPlayerLocal player, Vector3i pos) => Activate(BoxCommand, player, pos);
+
+        /// <summary>Picks the pad up, as its own command does.</summary>
+        internal static void PickUp(EntityPlayerLocal player, Vector3i pos) => Activate(TakeCommand, player, pos);
+
+        private static void Activate(string command, EntityPlayerLocal player, Vector3i pos)
         {
             var value = player.world.GetBlock(pos);
             if (value.Block is BlockRscBeacon pad)
-                pad.OnBlockActivated(BoxCommand, player.world, pos, value, player);
+                pad.OnBlockActivated(command, player.world, pos, value, player);
         }
 
         private static bool MayTake(Vector3i pos, EntityPlayerLocal player)

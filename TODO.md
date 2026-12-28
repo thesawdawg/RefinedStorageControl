@@ -49,11 +49,11 @@ do not replace the verification work below or authorize P5 automation.
 
 Current handoff: M6-STATUS.md.
 
-### Beacon-Pad (built; awaiting its look and by-hand checks)
+### Beacon-Pad (built; awaiting by-hand checks)
 
-- [x] Record owner decisions DRONE-D11..D15; prove that the host can load a far base.
+- [x] Record owner decisions DRONE-D11..D16; prove that the host can load a far base.
 - [x] DRONE-13..18 built: pad, order, call, landing, return, window, save format v2.
-- [ ] Owner chooses the pad's look; replace the placeholder model.
+- [x] Give the pad its own look (DRONE-D16): an open field case.
 - [ ] Owner tries it by hand, then with a second player.
 
 Current handoff: BEACON-STATUS.md.
