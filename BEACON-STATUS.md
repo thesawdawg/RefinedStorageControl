@@ -1,8 +1,8 @@
 # Beacon-Pad current handoff
 
 The Beacon-Pad extends M6 (see [M6-STATUS.md](M6-STATUS.md)): a player places it anywhere, picks a Drone Dock
-they may use, and its drone brings items and takes others back. It is built on `feat/beacon-pad`, not merged
-and not released. Requirements DRONE-13..18 and decisions DRONE-D11..D16 are in [SPECS.md](SPECS.md).
+they may use, and its drone brings items and takes others back. It is on `main` and passed in game
+with one player; it is not released. Requirements DRONE-13..18 and decisions DRONE-D11..D16 are in [SPECS.md](SPECS.md).
 
 ## How it fits together
 

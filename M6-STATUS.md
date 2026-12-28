@@ -1,8 +1,8 @@
 # M6 current handoff
 
-M6 Drone Re-Supply is implemented on `feat/m6-drone-resupply`: the Drone Dock block, exact cargo,
-flights, recall, recovery, the dock window and co-op packages. It is not merged, released or played
-with a second player yet. Start testing with [M6-TEST-GUIDE.md](M6-TEST-GUIDE.md).
+M6 Drone Re-Supply is on `main`: the Drone Dock block, exact cargo,
+flights, recall, recovery, the dock window and co-op packages. It passed in game with one player.
+It is not released or played with a second player yet. Start testing with [M6-TEST-GUIDE.md](M6-TEST-GUIDE.md).
 
 Requirements: DRONE-01..12 and the accepted decisions DRONE-D1..D9 are in [SPECS.md](SPECS.md).
 
