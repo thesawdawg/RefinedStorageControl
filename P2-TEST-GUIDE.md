@@ -1,6 +1,6 @@
 # P2 in-game test guide (digital storage)
 
-Build `4aee7fa` or later, installed in `Mods/RefinedStorageControl_Dev`. Restart the game after installing. Every storage action is written to the game log, so results do not need to be copied by hand; just note what looked wrong.
+Build `295d159` or later, installed in `Mods/RefinedStorageControl_Dev`. Restart the game after installing. Every storage action is written to the game log, so results do not need to be copied by hand; just note what looked wrong.
 
 ## Setup
 

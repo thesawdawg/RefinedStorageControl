@@ -248,7 +248,7 @@ checks per slice. Deferred native checks remain pending, not passed.
 
 ### October 28 - next recovery slice
 
-- [x] Commit native player-save readback foundation (5a39f61).
+- [x] Commit native player-save readback foundation (d0ab59e).
 - [x] Build guarded same-host terminal reply resume: original cached payload,
   source-observed exact-backpack checks, disconnected original connection and
   one-time host grant; never reroute, refund or retry a budget refusal.
@@ -259,7 +259,7 @@ checks per slice. Deferred native checks remain pending, not passed.
 
 ### October 28 - cabinet reply recovery continuation
 
-- [x] Commit terminal reply resume slice (c36231f).
+- [x] Commit terminal reply resume slice (1c11917).
 - [x] Build same-host Insert/Remove reply resume with original disk selection,
   exact bag, shared one-time grants, current-world/record/uninstalled checks and
   per-disk custody/runtime stamps; never rerun cabinet actions or retain ACL views.
@@ -270,7 +270,7 @@ checks per slice. Deferred native checks remain pending, not passed.
 
 ### October 28 - cabinet restart recovery continuation
 
-- [x] Commit guarded cabinet reconnect slice (7e126f9).
+- [x] Commit guarded cabinet reconnect slice (56a2481).
 - [x] Retain view-free cabinet replies, provider snapshot checkpoints and final
   durable recovery-grant tombstones in separate cabinet-outbox.dat.
 - [x] Add narrow cabinet host-restart resume with exact primary/live disk state,
@@ -302,7 +302,7 @@ M0 manual provider readback slice (October 28):
 
 
 M0 physical primary envelope slice (October 29):
-- [x] Commit provider provenance + digital readback as 655c005.
+- [x] Commit provider provenance + digital readback as b88b6cf.
 - [x] Add bounded primary region envelope reader and manual exact-request physical
       chunk evidence, including native negative coordinate indexing and dedup.
 - [ ] Decode isolated native storage contents and compare captured physical
@@ -312,7 +312,7 @@ M0 physical primary envelope slice (October 29):
 
 
 M0 restricted physical content slice (October 29):
-- [x] Commit primary chunk readback as 785cbb3.
+- [x] Commit primary chunk readback as 7a81660.
 - [x] Add isolated supported composite-storage/item format walker and all-captured
       physical saved/live post-state comparison; preserve envelope-only history.
 - [ ] Expand native contexts (serialized entities, non-composite TEs, preferences)
@@ -322,7 +322,7 @@ M0 restricted physical content slice (October 29):
 
 
 M0 saved preference slice (October 29):
-- [x] Commit restricted physical decoder as 14f5989.
+- [x] Commit restricted physical decoder as 89da277.
 - [x] Validate/skip bounded saved inventory preferences without restoring them or
       counting their items as provider stock; preserve exact grid alignment.
 - [ ] Expand serialized-entity/non-composite native contexts and complete deferred

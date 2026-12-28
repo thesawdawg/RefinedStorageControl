@@ -334,7 +334,7 @@ checks per slice. Deferred native checks remain pending, not passed.
 
 ### M0 guarded terminal reply resume (October 28, 2026)
 
-Checkpoint work committed as 5a39f61. Per owner, batch native tests at the next
+Checkpoint work committed as d0ab59e. Per owner, batch native tests at the next
 major milestone; do not treat postponed cases as passes or stop development for
 each UI/protocol slice. The next slice adds Recovery -> Resume terminal reply.
 
@@ -376,7 +376,7 @@ Steam co-op and fault testing remains deferred to the combined milestone.
 
 ### M0 same-host cabinet exchange recovery (October 28, 2026)
 
-Terminal recovery slice committed as c36231f. Recovery -> Resume reply now handles
+Terminal recovery slice committed as 1c11917. Recovery -> Resume reply now handles
 source-observed terminal Store/Take AND cabinet Insert/Remove. Cabinet prepared
 metadata must contain exactly one original carrier/selected disk, original source
 slot and position, and the expected insert/remove detail fields. Uploaded inserts
@@ -424,7 +424,7 @@ acceptance remains deferred to the combined milestone; no native pass claimed.
 
 ### M0 cabinet host-restart recovery slice (October 28, 2026)
 
-Previous same-host cabinet slice committed as 7e126f9. This next slice retains
+Previous same-host cabinet slice committed as 56a2481. This next slice retains
 CabinetInsert/Remove replies in separate cabinet-outbox.dat, using world-bound
 RSCR v1 framing, a separate RecoveryFileMb cap and 256 total retained request
 identities. This is not a live-cache dump: retained original exchange payloads,
@@ -488,7 +488,7 @@ combined milestone; no native runtime proof is claimed.
 
 ### M0 terminal provider provenance slice (October 28, 2026)
 
-Cabinet restart slice committed as 841c795. Remote terminal Store/Take now capture
+Cabinet restart slice committed as 043fe08. Remote terminal Store/Take now capture
 live before/after provider fingerprints around the actual routing mutations.
 Container identity is resolved parent position; fingerprint includes block type,
 slot order, slot locks, emptiness, counts and RAW ItemValue.Write bytes (including
@@ -575,7 +575,7 @@ co-op, layout and performance remain deferred to the combined milestone.
 
 ### M0 physical primary chunk envelope slice (October 29, 2026)
 
-Previous provider provenance and digital readback slices committed as 655c005.
+Previous provider provenance and digital readback slices committed as b88b6cf.
 Check providers now also stages exact own terminal physical-provider provenance
 in physical-chunks.dat and reads the corresponding primary region chunk envelopes.
 This is the file-isolation foundation for physical readback, not container content
@@ -639,7 +639,7 @@ acceptance remain deferred to the combined milestone per the owner.
 
 ### M0 restricted physical container decoder (October 29, 2026)
 
-Primary envelope slice committed as 785cbb3. Check providers can now decode and
+Primary envelope slice committed as 7a81660. Check providers can now decode and
 compare supported physical storage sections without native chunk/TE/feature/item
 instantiation. PrimaryRegionChunk offers an ephemeral inspection callback over its
 bounded inflated stream; it never persists decoded bodies. CompositeStorageReader
@@ -699,7 +699,7 @@ remain. Native format coverage and actual in-game acceptance stay deferred.
 
 ### M0 preference-bearing saved grids (October 29, 2026)
 
-Restricted physical decoder committed as 14f5989. Next coverage slice supports
+Restricted physical decoder committed as 89da277. Next coverage slice supports
 PreferenceTracker payloads embedded in modern saved ItemStackGrid data.
 SavedInventoryPreferences is pure: consume PlayerID and the three optional native
 arrays (toolbelt stacks, optional equipment ItemValues, bag stacks) with strict
@@ -725,12 +725,12 @@ combined milestone. Synthetic fixtures alone are not native acceptance.
 
 Saved preference slice validation: build/package/dev install passed 1225
 automated checks. XML and diff checks passed. Native/co-op/performance acceptance
-remains deferred; new work is uncommitted after 14f5989.
+remains deferred; new work is uncommitted after 89da277.
 
 
 ### M0 powered-neighbor physical readback (October 29, 2026)
 
-Continued M0 from clean commit ef699d4. CompositeStorageReader now accepts saved
+Continued M0 from clean commit be548d0. CompositeStorageReader now accepts saved
 PoweredBlock (TE type15) and PowerSource (type16) neighbors before/after requested
 composite storage. This removes the same-chunk RSC-device/generator coverage gap
 without loading native tile entities, power items, wire graphs or fuel inventories.

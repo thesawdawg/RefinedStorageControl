@@ -482,7 +482,7 @@ provider-specific diagnostics and aggregate transfer results remain next.
 
 ## M1 second increment: terminal network diagnostics
 
-After committing inspection/names as d67710c, the owner authorized continuation.
+After committing inspection/names as b778ddd, the owner authorized continuation.
 Add explicit Storage/Craft/Network tabs. Devices and Providers have six-row,
 host-built pages; the Disconnected view keeps session-only node kind/position.
 Take an initial device observation on terminal open, refresh on tab/page/actions,
@@ -802,7 +802,7 @@ is still required before closing M0 or shipping M2 bulk flows.
 
 ### M0 same-host terminal reconnect recovery
 
-Built after 5a39f61, with runtime acceptance deferred by the owner until the next
+Built after d0ab59e, with runtime acceptance deferred by the owner until the next
 major milestone. The first mutation-enabled recovery path handles only a lost
 terminal reply in a still-running host world. It does not re-execute the original
 Store/Take. Host records its outcome first, caches the exact outbound native item
@@ -839,7 +839,7 @@ compaction remain open. No user testing requested before the combined milestone.
 
 ### M0 guarded cabinet reconnect exchanges
 
-After c36231f, expand same-host lost-reply recovery to cabinet Insert/Remove with
+After 1c11917, expand same-host lost-reply recovery to cabinet Insert/Remove with
 shared bounded reply authority. The host caches only the original exchange
 position/identity/action/result/disk/message, never CabinetView or its stock/ACL/
 owner/candidate data. The envelope includes the DiskStore runtime id and disk
@@ -878,7 +878,7 @@ uncertain application/lost resumed grants, durable escrow and compaction.
 
 ### M0 proof-gated cabinet replies after host restart
 
-Built after 7e126f9. The native/RSC cross-file crash limitation remains; enable
+Built after 56a2481. The native/RSC cross-file crash limitation remains; enable
 only a narrow cabinet path whose provider inventory is in disks.dat. Do not
 rebuild generic live grants from evidence. Persist original view-free cabinet
 reply bodies separately in cabinet-outbox.dat (RSCR v1). Each original authenticated
