@@ -3,6 +3,9 @@
 About 15 minutes, no console needed. Use a new Creative world or a copy, not your real save. Steps marked
 **2P** need a second player with the same build.
 
+With the private test kit, `suites/m6-dock-feel.json` builds both bases and walks you through most of steps
+1 to 3; end each turn with `tk done` in the F1 console.
+
 The scripted tests already checked that items arrive exactly, once, and survive a restart. This guide is
 for what only a person can judge.
 

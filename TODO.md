@@ -44,7 +44,8 @@ do not replace the verification work below or authorize P5 automation.
 - [x] Scripted game tests `m6-dock` and `m6-dock-away` pass (one player, conduit world).
 - [ ] Owner runs M6-TEST-GUIDE.md, including the two-player part; adjust balance.
 - [ ] Wire-mode world, dedicated server and crash behaviour.
-- [ ] Optional: the dock's own model (needs Unity).
+- [x] First by-hand run: destination ticks, item names in finished flights, blocks hidden after a flight.
+- [ ] Give the dock and its drone their own look, distinct from the interface cabinet and the vanilla drone.
 
 Current handoff: M6-STATUS.md.
 
