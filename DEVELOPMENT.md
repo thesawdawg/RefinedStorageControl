@@ -159,11 +159,13 @@ investigation; this patch does not guess or migrate recorded identities.
 | PowerShell | 7.x (`pwsh`) | build scripts |
 | Python | 3.11+ | only for ad-hoc doc/edit scripts; not part of the build |
 | Blender | 5.0 (4.2+ works) | icons, previews and FBX models (`Tools/Art`) |
-| Unity | **2022.3.62** with Windows Build Support, plus an activated licence (Personal is fine) | the model bundle (`Tools/Unity`). Must match the game's Unity minor release: 3.3 b18 ships 2022.3.62f2; 2022.3.62f3 has been used successfully. Check `UnityPlayer.dll` → Properties → Details after a game update. |
+| Unity | **2022.3.62** with Windows Build Support, plus an activated licence (Personal is fine) | the model bundle (`Tools/Unity`). Must match the game's Unity minor release: 3.5 b16 ships 2022.3.62f2; 2022.3.62f3 has been used successfully. Check `UnityPlayer.dll` → Properties → Details after a game update. |
 | ilspycmd | 8.2.0.7535 (optional) | decompiling the game for research (`Investigation/`) |
 | git | any | GitHub remote `origin` (thesawdawg/RefinedStorageControl), branch `main` |
 
 You only need Blender and Unity to change the art: the icons and `Mod/Resources/rsc.unity3d` are committed, so a code-only machine just needs the game, the .NET SDK and PowerShell.
+
+On Linux, `BuildBundle.ps1` looks for Unity in `~/Unity/Hub/Editor` and Blender on the `PATH`. Install Unity with `unity install 2022.3.62f2 --changeset 7670c08855a9 -m windows-mono`. If the editor reports a missing `libxml2.so.2` (Ubuntu 26 no longer has it), put copies of `libxml2.so.2`, `libicuuc.so.74` and `libicudata.so.74` from an Ubuntu 24.04 package or snap in `~/Unity/compat-libs`; the script uses them for Unity only.
 
 ## 3. Set up a new machine
 
@@ -202,7 +204,7 @@ You only need Blender and Unity to change the art: the icons and `Mod/Resources/
 | ...and install to `Mods/RefinedStorageControl_Dev` | `pwsh ./Tools/Build.ps1 -Install` (close the game first: the DLL is locked while it runs) |
 | Unit tests only | they run as part of the build (`Tests/`, a plain console harness) |
 | Change icons/models (Blender only) | `"<Blender>\blender.exe" -b --factory-startup -P Tools/Art/rsc_art.py -- .` |
-| Change models and rebuild the game bundle | `pwsh ./Tools/Unity/BuildBundle.ps1` (runs Blender, then Unity in batch mode; `-SkipBlender` reuses `Art/Models`) |
+| Change models and rebuild the game bundle | `pwsh ./Tools/Unity/BuildBundle.ps1` (runs Blender, then Unity in batch mode; `-SkipBlender` reuses `Art/Models`; `-Only rscDroneDock,rscDockDrone` re-exports just those models) |
 | In-game diagnostics (F1) | `rsc` lists everything: `rsc net list x y z`, `rsc disk list`, `rsc craft jobs`, `rsc journal 50`, `rsc settings`, `rsc proto look` |
 
 **Logs:** `%AppData%\7DaysToDie\logs\output_log_client__*.txt` (newest file). RSC lines start with `[RSC]`.
