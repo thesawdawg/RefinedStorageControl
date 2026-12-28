@@ -47,6 +47,7 @@ internal static class Program
             SupplyProtocolTests.Run();
             SupplyTransferTests.Run();
             DockRouteApprovalTests.Run();
+            LogisticsTests.Run();
             StackPlacementTests.Run();
             CoreTests.Run();
             ConduitTests.Run();
