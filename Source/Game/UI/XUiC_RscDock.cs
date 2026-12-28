@@ -73,7 +73,7 @@ namespace RefinedStorageControl.Game.UI
             for (int list = 0; list < ListNames.Length; list++)
             {
                 var kind = (DockList)list;
-                for (int i = 0; i < DockPage.Size; i++)
+                for (int i = 0; i < _view[kind].Size; i++)
                 {
                     int row = i;
                     Button(ListNames[list] + i, () => Click(kind, row));
@@ -133,7 +133,7 @@ namespace RefinedStorageControl.Game.UI
         private void Page(DockList list, int delta)
         {
             var page = _view[list];
-            int start = page.Start + delta * DockPage.Size;
+            int start = page.Start + delta * page.Size;
             if (start < 0 || start >= page.Total)
                 return;
             _starts[(int)list] = start;
@@ -224,7 +224,7 @@ namespace RefinedStorageControl.Game.UI
             // The regular refresh has no message of its own and must not wipe the last one.
             if (view.Message.Length > 0)
                 window._message = view.Message;
-            if (view[DockList.Routes].Rows.All(r => r.Id != window._route) && view[DockList.Routes].Total <= DockPage.Size)
+            if (view[DockList.Routes].Rows.All(r => r.Id != window._route) && view[DockList.Routes].Total <= view[DockList.Routes].Size)
                 window._route = Guid.Empty;
             window.RefreshBindings();
         }
@@ -236,7 +236,10 @@ namespace RefinedStorageControl.Game.UI
         }
 
         // A dock out of range cannot be chosen, so it gets no box to tick.
-        protected virtual string RouteText(DockRow row) => (!row.Marked ? "" : row.Id == _route ? "[x] " : "[ ] ") + row.Label;
+        protected virtual string RouteText(DockRow row) => (!row.Marked ? "" : row.Id == _route ? "[x] " : "[ ] ") + TwoLines(row);
+
+        /// <summary>Returns a destination's name with its trip below, so neither has to wrap.</summary>
+        protected static string TwoLines(DockRow row) => row.Label + "\n" + row.Text;
 
         private string RowText(DockList list, DockRow row)
         {
@@ -259,7 +262,7 @@ namespace RefinedStorageControl.Game.UI
                 if (rest == "Page")
                     value = page.Total == 0 ? "" : page.Start + 1 + "-" + (page.Start + page.Rows.Length) + " of " + page.Total;
                 else if (rest == "Paged")
-                    value = (page.Total > DockPage.Size).ToString();
+                    value = (page.Total > page.Size).ToString();
                 else if (rest.StartsWith("Text") && int.TryParse(rest.Substring(4), out int text))
                     value = RowText(list, Row(list, text));
                 else if (rest.StartsWith("On") && int.TryParse(rest.Substring(2), out int on))

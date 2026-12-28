@@ -628,14 +628,12 @@
           <label name="bayPageInfo" text="{bayPage}" pos="584,-388" width="162" height="24" font_size="16" overflow="shrinkcontent" visible="{bayPaged}"/>
           <label name="routeTitle" text_key="rscDockRoutes" pos="756,-4" width="268" height="26" font_size="20" overflow="shrinkcontent"/>
           <label name="routeHint" text_key="rscDockRoutesHint" pos="756,-34" width="268" height="24" font_size="15" overflow="shrinkcontent"/>
-          <simplebutton name="route0" caption="{routeText0}" pos="756,-92" width="268" height="32" depth="3" font_size="17" visible="{routeOn0}" tooltip="{routeText0}"/>
-          <simplebutton name="route1" caption="{routeText1}" pos="756,-128" width="268" height="32" depth="3" font_size="17" visible="{routeOn1}" tooltip="{routeText1}"/>
-          <simplebutton name="route2" caption="{routeText2}" pos="756,-164" width="268" height="32" depth="3" font_size="17" visible="{routeOn2}" tooltip="{routeText2}"/>
-          <simplebutton name="route3" caption="{routeText3}" pos="756,-200" width="268" height="32" depth="3" font_size="17" visible="{routeOn3}" tooltip="{routeText3}"/>
-          <simplebutton name="route4" caption="{routeText4}" pos="756,-236" width="268" height="32" depth="3" font_size="17" visible="{routeOn4}" tooltip="{routeText4}"/>
-          <simplebutton name="route5" caption="{routeText5}" pos="756,-272" width="268" height="32" depth="3" font_size="17" visible="{routeOn5}" tooltip="{routeText5}"/>
-          <simplebutton name="route6" caption="{routeText6}" pos="756,-308" width="268" height="32" depth="3" font_size="17" visible="{routeOn6}" tooltip="{routeText6}"/>
-          <simplebutton name="route7" caption="{routeText7}" pos="756,-344" width="268" height="32" depth="3" font_size="17" visible="{routeOn7}" tooltip="{routeText7}"/>
+          <simplebutton name="route0" caption="{routeText0}" pos="756,-92" width="268" height="44" depth="3" font_size="17" visible="{routeOn0}" tooltip="{routeText0}"/>
+          <simplebutton name="route1" caption="{routeText1}" pos="756,-140" width="268" height="44" depth="3" font_size="17" visible="{routeOn1}" tooltip="{routeText1}"/>
+          <simplebutton name="route2" caption="{routeText2}" pos="756,-188" width="268" height="44" depth="3" font_size="17" visible="{routeOn2}" tooltip="{routeText2}"/>
+          <simplebutton name="route3" caption="{routeText3}" pos="756,-236" width="268" height="44" depth="3" font_size="17" visible="{routeOn3}" tooltip="{routeText3}"/>
+          <simplebutton name="route4" caption="{routeText4}" pos="756,-284" width="268" height="44" depth="3" font_size="17" visible="{routeOn4}" tooltip="{routeText4}"/>
+          <simplebutton name="route5" caption="{routeText5}" pos="756,-332" width="268" height="44" depth="3" font_size="17" visible="{routeOn5}" tooltip="{routeText5}"/>
           <simplebutton name="routePrev" caption="&lt;" pos="756,-384" width="44" height="30" depth="3" font_size="17" visible="{routePaged}"/>
           <simplebutton name="routeNext" caption="&gt;" pos="808,-384" width="44" height="30" depth="3" font_size="17" visible="{routePaged}"/>
           <label name="routePageInfo" text="{routePage}" pos="864,-388" width="160" height="24" font_size="16" overflow="shrinkcontent" visible="{routePaged}"/>
@@ -762,14 +760,12 @@
           <label name="bayPageInfo" text="{bayPage}" pos="862,-388" width="162" height="24" font_size="16" overflow="shrinkcontent" visible="{bayPaged}"/>
           <label name="routeTitle" text_key="rscBeaconDocks" pos="16,-4" width="268" height="26" font_size="20" overflow="shrinkcontent"/>
           <label name="routeHint" text_key="rscBeaconDocksHint" pos="16,-34" width="268" height="24" font_size="15" overflow="shrinkcontent"/>
-          <simplebutton name="route0" caption="{routeText0}" pos="16,-92" width="268" height="32" depth="3" font_size="17" visible="{routeOn0}" tooltip="{routeText0}"/>
-          <simplebutton name="route1" caption="{routeText1}" pos="16,-128" width="268" height="32" depth="3" font_size="17" visible="{routeOn1}" tooltip="{routeText1}"/>
-          <simplebutton name="route2" caption="{routeText2}" pos="16,-164" width="268" height="32" depth="3" font_size="17" visible="{routeOn2}" tooltip="{routeText2}"/>
-          <simplebutton name="route3" caption="{routeText3}" pos="16,-200" width="268" height="32" depth="3" font_size="17" visible="{routeOn3}" tooltip="{routeText3}"/>
-          <simplebutton name="route4" caption="{routeText4}" pos="16,-236" width="268" height="32" depth="3" font_size="17" visible="{routeOn4}" tooltip="{routeText4}"/>
-          <simplebutton name="route5" caption="{routeText5}" pos="16,-272" width="268" height="32" depth="3" font_size="17" visible="{routeOn5}" tooltip="{routeText5}"/>
-          <simplebutton name="route6" caption="{routeText6}" pos="16,-308" width="268" height="32" depth="3" font_size="17" visible="{routeOn6}" tooltip="{routeText6}"/>
-          <simplebutton name="route7" caption="{routeText7}" pos="16,-344" width="268" height="32" depth="3" font_size="17" visible="{routeOn7}" tooltip="{routeText7}"/>
+          <simplebutton name="route0" caption="{routeText0}" pos="16,-92" width="268" height="44" depth="3" font_size="17" visible="{routeOn0}" tooltip="{routeText0}"/>
+          <simplebutton name="route1" caption="{routeText1}" pos="16,-140" width="268" height="44" depth="3" font_size="17" visible="{routeOn1}" tooltip="{routeText1}"/>
+          <simplebutton name="route2" caption="{routeText2}" pos="16,-188" width="268" height="44" depth="3" font_size="17" visible="{routeOn2}" tooltip="{routeText2}"/>
+          <simplebutton name="route3" caption="{routeText3}" pos="16,-236" width="268" height="44" depth="3" font_size="17" visible="{routeOn3}" tooltip="{routeText3}"/>
+          <simplebutton name="route4" caption="{routeText4}" pos="16,-284" width="268" height="44" depth="3" font_size="17" visible="{routeOn4}" tooltip="{routeText4}"/>
+          <simplebutton name="route5" caption="{routeText5}" pos="16,-332" width="268" height="44" depth="3" font_size="17" visible="{routeOn5}" tooltip="{routeText5}"/>
           <simplebutton name="routePrev" caption="&lt;" pos="16,-384" width="44" height="30" depth="3" font_size="17" visible="{routePaged}"/>
           <simplebutton name="routeNext" caption="&gt;" pos="68,-384" width="44" height="30" depth="3" font_size="17" visible="{routePaged}"/>
           <label name="routePageInfo" text="{routePage}" pos="124,-388" width="160" height="24" font_size="16" overflow="shrinkcontent" visible="{routePaged}"/>

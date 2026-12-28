@@ -119,7 +119,8 @@ namespace RefinedStorageControl.Game.Providers
             Say(view.Name + " | " + view.Status + " | " + view.Courier + " | " + view.Incoming);
             foreach (DockList kind in Enum.GetValues(typeof(DockList)))
                 for (int i = 0; i < view[kind].Rows.Length; i++)
-                    Say("  " + kind.ToString().ToLowerInvariant() + " " + i + (view[kind].Rows[i].Marked ? " [x] " : " ") + view[kind].Rows[i].Label);
+                    Say("  " + kind.ToString().ToLowerInvariant() + " " + i + (view[kind].Rows[i].Marked ? " [x] " : " ") + view[kind].Rows[i].Label
+                        + (kind == DockList.Routes ? "  |  " + view[kind].Rows[i].Text : ""));
         }
     }
 }

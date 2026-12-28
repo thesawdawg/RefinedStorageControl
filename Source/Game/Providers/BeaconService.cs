@@ -388,7 +388,7 @@ namespace RefinedStorageControl.Game.Providers
 
             DockEditorService.Fill(view[DockList.Routes], q.Starts[(int)DockList.Routes],
                 v.Store.Docks.Where(d => d.Present && d.Acl.Has(v.Actor, DigitalPermission.Deposit)).OrderBy(d => rules.Plan(d, v.Beacon).Distance),
-                d => new DockRow { Id = d.Id, Marked = d.Id == order.Dock, Label = d.Label + "  |  " + Trip(v.Store, d, rules.Plan(d, v.Beacon)) });
+                d => new DockRow { Id = d.Id, Marked = d.Id == order.Dock, Label = d.Label, Text = Trip(v.Store, d, rules.Plan(d, v.Beacon)) });
             if (view[DockList.Routes].Total == 0)
                 view.Courier = "You have no dock to call. Build a Drone Dock, or ask a dock's owner for access.";
             DockEditorService.Fill(view[DockList.Bay], q.Starts[(int)DockList.Bay], order.Lines.Stacks.Select(DockEditorService.CargoRow), r => r);

@@ -41,15 +41,17 @@ Game 3.5.0 b16 under Proton, one player, a world that uses conduits, test kit su
 - Suites `beacon-look` and `beacon-limits`: the drone lands on the case clear of its lid, and leaves by itself when
   the wait is over (30 seconds in that run). Without enough gas, or without power, nothing takes off, the window
   says why and loaded items are back in storage.
+- Used by hand (one player, December 28, 2026): calling, taking, sending back, picking up and cancelling
+  all felt right. Long dock rows spilled out of their buttons and now take two lines.
 - The pad refuses pickup while a drone is there or something is in its box. Empty, it can be picked up without a
   land claim.
 
 ## Not tested
 
-- A person using it: [BEACON-TEST-GUIDE.md](BEACON-TEST-GUIDE.md).
 - A second player: the box lock, someone else's dock, the window and the drone on their screen.
 - Two calls at once, the limit on loaded areas, loadouts on an order.
-- Wire worlds, dedicated servers, crashes, and balance.
+- Wire worlds, dedicated servers, crashes, and balance. The gas price was judged a good starting point; a price by weight is
+  an open idea.
 
 ## Known limits
 

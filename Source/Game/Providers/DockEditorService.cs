@@ -284,8 +284,8 @@ namespace RefinedStorageControl.Game.Providers
                     e => new DockRow { Item = CargoStack.FingerprintOf(e.Key), Label = DockCargo.Label(DockCargo.Create(e.Sample, e.Count)) });
                 Fill(view[DockList.Routes], q.Starts[(int)DockList.Routes],
                     v.Store.Routes.Where(r => r.SourceDockId == dock.Id).Select(r => v.Store.Get(r.DestinationDockId)).Where(d => d?.Present == true),
-                    d => { var plan = rules.Plan(dock, d); return new DockRow { Id = d.Id, Marked = plan.InRange, Label = d.Label + "  |  "
-                        + (plan.InRange ? Math.Round(plan.Distance) + " m, " + Time(plan.TravelSeconds) + ", fuel " + plan.Fuel : "out of range") }; });
+                    d => { var plan = rules.Plan(dock, d); return new DockRow { Id = d.Id, Marked = plan.InRange, Label = d.Label,
+                        Text = plan.InRange ? Math.Round(plan.Distance) + " m, " + Time(plan.TravelSeconds) + ", fuel " + plan.Fuel : "out of range" }; });
                 Fill(view[DockList.Saved], q.Starts[(int)DockList.Saved], LoadoutFile.Store?.List(v.Actor) ?? new Loadouts.LoadoutProfile[0],
                     p => new DockRow { Id = p.Id, Label = p.Name + " (" + p.Lines.Count + ")" });
             }
@@ -311,8 +311,8 @@ namespace RefinedStorageControl.Game.Providers
         {
             var all = items.ToList();
             page.Total = all.Count;
-            page.Start = Math.Min(start / DockPage.Size, Math.Max(0, (all.Count - 1) / DockPage.Size)) * DockPage.Size;
-            page.Rows = all.Skip(page.Start).Take(DockPage.Size).Select(row).ToArray();
+            page.Start = Math.Min(start / page.Size, Math.Max(0, (all.Count - 1) / page.Size)) * page.Size;
+            page.Rows = all.Skip(page.Start).Take(page.Size).Select(row).ToArray();
         }
 
         public static string Describe(LogisticsStore store, Shipment s, bool powered)

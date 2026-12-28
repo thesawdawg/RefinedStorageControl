@@ -76,9 +76,12 @@ namespace RefinedStorageControl.Logistics
     /// <summary>The visible part of a list.</summary>
     public sealed class DockPage
     {
-        public const int Size = 8;
+        public readonly int Size;
         public int Start, Total;
         public DockRow[] Rows = Array.Empty<DockRow>();
+
+        /// <summary>Creates an empty page. Destinations take two lines each, so fewer of them fit.</summary>
+        public DockPage(DockList list) => Size = list == DockList.Routes ? 6 : 8;
     }
 
     /// <summary>Everything the dock window shows, built by the host for one player.</summary>
@@ -90,7 +93,7 @@ namespace RefinedStorageControl.Logistics
         public Guid Shipment;
         public bool CanCancel, CanRecall, CanCall, CanSendHome;
         public long Recoverable;
-        public DockPage[] Pages = Enumerable.Range(0, DockRequest.Lists).Select(_ => new DockPage()).ToArray();
+        public DockPage[] Pages = Enumerable.Range(0, DockRequest.Lists).Select(i => new DockPage((DockList)i)).ToArray();
 
         /// <summary>Returns one list.</summary>
         public DockPage this[DockList list] => Pages[(int)list];
@@ -122,7 +125,7 @@ namespace RefinedStorageControl.Logistics
                 foreach (var page in v.Pages)
                 {
                     page.Start = SupplyWire.Count(r, int.MaxValue); page.Total = SupplyWire.Count(r, int.MaxValue);
-                    page.Rows = new DockRow[SupplyWire.Count(r, DockPage.Size)];
+                    page.Rows = new DockRow[SupplyWire.Count(r, page.Size)];
                     for (int i = 0; i < page.Rows.Length; i++)
                         page.Rows[i] = new DockRow { Id = SupplyWire.Guid(r), Item = r.ReadInt64(), Slot = r.ReadInt32(), Marked = SupplyWire.Bool(r), Text = Text(r), Label = Text(r) };
                 }
