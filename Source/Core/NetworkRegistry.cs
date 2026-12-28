@@ -92,7 +92,7 @@ namespace RefinedStorageControl.Core
         {
             if (parent.HasValue && !child.HasValue)
                 return LinkCheck.VanillaChild;
-            if (child.HasValue && !parent.HasValue && child.Value != NodeKind.Controller)
+            if (child.HasValue && !parent.HasValue && child.Value != NodeKind.Controller && child.Value != NodeKind.Dock)
                 return LinkCheck.VanillaParent;
             return LinkCheck.Ok;
         }

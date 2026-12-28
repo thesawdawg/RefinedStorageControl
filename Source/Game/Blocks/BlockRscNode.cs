@@ -18,7 +18,7 @@ namespace RefinedStorageControl.Game.Blocks
         public override void OnBlockAdded(WorldBase world, Chunk chunk, Vector3i pos, BlockValue value, PlatformUserIdentifierAbs addedBy)
         {
             base.OnBlockAdded(world, chunk, pos, value, addedBy);
-            ControllerIdentity.Placed(chunk, pos, value);
+            BlockIdentity.Controllers.Placed(chunk, pos, value);
             ConduitTopology.Track(pos, value);
             ConduitVisuals.Changed(pos);
         }
@@ -39,7 +39,7 @@ namespace RefinedStorageControl.Game.Blocks
 
         public override void OnBlockRemoved(WorldBase world, Chunk chunk, Vector3i pos, BlockValue value)
         {
-            ControllerIdentity.Removed(chunk, pos, value);
+            BlockIdentity.Controllers.Removed(chunk, pos, value);
             ConduitTopology.Remove(pos);
             ConduitVisuals.Remove(pos);
             base.OnBlockRemoved(world, chunk, pos, value);

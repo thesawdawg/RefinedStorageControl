@@ -45,7 +45,7 @@ namespace RefinedStorageControl.Game.Providers
                 || !RscBlocks.TryGetRole(native.GetBlock(terminal).Block, out var role, out _) || role != NodeKind.Terminal)
                 throw new InvalidOperationException("The terminal, player or world is unavailable. Reopen it.");
             if (!TransferService.TryResolveNetwork(terminal, out var net, out string reason)) throw new InvalidOperationException(reason);
-            if (!ControllerIdentity.TryResolve(RscBlocks.FromNodeId(net.Controller), out var controller, out reason)) throw new InvalidOperationException(reason);
+            if (!BlockIdentity.Controllers.TryResolve(RscBlocks.FromNodeId(net.Controller), out var controller, out reason)) throw new InvalidOperationException(reason);
             var store = StockTargetFile.Store ?? throw new InvalidOperationException(StockTargetFile.Error ?? "Keep-stock plans are unavailable.");
             if (store.World != world) throw new InvalidOperationException("Keep-stock world changed. Reopen the terminal.");
             var stamp = native.GetTileEntity(terminal) ?? throw new InvalidOperationException("The terminal entity is unavailable.");

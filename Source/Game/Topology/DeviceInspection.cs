@@ -107,6 +107,8 @@ namespace RefinedStorageControl.Game.Topology
             if (!graph.Contains(id))
             { view.Status = "Disconnected. Connect this device to one storage controller."; return; }
             var status = graph.GetStatus(id);
+            if (graph.KindOf(id) == NodeKind.Dock && !status.Controller.HasValue)
+            { view.Status = "Stand-alone dock. It can receive, and unloads into boxes beside it."; return; }
             if (status.State == NodeState.Conflict)
             { view.Status = "Conflict. Remove the connection joining two controllers."; return; }
             if (!status.Controller.HasValue)

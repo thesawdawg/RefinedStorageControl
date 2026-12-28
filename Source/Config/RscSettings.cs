@@ -43,6 +43,14 @@ namespace RefinedStorageControl.Config
         public int MaxLoadoutsPerPlayer { get; private set; } = 20;
         public int MaxLoadoutLines { get; private set; } = 40;
 
+        // DRONE-D4 / DRONE-D8: courier and dock limits, speed and cost.
+        public int DockCourierSlots { get; private set; } = 8;
+        public int DockBufferSlots { get; private set; } = 16;
+        public double DockMaxRange { get; private set; } = 10000;
+        public double DockBlocksPerSecond { get; private set; } = 20;
+        public double DockChargeSecondsPer100 { get; private set; } = 1;
+        public double DockFuelPer100 { get; private set; } = 5;
+
         public static RscSettings Current { get; set; } = new RscSettings();
 
         private static readonly Field[] Fields =
@@ -60,7 +68,13 @@ namespace RefinedStorageControl.Config
             Int("RecoveryFileMb", 4, 1024, (s, v) => s.RecoveryFileMb = (int)v, s => s.RecoveryFileMb),
             Int("ClientRecoveryFileMb", 8, 1024, (s, v) => s.ClientRecoveryFileMb = (int)v, s => s.ClientRecoveryFileMb),
             Int("MaxLoadoutsPerPlayer", 1, 100, (s, v) => s.MaxLoadoutsPerPlayer = (int)v, s => s.MaxLoadoutsPerPlayer),
-            Int("MaxLoadoutLines", 1, 200, (s, v) => s.MaxLoadoutLines = (int)v, s => s.MaxLoadoutLines)
+            Int("MaxLoadoutLines", 1, 200, (s, v) => s.MaxLoadoutLines = (int)v, s => s.MaxLoadoutLines),
+            Int("DockCourierSlots", 1, 64, (s, v) => s.DockCourierSlots = (int)v, s => s.DockCourierSlots),
+            Int("DockBufferSlots", 1, 64, (s, v) => s.DockBufferSlots = (int)v, s => s.DockBufferSlots),
+            Real("DockMaxRange", 100, 100000, (s, v) => s.DockMaxRange = v, s => s.DockMaxRange),
+            Real("DockBlocksPerSecond", 1, 1000, (s, v) => s.DockBlocksPerSecond = v, s => s.DockBlocksPerSecond),
+            Real("DockChargeSecondsPer100", 0, 60, (s, v) => s.DockChargeSecondsPer100 = v, s => s.DockChargeSecondsPer100),
+            Real("DockFuelPer100", 0, 1000, (s, v) => s.DockFuelPer100 = v, s => s.DockFuelPer100)
         };
 
         public static IEnumerable<string> Names

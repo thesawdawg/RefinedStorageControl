@@ -27,6 +27,18 @@ namespace RefinedStorageControl.Logistics
             MaxStack = maxStack;
         }
 
+        /// <summary>A short, stable name for this exact item, used to recognise a clicked row.</summary>
+        public long Fingerprint => FingerprintOf(Key);
+
+        /// <summary>Returns the FNV-1a hash of an item's exact state.</summary>
+        public static long FingerprintOf(ItemKey key)
+        {
+            ulong hash = 14695981039346656037;
+            foreach (byte b in key.RawBytes)
+                hash = unchecked((hash ^ b) * 1099511628211);
+            return unchecked((long)hash);
+        }
+
         /// <summary>Returns the same item with another count.</summary>
         public CargoStack WithCount(int count) => new CargoStack(ItemName, Key, count, MaxStack);
     }

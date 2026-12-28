@@ -109,7 +109,7 @@ namespace RefinedStorageControl.Game.Topology
                 if (item == null) continue;
                 // Migration cleanup is idempotent, including late-loaded wire TE
                 // data. Non-controller RSC devices have no electrical parents.
-                if (item.Parent != null && (part.Kind != NodeKind.Controller ||
+                if (item.Parent != null && ((part.Kind != NodeKind.Controller && part.Kind != NodeKind.Dock) ||
                     RscBlocks.TryGetRole(Block.list[item.Parent.BlockID], out _, out _)))
                 {
                     Detach(item);

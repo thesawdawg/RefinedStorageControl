@@ -212,7 +212,7 @@ namespace RefinedStorageControl.Game.Crafting
             }
             var chosen = candidates[pick];
             Guid worldId = DiskFile.Store?.WorldId ?? Guid.Empty;
-            bool identified = ControllerIdentity.TryResolve(RscBlocks.FromNodeId(net.Controller), out var controllerId, out var identityError);
+            bool identified = BlockIdentity.Controllers.TryResolve(RscBlocks.FromNodeId(net.Controller), out var controllerId, out var identityError);
             if (expectedController != Guid.Empty && (!identified || controllerId != expectedController))
             { message = identityError ?? "The controller changed; review again."; return false; }
             if (!identified) controllerId = Guid.Empty; // Ordinary manual crafting still works without M4 metadata.
@@ -388,7 +388,7 @@ namespace RefinedStorageControl.Game.Crafting
             if (!recipe.IsUnlocked(player))
                 return "you have not learned this recipe";
             if (d.ControllerId != Guid.Empty && (DiskFile.Store?.WorldId != d.World
-                || !ControllerIdentity.TryResolve(RscBlocks.FromNodeId(net.Controller), out var currentId, out _)
+                || !BlockIdentity.Controllers.TryResolve(RscBlocks.FromNodeId(net.Controller), out var currentId, out _)
                 || currentId != d.ControllerId)) return "the controller instance changed or its identity is unavailable";
             var eff = Resolve(recipe, player, timing: true); // F05: frozen at dispatch
             var c = Evaluate(world, net, user, eff, d.Crafts).Find(x => x.Station.Position == d.StationPos);
@@ -615,7 +615,7 @@ namespace RefinedStorageControl.Game.Crafting
             var controllerPos = Unpack(job.Controller);
             if (job.Attribution != null && Loaded(world, controllerPos)
                 && (job.Attribution.World != DiskFile.Store?.WorldId
-                    || !ControllerIdentity.TryResolve(controllerPos, out var identity, out _)
+                    || !BlockIdentity.Controllers.TryResolve(controllerPos, out var identity, out _)
                     || identity != job.Attribution.Controller))
             {
                 why = "the controller instance changed or its identity is unavailable";

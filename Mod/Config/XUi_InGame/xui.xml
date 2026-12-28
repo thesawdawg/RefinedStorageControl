@@ -30,5 +30,8 @@
     <window_group name="rscSupply" close_compass_on_open="true">
       <window name="windowRscSupply" />
     </window_group>
+    <window_group name="rscDock" close_compass_on_open="true">
+      <window name="windowRscDock" />
+    </window_group>
   </append>
 </configs>

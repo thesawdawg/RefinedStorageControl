@@ -99,5 +99,20 @@
       <property name="RequiredPower" value="5" />
       <property name="RscRole" value="DriveCabinet" />
     </block>
+    <!-- Sends and receives cargo by drone. RscFuelItem is taken from storage for each flight; how
+         much, how far and how fast is in Settings.xml. The drone on top is added by the mod. -->
+    <block name="rscDroneDock">
+      <property name="Extends" value="electricwirerelay" />
+      <property name="StabilitySupport" value="true" />
+      <property name="HandleFace" value="None" />
+      <property name="DescriptionKey" value="rscDroneDockDesc" />
+      <property name="Class" value="RefinedStorageControl.Game.Blocks.RscDock, RefinedStorageControl" />
+      <property name="Model" value="#@modfolder:Resources/rsc.unity3d?Assets/RSC/Prefabs/rscInterface.prefab" />
+      <property name="CustomIcon" value="rscDroneDock" />
+      <property name="CreativeMode" value="Player" />
+      <property name="RequiredPower" value="10" />
+      <property name="RscRole" value="Dock" />
+      <property name="RscFuelItem" value="ammoGasCan" />
+    </block>
   </append>
 </configs>

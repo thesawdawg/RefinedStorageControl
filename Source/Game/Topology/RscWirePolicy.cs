@@ -21,8 +21,9 @@ namespace RefinedStorageControl.Game.Topology
                 return (false, "conduits never accept vanilla wires", "rscWireUseConduit");
             if (ConnectionMode.Conduits)
             {
-                if (childKind == NodeKind.Controller && !parentKind.HasValue)
-                    return (true, "controller on vanilla power", null);
+                // A dock can stand alone at an outpost on its own power.
+                if ((childKind == NodeKind.Controller || childKind == NodeKind.Dock) && !parentKind.HasValue)
+                    return (true, "vanilla power", null);
                 return (false, "use storage conduit between RSC devices", "rscWireUseConduit");
             }
 
@@ -34,7 +35,7 @@ namespace RefinedStorageControl.Game.Topology
                     return (false, "only a storage controller can connect to vanilla wiring", "rscWireVanillaParent");
             }
             if (!childKind.HasValue || !parentKind.HasValue)
-                return (true, "controller on vanilla power", null);
+                return (true, "vanilla power", null);
 
             var registry = ServerTopology.Snapshot();
             var oldParent = ServerTopology.PowerItemAt(childPos)?.Parent;

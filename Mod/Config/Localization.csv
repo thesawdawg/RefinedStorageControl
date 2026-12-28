@@ -167,3 +167,37 @@ rscSupplyAddLine,UI,UI,false,false,Add selected item as line
 rscSupplyCount,UI,UI,false,false,Contribution amount
 rscSupplyContribute,UI,UI,false,false,Contribute
 rscSupplyFooter,UI,UI,false,false,Select one exact item per line (up to 16). Empty projects may gain lines later. Contribute uses your backpack; held amounts are pending and never credited until confirmed.
+rscDroneDock,blocks,Block,,,Drone Dock
+rscDroneDockDesc,blocks,Block,,,"Sends and receives supplies by drone, even when nobody is there. Receiving needs only power: place it beside a storage box or connect it to a network. Sending needs an advanced storage controller and fuel from your storage."
+rscPromptDock,UI,UI,false,false,{0} Open {1}
+rscDockNotEmpty,UI,UI,false,false,"Empty this dock and let its flights finish before picking it up"
+rscDockTitle,UI,UI,false,false,Drone dock
+rscDockTabSend,UI,UI,false,false,Send
+rscDockTabReceive,UI,UI,false,false,Receive
+rscDockTabSetup,UI,UI,false,false,Setup
+rscDockStock,UI,UI,false,false,In storage
+rscDockSearch,UI,UI,false,false,Search
+rscDockAmount,UI,UI,false,false,Amount
+rscDockSaved,UI,UI,false,false,Loadouts
+rscDockSavedHint,UI,UI,false,false,Click to load a whole list
+rscDockBay,UI,UI,false,false,Courier bay
+rscDockBayHint,UI,UI,false,false,Click to put back
+rscDockRoutes,UI,UI,false,false,Send to
+rscDockRoutesHint,UI,UI,false,false,"Click a dock, then Launch"
+rscDockUnloadAll,UI,UI,false,false,Put all back
+rscDockLaunch,UI,UI,false,false,Launch
+rscDockCancel,UI,UI,false,false,Cancel
+rscDockRecall,UI,UI,false,false,Recall
+rscDockNoSend,UI,UI,false,false,"This dock can only receive. To send from here, connect it to a powered advanced storage controller. You also need permission from its owner."
+rscDockBuffer,UI,UI,false,false,Incoming cargo
+rscDockBufferHint,UI,UI,false,false,"Stored automatically. Click a row to drop it at your feet instead."
+rscDockHistory,UI,UI,false,false,Finished flights
+rscDockRecover,UI,UI,false,false,Recover cargo
+rscDockRecoverHint,UI,UI,false,false,"{0} items are waiting from docks that were destroyed."
+rscDockName,UI,UI,false,false,Dock name
+rscDockSaveName,UI,UI,false,false,Save
+rscDockSources,UI,UI,false,false,Accept deliveries from
+rscDockSourcesHint,UI,UI,false,false,"Click to accept or refuse. Your own docks and your allies' docks are listed."
+rscDockPeople,UI,UI,false,false,Who may use this dock
+rscDockPeopleHint,UI,UI,false,false,"Click to allow or remove. They can send from here and take its cargo."
+rscDockNoSetup,UI,UI,false,false,Only the owner can change this dock's setup.

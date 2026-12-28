@@ -110,7 +110,7 @@ namespace RefinedStorageControl.Game.Net
                 known.Add(part.Id);
                 if (part.Kind == NodeKind.Controller && !ConduitTopology.Complete(part.Id))
                     return "Load and connect every conduit path before conversion";
-                if (part.Kind != NodeKind.Conduit && !graph.GetStatus(part.Id).Controller.HasValue)
+                if (part.Kind != NodeKind.Conduit && part.Kind != NodeKind.Dock && !graph.GetStatus(part.Id).Controller.HasValue)
                     return "A device has no conduit controller; connect all devices before conversion";
             }
             if (PowerManager.Instance == null) return "Native power manager is not ready";

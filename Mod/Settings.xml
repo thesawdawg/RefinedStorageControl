@@ -41,4 +41,16 @@
        Lower limits preserve saved profiles; new additions obey the new limits. -->
   <setting name="MaxLoadoutsPerPlayer" value="20" />
   <setting name="MaxLoadoutLines" value="40" />
+
+  <!-- Drone docks. Slots the courier carries and the incoming buffer holds
+       (1-64), longest flight in blocks (100-100000) and speed in blocks per
+       second (1-1000). Per 100 blocks: charging seconds before departure
+       (0-60) and fuel taken from storage (0-1000). The fuel item is
+       RscFuelItem in Config/blocks.xml. -->
+  <setting name="DockCourierSlots" value="8" />
+  <setting name="DockBufferSlots" value="16" />
+  <setting name="DockMaxRange" value="10000" />
+  <setting name="DockBlocksPerSecond" value="20" />
+  <setting name="DockChargeSecondsPer100" value="1" />
+  <setting name="DockFuelPer100" value="5" />
 </settings>

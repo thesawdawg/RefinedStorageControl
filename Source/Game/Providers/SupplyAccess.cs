@@ -25,7 +25,7 @@ namespace RefinedStorageControl.Game.Providers
                 throw new InvalidOperationException("Supply board unavailable: terminal/player/world changed or out of reach.");
             if (!TransferService.TryResolveNetwork(pos, out var net, out string error)) throw new InvalidOperationException("Supply board unavailable; metadata retained. " + error);
             var cp = RscBlocks.FromNodeId(net.Controller);
-            if (!ControllerIdentity.TryResolve(cp, out var id, out error)) throw new InvalidOperationException(error);
+            if (!BlockIdentity.Controllers.TryResolve(cp, out var id, out error)) throw new InvalidOperationException(error);
             return new SupplyScope { Controller = id, ControllerPosition = cp, Network = net,
                 Terminal = native.GetTileEntity(pos) ?? throw new InvalidOperationException("Terminal entity unavailable.") };
         }

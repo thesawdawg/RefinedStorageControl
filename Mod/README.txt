@@ -21,6 +21,16 @@ INSTALL
 - In co-op, the host and every player need the same version.
 - New worlds are recommended.
 
+DRONE DOCK
+- Sends supplies to another dock by drone, even when nobody is there.
+- Receiving: give the dock power and put a storage box beside it, or connect it
+  to a storage network. In its window, open Setup and accept the sending dock.
+- Sending: connect the dock to a powered advanced storage controller. Load the
+  courier bay, pick a destination and press Launch. Each flight burns gas cans
+  from your storage; longer flights need more.
+- Storage disks cannot be sent.
+- If a dock is destroyed, use Recover cargo at another dock you own.
+
 SETTINGS
 - Settings.xml in this folder: transfer rates, disk survival chance,
   crafting countdown, and more. Each entry explains its range. Restart the
@@ -29,7 +39,7 @@ SETTINGS
 
 YOUR DATA
 - Saved next to the world: <save folder>/RefinedStorageControl/
-  (connections.dat, disks.dat, nodes.dat, jobs.dat, journal.log). Back up the whole save
+  (connections.dat, disks.dat, nodes.dat, jobs.dat, logistics.dat, journal.log). Back up the whole save
   folder with the game closed.
 - "rsc disk export <id|all>" writes a readable list of a disk's contents.
 - "rsc journal" shows recent transfers, disk and crafting events.
@@ -39,7 +49,7 @@ UPDATE
   put your Settings.xml back.
 
 UNINSTALL
-- Everything stored on DISKS IS LOST when the mod is removed. Move items
+- Everything stored on DISKS or held by DRONE DOCKS IS LOST when the mod is removed. Move items
   into ordinary containers first, then delete this folder.
 
 Requires the game's own Mods/0_TFP_Harmony folder. If it is missing, verify the game

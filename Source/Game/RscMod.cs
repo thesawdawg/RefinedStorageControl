@@ -27,7 +27,10 @@ namespace RefinedStorageControl.Game
         private static void OnGameStartDone(ref ModEvents.SGameStartDoneData data)
         {
             Net.LiveReplyRecovery.Reset();
-            Topology.ControllerIdentity.Reset();
+            Topology.BlockIdentity.Controllers.Reset();
+            Topology.BlockIdentity.Docks.Reset();
+            Providers.DockService.Reset();
+            Net.NetPackageRscDockEdit.Reset();
             Net.NetPackageRscLoadoutEdit.Reset();
             Net.NetPackageRscPresetEdit.Reset();
             Net.NetPackageRscStockEdit.Reset();
@@ -47,7 +50,9 @@ namespace RefinedStorageControl.Game
             Persistence.RoutingPresetFile.Load();
             Persistence.StockTargetFile.Load();
             Persistence.SupplyBoardFile.Load();
-            Topology.ControllerIdentity.StartWorld();
+            Persistence.LogisticsFile.Load();
+            Topology.BlockIdentity.Controllers.StartWorld();
+            Topology.BlockIdentity.Docks.StartWorld();
             Persistence.TransferRecoveryFile.Load();
             Persistence.CabinetOutboxFile.Load();
             Persistence.TerminalOutboxFile.Load();
@@ -62,6 +67,7 @@ namespace RefinedStorageControl.Game
         {
             // This event precedes vanilla's final World.Save. Seal digital state before closing its outbox.
             Persistence.DiskFile.SaveIfNeeded();
+            Persistence.LogisticsFile.SaveIfNeeded();
             Persistence.LoadoutFile.SaveIfNeeded();
             Persistence.RoutingPresetFile.SaveIfNeeded();
             Persistence.StockTargetFile.SaveIfNeeded();
@@ -103,7 +109,11 @@ namespace RefinedStorageControl.Game
             Topology.ConduitTopology.Reset();
             Topology.ConduitVisuals.Reset();
             Topology.ConnectionMode.Reset();
-            Topology.ControllerIdentity.Reset();
+            Topology.BlockIdentity.Controllers.Reset();
+            Topology.BlockIdentity.Docks.Reset();
+            Providers.DockService.Reset();
+            Net.NetPackageRscDockEdit.Reset();
+            Persistence.LogisticsFile.Close();
         }
     }
 }
