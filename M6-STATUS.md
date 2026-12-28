@@ -28,6 +28,9 @@ Things to know before changing it:
 - A dock record outlives its block while cargo or a flight still needs it. Recovery moves that cargo
   into another dock's incoming cargo.
 - Clients see a dock's state through the block's `meta2` bits (`DockService.Look`).
+- Anything added to a block's model that moves far from it needs the tag `NoOcclude`. The game sizes a group
+  of blocks once, when the model appears. A drone 30 blocks up made that group a tall box, and a player
+  standing inside it saw none of its blocks.
 - `rsc dock` runs the same code as the window, so the scripted tests cover the window's actions.
 
 ## Tested in the real game, December 28, 2026

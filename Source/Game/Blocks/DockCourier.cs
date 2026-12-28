@@ -86,7 +86,9 @@ namespace RefinedStorageControl.Game.Blocks
         {
             if (mesh == null || renderer == null || !renderer.enabled)
                 return;
-            var part = new GameObject(source.name) { layer = gameObject.layer };
+            // The game hides groups of blocks it thinks are covered. Counting a drone high above would stretch the
+            // dock's group into a tall box, and a player inside that box would see none of its blocks.
+            var part = new GameObject(source.name) { layer = gameObject.layer, tag = "NoOcclude" };
             part.transform.SetParent(_drone, false);
             part.transform.localPosition = root.InverseTransformPoint(source.position);
             part.transform.localRotation = Quaternion.Inverse(root.rotation) * source.rotation;
