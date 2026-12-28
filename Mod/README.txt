@@ -31,6 +31,16 @@ DRONE DOCK
 - Storage disks cannot be sent.
 - If a dock is destroyed, use Recover cargo at another dock you own.
 
+BEACON-PAD
+- Calls a drone to wherever you place it. The pad needs no power or land claim.
+- Press E, pick a dock under "Call from", click the items you want and press
+  Call drone. You can use your own docks and docks you were given access to.
+- The drone puts your order in the pad's box and waits up to 10 minutes. When it
+  leaves, it takes everything in the box home. Lock a slot to keep it there.
+- The dock's storage pays the gas for both ways before the drone leaves.
+- Hold E to pick the pad up. It must be empty, with no drone on it or on its way.
+- The pad is locked to whoever placed it until they share it.
+
 SETTINGS
 - Settings.xml in this folder: transfer rates, disk survival chance,
   crafting countdown, and more. Each entry explains its range. Restart the
@@ -45,6 +55,8 @@ YOUR DATA
 - "rsc journal" shows recent transfers, disk and crafting events.
 
 UPDATE
+- Back up the whole save first. A world saved with this version must not be
+  opened with an older version again.
 - Keep a copy of Settings.xml if you changed it, replace this folder, then
   put your Settings.xml back.
 
