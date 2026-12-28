@@ -1481,3 +1481,18 @@ The spike confirmed every assumption above, so the design was built as decided. 
 - **DRONE-D10, the dock's look:** the owner chose a helipad with an olive six-rotor scout from four rendered
   designs. The first build borrowed the interface cabinet and the vanilla drone's meshes, and by-hand testing
   found the dock hard to tell from other RSC blocks. The top is the landing deck, so it carries no conduit pad.
+
+## Beacon-Pad (December 28, 2026)
+
+Owner accepted DRONE-D11..D15: a remote dock without power that calls a drone to the player. Choices made while
+building:
+
+- **Loading a far base is possible and cheap to do safely.** A test in the game read, took from and saved a
+  network 2,500 blocks away with nobody there, using the same chunk observer that air drops use. M6 avoided this
+  on purpose; the pad needs it only while someone browses or a drone loads, so it is a lease that runs out.
+- **The pad's storage is a composite block of the game** (storage plus lock), not a cargo hold. The game then
+  owns backpack transfers in co-op, and the mod only moves items between that box and a landed drone.
+- **A trip is one flight with a landed phase**, not two flights. The return leg reuses the recall path, so
+  arrival at home, unloading and recovery needed no new rules.
+- **Orders are not saved.** They reserve nothing, so losing one in a restart loses no items.
+- **RSCF version 2** appends pads at the end and still reads version 1.

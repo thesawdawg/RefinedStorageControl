@@ -29,6 +29,7 @@ namespace RefinedStorageControl.Game
             Net.LiveReplyRecovery.Reset();
             Topology.BlockIdentity.Controllers.Reset();
             Topology.BlockIdentity.Docks.Reset();
+            Topology.BlockIdentity.Beacons.Reset();
             Providers.DockService.Reset();
             Net.NetPackageRscDockEdit.Reset();
             Net.NetPackageRscLoadoutEdit.Reset();
@@ -53,6 +54,7 @@ namespace RefinedStorageControl.Game
             Persistence.LogisticsFile.Load();
             Topology.BlockIdentity.Controllers.StartWorld();
             Topology.BlockIdentity.Docks.StartWorld();
+            Topology.BlockIdentity.Beacons.StartWorld();
             Persistence.TransferRecoveryFile.Load();
             Persistence.CabinetOutboxFile.Load();
             Persistence.TerminalOutboxFile.Load();
@@ -111,6 +113,7 @@ namespace RefinedStorageControl.Game
             Topology.ConnectionMode.Reset();
             Topology.BlockIdentity.Controllers.Reset();
             Topology.BlockIdentity.Docks.Reset();
+            Topology.BlockIdentity.Beacons.Reset();
             Providers.DockService.Reset();
             Net.NetPackageRscDockEdit.Reset();
             Persistence.LogisticsFile.Close();

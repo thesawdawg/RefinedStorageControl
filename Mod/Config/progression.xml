@@ -12,7 +12,7 @@
     <passive_effect name="RecipeTagUnlocked" operation="base_set" level="55,100" value="1" tags="rscControllerAdvanced">
       <requirement name="ProgressionLevel" progression_name="perkAdvancedEngineering" operation="GTE" value="5" />
     </passive_effect>
-    <passive_effect name="RecipeTagUnlocked" operation="base_set" level="70,100" value="1" tags="rscDroneDock">
+    <passive_effect name="RecipeTagUnlocked" operation="base_set" level="70,100" value="1" tags="rscDroneDock,rscBeaconPad">
       <requirement name="ProgressionLevel" progression_name="perkAdvancedEngineering" operation="GTE" value="4" />
     </passive_effect>
     <passive_effect name="RecipeTagUnlocked" operation="base_set" level="55,100" value="1" tags="rscDriveCabinet,rscDisk1k" />
@@ -35,7 +35,7 @@
       <unlock_entry item="rscDisk10k" unlock_tier="1" />
     </display_entry>
     <display_entry icon="rscDisk100k" name_key="rscDisk100k" has_quality="false" unlock_level="70">
-      <unlock_entry item="rscDisk100k,rscDroneDock" unlock_tier="1" />
+      <unlock_entry item="rscDisk100k,rscDroneDock,rscBeaconPad" unlock_tier="1" />
     </display_entry>
     <display_entry icon="rscDisk250k" name_key="rscDisk250k" has_quality="false" unlock_level="80">
       <unlock_entry item="rscDisk250k" unlock_tier="1" />

@@ -51,6 +51,10 @@ namespace RefinedStorageControl.Config
         public double DockChargeSecondsPer100 { get; private set; } = 1;
         public double DockFuelPer100 { get; private set; } = 5;
 
+        // DRONE-15 / DRONE-14: how long a drone waits on a Beacon-Pad, and how many far bases may be loaded for calls.
+        public double BeaconWaitMinutes { get; private set; } = 10;
+        public int BeaconLoadedAreas { get; private set; } = 2;
+
         public static RscSettings Current { get; set; } = new RscSettings();
 
         private static readonly Field[] Fields =
@@ -74,7 +78,9 @@ namespace RefinedStorageControl.Config
             Real("DockMaxRange", 100, 100000, (s, v) => s.DockMaxRange = v, s => s.DockMaxRange),
             Real("DockBlocksPerSecond", 1, 1000, (s, v) => s.DockBlocksPerSecond = v, s => s.DockBlocksPerSecond),
             Real("DockChargeSecondsPer100", 0, 60, (s, v) => s.DockChargeSecondsPer100 = v, s => s.DockChargeSecondsPer100),
-            Real("DockFuelPer100", 0, 1000, (s, v) => s.DockFuelPer100 = v, s => s.DockFuelPer100)
+            Real("DockFuelPer100", 0, 1000, (s, v) => s.DockFuelPer100 = v, s => s.DockFuelPer100),
+            Real("BeaconWaitMinutes", 0.5, 1440, (s, v) => s.BeaconWaitMinutes = v, s => s.BeaconWaitMinutes),
+            Int("BeaconLoadedAreas", 0, 8, (s, v) => s.BeaconLoadedAreas = (int)v, s => s.BeaconLoadedAreas)
         };
 
         public static IEnumerable<string> Names

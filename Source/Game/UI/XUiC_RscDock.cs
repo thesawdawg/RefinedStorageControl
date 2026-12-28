@@ -35,7 +35,10 @@ namespace RefinedStorageControl.Game.UI
         private string _tab, _message;
         private Guid _route;
 
-        private EntityPlayerLocal Player => xui.playerUI.entityPlayer;
+        protected EntityPlayerLocal Player => xui.playerUI.entityPlayer;
+
+        protected DockView View => _view;
+        protected Vector3i Pos => _pos;
 
         internal static void ResetSession()
         {
@@ -44,12 +47,14 @@ namespace RefinedStorageControl.Game.UI
             _next = 1;
         }
 
-        public static void Open(EntityPlayerLocal player, Vector3i pos)
+        public static void Open(EntityPlayerLocal player, Vector3i pos) => Open(player, pos, GroupName);
+
+        protected static void Open(EntityPlayerLocal player, Vector3i pos, string group)
         {
             _pendingPos = pos;
             var windows = LocalPlayerUI.GetUIForPlayer(player).windowManager;
-            windows.Close(GroupName); // an open window would keep showing its own dock
-            windows.Open(GroupName, true);
+            windows.Close(group); // an open window would keep showing its own dock
+            windows.Open(group, true);
         }
 
         /// <summary>Switches the open window's tab, for screenshots from the console.</summary>
@@ -142,8 +147,7 @@ namespace RefinedStorageControl.Game.UI
                 return;
             if (list == DockList.Routes)
             {
-                _route = row.Marked && row.Id != _route ? row.Id : Guid.Empty;
-                RefreshBindings();
+                ClickRoute(row);
                 return;
             }
             var request = ForRow(list, row);
@@ -156,8 +160,15 @@ namespace RefinedStorageControl.Game.UI
             Send(request);
         }
 
+        /// <summary>Selects a destination; Launch then sends to it.</summary>
+        protected virtual void ClickRoute(DockRow row)
+        {
+            _route = row.Marked && row.Id != _route ? row.Id : Guid.Empty;
+            RefreshBindings();
+        }
+
         /// <summary>Returns the action that clicking a row stands for. Also used by the console command.</summary>
-        internal static DockRequest ForRow(DockList list, DockRow row)
+        internal static DockRequest ForRow(DockList list, DockRow row, bool beacon = false)
         {
             var q = new DockRequest { Id = row.Id, Item = row.Item, Slot = row.Slot };
             switch (list)
@@ -165,7 +176,7 @@ namespace RefinedStorageControl.Game.UI
                 case DockList.Stock: q.Action = DockAction.Load; break;
                 case DockList.Bay: q.Action = DockAction.Unload; break;
                 case DockList.Buffer: q.Action = DockAction.Drop; break;
-                case DockList.Routes: q.Action = DockAction.Send; break;
+                case DockList.Routes: q.Action = beacon ? DockAction.Choose : DockAction.Send; break;
                 case DockList.Sources: q.Action = row.Marked ? DockAction.Revoke : DockAction.Approve; break;
                 case DockList.People: q.Action = DockAction.SetOperator; q.Text = row.Text; q.Slot = row.Marked ? 0 : 1; break;
                 case DockList.Saved: q.Action = DockAction.LoadList; break;
@@ -173,7 +184,7 @@ namespace RefinedStorageControl.Game.UI
             return q;
         }
 
-        private void Send(DockRequest request)
+        protected void Send(DockRequest request)
         {
             if (_waiting)
                 return;
@@ -224,14 +235,16 @@ namespace RefinedStorageControl.Game.UI
             return index < rows.Length ? rows[index] : null;
         }
 
+        // A dock out of range cannot be chosen, so it gets no box to tick.
+        protected virtual string RouteText(DockRow row) => (!row.Marked ? "" : row.Id == _route ? "[x] " : "[ ] ") + row.Label;
+
         private string RowText(DockList list, DockRow row)
         {
             if (row == null)
                 return "";
             switch (list)
             {
-                // A dock out of range cannot be chosen, so it gets no box to tick.
-                case DockList.Routes: return (!row.Marked ? "" : row.Id == _route ? "[x] " : "[ ] ") + row.Label;
+                case DockList.Routes: return RouteText(row);
                 case DockList.Sources:
                 case DockList.People: return (row.Marked ? "[x] " : "[ ] ") + row.Label;
                 default: return row.Label;
@@ -297,7 +310,7 @@ namespace RefinedStorageControl.Game.UI
             return false;
         }
 
-        private void Button(string id, Action run)
+        protected void Button(string id, Action run)
         {
             var child = GetChildById(id);
             if (child is XUiC_SimpleButton button)

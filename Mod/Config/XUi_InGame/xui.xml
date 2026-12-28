@@ -33,5 +33,8 @@
     <window_group name="rscDock" close_compass_on_open="true">
       <window name="windowRscDock" />
     </window_group>
+    <window_group name="rscBeacon" close_compass_on_open="true">
+      <window name="windowRscBeacon" />
+    </window_group>
   </append>
 </configs>

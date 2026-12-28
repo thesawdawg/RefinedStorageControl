@@ -201,3 +201,23 @@ rscDockSourcesHint,UI,UI,false,false,"Click to accept or refuse. Your own docks 
 rscDockPeople,UI,UI,false,false,Who may use this dock
 rscDockPeopleHint,UI,UI,false,false,"Click to allow or remove. They can send from here and take its cargo."
 rscDockNoSetup,UI,UI,false,false,Only the owner can change this dock's setup.
+rscBeaconPad,blocks,Block,,,Beacon-Pad
+rscBeaconPadDesc,blocks,Block,,,"Calls a drone to wherever you place it. Pick items from any Drone Dock you may use, and send things back with the same drone. The pad needs no power or land claim. The dock pays the fuel for both ways. Pick the pad up again once it is empty."
+blockcommand_rsc_call,UI,UI,,,Call a drone
+blockcommand_rsc_take,UI,UI,,,Pick up
+rscBeaconTitle,UI,UI,false,false,Beacon-Pad
+rscBeaconDocks,UI,UI,false,false,Call from
+rscBeaconDocksHint,UI,UI,false,false,Click a dock to see its storage
+rscBeaconStock,UI,UI,false,false,In storage there
+rscBeaconOrder,UI,UI,false,false,Your order
+rscBeaconOrderHint,UI,UI,false,false,Click to remove
+rscBeaconSavedHint,UI,UI,false,false,Click to order a whole list
+rscBeaconCall,UI,UI,false,false,Call drone
+rscBeaconCallEmpty,UI,UI,false,false,Call empty drone
+rscBeaconSendHome,UI,UI,false,false,Send home
+rscBeaconBox,UI,UI,false,false,Open the pad's box
+rscBeaconClear,UI,UI,false,false,Clear order
+rscBeaconBoxHint,UI,UI,false,false,"Arriving cargo goes into the pad's box. When the drone leaves, it takes what is in the box. Lock a slot to keep it here."
+rscBeaconNotOwner,UI,UI,false,false,Only the player who placed this Beacon-Pad can pick it up
+rscBeaconNotEmpty,UI,UI,false,false,Empty the Beacon-Pad's box before picking it up
+rscBeaconBusy,UI,UI,false,false,A drone is using this Beacon-Pad

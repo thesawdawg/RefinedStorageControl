@@ -27,7 +27,8 @@ namespace RefinedStorageControl.Game.Providers
             public readonly List<(ItemKey Key, int Count)> Lines = new List<(ItemKey, int)>();
         }
 
-        private const double StepSeconds = 1, SettleSeconds = 3, LandingSeconds = 5;
+        private const double StepSeconds = 1, SettleSeconds = 3;
+        public const double LandingSeconds = 5;
         private const int MissesBeforeGone = 3, StacksPerStep = 2, MaxQueuedLines = 256;
         private static readonly Dictionary<Guid, double> LoadedFor = new Dictionary<Guid, double>();
         private static readonly Dictionary<Guid, int> Misses = new Dictionary<Guid, int>();
@@ -50,6 +51,8 @@ namespace RefinedStorageControl.Game.Providers
         public static void Reset()
         {
             LoadedFor.Clear(); Misses.Clear(); Loads.Clear(); LoadNotes.Clear(); StoreNotes.Clear(); Placed.Clear();
+            RemoteArea.Reset();
+            BeaconService.Reset();
             _elapsed = 0;
             _lastFault = null;
         }
@@ -73,6 +76,7 @@ namespace RefinedStorageControl.Game.Providers
 
         public static void Tick()
         {
+            RemoteArea.Tick();
             _elapsed += Time.deltaTime; // stands still while the game is paused
             var store = LogisticsFile.Store;
             if (store == null || _elapsed < StepSeconds)
@@ -109,9 +113,11 @@ namespace RefinedStorageControl.Game.Providers
             }
             var ready = new List<Dock>();
             foreach (var dock in store.Docks.ToList())
-                if (Verify(store, dock, seconds))
+                if (Verify(BlockIdentity.Docks, dock.Id, Position(dock), dock.Present, present => store.SetPresent(dock.Id, present), seconds))
                     ready.Add(dock);
-            foreach (var shipment in store.Advance(seconds, id => Powered(store.Get(id)), Rules.BufferSlots))
+            foreach (var beacon in store.Beacons.ToList())
+                Verify(BlockIdentity.Beacons, beacon.Id, BeaconService.Position(beacon), beacon.Present, present => store.SetBeaconPresent(beacon.Id, present), seconds);
+            foreach (var shipment in store.Advance(seconds, id => Powered(store.Get(id)), Rules.BufferSlots, Config.RscSettings.Current.BeaconWaitMinutes * 60))
                 RscLog.Event("dock", "shipment " + shipment.Id + " " + shipment.Phase + ": delivered " + shipment.Delivered + " of "
                     + shipment.Sent + ", on board " + shipment.Cargo.Units);
             foreach (var dock in ready)
@@ -121,6 +127,7 @@ namespace RefinedStorageControl.Game.Providers
                     Drain(store, dock);
                     Show(store, dock);
                 });
+            Guard(() => BeaconService.Step(store));
         }
 
         public static Dock Register(LogisticsStore store, Guid id, Vector3i pos, string owner)
@@ -133,36 +140,38 @@ namespace RefinedStorageControl.Game.Providers
         }
 
         /// <summary>
-        /// Checks that a loaded dock's block is still the same placement. This notices docks lost without a
+        /// Checks that a loaded dock or pad is still the same placement. This notices ones lost without a
         /// removal event, such as a chunk that was reset or restored from an older save.
         /// </summary>
-        /// <returns>True if the dock is there and its surroundings have had time to load.</returns>
-        private static bool Verify(LogisticsStore store, Dock dock, double seconds)
+        /// <returns>True if it is there and its surroundings have had time to load.</returns>
+        private static bool Verify(BlockIdentity kind, Guid id, Vector3i pos, bool present, Action<bool> setPresent, double seconds)
         {
-            var pos = Position(dock);
             if (GameManager.Instance.World?.GetChunkFromWorldPos(pos) == null)
             {
-                LoadedFor.Remove(dock.Id);
-                Misses.Remove(dock.Id);
+                LoadedFor.Remove(id);
+                Misses.Remove(id);
                 return false;
             }
-            LoadedFor.TryGetValue(dock.Id, out double loaded);
-            LoadedFor[dock.Id] = loaded += seconds;
-            if (BlockIdentity.Docks.Peek(pos) == dock.Id)
+            LoadedFor.TryGetValue(id, out double loaded);
+            LoadedFor[id] = loaded += seconds;
+            if (kind.Peek(pos) == id)
             {
-                Misses.Remove(dock.Id);
-                store.SetPresent(dock.Id, true);
+                Misses.Remove(id);
+                setPresent(true);
                 return loaded >= SettleSeconds;
             }
-            Misses.TryGetValue(dock.Id, out int misses);
-            Misses[dock.Id] = ++misses;
-            if (misses == MissesBeforeGone && dock.Present)
+            Misses.TryGetValue(id, out int misses);
+            Misses[id] = ++misses;
+            if (misses == MissesBeforeGone && present)
             {
-                RscLog.Event("dock", "dock " + dock.Id + " at " + pos + " is gone; its cargo can be recovered");
-                store.SetPresent(dock.Id, false);
+                RscLog.Event("dock", "the block of " + id + " at " + pos + " is gone; cargo in the flight records is kept");
+                setPresent(false);
             }
             return false;
         }
+
+        /// <summary>True once a dock is loaded and its surroundings have had time to load too.</summary>
+        public static bool Settled(Guid id) => LoadedFor.TryGetValue(id, out double loaded) && loaded >= SettleSeconds;
 
         /// <summary>A dock runs on its own wire or on a powered advanced network.</summary>
         public static bool Powered(Dock dock)
@@ -355,13 +364,18 @@ namespace RefinedStorageControl.Game.Providers
         {
             var look = store.IsIdle(dock.Id) ? Look.None : Look.Busy;
             var courier = store.CourierOf(dock.Id);
-            if (courier != null && (courier.Phase == ShipmentPhase.Unloading || courier.Phase == ShipmentPhase.Outbound
+            if (courier != null && (courier.Phase == ShipmentPhase.Unloading || courier.Phase == ShipmentPhase.Outbound || courier.Phase == ShipmentPhase.Landed
                 || courier.Phase == ShipmentPhase.Returning && courier.Remaining > LandingSeconds))
                 look |= Look.CourierAway;
             if (store.Shipments.Any(s => s.Route.DestinationDockId == dock.Id && (s.Phase == ShipmentPhase.Unloading
                 || s.Phase == ShipmentPhase.Outbound && s.Remaining <= LandingSeconds)))
                 look |= Look.Visitor;
-            var pos = Position(dock);
+            Publish(Position(dock), look);
+        }
+
+        /// <summary>Stores what clients should see in a loaded block.</summary>
+        public static void Publish(Vector3i pos, Look look)
+        {
             var block = GameManager.Instance.World.GetBlock(pos);
             if (block.meta2 == (byte)look)
                 return;

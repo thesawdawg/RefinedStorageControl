@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using RefinedStorageControl.Game.Persistence;
 using RefinedStorageControl.Game.Providers;
 using RefinedStorageControl.Game.Topology;
+using UnityEngine;
 using UnityEngine.Scripting;
 
 namespace RefinedStorageControl.Game.Blocks
@@ -12,6 +13,7 @@ namespace RefinedStorageControl.Game.Blocks
     public class BlockRscDock : BlockRscNode
     {
         private const string DockCommand = "rsc_open";
+        private const float DeckHeight = 0.4f;
 
         public override void OnBlockAdded(WorldBase world, Chunk chunk, Vector3i pos, BlockValue value, PlatformUserIdentifierAbs addedBy)
         {
@@ -29,13 +31,20 @@ namespace RefinedStorageControl.Game.Blocks
         public override void OnBlockEntityTransformAfterActivated(WorldBase world, Vector3i pos, BlockValue value, BlockEntityData data)
         {
             base.OnBlockEntityTransformAfterActivated(world, pos, value, data);
-            DockCourier.Show(data?.transform, value, animate: false);
+            Show(data?.transform, value, animate: false);
         }
 
         public override void OnBlockValueChanged(WorldBase world, Chunk chunk, Vector3i pos, BlockValue oldValue, BlockValue value)
         {
             base.OnBlockValueChanged(world, chunk, pos, oldValue, value);
-            DockCourier.Show(chunk?.GetBlockEntity(pos)?.transform, value, animate: true);
+            Show(chunk?.GetBlockEntity(pos)?.transform, value, animate: true);
+        }
+
+        private static void Show(Transform root, BlockValue value, bool animate)
+        {
+            var look = (DockService.Look)value.meta2;
+            bool visitor = (look & DockService.Look.Visitor) != 0;
+            DockCourier.Show(root, DeckHeight, visitor || (look & DockService.Look.CourierAway) == 0, visitor, animate);
         }
 
         public override BlockActivationCommand[] GetBlockActivationCommands(WorldBase world, BlockValue value, Vector3i pos, EntityAlive focusing)

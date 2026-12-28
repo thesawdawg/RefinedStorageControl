@@ -13,6 +13,7 @@ namespace RefinedStorageControl.Game.Topology
     {
         public static readonly BlockIdentity Controllers = new BlockIdentity(NodeKind.Controller, "controllers", SupplyBoardFile.Archive);
         public static readonly BlockIdentity Docks = new BlockIdentity(NodeKind.Dock, "docks", LogisticsFile.DockRemoved);
+        public static readonly BlockIdentity Beacons = new BlockIdentity(NodeKind.Beacon, "beacons", LogisticsFile.BeaconRemoved);
 
         private const int MaxTracked = 16384;
         private readonly Dictionary<Guid, long> Seen = new Dictionary<Guid, long>();

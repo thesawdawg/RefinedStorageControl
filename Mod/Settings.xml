@@ -53,4 +53,11 @@
   <setting name="DockBlocksPerSecond" value="20" />
   <setting name="DockChargeSecondsPer100" value="1" />
   <setting name="DockFuelPer100" value="5" />
+
+  <!-- Beacon-Pads. Minutes a drone waits on a pad before it flies home (0.5-1440).
+       A call loads the area around the chosen dock on the host, about 112 by 112
+       blocks, while a player browses it or its drone is loaded. BeaconLoadedAreas
+       is how many such areas may be loaded at once (0-8); 0 turns calls off. -->
+  <setting name="BeaconWaitMinutes" value="10" />
+  <setting name="BeaconLoadedAreas" value="2" />
 </settings>

@@ -114,5 +114,42 @@
       <property name="RscRole" value="Dock" />
       <property name="RscFuelItem" value="ammoGasCan" />
     </block>
+    <!-- Calls a drone to wherever it is placed. It is one of the game's own lockable boxes, so it needs no
+         power and no land claim. Its size is the loot container rscBeaconPad in loot.xml. -->
+    <block name="rscBeaconPad">
+      <property name="CreativeMode" value="Player" />
+      <property name="Class" value="RefinedStorageControl.Game.Blocks.RscBeacon, RefinedStorageControl" />
+      <property class="CompositeFeatures">
+        <property class="TEFeatureStorage">
+          <property name="LootList" value="rscBeaconPad" />
+        </property>
+        <property class="TEFeatureLockable" />
+      </property>
+      <property name="DescriptionKey" value="rscBeaconPadDesc" />
+      <property name="UnlockedBy" value="craftingElectrician" />
+      <property name="DisplayType" value="blockElectrical" />
+      <property name="Material" value="Mmetal_weak" />
+      <property name="Shape" value="ModelEntity" />
+      <property name="Model" value="#@modfolder:Resources/rsc.unity3d?Assets/RSC/Prefabs/rscDroneDock.prefab" />
+      <property name="CustomIcon" value="rscDroneDock" />
+      <property name="ImposterDontBlock" value="true" />
+      <property name="WaterFlow" value="permitted" />
+      <property name="Collide" value="movement,melee,bullet,arrow,rocket" />
+      <property name="MaxDamage" value="500" />
+      <property name="EconomicValue" value="28" />
+      <property name="SoundPickup" value="relay_grab" />
+      <property name="SoundPlace" value="relay_place" />
+      <property class="RepairItems">
+        <property name="resourceForgedIron" value="2" />
+      </property>
+      <drop event="Destroy" name="resourceScrapIron" count="1,5" />
+      <drop event="Fall" name="scrapMetalPile" count="1" prob="0.75" stick_chance="1" />
+      <property name="SortOrder1" value="B155" />
+      <property name="SortOrder2" value="0007" />
+      <property name="Group" value="Science,TCScience" />
+      <property name="Tags" value="electricianSkill,scrap100" />
+      <property name="FilterTags" value="MC_playerBlocks,SC_electrical" />
+      <property name="RscRole" value="Beacon" />
+    </block>
   </append>
 </configs>

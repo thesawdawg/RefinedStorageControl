@@ -18,7 +18,9 @@ namespace RefinedStorageControl.Game.Providers
             "rsc dock <x y z> open [send|receive|setup] - open the dock window\n" +
             "rsc dock <x y z> <stock|bay|buffer|routes|sources|people|saved> <row> [amount] - click that row\n" +
             "rsc dock <x y z> <search|rename> <text> - find stock, or name the dock\n" +
-            "rsc dock <x y z> <unloadall|cancel|recall|recover> - press that button";
+            "rsc dock <x y z> <unloadall|cancel|recall|recover> - press that button\n" +
+            "Beacon-Pads take the same commands: routes <row> picks a dock, stock/bay/saved edit the order, and\n" +
+            "rsc dock <x y z> <call|sendhome> - call the drone, or end its wait";
 
         public static void Dispatch(List<string> args, CommandSenderInfo sender)
         {
@@ -55,6 +57,8 @@ namespace RefinedStorageControl.Game.Providers
             foreach (var s in store.Shipments)
                 Say("flight id=" + s.Id + " phase=" + s.Phase + " remaining=" + Math.Ceiling(s.Remaining) + " cargo=" + s.Cargo.Units
                     + " delivered=" + s.Delivered + "/" + s.Sent + " " + store.Waiting(s));
+            foreach (var b in store.Beacons)
+                Say("pad id=" + b.Id + " at " + BeaconService.Position(b) + " present=" + b.Present + " busy=" + (store.VisitorOf(b.Id) != null));
             Say("total docks=" + store.Docks.Count() + " flights=" + store.Shipments.Count());
         }
 
@@ -65,12 +69,16 @@ namespace RefinedStorageControl.Game.Providers
         private static void Run(Vector3i pos, string verb, List<string> rest)
         {
             var view = Ask(pos, new DockRequest());
+            bool beacon = GameManager.Instance.World.GetBlock(pos).Block is Blocks.BlockRscBeacon;
             DockRequest request = null;
             switch (verb)
             {
                 case "show": request = new DockRequest(); break;
                 case "open":
-                    UI.XUiC_RscDock.Open(GameManager.Instance.World.GetPrimaryPlayer(), pos);
+                    if (beacon)
+                        UI.XUiC_RscBeacon.Open(GameManager.Instance.World.GetPrimaryPlayer(), pos);
+                    else
+                        UI.XUiC_RscDock.Open(GameManager.Instance.World.GetPrimaryPlayer(), pos);
                     if (rest.Count > 0)
                         UI.XUiC_RscDock.SelectTab(rest[0]);
                     Say("window opened");
@@ -80,6 +88,8 @@ namespace RefinedStorageControl.Game.Providers
                 case "unloadall": request = new DockRequest { Action = DockAction.UnloadAll }; break;
                 case "cancel": request = new DockRequest { Action = DockAction.Cancel, Id = view.Shipment }; break;
                 case "recall": request = new DockRequest { Action = DockAction.Recall, Id = view.Shipment }; break;
+                case "call": request = new DockRequest { Action = DockAction.Call }; break;
+                case "sendhome": request = new DockRequest { Action = DockAction.SendHome, Id = view.Shipment }; break;
                 case "recover": request = new DockRequest { Action = DockAction.Recover }; break;
                 default:
                     if (Enum.TryParse(verb, true, out DockList list) && rest.Count > 0 && int.TryParse(rest[0], out int row))
@@ -89,7 +99,7 @@ namespace RefinedStorageControl.Game.Providers
                             Say("rejected: no row " + row + " in " + verb + " " + view.Message);
                             return;
                         }
-                        request = UI.XUiC_RscDock.ForRow(list, view[list].Rows[row]);
+                        request = UI.XUiC_RscDock.ForRow(list, view[list].Rows[row], beacon);
                         if (rest.Count > 1 && int.TryParse(rest[1], out int amount))
                             request.Count = amount;
                     }

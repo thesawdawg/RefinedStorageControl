@@ -5,35 +5,40 @@ using UnityEngine;
 namespace RefinedStorageControl.Game.Blocks
 {
     /// <summary>
-    /// The drone seen on a dock: parked, taking off, away or landing. Display only (DRONE-D3): it holds no
+    /// The drone seen on a dock or Beacon-Pad: parked, taking off, away or landing. Display only (DRONE-D3): it holds no
     /// items and nothing in the game reads it. Added to the dock's pooled model the first time it is shown.
     /// </summary>
     internal sealed class DockCourier : MonoBehaviour
     {
         private const string DronePrefab = "#@modfolder(RefinedStorageControl):Resources/rsc.unity3d?Assets/RSC/Prefabs/rscDockDrone.prefab";
-        private const float PadHeight = 0.4f, FlightHeight = 30f, FlightSeconds = 4f, RotorDegreesPerSecond = 1500f;
+        private const float FlightHeight = 30f, FlightSeconds = 4f, RotorDegreesPerSecond = 1500f;
         private static bool _missing;
         private readonly List<Transform> _rotors = new List<Transform>();
         private Transform _drone;
-        private float _height, _target; // 0 = parked, 1 = out of sight
+        private float _pad, _height, _target; // 0 = parked, 1 = out of sight
 
-        /// <summary>Shows the state stored in a dock's block.</summary>
-        /// <param name="root">The dock's model, or null when it is not displayed.</param>
-        /// <param name="value">The dock's block.</param>
+        /// <summary>Shows a drone on a landing deck, or lets it land or take off.</summary>
+        /// <param name="root">The block's model, or null when it is not displayed.</param>
+        /// <param name="padHeight">Height of the deck above the block's centre.</param>
+        /// <param name="here">Whether a drone is on the deck.</param>
+        /// <param name="visitor">Whether that drone came from another dock, so it is shown arriving.</param>
         /// <param name="animate">False when the model has just appeared and should start in its final state.</param>
-        public static void Show(Transform root, BlockValue value, bool animate)
+        public static void Show(Transform root, float padHeight, bool here, bool visitor, bool animate)
         {
             if (root == null || GameManager.IsDedicatedServer)
                 return;
             var courier = root.GetComponent<DockCourier>();
             if (courier == null)
+            {
                 courier = root.gameObject.AddComponent<DockCourier>();
-            var look = (DockService.Look)value.meta2;
-            courier._target = (look & DockService.Look.CourierAway) != 0 && (look & DockService.Look.Visitor) == 0 ? 1 : 0;
+                courier._height = here && !visitor ? 0 : 1;
+            }
+            courier._pad = padHeight;
+            courier._target = here ? 0 : 1;
             if (!animate)
                 courier._height = courier._target;
             // A visitor lands on a pad whose own drone is parked, so it is shown as one arriving.
-            else if ((look & DockService.Look.Visitor) != 0 && courier._height <= 0)
+            else if (visitor && courier._height <= 0)
                 courier._height = 1;
             courier.enabled = true;
             courier.Place();
@@ -55,7 +60,7 @@ namespace RefinedStorageControl.Game.Blocks
                 return;
             _drone.gameObject.SetActive(_height < 1);
             // Slow near the pad, fast higher up.
-            _drone.localPosition = Vector3.up * (PadHeight + _height * _height * FlightHeight);
+            _drone.localPosition = Vector3.up * (_pad + _height * _height * FlightHeight);
         }
 
         private bool Build()

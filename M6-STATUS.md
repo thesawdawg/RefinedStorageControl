@@ -14,7 +14,7 @@ Requirements: DRONE-01..12 and the accepted decisions DRONE-D1..D9 are in [SPECS
 | One-second host step: flights, loading, unloading, what clients see | `Source/Game/Providers/DockService.cs` |
 | Window requests and permissions | `Source/Game/Providers/DockEditorService.cs` |
 | Items to cargo and back, what may fly | `Source/Game/Providers/DockCargo.cs` |
-| Save file `logistics.dat` (RSCF v1) with a `.bak` | `Source/Game/Persistence/LogisticsFile.cs` |
+| Save file `logistics.dat` (RSCF v2; v1 loads) with a `.bak` | `Source/Game/Persistence/LogisticsFile.cs` |
 | Block, drone on the pad | `Source/Game/Blocks/BlockRscDock.cs`, `DockCourier.cs` |
 | Window, packages, console | `XUiC_RscDock.cs`, `DockPackages.cs`, `DockCommands.cs` (`rsc dock`) |
 | Dock IDs, one per placement | `Source/Game/Topology/BlockIdentity.cs` (shared with controllers) |

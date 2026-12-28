@@ -1306,6 +1306,12 @@ was tested in the game; co-op acceptance is still open.
 | DRONE-10 | Docks, routes, cargo, phase and remaining time are saved and continue once after loading. Time passes only while the host runs. SAVE-02 limits stay. |
 | DRONE-11 | A dock with cargo or flights cannot be picked up. If it is destroyed, its owner, the sender or an admin can recover the cargo once at another dock they own. A new dock in the same spot starts empty and without routes. |
 | DRONE-12 | The dock window covers setup, loading, launch, progress, recall and recovery, and gives the reason when something waits. Every change of place is written to the journal with the dock or flight ID. |
+| DRONE-13 | A player can place a Beacon-Pad anywhere, without power or a land claim, and call the drone of any dock they own or may send from. It is a round trip: the ordered items come out, and what the player packs goes back. |
+| DRONE-14 | The pad's window lists that dock's storage as it is now, filtered by the player's own permissions. This is the one exception to "no remote stock" in DRONE-02. The host loads the dock's area for it, at most `BeaconLoadedAreas` at once; 0 turns calls off. |
+| DRONE-15 | A landed drone puts its cargo into the pad's box and waits `BeaconWaitMinutes`. On Send home or when the time is up it takes the box's unlocked contents, up to its slots, and flies home. What does not fit stays in the box. |
+| DRONE-16 | The dock pays fuel for both ways before departure. Cancel before departure returns cargo and fuel; Recall in the air brings the cargo back. A call that cannot load ends with a reason and puts loaded items back. |
+| DRONE-17 | Only the player who placed a pad can pick it up, with an empty box and no drone on its way. The box starts locked and uses the game's own lock and code. |
+| DRONE-18 | One drone per pad and one flight per dock. If the pad is destroyed before landing, the drone turns back; if afterwards, it flies home with what is on board. A new pad in the same spot starts empty. Pads and trips are saved. |
 
 Acceptance scenarios RM-A11..A15 are in [ROADMAP.md](ROADMAP.md).
 
@@ -1323,6 +1329,11 @@ Accepted decisions:
 | DRONE-D8 | Starting limits: 8 courier slots, 16 buffer slots, one active shipment per source dock, all configurable. | Limits row (values kept) |
 | DRONE-D9 | Cargo includes exact-state equipment as well as stackable supplies. Storage disks and nested cargo containers stay excluded. M6 needs its own eligibility rule, not the M2 check. | Cargo row |
 | DRONE-D10 | The dock is a one-block helipad with its own six-rotor scout drone, distinct from the interface cabinet and the vanilla drone. Its top is the landing deck, so conduit pads are on the other five faces only. | Dock look |
+| DRONE-D11 | Beacon-Pads show live stock. The host loads the area around the dock while a player browses and while the drone loads. | DRONE-02, no chunk keepalive in the M6 design |
+| DRONE-D12 | The drone waits up to 10 minutes on the pad, then goes home with what is on board. | DRONE-08 |
+| DRONE-D13 | The pad is reusable and carried: its owner can pick it up anywhere, without a land claim. | DRONE-11 for pads |
+| DRONE-D14 | The dock's storage pays the fuel for both ways up front. | DRONE-D4 |
+| DRONE-D15 | The pad's storage is one of the game's own boxes with 16 slots; the drone carries its usual 8. | DRONE-D8 |
 
 Known limit: cargo moves between native region files and the shipment file, which
 are not saved together. SAVE-02 applies; no crash-conservation guarantee is

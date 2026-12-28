@@ -39,6 +39,9 @@ namespace RefinedStorageControl.Game.Persistence
         // The dock's block left the world. Its cargo stays in the store until someone recovers it.
         public static void DockRemoved(Guid id) => Store?.SetPresent(id, false);
 
+        // A drone on its way to a lost pad turns back. Items in the pad's box drop like any other box's.
+        public static void BeaconRemoved(Guid id) => Store?.SetBeaconPresent(id, false);
+
         public static void Close()
         {
             Store = null;

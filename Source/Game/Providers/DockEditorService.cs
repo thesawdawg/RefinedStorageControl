@@ -35,6 +35,8 @@ namespace RefinedStorageControl.Game.Providers
         /// <summary>Runs one click and returns the window's new content.</summary>
         public static DockView Handle(EntityPlayer player, PlatformUserIdentifierAbs user, Vector3i pos, Guid world, DockRequest request)
         {
+            if (RscBlocks.TryGetRole(GameManager.Instance?.World?.GetBlock(pos).Block, out var role, out _) && role == NodeKind.Beacon)
+                return BeaconService.Handle(player, user, pos, world, request);
             Visit visit;
             try { visit = Enter(player, user, pos, world); }
             catch (InvalidOperationException e) { return new DockView { Message = e.Message }; }
@@ -46,10 +48,7 @@ namespace RefinedStorageControl.Game.Providers
 
         private static Visit Enter(EntityPlayer player, PlatformUserIdentifierAbs user, Vector3i pos, Guid world)
         {
-            var native = GameManager.Instance?.World;
-            if (!ConnectionManager.Instance.IsServer || native == null || user == null || player == null || native.GetEntity(player.entityId) != player
-                || DiskFile.Store?.WorldId != world || !(Vector3.Distance(player.position, pos.ToVector3() + Vector3.one * .5f) <= Reach))
-                throw new InvalidOperationException("Stand next to the dock to use it.");
+            RequireReach(player, user, pos, world, "dock");
             var store = LogisticsFile.Require();
             if (!BlockIdentity.Docks.TryResolve(pos, out var id, out string reason))
                 throw new InvalidOperationException(reason);
@@ -61,6 +60,15 @@ namespace RefinedStorageControl.Game.Providers
                 DockService.Register(store, id, pos, user.CombinedString);
             }
             return new Visit { Store = store, Dock = store.Get(id), User = user, Player = player, Pos = pos };
+        }
+
+        /// <summary>Checks that a request comes from a live player standing at the block it is about.</summary>
+        public static void RequireReach(EntityPlayer player, PlatformUserIdentifierAbs user, Vector3i pos, Guid world, string what)
+        {
+            var native = GameManager.Instance?.World;
+            if (!ConnectionManager.Instance.IsServer || native == null || user == null || player == null || native.GetEntity(player.entityId) != player
+                || DiskFile.Store?.WorldId != world || !(Vector3.Distance(player.position, pos.ToVector3() + Vector3.one * .5f) <= Reach))
+                throw new InvalidOperationException("Stand next to the " + what + " to use it.");
         }
 
         private static string Run(Visit v, DockRequest q)
@@ -86,13 +94,13 @@ namespace RefinedStorageControl.Game.Providers
                     Require(v, DigitalPermission.Deposit);
                     store.RequireOpenBay(dock.Id);
                     DockService.StopLoad(dock.Id);
-                    return Unload(v, Slot(dock.Staging, q)) ?? "Back in storage.";
+                    return Unload(store, dock, v.User, Slot(dock.Staging, q)) ?? "Back in storage.";
                 case DockAction.UnloadAll:
                     Require(v, DigitalPermission.Deposit);
                     store.RequireOpenBay(dock.Id);
                     DockService.StopLoad(dock.Id);
                     for (int i = dock.Staging.Stacks.Count - 1; i >= 0; i--)
-                        if (Unload(v, i) is string problem)
+                        if (Unload(store, dock, v.User, i) is string problem)
                             return problem;
                     return "Everything is back in storage.";
                 case DockAction.Send:
@@ -102,6 +110,11 @@ namespace RefinedStorageControl.Game.Providers
                     RscLog.Event("dock", "shipment " + q.Id + " cancelled before departure");
                     return "Cancelled. The cargo and fuel are back in the courier bay.";
                 case DockAction.Recall:
+                    if (store.Shipments.FirstOrDefault(s => s.Id == q.Id)?.Phase == ShipmentPhase.Landed)
+                    {
+                        store.SendHome(q.Id, v.Actor);
+                        return "The drone leaves the Beacon-Pad with the cargo in it.";
+                    }
                     store.Recall(q.Id, v.Actor);
                     RscLog.Event("dock", "shipment " + q.Id + " recalled");
                     return "The courier is coming back with what it still carries. Its fuel is spent.";
@@ -137,26 +150,28 @@ namespace RefinedStorageControl.Game.Providers
 
         private static void Require(Visit v, DigitalPermission permission) => v.Store.Require(v.Dock.Id, v.Actor, permission);
 
-        private static int Slot(CargoHold hold, DockRequest q)
+        public static int Slot(CargoHold hold, DockRequest q)
         {
             if (q.Slot >= hold.Stacks.Count || hold.Stacks[q.Slot].Fingerprint != q.Item)
                 throw new InvalidOperationException("That cargo has changed. Try again.");
             return q.Slot;
         }
 
-        // Returns null on success, otherwise what is still in the bay and why.
-        private static string Unload(Visit v, int slot)
+        /// <summary>Moves one slot of the courier bay back into storage.</summary>
+        /// <returns>Null on success, otherwise what is still in the bay and why.</returns>
+        public static string Unload(LogisticsStore store, Dock dock, PlatformUserIdentifierAbs user, int slot)
         {
-            var cargo = v.Dock.Staging.Stacks[slot];
-            if (!TransferService.TryResolveNetwork(v.Pos, out var net, out string reason))
+            var cargo = dock.Staging.Stacks[slot];
+            var pos = DockService.Position(dock);
+            if (!TransferService.TryResolveNetwork(pos, out var net, out string reason))
                 return "Still in the courier bay: " + reason + ".";
             if (!DockCargo.TryItem(cargo, out var item))
                 return "This game does not know '" + cargo.ItemName + "'. It is kept here.";
-            var result = TransferService.DepositCore(net, v.User, null, item, cargo.Count, "dock " + v.Pos);
+            var result = TransferService.DepositCore(net, user, null, item, cargo.Count, "dock " + pos);
             if (result.Moved > 0)
             {
-                v.Dock.Staging.Take(slot, result.Moved);
-                v.Store.Dirty = true;
+                dock.Staging.Take(slot, result.Moved);
+                store.Dirty = true;
             }
             return result.Moved == cargo.Count ? null : "Still in the courier bay: " + result.Reason + ".";
         }
@@ -178,7 +193,7 @@ namespace RefinedStorageControl.Game.Providers
         }
 
         // The fuel item is a block property, so it can be changed without code.
-        private static ItemValue Fuel(Vector3i pos)
+        public static ItemValue Fuel(Vector3i pos)
         {
             string name = GameManager.Instance.World.GetBlock(pos).Block.Properties.GetString("RscFuelItem");
             var item = ItemClass.GetItem(name);
@@ -254,7 +269,7 @@ namespace RefinedStorageControl.Game.Providers
             {
                 view.Shipment = courier.Id;
                 view.CanCancel = courier.Phase == ShipmentPhase.Charging;
-                view.CanRecall = courier.Phase == ShipmentPhase.Outbound || courier.Phase == ShipmentPhase.Unloading;
+                view.CanRecall = courier.Phase == ShipmentPhase.Outbound || courier.Phase == ShipmentPhase.Unloading || courier.Phase == ShipmentPhase.Landed;
                 view.Courier = Describe(v.Store, courier, DockService.Powered(dock));
             }
             var incoming = v.Store.Shipments.Where(s => s.Route.DestinationDockId == dock.Id && s.Phase == ShipmentPhase.Outbound).ToList();
@@ -289,10 +304,10 @@ namespace RefinedStorageControl.Game.Providers
         private static string Describe(FlightRecord flight) => flight.Text + ":\n    " + string.Join(", ", flight.Manifest
             .GroupBy(c => c.Fingerprint).Select(g => DockCargo.Label(g.First(), g.Sum(c => c.Count))));
 
-        private static DockRow CargoRow(CargoStack cargo, int slot) =>
+        public static DockRow CargoRow(CargoStack cargo, int slot) =>
             new DockRow { Slot = slot, Item = cargo.Fingerprint, Label = DockCargo.Label(cargo) };
 
-        private static void Fill<T>(DockPage page, int start, IEnumerable<T> items, Func<T, DockRow> row)
+        public static void Fill<T>(DockPage page, int start, IEnumerable<T> items, Func<T, DockRow> row)
         {
             var all = items.ToList();
             page.Total = all.Count;
@@ -300,20 +315,23 @@ namespace RefinedStorageControl.Game.Providers
             page.Rows = all.Skip(page.Start).Take(DockPage.Size).Select(row).ToArray();
         }
 
-        private static string Describe(LogisticsStore store, Shipment s, bool powered)
+        public static string Describe(LogisticsStore store, Shipment s, bool powered)
         {
-            string target = store.Get(s.Route.DestinationDockId)?.Label ?? "a lost dock";
+            string target = store.Get(s.Route.DestinationDockId)?.Label
+                ?? (store.GetBeacon(s.Route.DestinationDockId) != null ? "a Beacon-Pad" : "a lost dock");
             string cargo = s.Cargo.Units + " of " + s.Sent + " items on board. ";
             switch (s.Phase)
             {
                 case ShipmentPhase.Charging: return powered ? "Charging for " + target + ": leaves in " + Time(s.Remaining) + "." : "Charging is paused: no power.";
                 case ShipmentPhase.Outbound: return "Flying to " + target + ": arrives in " + Time(s.Remaining) + ". " + cargo;
+                case ShipmentPhase.Landed: return s.Remaining > 0 ? "On the Beacon-Pad: leaves in " + Time(s.Remaining) + ". " + (s.Cargo.IsEmpty ? "" : cargo)
+                    : "About to leave the Beacon-Pad.";
                 case ShipmentPhase.Returning: return "Coming back: arrives in " + Time(s.Remaining) + ". " + cargo;
                 default: return "Waiting at " + (s.Phase == ShipmentPhase.Unloading ? target : "home") + ". " + cargo + store.Waiting(s);
             }
         }
 
-        private static string Time(double seconds)
+        public static string Time(double seconds)
         {
             var t = TimeSpan.FromSeconds(Math.Ceiling(seconds));
             return t.TotalMinutes >= 1 ? (int)t.TotalMinutes + " min " + t.Seconds + " s" : t.Seconds + " s";

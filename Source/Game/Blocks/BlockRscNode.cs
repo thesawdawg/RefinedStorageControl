@@ -76,7 +76,11 @@ namespace RefinedStorageControl.Game.Blocks
             BlockValue _blockValue, BlockEntityData _ebcd)
         {
             base.OnBlockEntityTransformBeforeActivated(_world, _blockPos, _blockValue, _ebcd);
-            var root = _ebcd?.transform;
+            TagModel(_ebcd?.transform);
+        }
+
+        internal static void TagModel(UnityEngine.Transform root)
+        {
             if (root == null)
                 return;
             root.gameObject.tag = BlockTag;

@@ -1,0 +1,9 @@
+<configs>
+  <!-- The Beacon-Pad's box: columns, rows. Keep it larger than the drone's DockCourierSlots in Settings.xml,
+       so that arriving cargo fits beside what is already packed. -->
+  <append xpath="/lootcontainers">
+    <lootcontainer name="rscBeaconPad" count="0" size="8,2" sound_open="UseActions/crate_iron_open" sound_close="UseActions/crate_iron_close" loot_quality_template="qualBaseTemplate">
+      <item name="cobweb" count="0"/>
+    </lootcontainer>
+  </append>
+</configs>

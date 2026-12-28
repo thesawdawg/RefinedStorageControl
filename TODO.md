@@ -49,6 +49,15 @@ do not replace the verification work below or authorize P5 automation.
 
 Current handoff: M6-STATUS.md.
 
+### Beacon-Pad (built; awaiting its look and by-hand checks)
+
+- [x] Record owner decisions DRONE-D11..D15; prove that the host can load a far base.
+- [x] DRONE-13..18 built: pad, order, call, landing, return, window, save format v2.
+- [ ] Owner chooses the pad's look; replace the placeholder model.
+- [ ] Owner tries it by hand, then with a second player.
+
+Current handoff: BEACON-STATUS.md.
+
 ## M5 - co-op supply requests (implementation complete; acceptance deferred)
 
 - [x] TEAM-01: world/controller boards, private member projects, exact material lines and four request states.
