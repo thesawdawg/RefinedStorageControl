@@ -27,6 +27,7 @@ public static class RscBundleBuilder
     private const string ModelDir = Base + "/Models";
     private const string PrefabDir = Base + "/Prefabs";
     private const string MaterialDir = Base + "/Materials";
+    private const string TextureDir = Base + "/Textures";
     private const string BlockTag = "T_Block";
 
     private static readonly string[] Blocks =
@@ -52,7 +53,7 @@ public static class RscBundleBuilder
             Debug.Log("[RSC] repo root: " + root);
 
             EnsureTag(BlockTag);
-            foreach (var dir in new[] { Base, ModelDir, PrefabDir, MaterialDir })
+            foreach (var dir in new[] { Base, ModelDir, PrefabDir, MaterialDir, TextureDir })
                 Directory.CreateDirectory(dir);
 
             var models = new List<string>(Blocks);
@@ -64,6 +65,8 @@ public static class RscBundleBuilder
                     throw new FileNotFoundException("missing model (run Tools/Art/rsc_art.py first)", src);
                 File.Copy(src, ModelDir + "/" + name + ".fbx", true);
             }
+            foreach (string src in Directory.GetFiles(Path.Combine(root, "Art", "Textures"), "*.png"))
+                File.Copy(src, TextureDir + "/" + Path.GetFileName(src), true);
             AssetDatabase.Refresh(ImportAssetOptions.ForceUpdate);
 
             foreach (string name in models)
@@ -76,7 +79,9 @@ public static class RscBundleBuilder
                 importer.animationType = ModelImporterAnimationType.None;
                 importer.materialImportMode = ModelImporterMaterialImportMode.ImportStandard;
                 importer.isReadable = false;
-                importer.meshCompression = ModelImporterMeshCompression.Medium;
+                // Medium rounds texture coordinates, which shows as smeared edges on a baked model.
+                importer.meshCompression = Texture(name, "color") == null
+                    ? ModelImporterMeshCompression.Medium : ModelImporterMeshCompression.Low;
                 importer.SaveAndReimport();
             }
 
@@ -267,6 +272,9 @@ public static class RscBundleBuilder
         if (Made.TryGetValue(name, out var m))
             return m;
 
+        if (name.StartsWith(Textured, StringComparison.Ordinal))
+            return Made[name] = TexturedMaterial(name);
+
         Color color = Hex("23272E");
         float metallic = 0.75f, smoothness = 0.58f;
         Color? emission = null;
@@ -317,6 +325,37 @@ public static class RscBundleBuilder
         AssetDatabase.CreateAsset(m, MaterialDir + "/" + name + ".mat");
         Made[name] = m;
         return m;
+    }
+
+    // A model whose surfaces were painted into images by rsc_surfaces.py.
+    private const string Textured = "rsc_tex_";
+
+    private static Material TexturedMaterial(string name)
+    {
+        string model = name.Substring(Textured.Length);
+        var m = new Material(Shader.Find("Standard")) { name = name };
+        m.SetTexture("_MainTex", ImportTexture(model, "color", true));
+        m.SetTexture("_MetallicGlossMap", ImportTexture(model, "metal", false)); // red: metallic, alpha: smoothness
+        m.EnableKeyword("_METALLICGLOSSMAP");
+        m.SetFloat("_GlossMapScale", 1f);
+        AssetDatabase.CreateAsset(m, MaterialDir + "/" + name + ".mat");
+        return m;
+    }
+
+    private static Texture2D Texture(string model, string kind)
+        => AssetDatabase.LoadAssetAtPath<Texture2D>(TextureDir + "/" + model + "_" + kind + ".png");
+
+    private static Texture2D ImportTexture(string model, string kind, bool isColor)
+    {
+        var importer = AssetImporter.GetAtPath(TextureDir + "/" + model + "_" + kind + ".png") as TextureImporter;
+        if (importer == null) throw new Exception(model + " has no " + kind + " texture; run Tools/Art/rsc_art.py");
+        importer.sRGBTexture = isColor;
+        importer.alphaSource = isColor ? TextureImporterAlphaSource.None : TextureImporterAlphaSource.FromInput;
+        importer.alphaIsTransparency = false;
+        importer.anisoLevel = 4;
+        importer.textureCompression = TextureImporterCompression.Compressed;
+        importer.SaveAndReimport();
+        return Texture(model, kind);
     }
 
     private static Color Hex(string hex)

@@ -33,6 +33,7 @@ ONLY = set(ARGS[ARGS.index("--only") + 1].split(",")) if "--only" in ARGS else N
 ICON_DIR = os.path.join(ROOT, "Mod", "UIAtlases", "ItemIconAtlas")
 RENDER_DIR = os.path.join(ROOT, "Art", "Renders")
 MODEL_DIR = os.path.join(ROOT, "Art", "Models")
+TEXTURE_DIR = os.path.join(ROOT, "Art", "Textures")
 BLEND_PATH = os.path.join(ROOT, "Art", "rsc_models.blend")
 
 
@@ -135,6 +136,8 @@ def root(name):
 # Keep helpers/export in this module; salvage geometry is shared by all assets.
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import rsc_salvage as salvage
+import rsc_server as server
+import rsc_surfaces as surfaces
 salvage.configure(globals())
 
 
@@ -150,7 +153,7 @@ DISK_TIERS = [
 
 BLOCKS = [
     ("rscControllerSimple", lambda n: salvage.controller(n, "4AB0E2", advanced=False)),
-    ("rscControllerAdvanced", lambda n: salvage.controller(n, "3355FF", advanced=True)),
+    ("rscControllerAdvanced", lambda n: server.controller(n, "4C78FF", advanced=True)),
     ("rscHub", lambda n: salvage.relay(n, "40C0C0")),
     ("rscInterface", lambda n: salvage.interface(n, "E0A040")),
     ("rscTerminal", lambda n: salvage.terminal(n, "60D060")),
@@ -161,6 +164,9 @@ BLOCKS = [
 ]
 # Blocks that join no conduit, or show their own arms, and so need not fill their voxel.
 COMPACT = {"rscHub", "rscBeaconPad"}
+
+# Models in the server-room look: their surfaces are baked into textures of this size.
+TEXTURE_SIZE = {"rscControllerAdvanced": 1024}
 
 # Models that are not blocks: exported for the bundle, without an icon of their own.
 PARTS = [
@@ -279,7 +285,8 @@ def export_fbx(r):
     for o in hierarchy(r):
         o.select_set(True)
     bpy.context.view_layer.objects.active = r
-    bpy.ops.export_scene.fbx(filepath=os.path.join(MODEL_DIR, r.name + ".fbx"), use_selection=True,
+    with surfaces.textures_unlinked():
+        bpy.ops.export_scene.fbx(filepath=os.path.join(MODEL_DIR, r.name + ".fbx"), use_selection=True,
                                  apply_unit_scale=True, use_mesh_modifiers=True, object_types={"EMPTY", "MESH"},
                                  bake_space_transform=True, apply_scale_options="FBX_SCALE_ALL")
 
@@ -348,6 +355,9 @@ def main():
     if not LINEUP_ONLY:
         for r in everything:
             if ONLY is None or r.name in ONLY:
+                if r.name in TEXTURE_SIZE:
+                    show_only([r], everything)
+                    surfaces.bake(r, TEXTURE_DIR, TEXTURE_SIZE[r.name])
                 export_fbx(r)
     for block, (part, height) in RIDERS.items():  # after the exports, which need every model at the origin
         parts[part].parent = next(r for r in roots if r.name == block)
@@ -374,6 +384,9 @@ def main():
     render(os.path.join(RENDER_DIR, "lineup.png"))
     # Exports above use origin-centred roots; save an inspectable lineup scene.
     os.makedirs(os.path.dirname(BLEND_PATH), exist_ok=True)
+    for image in bpy.data.images:
+        if image.filepath_raw.startswith(TEXTURE_DIR):
+            image.filepath_raw = "//Textures/" + os.path.basename(image.filepath_raw)
     # The saved file is public: keep this computer's folder names out of it. A shorter path leaves the tail of the
     # old one in Blender's fixed-size field, so fill the field first.
     for path in ("/" + "x" * 1000, "//"):
