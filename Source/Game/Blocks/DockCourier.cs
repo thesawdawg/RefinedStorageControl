@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using RefinedStorageControl.Game.Providers;
 using UnityEngine;
 
@@ -9,9 +10,10 @@ namespace RefinedStorageControl.Game.Blocks
     /// </summary>
     internal sealed class DockCourier : MonoBehaviour
     {
-        private const string DronePrefab = "@:Other/Items/Weapons/Ranged/Junk Drone/junkDrone_Prefab.prefab";
-        private const float PadHeight = 0.5f, DroneLength = 0.8f, FlightHeight = 30f, FlightSeconds = 4f;
+        private const string DronePrefab = "#@modfolder(RefinedStorageControl):Resources/rsc.unity3d?Assets/RSC/Prefabs/rscDockDrone.prefab";
+        private const float PadHeight = 0.4f, FlightHeight = 30f, FlightSeconds = 4f, RotorDegreesPerSecond = 1500f;
         private static bool _missing;
+        private readonly List<Transform> _rotors = new List<Transform>();
         private Transform _drone;
         private float _height, _target; // 0 = parked, 1 = out of sight
 
@@ -41,6 +43,8 @@ namespace RefinedStorageControl.Game.Blocks
         {
             _height = Mathf.MoveTowards(_height, _target, Time.deltaTime / FlightSeconds);
             Place();
+            foreach (var rotor in _rotors)
+                rotor.Rotate(_drone.up, RotorDegreesPerSecond * Time.deltaTime, Space.World);
             if (_height == _target)
                 enabled = false; // nothing to do until the next change
         }
@@ -64,43 +68,18 @@ namespace RefinedStorageControl.Game.Blocks
                 _missing = true;
                 return false;
             }
-            _drone = new GameObject("RscCourier").transform;
-            _drone.SetParent(transform, false);
-            var bounds = new Bounds();
-            foreach (var filter in prefab.GetComponentsInChildren<MeshFilter>(true))
-                Copy(filter.transform, filter.sharedMesh, filter.GetComponent<MeshRenderer>(), prefab.transform, ref bounds);
-            foreach (var skin in prefab.GetComponentsInChildren<SkinnedMeshRenderer>(true))
-                Copy(skin.transform, skin.sharedMesh, skin, prefab.transform, ref bounds);
-            float size = Mathf.Max(bounds.size.x, bounds.size.z);
-            if (size > 0)
+            _drone = Instantiate(prefab, transform, false).transform;
+            _drone.name = "RscCourier";
+            foreach (var part in _drone.GetComponentsInChildren<Transform>(true))
             {
-                _drone.localScale = Vector3.one * (DroneLength / size);
-                foreach (Transform part in _drone)
-                    part.localPosition -= new Vector3(bounds.center.x, bounds.min.y, bounds.center.z);
+                // The game hides groups of blocks it thinks are covered. Counting a drone high above would stretch the
+                // dock's group into a tall box, and a player inside that box would see none of its blocks.
+                part.tag = "NoOcclude";
+                part.gameObject.layer = gameObject.layer;
+                if (part.name.StartsWith("rotor_blade", System.StringComparison.Ordinal))
+                    _rotors.Add(part);
             }
             return true;
-        }
-
-        // Copies only what is drawn. The prefab itself carries the game's drone scripts and colliders.
-        private void Copy(Transform source, Mesh mesh, Renderer renderer, Transform root, ref Bounds bounds)
-        {
-            if (mesh == null || renderer == null || !renderer.enabled)
-                return;
-            // The game hides groups of blocks it thinks are covered. Counting a drone high above would stretch the
-            // dock's group into a tall box, and a player inside that box would see none of its blocks.
-            var part = new GameObject(source.name) { layer = gameObject.layer, tag = "NoOcclude" };
-            part.transform.SetParent(_drone, false);
-            part.transform.localPosition = root.InverseTransformPoint(source.position);
-            part.transform.localRotation = Quaternion.Inverse(root.rotation) * source.rotation;
-            part.transform.localScale = source.lossyScale;
-            part.AddComponent<MeshFilter>().sharedMesh = mesh;
-            part.AddComponent<MeshRenderer>().sharedMaterials = renderer.sharedMaterials;
-            var min = part.transform.localPosition + part.transform.localRotation * Vector3.Scale(mesh.bounds.min, source.lossyScale);
-            var max = part.transform.localPosition + part.transform.localRotation * Vector3.Scale(mesh.bounds.max, source.lossyScale);
-            if (bounds.size == Vector3.zero)
-                bounds = new Bounds(min, Vector3.zero);
-            bounds.Encapsulate(min);
-            bounds.Encapsulate(max);
         }
     }
 }

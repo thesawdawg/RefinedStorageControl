@@ -31,8 +31,12 @@ public static class RscBundleBuilder
 
     private static readonly string[] Blocks =
     {
-        "rscControllerSimple", "rscControllerAdvanced", "rscHub", "rscInterface", "rscTerminal", "rscDriveCabinet", "rscConduit"
+        "rscControllerSimple", "rscControllerAdvanced", "rscHub", "rscInterface", "rscTerminal", "rscDriveCabinet", "rscConduit", Dock
     };
+
+    // Models the mod's own code places; not blocks, so no collider or wire point.
+    private static readonly string[] Parts = { "rscDockDrone" };
+    private const string Dock = "rscDroneDock";
 
     // Emission is toned down from the Blender renders: the game adds its own
     // bloom, and icons are rendered separately.
@@ -51,7 +55,9 @@ public static class RscBundleBuilder
             foreach (var dir in new[] { Base, ModelDir, PrefabDir, MaterialDir })
                 Directory.CreateDirectory(dir);
 
-            foreach (string name in Blocks)
+            var models = new List<string>(Blocks);
+            models.AddRange(Parts);
+            foreach (string name in models)
             {
                 string src = Path.Combine(fbxSource, name + ".fbx");
                 if (!File.Exists(src))
@@ -60,7 +66,7 @@ public static class RscBundleBuilder
             }
             AssetDatabase.Refresh(ImportAssetOptions.ForceUpdate);
 
-            foreach (string name in Blocks)
+            foreach (string name in models)
             {
                 string path = ModelDir + "/" + name + ".fbx";
                 var importer = (ModelImporter)AssetImporter.GetAtPath(path);
@@ -77,6 +83,8 @@ public static class RscBundleBuilder
             var prefabs = new List<string>();
             foreach (string name in Blocks)
                 prefabs.Add(MakePrefab(name));
+            foreach (string name in Parts)
+                prefabs.Add(MakePart(name));
 
             foreach (string p in prefabs)
                 AssetImporter.GetAtPath(p).SetAssetBundleNameAndVariant(BundleName, "");
@@ -101,10 +109,28 @@ public static class RscBundleBuilder
         }
     }
 
-    private static string MakePrefab(string name)
+    // A display-only part: the model standing on its own origin.
+    private static string MakePart(string name)
+    {
+        var rootGo = new GameObject(name);
+        var model = AddModel(name, rootGo);
+        var bounds = Bounds(model);
+        model.transform.localPosition -= new Vector3(bounds.center.x, bounds.min.y, bounds.center.z);
+        return SavePrefab(name, rootGo, bounds);
+    }
+
+    private static string SavePrefab(string name, GameObject rootGo, Bounds bounds)
+    {
+        string path = PrefabDir + "/" + name + ".prefab";
+        PrefabUtility.SaveAsPrefabAsset(rootGo, path);
+        UnityEngine.Object.DestroyImmediate(rootGo);
+        Debug.Log("[RSC] prefab " + path + " size " + bounds.size.ToString("F2"));
+        return path;
+    }
+
+    private static GameObject AddModel(string name, GameObject rootGo)
     {
         var fbx = AssetDatabase.LoadAssetAtPath<GameObject>(ModelDir + "/" + name + ".fbx");
-        var rootGo = new GameObject(name);
         var model = UnityEngine.Object.Instantiate(fbx);
         model.name = "model";
         model.transform.SetParent(rootGo.transform, false);
@@ -118,6 +144,13 @@ public static class RscBundleBuilder
             r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
             r.receiveShadows = true;
         }
+        return model;
+    }
+
+    private static string MakePrefab(string name)
+    {
+        var rootGo = new GameObject(name);
+        var model = AddModel(name, rootGo);
 
         // The game puts a model block's pivot at the block centre for every
         // rotation (BlockShapeModelEntity.GetRotatedOffset with the default
@@ -148,11 +181,7 @@ public static class RscBundleBuilder
         wire.transform.SetParent(rootGo.transform, false);
         wire.transform.localPosition = new Vector3(0f, Mathf.Min(bounds.max.y, 0.5f) - 0.03f, 0f);
 
-        string path = PrefabDir + "/" + name + ".prefab";
-        PrefabUtility.SaveAsPrefabAsset(rootGo, path);
-        UnityEngine.Object.DestroyImmediate(rootGo);
-        Debug.Log("[RSC] prefab " + path + " size " + bounds.size.ToString("F2"));
-        return path;
+        return SavePrefab(name, rootGo, bounds);
     }
 
     private static Bounds Bounds(GameObject go)
@@ -189,8 +218,10 @@ public static class RscBundleBuilder
                 throw new Exception(name + ": connection face does not meet voxel plane: " + renderer.name);
             faces |= 1 << (axis * 2 + (center[axis] > 0 ? 0 : 1));
         }
-        if (faces != 63) throw new Exception(name + " is missing a flush connection face; mask=" + faces);
-        Debug.Log("[RSC] verified six flush voxel faces and centered collider: " + name);
+        // The dock's top is its landing deck, so it has no pad on +Y (bit 2).
+        int expected = name == Dock ? 63 & ~(1 << 2) : 63;
+        if (faces != expected) throw new Exception(name + " is missing a flush connection face; mask=" + faces);
+        Debug.Log("[RSC] verified flush voxel faces and centered collider: " + name);
     }
 
     // Materials are rebuilt from the Blender material names, so the look is

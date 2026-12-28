@@ -1478,3 +1478,6 @@ The spike confirmed every assumption above, so the design was built as decided. 
 - **Dock state reaches clients through the block's `meta2` bits**, so late joiners see it without a package.
 - **The first guesses for balance** (20 blocks/s, 10,000 blocks, 5 gas cans per 100 blocks, Wiring 101 level
   70 with Advanced Engineering 4) are settings or XML and wait for play testing.
+- **DRONE-D10, the dock's look:** the owner chose a helipad with an olive six-rotor scout from four rendered
+  designs. The first build borrowed the interface cabinet and the vanilla drone's meshes, and by-hand testing
+  found the dock hard to tell from other RSC blocks. The top is the landing deck, so it carries no conduit pad.

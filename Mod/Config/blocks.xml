@@ -107,7 +107,7 @@
       <property name="HandleFace" value="None" />
       <property name="DescriptionKey" value="rscDroneDockDesc" />
       <property name="Class" value="RefinedStorageControl.Game.Blocks.RscDock, RefinedStorageControl" />
-      <property name="Model" value="#@modfolder:Resources/rsc.unity3d?Assets/RSC/Prefabs/rscInterface.prefab" />
+      <property name="Model" value="#@modfolder:Resources/rsc.unity3d?Assets/RSC/Prefabs/rscDroneDock.prefab" />
       <property name="CustomIcon" value="rscDroneDock" />
       <property name="CreativeMode" value="Player" />
       <property name="RequiredPower" value="10" />

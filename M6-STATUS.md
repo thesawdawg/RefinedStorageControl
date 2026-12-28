@@ -61,4 +61,4 @@ The unit tests cover the same rules plus damaged files, revoked routes and full 
 - A dock powered through its network cannot charge its courier while its chunk is unloaded. A dock with its
   own wire can. Flights already in the air continue either way.
 - Unlocked boxes beside a dock are open to everyone, as in the base game.
-- The dock uses the interface cabinet's model with the game's drone on top. Its own model needs Unity.
+- The dock's top is a landing deck: a conduit coming from above still connects but does not visibly meet it.

@@ -25,6 +25,8 @@ from industrial scrap: dependable storage assembled by a resourceful survivor.
 | Drive Cabinet | Six numbered removable trays, worn steel frame, individual pilot lamps |
 | Six disk tiers | Reclaimed metal cartridges, colored capacity bands, paper labels and brass contacts |
 | Storage Conduit (experimental branch) | Steel cable tray, bundled insulation, rusty brackets and visible brass face caps; runtime enables the six authored arms from actual adjacency |
+| Drone Dock | Helipad on four legs over a slim grey cabinet: hazard-striped edge, painted H, green corner lamps |
+| Dock drone | Olive six-rotor scout with a cargo crate, black dome and red strobe; stands on the deck, flown by `DockCourier` |
 
 ## Reproduction and compatibility
 
@@ -36,10 +38,15 @@ planes; the relay keeps its smaller silhouette. All root colliders use one
 centered voxel, independent of decorative mesh bounds. Blender checks the model
 envelope and Unity rejects missing, offset or non-flush connection faces.
 
+The Drone Dock has pads on five faces: its top is the landing deck, 0.1 m below
+the voxel's top, with only the corner lamps reaching the full height. The drone
+is a separate, collider-free prefab (`PARTS` in `rsc_art.py`). Its blades are named
+`rotor_blade` so the mod can spin them.
+
 `Tools/Art/rsc_art.py` owns render/export; `Tools/Art/rsc_salvage.py` owns geometry.
 Use the normal Blender/Unity workflow in [DEVELOPMENT.md](../DEVELOPMENT.md).
-All seven blocks and six cartridge meshes export as FBX, previews and inventory
-icons. The Unity bundle deploys the seven placeable block models; held
+All eight blocks, the dock's drone and six cartridge meshes export as FBX, previews and inventory
+icons. The Unity bundle deploys the eight placeable block models and the drone; held
 and dropped disk items retain their vanilla model until item-prefab integration
 is separately implemented and tested. Their new cartridge geometry is available
 in the Blender scene and FBX files, and their inventory icons are updated.

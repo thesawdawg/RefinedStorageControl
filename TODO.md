@@ -45,7 +45,7 @@ do not replace the verification work below or authorize P5 automation.
 - [ ] Owner runs M6-TEST-GUIDE.md, including the two-player part; adjust balance.
 - [ ] Wire-mode world, dedicated server and crash behaviour.
 - [x] First by-hand run: destination ticks, item names in finished flights, blocks hidden after a flight.
-- [ ] Give the dock and its drone their own look, distinct from the interface cabinet and the vanilla drone.
+- [x] Give the dock and its drone their own look (DRONE-D10): helipad and scout drone.
 
 Current handoff: M6-STATUS.md.
 

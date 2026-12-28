@@ -1322,6 +1322,7 @@ Accepted decisions:
 | DRONE-D7 | Draining uses the dock owner's stored identity under current Deposit rules. The sender gains nothing; denied cargo stays in the buffer with a visible reason. | DRONE-06 |
 | DRONE-D8 | Starting limits: 8 courier slots, 16 buffer slots, one active shipment per source dock, all configurable. | Limits row (values kept) |
 | DRONE-D9 | Cargo includes exact-state equipment as well as stackable supplies. Storage disks and nested cargo containers stay excluded. M6 needs its own eligibility rule, not the M2 check. | Cargo row |
+| DRONE-D10 | The dock is a one-block helipad with its own six-rotor scout drone, distinct from the interface cabinet and the vanilla drone. Its top is the landing deck, so conduit pads are on the other five faces only. | Dock look |
 
 Known limit: cargo moves between native region files and the shipment file, which
 are not saved together. SAVE-02 applies; no crash-conservation guarantee is

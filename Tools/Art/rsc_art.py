@@ -27,7 +27,8 @@ from mathutils import Vector
 ARGS = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 ROOT = os.path.abspath(ARGS[0]) if ARGS else os.getcwd()
 LINEUP_ONLY = "--lineup-only" in ARGS
-EXTRA_ICONS_ONLY = "--extra-icons" in ARGS  # only the icons that have no model of their own
+# "--only a,b" re-renders and exports just these models, so a change to one does not rewrite every binary file.
+ONLY = set(ARGS[ARGS.index("--only") + 1].split(",")) if "--only" in ARGS else None
 
 ICON_DIR = os.path.join(ROOT, "Mod", "UIAtlases", "ItemIconAtlas")
 RENDER_DIR = os.path.join(ROOT, "Art", "Renders")
@@ -155,7 +156,15 @@ BLOCKS = [
     ("rscTerminal", lambda n: salvage.terminal(n, "60D060")),
     ("rscDriveCabinet", lambda n: salvage.drive_cabinet(n, "C060C0")),
     ("rscConduit", lambda n: salvage.conduit(n, "587B8B")),
+    ("rscDroneDock", lambda n: salvage.drone_dock(n, "50F080")),
 ]
+
+# Models that are not blocks: exported for the bundle, without an icon of their own.
+PARTS = [
+    ("rscDockDrone", lambda n: salvage.dock_drone(n, "F04040")),
+]
+# Shown standing on the block in its icon and previews: block -> (part, height).
+RIDERS = {"rscDroneDock": ("rscDockDrone", salvage.DOCK_DECK)}
 
 
 # ---------------------------------------------------------------- scene
@@ -313,22 +322,18 @@ def main():
     bpy.ops.wm.read_factory_settings(use_empty=True)
     cam = setup_scene((160, 160))
 
-    if not LINEUP_ONLY:
-        dock = salvage.drone_dock("rscDroneDock", "E08030")
-        render_images(dock, [dock], cam)
-        for o in hierarchy(dock):
-            bpy.data.objects.remove(o)
-    if EXTRA_ICONS_ONLY:
-        return
-
     roots = []
     for name, build in BLOCKS:
         roots.append(build(name))
     for name, label, accent in DISK_TIERS:
         roots.append(salvage.disk(name, label, accent))
+    parts = {name: build(name) for name, build in PARTS}
+    everything = roots + list(parts.values())
+    unknown = (ONLY or set()) - {r.name for r in everything}
+    assert not unknown, ("--only names no such model", unknown)
 
     # Fonts become meshes so they export and bound correctly.
-    for r in roots:
+    for r in everything:
         for o in hierarchy(r):
             if o.type == "FONT":
                 bpy.ops.object.select_all(action="DESELECT")
@@ -336,15 +341,23 @@ def main():
                 bpy.context.view_layer.objects.active = o
                 bpy.ops.object.convert(target="MESH")
 
-    validate_models(roots)
+    validate_models(everything)
+    if not LINEUP_ONLY:
+        for r in everything:
+            if ONLY is None or r.name in ONLY:
+                export_fbx(r)
+    for block, (part, height) in RIDERS.items():  # after the exports, which need every model at the origin
+        parts[part].parent = next(r for r in roots if r.name == block)
+        parts[part].location = (0, 0, height)
+    bpy.context.view_layer.update()
     if not LINEUP_ONLY:
         for r in roots:
-            render_images(r, roots, cam)
-            export_fbx(r)
+            if ONLY is None or r.name in ONLY:
+                render_images(r, roots, cam)
 
     # Lineup: blocks in a row, disks in front, on a dark backdrop.
     for i, r in enumerate(roots[:len(BLOCKS)]):
-        r.location = ((i - 2.5) * 1.35, 0, 0)
+        r.location = ((i - (len(BLOCKS) - 1) / 2) * 1.35, 0, 0)
     for i, r in enumerate(roots[len(BLOCKS):]):
         r.location = ((i - 2.5) * 1.35, -1.6, 0)
     bpy.context.view_layer.update()
@@ -358,6 +371,14 @@ def main():
     render(os.path.join(RENDER_DIR, "lineup.png"))
     # Exports above use origin-centred roots; save an inspectable lineup scene.
     os.makedirs(os.path.dirname(BLEND_PATH), exist_ok=True)
+    # The saved file is public: keep this computer's folder names out of it. A shorter path leaves the tail of the
+    # old one in Blender's fixed-size field, so fill the field first.
+    for path in ("/" + "x" * 1000, "//"):
+        scene.render.filepath = path
+        for screen in bpy.data.screens:
+            for space in (sp for area in screen.areas for sp in area.spaces if sp.type == "FILE_BROWSER"):
+                if space.params:
+                    space.params.directory = path.encode()
     bpy.ops.wm.save_as_mainfile(filepath=BLEND_PATH)
     print("[rsc_art] done")
 

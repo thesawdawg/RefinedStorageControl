@@ -220,20 +220,72 @@ def interface(name, accent):
     return r
 
 
+HAZARD = 'D9A520'
+DOCK_DECK = 0.9  # height the drone stands at; DockCourier.PadHeight is this minus the block's centre
+
+
 def drone_dock(name, accent):
-    """Icon only: in game the dock is the interface cabinet with the game's own drone parked on it."""
-    r = interface(name, accent)
-    box(r, 'landing_pad', (0.8, 0.8, 0.03), (0, 0, 1.0), dark(), 0.006)
-    box(r, 'drone_body', (0.24, 0.36, 0.15), (0, 0, 1.19), paint('8A8F86', 0.5, 0.6), 0.03)
-    box(r, 'drone_eye', (0.13, 0.02, 0.06), (0, -0.185, 1.2), lamp(accent), 0.006)
-    for x in (-0.31, 0.31):
-        for y in (-0.28, 0.28):
-            box(r, 'rotor_arm', (0.32, 0.04, 0.03), (x * 0.55, y * 0.8, 1.24), steel(), 0.005,
-                rot=(0, 0, math.atan2(y, x)))
-            torus(r, 'rotor_guard', 0.14, 0.014, (x, y, 1.27), steel())
-            cylinder(r, 'rotor', 0.12, 0.008, (x, y, 1.27), paint('B8BDB4', 0.1, 0.8), verts=24, bevel_width=0.001)
-        box(r, 'skid', (0.03, 0.34, 0.03), (x * 0.45, 0, 1.04), steel(), 0.005)
-        box(r, 'skid_leg', (0.02, 0.02, 0.09), (x * 0.42, 0, 1.09), steel(), 0.003)
+    """Helipad on legs over a slim cabinet. The top face is the landing deck, so it has no conduit pad."""
+    r = root(name)
+    white = paint('D8D6C8', 0, 0.9)
+    yellow = paint(HAZARD, 0.1, 0.8)
+    box(r, 'dock_case', (0.74, 0.74, 0.76), (0, 0, 0.42), paint('3E4542'), 0.012)
+    for x in (-1, 1):
+        for y in (-1, 1):
+            box(r, 'dock_leg', (0.06, 0.06, 0.82), (x * 0.45, y * 0.45, 0.41), steel(), 0.004)
+            box(r, 'dock_foot', (0.1, 0.1, 0.025), (x * 0.45, y * 0.45, 0.0125), steel(), 0.004)
+            cylinder(r, 'lamp_base', 0.032, 0.03, (x * 0.44, y * 0.44, 0.92), steel(), verts=12)
+            # The lamps end exactly on the top of the voxel.
+            cylinder(r, 'corner_lamp', 0.022, 0.07, (x * 0.44, y * 0.44, 0.965), lamp(accent), verts=12)
+    box(r, 'deck', (1.0, 1.0, 0.07), (0, 0, 0.855), paint('2A2D2C', 0.1, 0.95), 0.004)
+    for i in range(10):
+        mat = dark() if i % 2 else yellow
+        p = -0.45 + i * 0.1
+        for q in (-0.47, 0.47):
+            box(r, 'hazard', (0.1, 0.06, 0.02), (p, q, 0.9), mat, 0)
+            if abs(p) < 0.44:
+                box(r, 'hazard', (0.06, 0.1, 0.02), (q, p, 0.9), mat, 0)
+    torus(r, 'pad_circle', 0.33, 0.014, (0, 0, 0.892), white)
+    for x in (-0.11, 0.11):
+        box(r, 'pad_h', (0.055, 0.34, 0.012), (x, 0, 0.894), white, 0)
+    box(r, 'pad_h', (0.165, 0.055, 0.012), (0, 0, 0.894), white, 0)
+    box(r, 'dock_panel', (0.5, 0.02, 0.3), (0, -0.375, 0.27), paint('565D58'), 0.006)
+    for i in range(5):
+        box(r, 'panel_stripe', (0.05, 0.006, 0.05), (-0.2 + i * 0.1, -0.388, 0.38), dark() if i % 2 else yellow, 0)
+    label(r, 'RSC / AIR', 0, -0.376, 0.7, 0.4)
+    for x, color in ((-0.12, accent), (0, 'E0A040'), (0.12, accent)):
+        cylinder(r, 'pilot', 0.02, 0.02, (x, -0.392, 0.24), lamp(color), rot=(math.pi / 2, 0, 0), verts=12)
+    wear(r, name, -0.374, 0.7, 0.7, 0.42, 0.372)
+    for x, y in ((1, 0), (-1, 0), (0, 1), (0, -1)):  # pads stand off the slim cabinet on short necks
+        box(r, 'port_neck', (0.138 if x else 0.15, 0.138 if y else 0.15, 0.15), (x * 0.419, y * 0.419, 0.5), dark(), 0.003)
+        box(r, 'receiver_face', (0.012 if x else 0.19, 0.012 if y else 0.19, 0.19), (x * 0.494, y * 0.494, 0.5), steel(), 0)
+    box(r, 'receiver_face', (0.19, 0.19, 0.012), (0, 0, 0.006), steel(), 0)
+    return r
+
+
+def dock_drone(name, accent):
+    """Six-rotor scout carrying a crate, standing on z=0. DockCourier spins the parts named 'rotor_blade'."""
+    r = root(name)
+    olive, light, black = paint('4C5637'), paint('626C48'), dark()
+    for x in (-0.15, 0.15):
+        box(r, 'skid', (0.022, 0.36, 0.022), (x, 0, 0.012), black, 0.005)
+        for y in (-0.09, 0.09):
+            box(r, 'skid_leg', (0.016, 0.016, 0.1), (x * 0.92, y, 0.06), black, 0.002)
+    box(r, 'cargo_crate', (0.22, 0.28, 0.11), (0, 0, 0.085), light, 0.008)
+    box(r, 'cargo_strap', (0.226, 0.03, 0.116), (0, 0, 0.085), black, 0.004)
+    cylinder(r, 'hull', 0.165, 0.08, (0, 0, 0.19), olive, verts=6, bevel_width=0.015)
+    cylinder(r, 'dome', 0.07, 0.05, (0, 0, 0.245), black, verts=24, bevel_width=0.02)
+    cylinder(r, 'strobe', 0.018, 0.03, (0, 0, 0.275), lamp(accent), verts=12)
+    box(r, 'camera', (0.09, 0.05, 0.06), (0, -0.165, 0.17), black, 0.008)
+    cylinder(r, 'camera_lens', 0.02, 0.03, (0, -0.19, 0.17), lamp(accent), rot=(math.pi / 2, 0, 0), verts=14)
+    for i in range(6):
+        a = (i + 0.5) * math.pi / 3
+        x, y = math.cos(a) * 0.32, math.sin(a) * 0.32
+        box(r, 'arm', (0.32, 0.035, 0.026), (x / 2, y / 2, 0.21), olive, 0.005, rot=(0, 0, a))
+        cylinder(r, 'motor', 0.03, 0.05, (x, y, 0.225), steel(), verts=14)
+        cylinder(r, 'motor_ring', 0.034, 0.012, (x, y, 0.245), light, verts=14)
+        for turn in (0.4, 0.4 + math.pi / 2):
+            box(r, 'rotor_blade', (0.218, 0.026, 0.006), (x, y, 0.258), paint('22261E', 0.1, 0.8), 0.001, rot=(0, 0, turn))
     return r
 
 
