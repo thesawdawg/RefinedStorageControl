@@ -38,6 +38,9 @@ namespace RefinedStorageControl.Logistics
         public long Delivered { get; internal set; }
         public CargoHold Cargo { get; } = new CargoHold();
 
+        /// <summary>What was loaded at launch, for display. The items themselves are only in <see cref="Cargo"/>.</summary>
+        public IReadOnlyList<CargoStack> Manifest { get; internal set; }
+
         // Taken at Send and spent at departure, so cancelling before that returns it.
         public CargoHold Fuel { get; } = new CargoHold();
     }
@@ -48,6 +51,7 @@ namespace RefinedStorageControl.Logistics
         public Guid Source { get; internal set; }
         public Guid Destination { get; internal set; }
         public string Text { get; internal set; }
+        public IReadOnlyList<CargoStack> Manifest { get; internal set; }
     }
 
     /// <summary>
@@ -167,7 +171,8 @@ namespace RefinedStorageControl.Logistics
             var dock = Require(source, actor, DigitalPermission.Deposit);
             CheckLaunch(source, destination, plan);
             var shipment = new Shipment { Id = Guid.NewGuid(), Route = RouteMap[(source, destination)], Sender = actor,
-                Phase = ShipmentPhase.Charging, TravelSeconds = plan.TravelSeconds, Remaining = plan.ChargeSeconds, Sent = dock.Staging.Units };
+                Phase = ShipmentPhase.Charging, TravelSeconds = plan.TravelSeconds, Remaining = plan.ChargeSeconds, Sent = dock.Staging.Units,
+                Manifest = dock.Staging.Stacks.ToList() };
             dock.Staging.MoveTo(shipment.Cargo, CargoHold.MaxSlots);
             if (fuel != null)
                 shipment.Fuel.Add(fuel, CargoHold.MaxSlots);
@@ -371,7 +376,8 @@ namespace RefinedStorageControl.Logistics
         private void Close(Shipment shipment, string text)
         {
             ShipmentMap.Remove(shipment.Id);
-            HistoryList.Add(new FlightRecord { Source = shipment.Route.SourceDockId, Destination = shipment.Route.DestinationDockId, Text = text });
+            HistoryList.Add(new FlightRecord { Source = shipment.Route.SourceDockId, Destination = shipment.Route.DestinationDockId, Text = text,
+                Manifest = shipment.Manifest });
             if (HistoryList.Count > MaxHistory)
                 HistoryList.RemoveAt(0);
             Dirty = true;

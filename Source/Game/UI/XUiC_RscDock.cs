@@ -142,7 +142,7 @@ namespace RefinedStorageControl.Game.UI
                 return;
             if (list == DockList.Routes)
             {
-                _route = row.Marked ? row.Id : Guid.Empty;
+                _route = row.Marked && row.Id != _route ? row.Id : Guid.Empty;
                 RefreshBindings();
                 return;
             }
@@ -230,7 +230,8 @@ namespace RefinedStorageControl.Game.UI
                 return "";
             switch (list)
             {
-                case DockList.Routes: return (row.Id == _route ? "> " : "") + row.Label;
+                // A dock out of range cannot be chosen, so it gets no box to tick.
+                case DockList.Routes: return (!row.Marked ? "" : row.Id == _route ? "[x] " : "[ ] ") + row.Label;
                 case DockList.Sources:
                 case DockList.People: return (row.Marked ? "[x] " : "[ ] ") + row.Label;
                 default: return row.Label;

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Security.Cryptography;
@@ -31,7 +32,7 @@ namespace RefinedStorageControl.Logistics
                     w.Write(dock.Name); w.Write(dock.Present); w.Write(dock.Acl.OwnerId);
                     w.Write(dock.Acl.Entries.Count);
                     foreach (var entry in dock.Acl.Entries) { w.Write(entry.Key); w.Write((byte)entry.Value); }
-                    Hold(w, dock.Staging); Hold(w, dock.Buffer);
+                    Stacks(w, dock.Staging.Stacks); Stacks(w, dock.Buffer.Stacks);
                 }
                 w.Write(store.RouteMap.Count);
                 foreach (var route in store.RouteMap.Values)
@@ -41,10 +42,10 @@ namespace RefinedStorageControl.Logistics
                 {
                     w.Write(s.Id.ToByteArray()); Route(w, s.Route); w.Write(s.Sender); w.Write((byte)s.Phase);
                     w.Write(s.TravelSeconds); w.Write(s.Remaining); w.Write(s.Sent); w.Write(s.Delivered);
-                    Hold(w, s.Cargo); Hold(w, s.Fuel);
+                    Stacks(w, s.Cargo.Stacks); Stacks(w, s.Fuel.Stacks); Stacks(w, s.Manifest);
                 }
                 w.Write(store.HistoryList.Count);
-                foreach (var h in store.HistoryList) { w.Write(h.Source.ToByteArray()); w.Write(h.Destination.ToByteArray()); w.Write(h.Text); }
+                foreach (var h in store.HistoryList) { w.Write(h.Source.ToByteArray()); w.Write(h.Destination.ToByteArray()); w.Write(h.Text); Stacks(w, h.Manifest); }
                 w.Flush();
                 if (memory.Length > MaxFileBytes)
                     throw new InvalidOperationException("The logistics file is too large.");
@@ -105,11 +106,11 @@ namespace RefinedStorageControl.Logistics
                 if (!Enum.IsDefined(typeof(ShipmentPhase), s.Phase) || s.Delivered < 0 || s.Sent < s.Delivered
                     || store.CourierOf(s.Route.SourceDockId) != null)
                     throw new InvalidDataException("Invalid shipment.");
-                Hold(r, s.Cargo); Hold(r, s.Fuel);
+                Hold(r, s.Cargo); Hold(r, s.Fuel); s.Manifest = Stacks(r);
                 store.ShipmentMap.Add(s.Id, s);
             }
             for (int i = SupplyWire.Count(r, LogisticsStore.MaxHistory); i > 0; i--)
-                store.HistoryList.Add(new FlightRecord { Source = SupplyWire.Guid(r), Destination = SupplyWire.Guid(r), Text = SupplyWire.Text(r, MaxText) });
+                store.HistoryList.Add(new FlightRecord { Source = SupplyWire.Guid(r), Destination = SupplyWire.Guid(r), Text = SupplyWire.Text(r, MaxText), Manifest = Stacks(r) });
             return store;
         }
 
@@ -123,10 +124,10 @@ namespace RefinedStorageControl.Logistics
         private static DockRouteApproval Route(BinaryReader r, Guid world) =>
             new DockRouteApproval(world, SupplyWire.Guid(r), SupplyWire.Guid(r), SupplyWire.Guid(r));
 
-        private static void Hold(BinaryWriter w, CargoHold hold)
+        private static void Stacks(BinaryWriter w, IReadOnlyList<CargoStack> stacks)
         {
-            w.Write(hold.Stacks.Count);
-            foreach (var stack in hold.Stacks)
+            w.Write(stacks.Count);
+            foreach (var stack in stacks)
             {
                 byte[] key = stack.Key.RawBytes;
                 w.Write(stack.ItemName); w.Write(key.Length); w.Write(key); w.Write(stack.Count); w.Write(stack.MaxStack);
@@ -135,12 +136,20 @@ namespace RefinedStorageControl.Logistics
 
         private static void Hold(BinaryReader r, CargoHold hold)
         {
+            foreach (var stack in Stacks(r))
+                hold.Restore(stack);
+        }
+
+        private static List<CargoStack> Stacks(BinaryReader r)
+        {
+            var stacks = new List<CargoStack>();
             for (int i = SupplyWire.Count(r, CargoHold.MaxSlots); i > 0; i--)
             {
                 string name = SupplyWire.Text(r, MaxText);
                 byte[] key = r.ReadBytes(SupplyWire.Count(r, CargoStack.MaxKeyBytes));
-                hold.Restore(new CargoStack(name, new ItemKey(key), r.ReadInt32(), r.ReadInt32()));
+                stacks.Add(new CargoStack(name, new ItemKey(key), r.ReadInt32(), r.ReadInt32()));
             }
+            return stacks;
         }
 
         private static double Seconds(BinaryReader r)

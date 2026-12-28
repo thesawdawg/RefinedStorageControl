@@ -60,6 +60,7 @@ internal static class LogisticsTests
         Check(!Rules.Plan(w.A, new Dock { X = 20000 }).InRange, "Range is finite");
         var s = w.Send();
         Check(w.A.Staging.IsEmpty && s.Cargo.Units == 151 && w.Cargo == 151, "Launch moves cargo out of staging");
+        Check(s.Manifest.Sum(c => c.Count) == 151, "The flight remembers what was loaded");
         Reject(() => w.Store.Stage(w.A.Id, Gun, 8), "Bay is closed while charging");
         w.Run(10);
         Check(s.Phase == ShipmentPhase.Outbound && s.Fuel.IsEmpty, "Departure spends the fuel");

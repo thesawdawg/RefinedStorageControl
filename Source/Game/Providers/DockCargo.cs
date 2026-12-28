@@ -24,11 +24,14 @@ namespace RefinedStorageControl.Game.Providers
         }
 
         /// <summary>Returns the text for one cargo row.</summary>
-        public static string Label(CargoStack cargo)
+        public static string Label(CargoStack cargo) => Label(cargo, cargo.Count);
+
+        /// <summary>Returns the text for an item with another count.</summary>
+        public static string Label(CargoStack cargo, int count)
         {
             if (!TryItem(cargo, out var item))
-                return cargo.Count + " x " + cargo.ItemName + " (unknown item)";
-            return cargo.Count + " x " + item.ItemClass.GetLocalizedItemName() + (item.HasQuality ? " (quality " + item.Quality + ")" : "");
+                return count + " x " + cargo.ItemName + " (unknown item)";
+            return count + " x " + item.ItemClass.GetLocalizedItemName() + (item.HasQuality ? " (quality " + item.Quality + ")" : "");
         }
     }
 }

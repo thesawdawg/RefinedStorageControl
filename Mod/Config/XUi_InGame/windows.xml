@@ -665,9 +665,9 @@
           <label name="bufferPageInfo" text="{bufferPage}" pos="124,-388" width="384" height="24" font_size="16" overflow="shrinkcontent" visible="{bufferPaged}"/>
           <label name="incomingInfo" text="{incomingText}" pos="532,-4" width="492" height="84" font_size="18" overflow="shrinkcontent"/>
           <label name="historyTitle" text_key="rscDockHistory" pos="532,-96" width="492" height="26" font_size="20" overflow="shrinkcontent"/>
-          <label name="historyInfo" text="{historyText}" pos="532,-128" width="492" height="120" font_size="17" overflow="shrinkcontent"/>
-          <label name="recoverInfo" text="{recoverText}" pos="532,-270" width="492" height="60" font_size="17" overflow="shrinkcontent"/>
-          <simplebutton name="recover" caption_key="rscDockRecover" pos="532,-336" width="240" height="34" depth="3" font_size="17" visible="{canRecover}"/>
+          <label name="historyInfo" text="{historyText}" pos="532,-128" width="492" height="220" font_size="17" overflow="shrinkcontent"/>
+          <label name="recoverInfo" text="{recoverText}" pos="532,-356" width="492" height="44" font_size="17" overflow="shrinkcontent"/>
+          <simplebutton name="recover" caption_key="rscDockRecover" pos="532,-404" width="240" height="34" depth="3" font_size="17" visible="{canRecover}"/>
         </rect>
         <rect name="paneSetup" pos="0,-120" width="1040" height="484" visible="{showSetup}">
           <label name="nameTitle" text_key="rscDockName" pos="16,-8" width="140" height="26" font_size="18" overflow="shrinkcontent"/>

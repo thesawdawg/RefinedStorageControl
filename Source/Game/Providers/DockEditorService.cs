@@ -17,6 +17,7 @@ namespace RefinedStorageControl.Game.Providers
     /// </summary>
     internal static class DockEditorService
     {
+        private const int HistoryRows = 3;
         public const float Reach = 8f;
 
         /// <summary>One request's checked context.</summary>
@@ -259,7 +260,7 @@ namespace RefinedStorageControl.Game.Providers
             var incoming = v.Store.Shipments.Where(s => s.Route.DestinationDockId == dock.Id && s.Phase == ShipmentPhase.Outbound).ToList();
             view.Incoming = (incoming.Count == 0 ? "" : incoming.Count + " on the way, next in " + Time(incoming.Min(s => s.Remaining)) + ". ")
                 + DockService.StoreNote(dock.Id);
-            view.History = string.Join("\n", v.Store.History.Where(h => h.Source == dock.Id || h.Destination == dock.Id).Reverse().Take(3).Select(h => h.Text));
+            view.History = string.Join("\n", v.Store.History.Where(h => h.Source == dock.Id || h.Destination == dock.Id).Reverse().Take(HistoryRows).Select(Describe));
 
             if (send)
             {
@@ -283,6 +284,10 @@ namespace RefinedStorageControl.Game.Providers
             }
             return view;
         }
+
+        // Equal items are shown as one entry, however many slots they took.
+        private static string Describe(FlightRecord flight) => flight.Text + ":\n    " + string.Join(", ", flight.Manifest
+            .GroupBy(c => c.Fingerprint).Select(g => DockCargo.Label(g.First(), g.Sum(c => c.Count))));
 
         private static DockRow CargoRow(CargoStack cargo, int slot) =>
             new DockRow { Slot = slot, Item = cargo.Fingerprint, Label = DockCargo.Label(cargo) };
