@@ -42,6 +42,6 @@ Those stay deferred, not passed.
 
 | Issue | Status |
 |---|---|
-| Terminal restart records fill up at 256 and then stop recording | Not new in 3.5; first seen November 11 on 3.3. Normal transfers are unaffected. Fixed on `fix/outbox-capacity` (XFER-43); not yet run in game |
+| Terminal restart records fill up at 256 and then stop recording | Not new in 3.5; first seen November 11 on 3.3. Normal transfers are unaffected. Fixed (XFER-43). Passed in game on December 28, 2026 with a simulated joined player: a world filled on the old version recorded again, and after restarts the latest reply could be claimed once only. Not yet played with a real second player |
 | Heavy frame drops while riding through dense city | Closed. The owner puts it down to view distance, with the host also rendering dense city. Not proven by a repeat ride. No link to RSC found |
 | Crouch and sprint toggles sometimes misread | Seen in the same session. Low frame rate can turn a sprint tap into a hold; no cause found for crouch |
