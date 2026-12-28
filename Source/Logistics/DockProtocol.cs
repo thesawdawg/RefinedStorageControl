@@ -8,7 +8,9 @@ namespace RefinedStorageControl.Logistics
     public enum DockAction : byte
     {
         Query = 0, Load = 1, LoadList = 2, Unload = 3, UnloadAll = 4, Send = 5, Cancel = 6, Recall = 7,
-        Approve = 8, Revoke = 9, Rename = 10, SetOperator = 11, Drop = 12, Recover = 13
+        Approve = 8, Revoke = 9, Rename = 10, SetOperator = 11, Drop = 12, Recover = 13,
+        // Beacon-Pads only: pick the dock to call, call its drone, end the drone's wait.
+        Choose = 14, Call = 15, SendHome = 16
     }
 
     /// <summary>The lists in the dock window, in wire order.</summary>
@@ -86,7 +88,7 @@ namespace RefinedStorageControl.Logistics
         public bool Available, CanSend, CanConfigure, OnNetwork;
         public string Name = "", Status = "", Courier = "", Incoming = "", History = "", Message = "";
         public Guid Shipment;
-        public bool CanCancel, CanRecall;
+        public bool CanCancel, CanRecall, CanCall, CanSendHome;
         public long Recoverable;
         public DockPage[] Pages = Enumerable.Range(0, DockRequest.Lists).Select(_ => new DockPage()).ToArray();
 
@@ -99,7 +101,7 @@ namespace RefinedStorageControl.Logistics
             w.Write(Available); w.Write(CanSend); w.Write(CanConfigure); w.Write(OnNetwork);
             foreach (string text in new[] { Name, Status, Courier, Incoming, History, Message })
                 w.Write(Limit(text, MaxMessage));
-            w.Write(Shipment.ToByteArray()); w.Write(CanCancel); w.Write(CanRecall); w.Write(Recoverable);
+            w.Write(Shipment.ToByteArray()); w.Write(CanCancel); w.Write(CanRecall); w.Write(CanCall); w.Write(CanSendHome); w.Write(Recoverable);
             foreach (var page in Pages)
             {
                 w.Write(page.Start); w.Write(page.Total); w.Write(page.Rows.Length);
@@ -116,7 +118,7 @@ namespace RefinedStorageControl.Logistics
             {
                 v.Available = SupplyWire.Bool(r); v.CanSend = SupplyWire.Bool(r); v.CanConfigure = SupplyWire.Bool(r); v.OnNetwork = SupplyWire.Bool(r);
                 v.Name = Text(r); v.Status = Text(r); v.Courier = Text(r); v.Incoming = Text(r); v.History = Text(r); v.Message = Text(r);
-                v.Shipment = SupplyWire.Guid(r); v.CanCancel = SupplyWire.Bool(r); v.CanRecall = SupplyWire.Bool(r); v.Recoverable = r.ReadInt64();
+                v.Shipment = SupplyWire.Guid(r); v.CanCancel = SupplyWire.Bool(r); v.CanRecall = SupplyWire.Bool(r); v.CanCall = SupplyWire.Bool(r); v.CanSendHome = SupplyWire.Bool(r); v.Recoverable = r.ReadInt64();
                 foreach (var page in v.Pages)
                 {
                     page.Start = SupplyWire.Count(r, int.MaxValue); page.Total = SupplyWire.Count(r, int.MaxValue);

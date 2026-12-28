@@ -15,15 +15,20 @@ namespace RefinedStorageControl.Logistics
         // Even a dock next door needs time to take off and land.
         private const double MinTravelSeconds = 10, MinChargeSeconds = 5;
 
-        /// <summary>Returns the flight plan between two positions.</summary>
-        public FlightPlan Plan(Dock source, Dock destination)
+        /// <summary>Returns the flight plan between two docks.</summary>
+        public FlightPlan Plan(Dock source, Dock destination) => Plan(source, destination.X, destination.Y, destination.Z, 1);
+
+        /// <summary>Returns the plan for a call. The base pays for both ways, so the drone can always get home.</summary>
+        public FlightPlan Plan(Dock source, Beacon beacon) => Plan(source, beacon.X, beacon.Y, beacon.Z, 2);
+
+        private FlightPlan Plan(Dock source, int x, int y, int z, int trips)
         {
-            double dx = source.X - destination.X, dy = source.Y - destination.Y, dz = source.Z - destination.Z;
+            double dx = source.X - x, dy = source.Y - y, dz = source.Z - z;
             double distance = Math.Sqrt(dx * dx + dy * dy + dz * dz);
             return new FlightPlan(distance, distance <= MaxRange,
                 Math.Max(MinTravelSeconds, distance / BlocksPerSecond),
                 Math.Max(MinChargeSeconds, distance / 100 * ChargeSecondsPer100),
-                FuelPer100 <= 0 ? 0 : (int)Math.Max(1, Math.Ceiling(distance / 100 * FuelPer100)));
+                FuelPer100 <= 0 ? 0 : trips * (int)Math.Max(1, Math.Ceiling(distance / 100 * FuelPer100)));
         }
     }
 

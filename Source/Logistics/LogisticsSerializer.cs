@@ -10,10 +10,13 @@ using RefinedStorageControl.Supply;
 
 namespace RefinedStorageControl.Logistics
 {
-    /// <summary>RSCF v1: one world's docks, routes and shipments, protected by a SHA-256 checksum.</summary>
+    /// <summary>
+    /// RSCF: one world's docks, routes and shipments, protected by a SHA-256 checksum. Version 2 adds
+    /// Beacon-Pads at the end; version 1 is still read.
+    /// </summary>
     public static class LogisticsSerializer
     {
-        public const int Version = 1, MaxFileBytes = 64 << 20;
+        public const int Version = 2, MaxFileBytes = 64 << 20;
         private static readonly byte[] Magic = { 82, 83, 67, 70 };
         private const int MaxText = 1024;
 
@@ -46,6 +49,9 @@ namespace RefinedStorageControl.Logistics
                 }
                 w.Write(store.HistoryList.Count);
                 foreach (var h in store.HistoryList) { w.Write(h.Source.ToByteArray()); w.Write(h.Destination.ToByteArray()); w.Write(h.Text); Stacks(w, h.Manifest); }
+                w.Write(store.BeaconMap.Count);
+                foreach (var b in store.BeaconMap.Values)
+                { w.Write(b.Id.ToByteArray()); w.Write(b.X); w.Write(b.Y); w.Write(b.Z); w.Write(b.Owner); w.Write(b.Present); }
                 w.Flush();
                 if (memory.Length > MaxFileBytes)
                     throw new InvalidOperationException("The logistics file is too large.");
@@ -61,7 +67,9 @@ namespace RefinedStorageControl.Logistics
         {
             try
             {
-                if (!reader.ReadBytes(4).SequenceEqual(Magic) || reader.ReadInt32() != Version)
+                bool known = reader.ReadBytes(4).SequenceEqual(Magic);
+                int version = reader.ReadInt32();
+                if (!known || version < 1 || version > Version)
                     throw new InvalidDataException("Unknown logistics format.");
                 int length = SupplyWire.Count(reader, MaxFileBytes);
                 byte[] payload = reader.ReadBytes(length);
@@ -69,7 +77,7 @@ namespace RefinedStorageControl.Logistics
                     if (payload.Length != length || !sha.ComputeHash(payload).SequenceEqual(reader.ReadBytes(32)))
                         throw new InvalidDataException("Logistics checksum mismatch.");
                 var r = new BinaryReader(new MemoryStream(payload), new UTF8Encoding(false, true));
-                var store = Payload(r, world);
+                var store = Payload(r, world, version);
                 if (r.BaseStream.Position != length)
                     throw new InvalidDataException("Trailing logistics data.");
                 return store;
@@ -80,7 +88,7 @@ namespace RefinedStorageControl.Logistics
             }
         }
 
-        private static LogisticsStore Payload(BinaryReader r, Guid world)
+        private static LogisticsStore Payload(BinaryReader r, Guid world, int version)
         {
             if (SupplyWire.Guid(r) != world)
                 throw new InvalidDataException("These docks belong to another world.");
@@ -111,6 +119,12 @@ namespace RefinedStorageControl.Logistics
             }
             for (int i = SupplyWire.Count(r, LogisticsStore.MaxHistory); i > 0; i--)
                 store.HistoryList.Add(new FlightRecord { Source = SupplyWire.Guid(r), Destination = SupplyWire.Guid(r), Text = SupplyWire.Text(r, MaxText), Manifest = Stacks(r) });
+            for (int i = version < 2 ? 0 : SupplyWire.Count(r, LogisticsStore.MaxDocks); i > 0; i--)
+            {
+                var b = new Beacon { Id = SupplyWire.Guid(r), X = r.ReadInt32(), Y = r.ReadInt32(), Z = r.ReadInt32(),
+                    Owner = SupplyWire.Text(r, MaxText), Present = SupplyWire.Bool(r) };
+                store.BeaconMap.Add(b.Id, b);
+            }
             return store;
         }
 

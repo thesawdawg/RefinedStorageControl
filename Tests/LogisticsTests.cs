@@ -51,6 +51,109 @@ internal static class LogisticsTests
         DestroyedDocks();
         SaveAndLoad();
         Protocol();
+        BeaconTrip();
+        LostBeacon();
+        BeaconSave();
+    }
+
+    // A pad, and the box in it that the game would hold.
+    private sealed class Field
+    {
+        public readonly World W = new World();
+        public readonly CargoHold Box = new CargoHold();
+        public readonly Beacon Pad;
+        public Field() => Pad = W.Store.AddBeacon(Guid.NewGuid(), 1000, 60, 0, Owner);
+        public FlightPlan Plan => Rules.Plan(W.A, Pad);
+        public long Cargo => W.Cargo + Box.Stacks.Where(s => s.ItemName != "gas").Sum(s => (long)s.Count);
+
+        public Shipment Call(params CargoStack[] order)
+        {
+            foreach (var cargo in order) W.Store.Stage(W.A.Id, cargo, 8);
+            return W.Store.LaunchToBeacon(W.A.Id, Pad.Id, Owner, Plan, Gas);
+        }
+
+        public void Unload(Shipment s, int slots = 16) => W.Store.UnloadAtBeacon(s, c => Box.Add(c, slots));
+        public void Depart(Shipment s, int slots = 8) => W.Store.DepartBeacon(s, hold => Box.MoveTo(hold, slots));
+    }
+
+    private static void BeaconTrip()
+    {
+        var f = new Field();
+        var store = f.W.Store;
+        Check(f.Plan.Fuel == 2 * f.W.Plan.Fuel && f.Plan.TravelSeconds == f.W.Plan.TravelSeconds, "A call pays for both ways");
+        Reject(() => store.LaunchToBeacon(f.W.A.Id, f.Pad.Id, Stranger, f.Plan, null), "Strangers cannot call a dock's drone");
+        var s = f.Call(Ammo, Gun);
+        Reject(() => store.LaunchToBeacon(f.W.B.Id, f.Pad.Id, Friend, f.Plan, null), "One drone per pad");
+        f.W.Run(60);
+        Check(s.Phase == ShipmentPhase.Landed && s.Cargo.Units == 151, "The drone lands and waits");
+        f.Unload(s, slots: 1);
+        Check(f.Box.Units == 100 && s.Cargo.Units == 51 && f.Cargo == 151, "A full box leaves the rest on board");
+        f.Unload(s);
+        Check(s.Cargo.IsEmpty && s.Delivered == 151 && f.Cargo == 151, "The pad's box takes everything once");
+        f.W.Run(599);
+        Check(s.Remaining == 1, "It waits ten minutes");
+        store.SendHome(s.Id, Owner);
+        f.Box.Take(0, 100); // the player keeps this
+        f.Depart(s);
+        Check(s.Phase == ShipmentPhase.Returning && f.Box.IsEmpty && s.Cargo.Units == 51 && store.VisitorOf(f.Pad.Id) == null,
+            "It takes what is in the box and frees the pad");
+        Reject(() => store.LaunchToBeacon(f.W.A.Id, f.Pad.Id, Owner, f.Plan, null), "Its dock has no drone until it is home");
+        f.W.Run(50);
+        Check(f.W.A.Buffer.Units == 51 && f.Cargo == 51 && !store.Shipments.Any() && store.History.Count == 2, "The cargo comes home once");
+
+        s = f.Call();
+        f.W.Run(60 + 600);
+        f.Depart(s);
+        f.W.Run(50);
+        Check(f.Cargo == 51 && !store.Shipments.Any(), "An empty drone flies both ways");
+
+        s = f.Call(Gun);
+        store.Cancel(s.Id, Owner);
+        Check(f.W.A.Staging.IsEmpty && f.W.A.Buffer.Stacks.Any(c => c.ItemName == "gas") && f.Cargo == 52, "A cancelled call is stored at the base");
+    }
+
+    private static void LostBeacon()
+    {
+        var f = new Field();
+        var s = f.Call(Ammo);
+        f.W.Run(20);
+        f.W.Store.SetBeaconPresent(f.Pad.Id, false);
+        Check(s.Phase == ShipmentPhase.Returning && s.Remaining == 10, "A drone turns back when its pad is lost");
+        f.W.Run(10);
+        Check(f.W.A.Buffer.Units == 150 && !f.W.Store.Beacons.Any() && f.Cargo == 150, "Its cargo comes home and the pad is forgotten");
+
+        f = new Field();
+        s = f.Call(Ammo);
+        f.W.Store.SetBeaconPresent(f.Pad.Id, false);
+        Check(!f.W.Store.Shipments.Any() && f.W.A.Buffer.Units == 155, "A drone that has not left stays home with its fuel");
+
+        f = new Field();
+        s = f.Call(Ammo);
+        f.W.Run(60);
+        f.W.Store.SetPresent(f.W.A.Id, false);
+        f.Depart(s);
+        f.W.Run(52);
+        Check(s.Phase == ShipmentPhase.Stranded && f.Cargo == 150, "Cargo can be recovered when the home dock is lost");
+    }
+
+    private static void BeaconSave()
+    {
+        var f = new Field();
+        f.Call(Ammo);
+        f.W.Run(70);
+        byte[] bytes = Save(f.W.Store);
+        var loaded = Load(bytes, f.W.Store.World);
+        var s = loaded.Shipments.Single();
+        Check(Save(loaded).SequenceEqual(bytes) && s.Phase == ShipmentPhase.Landed && s.Remaining == 590 && loaded.GetBeacon(f.Pad.Id).Owner == Owner,
+            "A waiting drone and its pad survive a restart");
+
+        // Version 1 is the same file without the pads at its end.
+        var w = new World();
+        w.Send();
+        byte[] v2 = Save(w.Store), payload = v2.Skip(12).Take(v2.Length - 12 - 32 - 4).ToArray();
+        using (var sha = System.Security.Cryptography.SHA256.Create())
+            Check(Save(Load(v2.Take(4).Concat(BitConverter.GetBytes(1)).Concat(BitConverter.GetBytes(payload.Length)).Concat(payload)
+                .Concat(sha.ComputeHash(payload)).ToArray(), w.Store.World)).SequenceEqual(v2), "Files from before Beacon-Pads still load");
     }
 
     private static void Deliver()
