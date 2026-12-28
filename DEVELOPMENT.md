@@ -244,18 +244,19 @@ See [AGENTS.md](AGENTS.md) for the folder map. The rules that matter most:
 
 ## 7. Art pipeline
 
-The current visual direction is salvaged workshop equipment: analog controls,
-rusted steel, repair cables and worn labels. See [Art/ART-DIRECTION.md](Art/ART-DIRECTION.md)
+The current visual direction is server room: slate steel, black fronts and backlit
+names and icons. See [Art/ART-DIRECTION.md](Art/ART-DIRECTION.md)
 for component identities, export constraints and the in-game review checklist.
-Geometry lives in `Tools/Art/rsc_salvage.py`; `rsc_art.py` supplies shared
-helpers, validates block bounds and renders/exports the assets.
+Geometry lives in `Tools/Art/rsc_server.py`, painted surfaces and texture baking in
+`rsc_surfaces.py`; `rsc_art.py` validates block bounds and renders/exports the assets.
 
-1. `Tools/Art/rsc_art.py` builds every model from primitives in Blender, so there are no hand-edited `.blend` files to merge. Colours: dark steel case and one accent per component (see the `BLOCKS` and `DISK_TIERS` tables). It writes:
+1. `Tools/Art/rsc_art.py` builds every model from primitives in Blender, so there are no hand-edited `.blend` files to merge. Each component has one light colour (see the `BLOCKS` and `DISK_TIERS` tables). A full run takes about three minutes. It writes:
    - `Mod/UIAtlases/ItemIconAtlas/<name>.png`: 160×160 icons (shipped; blocks and items use `CustomIcon=<name>`)
    - `Art/Renders/`: 512 px previews and `lineup.png`
    - `Art/Models/<name>.fbx`, plus `Art/rsc_models.blend`
+   - `Art/Textures/<name>_color.png` and `_metal.png`: the baked surfaces
 2. `Tools/Unity/BuildBundle.ps1` runs `RscBundleBuilder.Build` in `Tools/Unity/RscBundle` and writes `Mod/Resources/rsc.unity3d`. `blocks.xml` uses `Model=#@modfolder:Resources/rsc.unity3d?Assets/RSC/Prefabs/<block>.prefab`.
-3. Commit the regenerated PNGs, FBX files, blend file and bundle together with the script change.
+3. Commit the regenerated PNGs, textures, FBX files, blend file and bundle together with the script change.
 
 Game conventions that the builder already handles, learned the hard way:
 

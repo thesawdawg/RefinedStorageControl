@@ -8,9 +8,12 @@ import contextlib
 import os
 
 import bpy
+import numpy
+from mathutils import Matrix, Vector
 
 GLOW = "rsc_glow_"
 TEXTURED = "rsc_tex_"
+LIT = "_glow"  # ends the names of the meshes that hold a part's lights
 _made = {}
 
 
@@ -102,12 +105,17 @@ def surface(color: str, metallic: float = 0.0, roughness: float = 0.5, wear: flo
 
 
 def glow(color: str, strength: float):
-    """A light. The Unity builder reads colour and strength from the material's name."""
+    """A light. The Unity builder reads colour and strength from the material's name.
+
+    In the renders it is dimmer than its name says: they have no bloom, and a light that is too strong for a picture
+    changes colour (orange turns yellow).
+    """
     name = "%s%s_%g" % (GLOW, color, strength)
     if name not in _made:
         g = _Graph(name)
         light = _linear(color)
-        for key, value in (("Base Color", light), ("Roughness", 0.3), ("Emission Color", light), ("Emission Strength", strength)):
+        for key, value in (("Base Color", tuple(c * 0.05 for c in light)), ("Roughness", 0.5), ("Emission Color", light),
+                           ("Emission Strength", min(0.92, strength))):
             g.put(value, g.shader.inputs[key])
         _made[name] = g.material
     return _made[name]
@@ -116,19 +124,21 @@ def glow(color: str, strength: float):
 def _merge(root) -> list:
     """Replace a model's pieces with one mesh per part, and one more for that part's lights.
 
-    A piece belongs to the part named by its "part" property, else to "body".
+    A piece belongs to the part named by its "part" property, else to "body". Parts of pieces with "pivot" set turn
+    about their own middle; the rest share the model's origin.
     """
     graph = bpy.context.evaluated_depsgraph_get()
-    groups = {}
+    groups, turning = {}, {}
     pieces = [o for o in root.children_recursive if o.type == "MESH"]
     for piece in pieces:
         mesh = bpy.data.meshes.new_from_object(piece.evaluated_get(graph), preserve_all_data_layers=True, depsgraph=graph)
         mesh.transform(piece.matrix_world)
         lit = piece.material_slots[0].material.name.startswith(GLOW)
-        name = ("glow_" if lit else "") + piece.get("part", "body")
+        name = piece.get("part", "body") + (LIT if lit else "")
         copy = bpy.data.objects.new(name, mesh)
         bpy.context.scene.collection.objects.link(copy)
         groups.setdefault(name, []).append(copy)
+        turning[name] = piece.get("pivot", False)
     for piece in pieces:
         bpy.data.objects.remove(piece)
     merged = []
@@ -138,6 +148,11 @@ def _merge(root) -> list:
             bpy.ops.object.join()
         whole = bpy.context.view_layer.objects.active
         whole.name, whole.parent = name, root
+        if turning[name]:  # the game spins this part about its own middle
+            corners = [Vector(c) for c in whole.bound_box]
+            middle = (min(corners, key=sum) + max(corners, key=sum)) / 2
+            whole.data.transform(Matrix.Translation(-middle))
+            whole.location = middle
         merged.append(whole)
     return merged
 
@@ -169,7 +184,7 @@ def _unwrap(objects: list) -> None:
     bpy.ops.object.mode_set(mode="EDIT")
     bpy.ops.mesh.select_all(action="SELECT")
     bpy.ops.uv.select_all(action="SELECT")
-    bpy.ops.uv.pack_islands(rotate=True, scale=True, shape_method="CONVEX", margin_method="FRACTION", margin=0.003)
+    bpy.ops.uv.pack_islands(rotate=True, scale=True, shape_method="AABB", margin_method="FRACTION", margin=0.003)
     bpy.ops.object.mode_set(mode="OBJECT")
 
 
@@ -249,14 +264,18 @@ def bake(root, folder: str, size: int) -> list:
     scene.render.engine, scene.cycles.samples = "CYCLES", 16
     _use_gpu()
     objects = _merge(root)
-    painted = [o for o in objects if not o.name.startswith("glow_")]
+    # Told apart by material: Blender numbers the names that several models share ("body_glow.001").
+    painted = [o for o in objects if not o.data.materials[0].name.startswith(GLOW)]
     _unwrap(painted)
     color = _bake_channel(painted, "Base Color", size, True)
     metal, rough = (_bake_channel(painted, c, size, False) for c in ("Metallic", "Roughness"))
-    pixels, gloss = list(metal.pixels), list(rough.pixels)
-    pixels[3::4] = [1.0 - r for r in gloss[0::4]]
+    pixels, gloss = (numpy.empty(size * size * 4, dtype=numpy.float32) for _ in range(2))
+    metal.pixels.foreach_get(pixels)
+    rough.pixels.foreach_get(gloss)
+    pixels[3::4] = 1.0 - gloss[0::4]
     metal.alpha_mode = "CHANNEL_PACKED"
-    metal.pixels = pixels
+    metal.pixels.foreach_set(pixels)
+    metal.update()
     os.makedirs(folder, exist_ok=True)
     g = _Graph(TEXTURED + root.name)
     for image, suffix in ((color, "color"), (metal, "metal")):

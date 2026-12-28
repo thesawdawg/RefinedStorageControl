@@ -1,40 +1,45 @@
-# RSC: salvaged workshop equipment
+# RSC: server room
 
-October 24, 2026 redesign. The visual story is surviving electronics rebuilt
-from industrial scrap: dependable storage assembled by a resourceful survivor.
+December 28, 2026 redesign, chosen by the owner from four looks. It replaces the salvaged workshop equipment of
+October 24. The set reads as one family of clean equipment: slate steel cases, black glass fronts and one light
+colour per role.
 
 ## Shape and materials
 
-- Muted olive and grey sheet steel, rusted washers, chipped paint, aged paper
-  labels, brass contacts, exposed cables and mismatched replacement panels.
-- Use bright accents sparingly as pilot lights or painted identification. Keep
-  capacity colors and device roles readable at inventory-icon resolution.
-- Wear is deterministic, low-poly surface geometry with named PBR materials.
-  Blender procedural textures are not required in game. The Unity builder reads
-  `rsc_worn_<hex>_<metallic>_<roughness>` and recreates Standard materials.
-- Chips and labels sit above faces with separation; avoid coplanar surfaces.
-  Do not damage functional silhouettes just to add visual noise.
+- Every device's name and icon is **backlit**, so it can be read in a dark room. Names are near-white with a tint
+  of the role colour (`lettering()`); the round badge carries the icon (`badge()`). Cabinet-sized blocks repeat
+  the name on both sides.
+- Role colours: Controller cyan, Advanced Controller blue, Interface amber, Terminal green, Drive Cabinet violet,
+  Relay teal, Dock and Beacon-Pad mint. Disk capacity colours are unchanged.
+- Surfaces (`surface()`) are painted procedurally in Blender: edge wear, dirt in corners and a little unevenness.
+  They are baked into two images per model, `Art/Textures/<name>_color.png` and `<name>_metal.png` (metallic in
+  red, smoothness in alpha). The Unity builder turns them into one Standard material, `rsc_tex_<name>`.
+- Lights (`glow()`) are not baked, which keeps lettering sharp at any distance. The Unity builder reads their
+  colour and strength from the material name, `rsc_glow_<hex>_<strength>`. They glow but cast no light on other blocks.
+- Parts sit apart from the faces behind them; avoid coplanar surfaces.
 
-| Component | New visual identity |
+| Component | Identity |
 |---|---|
-| Storage Controller | Olive fuse box, analog dial, ceramic fuses, external repair lead |
-| Advanced Storage Controller | Upgraded field controller with capacitor bank and blue indicator |
-| Storage Relay | Compact rusty mounting plate, ceramic insulators and jumper cable |
-| Storage Interface | Six-port salvaged patch panel, amber patch cable and ID strip |
-| Storage Terminal | Repaired CRT, green phosphor readout, mismatched keys, tape and equipment crate |
-| Drive Cabinet | Six numbered removable trays, worn steel frame, individual pilot lamps |
-| Six disk tiers | Reclaimed metal cartridges, colored capacity bands, paper labels and brass contacts |
-| Storage Conduit (experimental branch) | Steel cable tray, bundled insulation, rusty brackets and visible brass face caps; runtime enables the six authored arms from actual adjacency |
-| Drone Dock | Helipad on four legs over a slim grey cabinet: hazard-striped edge, painted H, green corner lamps |
-| Dock drone | Olive six-rotor scout with a cargo crate, black dome and red strobe; stands on the deck, flown by `DockCourier` |
-| Beacon-Pad | Open grey field case: orange landing marks in the base, green screen, knobs and aerial in the lid |
+| Storage Controller | CONTROL: one dial, three lamps, three switches, core icon |
+| Advanced Storage Controller | CONTROL II: two dials, two level columns, five switches, denser core icon |
+| Storage Interface | INTERFACE: six ports, one amber patch lead, swap-arrows icon |
+| Storage Terminal | TERMINAL: green readout, keyboard, prompt icon |
+| Drive Cabinet | DRIVES: six numbered trays with activity lights, stacked-bars icon |
+| Storage Relay | RELAY: compact case on a bolted plate, named on all four sides, two insulators and a lit jumper |
+| Storage Conduit | Steel joint with six arms, a light ring and coupling on each; the game shows the arms in use |
+| Drone Dock | DRONE DOCK: helipad on four legs over a black-fronted cabinet, H icon, corner lamps |
+| Dock drone | Six-rotor scout with a cargo crate and red strobe; flown by `DockCourier` |
+| Beacon-Pad | BEACON-PAD: open field case with orange landing marks, radar screen and a lit CALL button in the lid |
+| Six disk tiers | Black-faced cartridges with a lit capacity and colour band |
+
+The lettering uses Rajdhani and Share Tech Mono (SIL Open Font License, in `Tools/Art/fonts`). Only the finished
+letter shapes ship with the mod.
 
 ## Reproduction and compatibility
 
 On the conduit branch, main device housings (both controllers, interface,
 terminal and cabinet) fit the exact 1x1x1 voxel envelope. Controls are recessed,
-and receiving pads are centered on all six faces. The CRT remains a battered
-green-screen console inside the full-size case. Conduit arm ends meet +/-0.5
+and receiving pads are centered on all six faces. Conduit arm ends meet +/-0.5
 planes; the relay keeps its smaller silhouette. All root colliders use one
 centered voxel, independent of decorative mesh bounds. Blender checks the model
 envelope and Unity rejects missing, offset or non-flush connection faces.
@@ -42,13 +47,15 @@ envelope and Unity rejects missing, offset or non-flush connection faces.
 The Drone Dock has pads on five faces: its top is the landing deck, 0.1 m below
 the voxel's top, with only the corner lamps reaching the full height. The drone
 is a separate, collider-free prefab (`PARTS` in `rsc_art.py`). Its blades are named
-`rotor_blade` so the mod can spin them.
+`rotor_blade` so the mod can spin them, and each turns about its own middle (`pivot`).
 
 The Beacon-Pad joins no conduits and does not fill its voxel. Its colliders follow the parts `case_base` and
 `case_lid`, so a player can step on it. The drone stands at `DroneStand`, which the Unity builder places in the
 middle of `landing_ring`: slightly forward, so the rear rotor stays clear of the lid.
 
-`Tools/Art/rsc_art.py` owns render/export; `Tools/Art/rsc_salvage.py` owns geometry.
+`Tools/Art/rsc_art.py` owns render/export, `rsc_server.py` geometry and `rsc_surfaces.py` surfaces and baking.
+A piece's `"part"` names the mesh that it is merged into. The game finds `conduit_arm*`, `conduit_cap*`,
+`rotor_blade*`, `case_base`, `case_lid` and `landing_ring` by name, so keep those names.
 Use the normal Blender/Unity workflow in [DEVELOPMENT.md](../DEVELOPMENT.md).
 All nine blocks, the dock's drone and six cartridge meshes export as FBX, previews and inventory
 icons. The Unity bundle deploys the nine placeable block models and the drone; held

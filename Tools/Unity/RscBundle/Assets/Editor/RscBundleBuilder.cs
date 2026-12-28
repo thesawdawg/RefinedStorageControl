@@ -65,8 +65,9 @@ public static class RscBundleBuilder
                     throw new FileNotFoundException("missing model (run Tools/Art/rsc_art.py first)", src);
                 File.Copy(src, ModelDir + "/" + name + ".fbx", true);
             }
-            foreach (string src in Directory.GetFiles(Path.Combine(root, "Art", "Textures"), "*.png"))
-                File.Copy(src, TextureDir + "/" + Path.GetFileName(src), true);
+            foreach (string name in models)
+                foreach (string src in Directory.GetFiles(Path.Combine(root, "Art", "Textures"), name + "_*.png"))
+                    File.Copy(src, TextureDir + "/" + Path.GetFileName(src), true);
             AssetDatabase.Refresh(ImportAssetOptions.ForceUpdate);
 
             foreach (string name in models)
@@ -239,6 +240,7 @@ public static class RscBundleBuilder
         int faces = 0;
         foreach (var renderer in model.GetComponentsInChildren<Renderer>())
         {
+            if (renderer.name.Contains("_glow")) continue; // a part's lights
             bool port = renderer.name.StartsWith("receiver_face", StringComparison.Ordinal);
             bool end = renderer.name.StartsWith("conduit_arm", StringComparison.Ordinal)
                 && renderer.name.Contains("_tray");

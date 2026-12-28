@@ -9,10 +9,11 @@ Outputs:
     Art/Renders/<name>.png                   512x512 previews
     Art/Renders/lineup.png                   every model side by side
     Art/Models/<name>.fbx                    meshes for the Unity bundle
+    Art/Textures/<name>_{color,metal}.png    baked surfaces for the Unity bundle
     Art/rsc_models.blend                     the whole scene
 
-Export/render helpers live here; salvaged-equipment geometry lives in
-rsc_salvage.py. Re-running regenerates everything. Blocks fit 1 x 1 x 1 m,
+Export and render code lives here; geometry is in rsc_server.py, and surfaces
+and texture baking are in rsc_surfaces.py. Re-running regenerates everything. Blocks fit 1 x 1 x 1 m,
 centred on x/y, standing on z = 0, front facing -Y (the game's convention
 for a block's front once imported into Unity is set up there).
 """
@@ -37,109 +38,10 @@ TEXTURE_DIR = os.path.join(ROOT, "Art", "Textures")
 BLEND_PATH = os.path.join(ROOT, "Art", "rsc_models.blend")
 
 
-# ---------------------------------------------------------------- helpers
-
-def srgb(hex_color):
-    """'4A90E2' -> linear RGB tuple."""
-    out = []
-    for i in (0, 2, 4):
-        c = int(hex_color[i:i + 2], 16) / 255.0
-        out.append(c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4)
-    return tuple(out)
-
-
-MATERIALS = {}
-
-
-def material(name, color, metallic=0.7, roughness=0.38, emission=None, strength=0.0):
-    if name in MATERIALS:
-        return MATERIALS[name]
-    m = bpy.data.materials.new(name)
-    m.use_nodes = True
-    bsdf = m.node_tree.nodes.get("Principled BSDF")
-    bsdf.inputs["Base Color"].default_value = (*color, 1.0)
-    bsdf.inputs["Metallic"].default_value = metallic
-    bsdf.inputs["Roughness"].default_value = roughness
-    if emission is not None:
-        bsdf.inputs["Emission Color"].default_value = (*emission, 1.0)
-        bsdf.inputs["Emission Strength"].default_value = strength
-    MATERIALS[name] = m
-    return m
-
-
-def link(obj, parent):
-    obj.parent = parent
-    return obj
-
-
-def bevel(obj, width, segments=3):
-    if width > 0:
-        mod = obj.modifiers.new("bevel", "BEVEL")
-        mod.width = width
-        mod.segments = segments
-        mod.limit_method = "ANGLE"
-    return obj
-
-
-def box(parent, name, size, loc, mat, bevel_width=0.015, rot=(0, 0, 0)):
-    bpy.ops.mesh.primitive_cube_add(size=1, location=loc, rotation=rot)
-    o = bpy.context.active_object
-    o.name = name
-    o.scale = size
-    bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
-    bevel(o, bevel_width)
-    o.data.materials.append(mat)
-    for poly in o.data.polygons:
-        poly.use_smooth = True
-    return link(o, parent)
-
-
-def cylinder(parent, name, radius, depth, loc, mat, rot=(0, 0, 0), verts=40, bevel_width=0.006):
-    bpy.ops.mesh.primitive_cylinder_add(vertices=verts, radius=radius, depth=depth, location=loc, rotation=rot)
-    o = bpy.context.active_object
-    o.name = name
-    bevel(o, bevel_width, 2)
-    o.data.materials.append(mat)
-    return link(o, parent)
-
-
-def torus(parent, name, major, minor, loc, mat, rot=(0, 0, 0)):
-    bpy.ops.mesh.primitive_torus_add(major_radius=major, minor_radius=minor, location=loc, rotation=rot,
-                                     major_segments=48, minor_segments=12)
-    o = bpy.context.active_object
-    o.name = name
-    o.data.materials.append(mat)
-    return link(o, parent)
-
-
-def text(parent, name, body, size, loc, mat, rot=(math.radians(90), 0, 0), extrude=0.004):
-    bpy.ops.object.text_add(location=loc, rotation=rot)
-    o = bpy.context.active_object
-    o.name = name
-    o.data.body = body
-    o.data.size = size
-    o.data.extrude = extrude
-    o.data.align_x = "CENTER"
-    o.data.align_y = "CENTER"
-    o.data.materials.append(mat)
-    return link(o, parent)
-
-
-def root(name):
-    bpy.ops.object.empty_add(type="PLAIN_AXES", location=(0, 0, 0))
-    e = bpy.context.active_object
-    e.name = name
-    return e
-
-
 # ---------------------------------------------------------------- models
-# Keep helpers/export in this module; salvage geometry is shared by all assets.
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import rsc_salvage as salvage
 import rsc_server as server
 import rsc_surfaces as surfaces
-salvage.configure(globals())
-
 
 DISK_TIERS = [
     ("rscDisk1k", "1K", "B0B0B0"),
@@ -152,28 +54,28 @@ DISK_TIERS = [
 
 
 BLOCKS = [
-    ("rscControllerSimple", lambda n: salvage.controller(n, "4AB0E2", advanced=False)),
+    ("rscControllerSimple", lambda n: server.controller(n, "3FC4F0", advanced=False)),
     ("rscControllerAdvanced", lambda n: server.controller(n, "4C78FF", advanced=True)),
-    ("rscHub", lambda n: salvage.relay(n, "40C0C0")),
-    ("rscInterface", lambda n: salvage.interface(n, "E0A040")),
-    ("rscTerminal", lambda n: salvage.terminal(n, "60D060")),
-    ("rscDriveCabinet", lambda n: salvage.drive_cabinet(n, "C060C0")),
-    ("rscConduit", lambda n: salvage.conduit(n, "587B8B")),
-    ("rscDroneDock", lambda n: salvage.drone_dock(n, "50F080")),
-    ("rscBeaconPad", lambda n: salvage.beacon_pad(n, "50F080")),
+    ("rscHub", lambda n: server.relay(n, "40D0D0")),
+    ("rscInterface", lambda n: server.interface(n, "FFA030")),
+    ("rscTerminal", lambda n: server.terminal(n, "58E068")),
+    ("rscDriveCabinet", lambda n: server.drive_cabinet(n, "D468E0")),
+    ("rscConduit", lambda n: server.conduit(n, "7FD8EE")),
+    ("rscDroneDock", lambda n: server.drone_dock(n, "50F080")),
+    ("rscBeaconPad", lambda n: server.beacon_pad(n, "50F080")),
 ]
 # Blocks that join no conduit, or show their own arms, and so need not fill their voxel.
 COMPACT = {"rscHub", "rscBeaconPad"}
 
-# Models in the server-room look: their surfaces are baked into textures of this size.
-TEXTURE_SIZE = {"rscControllerAdvanced": 1024}
+# Side of each model's square textures in pixels; 1024 unless listed.
+TEXTURE_SIZE = {"rscHub": 512, "rscConduit": 512, "rscDockDrone": 512, **{name: 512 for name, _, _ in DISK_TIERS}}
 
 # Models that are not blocks: exported for the bundle, without an icon of their own.
 PARTS = [
-    ("rscDockDrone", lambda n: salvage.dock_drone(n, "F04040")),
+    ("rscDockDrone", lambda n: server.dock_drone(n, "F04040")),
 ]
 # Shown standing on the block in its icon and previews: block -> (part, height).
-RIDERS = {"rscDroneDock": ("rscDockDrone", salvage.DOCK_DECK)}
+RIDERS = {"rscDroneDock": ("rscDockDrone", server.DOCK_DECK)}
 
 
 # ---------------------------------------------------------------- scene
@@ -336,16 +238,16 @@ def main():
     for name, build in BLOCKS:
         roots.append(build(name))
     for name, label, accent in DISK_TIERS:
-        roots.append(salvage.disk(name, label, accent))
+        roots.append(server.disk(name, label, accent))
     parts = {name: build(name) for name, build in PARTS}
     everything = roots + list(parts.values())
     unknown = (ONLY or set()) - {r.name for r in everything}
     assert not unknown, ("--only names no such model", unknown)
 
-    # Fonts become meshes so they export and bound correctly.
+    # Letters and cables become meshes so they export and bound correctly.
     for r in everything:
         for o in hierarchy(r):
-            if o.type == "FONT":
+            if o.type in {"FONT", "CURVE"}:
                 bpy.ops.object.select_all(action="DESELECT")
                 o.select_set(True)
                 bpy.context.view_layer.objects.active = o
@@ -355,9 +257,8 @@ def main():
     if not LINEUP_ONLY:
         for r in everything:
             if ONLY is None or r.name in ONLY:
-                if r.name in TEXTURE_SIZE:
-                    show_only([r], everything)
-                    surfaces.bake(r, TEXTURE_DIR, TEXTURE_SIZE[r.name])
+                show_only([r], everything)
+                surfaces.bake(r, TEXTURE_DIR, TEXTURE_SIZE.get(r.name, 1024))
                 export_fbx(r)
     for block, (part, height) in RIDERS.items():  # after the exports, which need every model at the origin
         parts[part].parent = next(r for r in roots if r.name == block)
