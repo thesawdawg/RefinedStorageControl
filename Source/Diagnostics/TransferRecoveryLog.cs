@@ -121,25 +121,30 @@ namespace RefinedStorageControl.Diagnostics
             if (!record.Outcome) _intents[Tuple.Create(record.User, record.Epoch)] = record;
             _recent.Enqueue(record); if (_recent.Count > 32) _recent.Dequeue(); RecordCount++;
         }
-        public void WriteCompacted(Stream destination, Action flush)
+        /// <summary>Writes a verified smaller copy of this log.</summary>
+        /// <param name="destination">Empty stream that receives the copy.</param>
+        /// <param name="flush">Durable flush of the destination.</param>
+        /// <param name="retired">Selects cursors whose whole identity may be left out; null keeps all.</param>
+        public void WriteCompacted(Stream destination, Action flush, Func<RecoveryRecord, bool> retired = null)
         {
             if (Faulted || destination == null || destination.Length != 0 || ReferenceEquals(destination, _stream) || flush == null)
                 throw new InvalidOperationException("Cannot compact an unavailable log or overwrite its source.");
             var projected = new TransferRecoveryLog(destination, _world, _limit + 2L * (MaxFrame + 36), () => { });
-            foreach (var pair in _retained.OrderBy(p => p.Key.Item1, StringComparer.Ordinal).ThenBy(p => p.Key.Item2))
+            var kept = _retained.Where(p => retired == null || !retired(_last[p.Key])).ToArray();
+            foreach (var pair in kept.OrderBy(p => p.Key.Item1, StringComparer.Ordinal).ThenBy(p => p.Key.Item2))
                 foreach (var record in pair.Value)
                     if (!projected.Append(record)) throw new InvalidDataException("Compaction phase sequence mismatch.");
             destination.Flush(); flush();
             var verified = new TransferRecoveryLog(destination, _world, _limit, () => { });
-            foreach (var pair in _retained)
+            foreach (var pair in kept)
                 if (!verified._retained.TryGetValue(pair.Key, out var history) || pair.Value.Count != history.Count
                     || pair.Value.Where((record, index) => !Same(record, history[index])).Any())
                     throw new InvalidDataException("Compaction changed retained recovery phases.");
-            foreach (var cursor in Cursors)
+            foreach (var cursor in kept.Select(p => _last[p.Key]))
                 if (!Same(cursor, verified.Find(cursor.User, cursor.Epoch))
                     || !Same(FindIntent(cursor.User, cursor.Epoch), verified.FindIntent(cursor.User, cursor.Epoch)))
                     throw new InvalidDataException("Compaction changed a recovery identity or boundary.");
-            if (verified.Cursors.Count() != Cursors.Count()) throw new InvalidDataException("Compaction introduced identities.");
+            if (verified.Cursors.Count() != kept.Length) throw new InvalidDataException("Compaction introduced identities.");
         }
         private static bool Same(RecoveryRecord a, RecoveryRecord b) => a == null ? b == null : b != null
             && a.User == b.User && a.Epoch == b.Epoch && a.Id == b.Id && a.Outcome == b.Outcome

@@ -22,15 +22,38 @@ namespace RefinedStorageControl.Diagnostics
             public byte[] Payload => (byte[])Body.Clone();
             public byte[] ProviderHash => Hash == null ? null : (byte[])Hash.Clone();
         }
+        public const int Capacity = 256;
+        // Clear outdated entries well before the limit, but not on every world load.
+        private const int RetireAt = Capacity / 2;
         private readonly TransferRecoveryLog _log;
         private readonly bool _terminal;
         private bool Supported(string op) => _terminal ? op == "Store" || op == "Take" : Supports(op);
         public bool Faulted => _log.Faulted;
+        public bool Full => _log.Cursors.Count() >= Capacity;
         public CabinetDeliveryOutbox(TransferRecoveryLog log, bool terminal = false)
         {
             _log = log ?? throw new ArgumentNullException(nameof(log)); _terminal = terminal;
-            if (_log.Cursors.Count() > 256) throw new InvalidDataException("Cabinet outbox exceeds its retained-request limit.");
+            if (_log.Cursors.Count() > Capacity) throw new InvalidDataException("Cabinet outbox exceeds its retained-request limit.");
             foreach (var row in _log.Cursors) Decode(row);
+        }
+        /// <summary>Selects entries that can never be recovered again.</summary>
+        /// <remarks>Every claim needs the host's current request for that user and session. Host request
+        /// ids only increase, so an entry with a lower id has permanently lost that authority.</remarks>
+        /// <param name="log">Loaded outbox log.</param>
+        /// <param name="hostCursor">Latest host record for a user and session.</param>
+        /// <param name="terminal">True for the terminal outbox, false for the cabinet outbox.</param>
+        /// <returns>The entries to leave out, or null when nothing should be cleared yet.</returns>
+        public static Func<RecoveryRecord, bool> Superseded(TransferRecoveryLog log, Func<string, Guid, RecoveryRecord> hostCursor, bool terminal = false)
+        {
+            if (hostCursor == null) throw new ArgumentNullException(nameof(hostCursor));
+            var outbox = new CabinetDeliveryOutbox(log, terminal);
+            if (log.Cursors.Count() < RetireAt) return null;
+            Func<RecoveryRecord, bool> retired = row =>
+            {
+                var entry = outbox.Decode(row); var host = hostCursor(entry.User, entry.Epoch);
+                return host != null && host.User == entry.User && host.Epoch == entry.Epoch && host.Id > entry.Id;
+            };
+            return log.Cursors.Any(retired) ? retired : null;
         }
         public static bool Supports(string op) => op == "CabinetInsert" || op == "CabinetRemove";
         public Entry[] Entries => _log.Cursors.Select(Decode).ToArray();
@@ -50,7 +73,7 @@ namespace RefinedStorageControl.Diagnostics
                 || payload == null || payload.Length == 0 || payload.Length > 16384) return false;
             var existing = Find(user, epoch, id);
             if (existing != null) return !existing.Claimed && existing.Operation == operation && existing.Body.SequenceEqual(payload);
-            if (_log.Cursors.Count() >= 256 || !_log.CanReserve(3)) return false;
+            if (Full || !_log.CanReserve(3)) return false;
             return _log.Append(new RecoveryRecord(user, LedgerEpoch(user, epoch, id), 1, false, operation, Encode(epoch, id, payload)));
         }
         public bool Seal(string user, Guid epoch, long id, byte[] providerHash)

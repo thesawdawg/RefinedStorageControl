@@ -648,7 +648,7 @@ remain unchanged. Automated checks do not establish native Steam acceptance.
 
 | ID | Requirement |
 |---|---|
-| XFER-20 | Retain the exact original CabinetInsert/Remove exchange after main outcome and before normal send in world-bound cabinet-outbox.dat (RSCR v1). Independently cap with RecoveryFileMb and 256 total retained original user/epoch/request identities, each body at most 16 KiB. Validate deterministic ledger identities; preserve all prior grant tombstones. Cap/fault cannot evict or recreate authority. No historical CabinetView is stored. Existing save formats remain unchanged. |
+| XFER-20 | Retain the exact original CabinetInsert/Remove exchange after main outcome and before normal send in world-bound cabinet-outbox.dat (RSCR v1). Independently cap with RecoveryFileMb and 256 total retained original user/epoch/request identities, each body at most 16 KiB. Validate deterministic ledger identities; preserve all prior grant tombstones except entries cleared under XFER-43. Cap/fault cannot recreate authority. No historical CabinetView is stored. Existing save formats remain unchanged. |
 | XFER-21 | Seal a staged reply only while original store runtime/custody remains valid and primary disks.dat, flushed/read directly without .bak fallback, hashes identically to the live serialized store. Hash streams with a 64 MiB ceiling. Checkpoint after disk save; orderly shutdown saves/seals digital state before closing its stream. Never promote prior-runtime unsealed history after reload or write provider state at claim time to manufacture a match. |
 | XFER-22 | Saved cabinet delivery after host restart requires exact retained checkpoint, unchanged current primary/live provider fingerprint, exact current host outcome, a different disk-store runtime, valid original disk world/id/record/uninstalled state and loaded zero-baseline custody. Preserve original source/reply guards. Durably flush a FINAL grant tombstone before returning bytes. Same-host captured disk grants must also retire the durable entry; a live unsealed stage closes without provider proof first. Lost delivery/flush errors never authorize another grant. |
 | XFER-23 | All resume paths require the source snapshot digest to match the FIRST native backpack admitted for that transport ClientInfo, captured at SetClientEntityId. Never replace it from later player saves or window actions. Client sends only a 32-byte digest after validating its durable source phase/current bag. A native-restored upload moved elsewhere after join cannot become recovery-eligible. Missing/mismatched proof refuses without inventory mutation or guessed refunds. |
@@ -815,7 +815,7 @@ preference composition. Native acceptance remains queued for the milestone.
 - **XFER-40:** Surface limits explicitly: at most 256 retained outbox identities,
   16-provider complete footprints and 16 KiB envelopes, configured file caps,
   unsupported/unloaded startup contexts and uncertain application. Compaction
-  does not erase identities or grant authority. SAVE-02 cross-file uncertainty
+  grants no authority and erases only the outbox identities allowed by XFER-43. SAVE-02 cross-file uncertainty
   stays held; native co-op/fault/performance evidence is required before M2.
 
 Acceptance: all automated projection/corruption/atomic-publication, original
@@ -841,6 +841,17 @@ retirement/compaction/reload, foreign/superseded/uncertain host identities,
 retirement flush and proof exceptions, unavailable initial prerequisites and
 same-runtime maintenance after failure. Terminal uses the same failed-attempt
 rule. Native fault/co-op acceptance stays pending; SAVE-02 still applies.
+
+### Outbox capacity
+
+- **XFER-43:** Terminal and cabinet outboxes may clear an entry, including its
+  grant tombstone, only when the durable host log holds a later request id for
+  the same user and session. Every claim needs that exact current host request
+  and host ids only increase, so a cleared entry could never be claimed. Clear on
+  open from 128 retained entries, and when a reply arrives at the 256 limit. Use
+  the existing verified atomic replacement and keep the previous file. Host log
+  identities are never cleared. Each session's latest reply stays, so the limit
+  now applies to sessions rather than to every transfer.
 
 ### M0 recovered-response player availability
 

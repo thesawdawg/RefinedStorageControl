@@ -29,7 +29,8 @@ namespace RefinedStorageControl.Game.Persistence
             try
             {
                 string path = RscSaveFile.PathFor("terminal-outbox.dat"); long limit = (long)RscSettings.Current.RecoveryFileMb << 20;
-                _stream = RecoveryLogFiles.Open(path, _world, limit, RecoveryMaintenance.Force);
+                _stream = RecoveryLogFiles.Open(path, _world, limit, RecoveryMaintenance.Force,
+                    log => CabinetDeliveryOutbox.Superseded(log, TransferRecoveryFile.Cursor, terminal: true));
                 _outbox = new CabinetDeliveryOutbox(new TransferRecoveryLog(_stream, _world, limit, () => _stream.Flush(true)), terminal: true);
                 if (_auditedRuntime != DiskFile.Store.RuntimeId)
                 {
@@ -68,6 +69,11 @@ namespace RefinedStorageControl.Game.Persistence
                     providers = new ProviderMutationEvidence(0, Array.Empty<ProviderMutationEvidence.Change>());
                 }
                 if (!providers.Complete) return;
+                if (_outbox.Full)
+                {
+                    Load(); // Reopening clears outdated entries; startup admissions are kept.
+                    if (_outbox == null) return;
+                }
                 var envelope = new TerminalReplyEnvelope(DiskFile.Store.RuntimeId, providers, reply);
                 if (!_outbox.Stage(sender.InternalId.CombinedString, epoch, id, op, envelope.Encode(), host))
                     RscLog.Warning("Terminal restart reply not captured (capacity/identity); ordinary delivery proceeds.");

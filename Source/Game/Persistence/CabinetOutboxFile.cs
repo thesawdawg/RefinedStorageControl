@@ -31,7 +31,8 @@ namespace RefinedStorageControl.Game.Persistence
             try
             {
                 var path = RscSaveFile.PathFor("cabinet-outbox.dat"); bool existed = File.Exists(path);
-                _stream = RecoveryLogFiles.Open(path, _world, (long)RscSettings.Current.RecoveryFileMb * 1024 * 1024, RecoveryMaintenance.Force);
+                _stream = RecoveryLogFiles.Open(path, _world, (long)RscSettings.Current.RecoveryFileMb * 1024 * 1024, RecoveryMaintenance.Force,
+                    log => CabinetDeliveryOutbox.Superseded(log, TransferRecoveryFile.Cursor));
                 if (existed && _stream.Length == 0) throw new InvalidDataException("Existing cabinet outbox is empty.");
                 _outbox = new CabinetDeliveryOutbox(new TransferRecoveryLog(_stream, _world,
                     (long)RscSettings.Current.RecoveryFileMb * 1024 * 1024, () => _stream.Flush(true)));
@@ -57,6 +58,11 @@ namespace RefinedStorageControl.Game.Persistence
             if (!Ready || sender?.InternalId == null) return;
             try
             {
+                if (_outbox.Full)
+                {
+                    Load(); // Reopening clears outdated entries; startup admissions are kept.
+                    if (!Ready) return;
+                }
                 string user = sender.InternalId.CombinedString;
                 if (!_outbox.Stage(user, epoch, id, operation, payload, TransferRecoveryFile.Cursor(user, epoch)))
                     RscLog.Warning("Cabinet restart reply not retained (capacity/identity); normal delivery still proceeds: " + epoch.ToString("N") + "/" + id);
