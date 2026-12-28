@@ -220,6 +220,23 @@ def interface(name, accent):
     return r
 
 
+def drone_dock(name, accent):
+    """Icon only: in game the dock is the interface cabinet with the game's own drone parked on it."""
+    r = interface(name, accent)
+    box(r, 'landing_pad', (0.8, 0.8, 0.03), (0, 0, 1.0), dark(), 0.006)
+    box(r, 'drone_body', (0.24, 0.36, 0.15), (0, 0, 1.19), paint('8A8F86', 0.5, 0.6), 0.03)
+    box(r, 'drone_eye', (0.13, 0.02, 0.06), (0, -0.185, 1.2), lamp(accent), 0.006)
+    for x in (-0.31, 0.31):
+        for y in (-0.28, 0.28):
+            box(r, 'rotor_arm', (0.32, 0.04, 0.03), (x * 0.55, y * 0.8, 1.24), steel(), 0.005,
+                rot=(0, 0, math.atan2(y, x)))
+            torus(r, 'rotor_guard', 0.14, 0.014, (x, y, 1.27), steel())
+            cylinder(r, 'rotor', 0.12, 0.008, (x, y, 1.27), paint('B8BDB4', 0.1, 0.8), verts=24, bevel_width=0.001)
+        box(r, 'skid', (0.03, 0.34, 0.03), (x * 0.45, 0, 1.04), steel(), 0.005)
+        box(r, 'skid_leg', (0.02, 0.02, 0.09), (x * 0.42, 0, 1.09), steel(), 0.003)
+    return r
+
+
 def terminal(name, accent):
     r = root(name)
     # Same battered CRT identity in a voxel-sized console enclosure. Keep the

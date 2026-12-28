@@ -27,6 +27,7 @@ from mathutils import Vector
 ARGS = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 ROOT = os.path.abspath(ARGS[0]) if ARGS else os.getcwd()
 LINEUP_ONLY = "--lineup-only" in ARGS
+EXTRA_ICONS_ONLY = "--extra-icons" in ARGS  # only the icons that have no model of their own
 
 ICON_DIR = os.path.join(ROOT, "Mod", "UIAtlases", "ItemIconAtlas")
 RENDER_DIR = os.path.join(ROOT, "Art", "Renders")
@@ -298,9 +299,27 @@ def validate_models(roots):
         print('[rsc_art] checked %s: %d triangles, bounds %s to %s' % (r.name, triangles, lo, hi))
 
 
+def render_images(r, others, cam):
+    """Write one model's shipped icon and its larger preview."""
+    show_only([r], others)
+    frame_camera(cam, hierarchy(r), margin=1.06)
+    for folder, size in ((ICON_DIR, 160), (RENDER_DIR, 512)):
+        bpy.context.scene.render.resolution_x = size
+        bpy.context.scene.render.resolution_y = size
+        render(os.path.join(folder, r.name + ".png"))
+
+
 def main():
     bpy.ops.wm.read_factory_settings(use_empty=True)
     cam = setup_scene((160, 160))
+
+    if not LINEUP_ONLY:
+        dock = salvage.drone_dock("rscDroneDock", "E08030")
+        render_images(dock, [dock], cam)
+        for o in hierarchy(dock):
+            bpy.data.objects.remove(o)
+    if EXTRA_ICONS_ONLY:
+        return
 
     roots = []
     for name, build in BLOCKS:
@@ -320,14 +339,7 @@ def main():
     validate_models(roots)
     if not LINEUP_ONLY:
         for r in roots:
-            show_only([r], roots)
-            frame_camera(cam, hierarchy(r), margin=1.06)
-            bpy.context.scene.render.resolution_x = 160
-            bpy.context.scene.render.resolution_y = 160
-            render(os.path.join(ICON_DIR, r.name + ".png"))
-            bpy.context.scene.render.resolution_x = 512
-            bpy.context.scene.render.resolution_y = 512
-            render(os.path.join(RENDER_DIR, r.name + ".png"))
+            render_images(r, roots, cam)
             export_fbx(r)
 
     # Lineup: blocks in a row, disks in front, on a dark backdrop.
