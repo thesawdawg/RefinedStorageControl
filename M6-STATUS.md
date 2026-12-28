@@ -1,58 +1,61 @@
 # M6 current handoff
 
-M6 Drone Re-Supply started November 1, 2026 on `design/storage-conduits` and
-continues on `feat/m6-drone-resupply`.
-The dev-only native spike and a game-independent route approval model are built.
-Production docks, shipments, Logistics UI and courier visuals are pending.
-All M0-M5 native/Steam acceptance stays deferred, not passed; SAVE-02 is unchanged.
+M6 Drone Re-Supply is implemented on `feat/m6-drone-resupply`: the Drone Dock block, exact cargo,
+flights, recall, recovery, the dock window and co-op packages. It is not merged, released or played
+with a second player yet. Start testing with [M6-TEST-GUIDE.md](M6-TEST-GUIDE.md).
 
-Accepted decisions: DRONE-D1..D9 in SPECS. They override the conflicting ROADMAP M6
-recommendations. DRONE-01..12 stay proposed until promoted after the spike.
+Requirements: DRONE-01..12 and the accepted decisions DRONE-D1..D9 are in [SPECS.md](SPECS.md).
 
-## Native spike: done December 28, 2026
+## How it fits together
 
-Run in the real game, 3.5.0 b16 under Proton, with the scripted suites of the
-separate test kit (`m6-cargo`, `m6-unloaded`, `m6-access`) in throwaway worlds.
-Every restart closed and reopened the game.
+| Part | Where |
+|---|---|
+| Rules: cargo slots, docks, routes, flights, recovery, save format, window messages | `Source/Logistics/` (pure) |
+| One-second host step: flights, loading, unloading, what clients see | `Source/Game/Providers/DockService.cs` |
+| Window requests and permissions | `Source/Game/Providers/DockEditorService.cs` |
+| Items to cargo and back, what may fly | `Source/Game/Providers/DockCargo.cs` |
+| Save file `logistics.dat` (RSCF v1) with a `.bak` | `Source/Game/Persistence/LogisticsFile.cs` |
+| Block, drone on the pad | `Source/Game/Blocks/BlockRscDock.cs`, `DockCourier.cs` |
+| Window, packages, console | `XUiC_RscDock.cs`, `DockPackages.cs`, `DockCommands.cs` (`rsc dock`) |
+| Dock IDs, one per placement | `Source/Game/Topology/BlockIdentity.cs` (shared with controllers) |
 
-| Question | Result | Decides |
-|---|---|---|
-| Does raw ItemValue state survive a host file and restart? (S1) | Yes. A 137-round stack and a worn quality 4 pistol with a laser sight came back byte-identical, once each | D9: raw bytes are a safe cargo format |
-| Does placed identity survive restart but not replacement? (S2) | Yes. Same ID after restart; a new controller in the same spot got a new ID | The M4 pattern works for docks |
-| When do chunks go absent? (S3) | Within one second of teleporting 2,500 blocks away. A drain was refused and the cargo kept | D2 |
-| Is it safe to drain right after they return? (S3) | Yes, after three ready seconds. The stack arrived once and was still there once after a restart | D2 drain trigger |
-| Does PowerManager answer for unloaded blocks? (S3) | Yes. It still read powered after two minutes away | D6: status can be shown remotely |
-| Can an offline owner's identity pass a lock and drain? (S4) | Yes for the box's owner; a stranger was refused at both access and capture | D7 |
+Things to know before changing it:
 
-Limits: S4 used a made-up offline player identity on a box the test kit locked.
-A real second player with a password was not tested. Travel on foot or by vehicle,
-crashes and dedicated servers were not tested either.
+- Every item is in exactly one hold: courier bay, flight, incoming cargo or storage. `CargoHold.MoveTo`
+  is the only way between holds.
+- `logistics.dat` is written with the world, not after each change. After a crash, boxes, disks and
+  cargo then go back to about the same moment. SAVE-02 still applies: they are separate files.
+- A dock record outlives its block while cargo or a flight still needs it. Recovery moves that cargo
+  into another dock's incoming cargo.
+- Clients see a dock's state through the block's `meta2` bits (`DockService.Look`).
+- `rsc dock` runs the same code as the window, so the scripted tests cover the window's actions.
 
-The spike code (`Source/Game/Prototypes/DockSpike.cs`, `rsc proto dock`) stays until
-the real dock replaces it, because the suites use it. Then remove it.
+## Tested in the real game, December 28, 2026
 
-The spike doesn't test digital disks. Their ACLs are id-based in pure code, and
-real drain routing is built after the spike. Land claims are not consulted by
-container access checks, so they are not part of draining.
+Game 3.5.0 b16 under Proton, with the test kit suites `m6-dock` and `m6-dock-away`, one player, a world
+that uses conduits:
 
-## Next
+- A stack of ammo and a worn, modded pistol flew from an advanced network to a stand-alone dock and
+  were stored in the box beside it with the same quality, wear and mod. One gas can was used.
+- A restart in mid-air finished the flight once. A recall brought the cargo home.
+- Cargo arrived 2,500 blocks away with nobody there, waited through a restart, and was stored when the
+  player came back.
+- Without power, incoming cargo waited. After its dock was destroyed, a new dock in the same spot had no
+  route and no cargo until Recover, which worked once.
+- A box locked by someone else was refused, and the cargo could still be taken by hand.
 
-1. Promote DRONE-01..12 with the D1..D9 amendments into SPECS.
-2. Pure core in `Source/Logistics`: dock/route/shipment models, the custody state
-   machine, cargo eligibility, RSCF file format and tests.
-3. Local freight: dock block, staging, pairing, buffer, drain, recall and recovery.
-4. Remote freight: distance/time, unloaded handling, power and destruction.
-5. Player workflow: Logistics UI, manifests, visuals, recipes, costs and test guide.
+The unit tests cover the same rules plus damaged files, revoked routes and full buffers.
 
-## Route approval foundation
+## Not tested
 
-`Source/Logistics/DockRouteApproval.cs` binds an approval ID to one world and
-one ordered pair of placed dock IDs. Matching rejects reversed routes, replaced
-docks, foreign worlds and superseded approval IDs. The game adapter will need
-to resolve the current approval and verify on-site pairing authority. The model
-has no inventory or game dependencies, so it can be validated before the spike.
+- A second player: window, permissions, the drone on their screen, players' own docks as sources.
+- Worlds that still use wires instead of conduits.
+- A crash, a dedicated server, long flights and many docks at once.
+- Balance: recipe, unlock level, fuel, speed and range are first guesses.
 
-## Validation
+## Known limits
 
-The route approval build passes 8,800 automated checks, including 11 new route
-approval cases. The native spike results are above.
+- A dock powered through its network cannot charge its courier while its chunk is unloaded. A dock with its
+  own wire can. Flights already in the air continue either way.
+- Unlocked boxes beside a dock are open to everyone, as in the base game.
+- The dock uses the interface cabinet's model with the game's drone on top. Its own model needs Unity.

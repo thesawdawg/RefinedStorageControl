@@ -1286,11 +1286,30 @@ the new Store permit field. Fixed quotas and full test plan: M5-STATUS.md and
 M5-TEST-GUIDE.md. 8,787 automated checks and static layout checks are not Steam proof.
 
 
-## M6 started: owner decisions and spike gate
+## M6 Drone Re-Supply
 
-Owner accepted these on November 1, 2026. They amend the ROADMAP M6 proposals;
-DRONE-01..12 stay proposed except where amended. Nothing below is implemented
-except the dev-only spike probe; no engine behavior is verified yet.
+Owner accepted DRONE-D1..D9 on November 1, 2026. The native spike passed on December 28, 2026, and the
+requirements below were then built with those decisions applied. [M6-STATUS.md](M6-STATUS.md) lists what
+was tested in the game; co-op acceptance is still open.
+
+| ID | Requirement |
+|---|---|
+| DRONE-01 | Docks and flights have their own IDs. A route exists only after someone who may configure the destination accepts the source while standing there. It is tied to both dock IDs and its own approval ID; coordinates and names never create one. |
+| DRONE-02 | A dock has an owner and a list of players who may use it. Listed players can send from it and take its cargo; only the owner can change its setup. Accepting a route allows delivery into the incoming cargo and nothing else. It shows no remote stock. |
+| DRONE-03 | The courier bay is the manifest: Launch sends exactly what is in it. Loading a list reports what storage could not supply. Distance, time and fuel are shown before launch. Nothing is reserved. |
+| DRONE-04 | Loading uses the host's transfer service with the player's current permissions and the shared transfer limit. Items that were loaded stay in the bay until they are sent or put back. |
+| DRONE-05 | Each item is in exactly one place: storage, courier bay, flight, incoming cargo or recovery. The visible drone holds nothing. |
+| DRONE-06 | Incoming cargo goes into the local network, or into boxes beside a dock without one, as the dock's owner and under the rules that apply at that moment. |
+| DRONE-07 | A full destination takes what fits and the rest waits on the courier. Delivered items are never counted again. Incoming cargo can be taken by hand at the dock. |
+| DRONE-08 | Cancel before departure returns cargo and fuel to the courier bay. Recall brings back what is still on board; the fuel is spent. |
+| DRONE-09 | Without power a dock neither charges nor stores incoming cargo; flights in the air continue. After a route is withdrawn, its flight waits and can be recalled. |
+| DRONE-10 | Docks, routes, cargo, phase and remaining time are saved and continue once after loading. Time passes only while the host runs. SAVE-02 limits stay. |
+| DRONE-11 | A dock with cargo or flights cannot be picked up. If it is destroyed, its owner, the sender or an admin can recover the cargo once at another dock they own. A new dock in the same spot starts empty and without routes. |
+| DRONE-12 | The dock window covers setup, loading, launch, progress, recall and recovery, and gives the reason when something waits. Every change of place is written to the journal with the dock or flight ID. |
+
+Acceptance scenarios RM-A11..A15 are in [ROADMAP.md](ROADMAP.md).
+
+Accepted decisions:
 
 | ID | Accepted decision | Amends |
 |---|---|---|
@@ -1308,4 +1327,4 @@ Known limit: cargo moves between native region files and the shipment file, whic
 are not saved together. SAVE-02 applies; no crash-conservation guarantee is
 claimed. Dock identity follows the M4 chunk-backed pattern and resolves only while
 its chunk is loaded, so an unloaded dock's route or destruction is confirmed at
-next load. Spike questions and results: M6-STATUS.md and M6-TEST-GUIDE.md.
+next load. Results: M6-STATUS.md.

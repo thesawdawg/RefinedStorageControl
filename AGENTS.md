@@ -1,9 +1,9 @@
 # RefinedStorageControl
 
-Current feature handoff: M6-STATUS.md. M6 has started: decisions DRONE-D1..D9 are in
-SPECS and only the dev-only `rsc proto dock` spike is built; do not lock the custody
-design before its results. M5 implementation is complete; native/Steam acceptance
-remains deferred. M5-TEST-GUIDE.md has the queued no-console run. Dated notes below
+Current feature handoff: M6-STATUS.md. M6 Drone Re-Supply is implemented and passes its
+scripted game tests; the by-hand and two-player checks in M6-TEST-GUIDE.md are open. M5
+implementation is complete; its native/Steam acceptance remains deferred.
+M5-TEST-GUIDE.md has the queued no-console run. Dated notes below
 preserve slice history and do not supersede this current handoff.
 
 Owner direction: M0 native testing is deferred and M2 implementation is now
@@ -48,13 +48,15 @@ stations. Targets game 3.5.0; managed assembly references come from
     reservations, job records and their file format (pure).
   - `Source/Config/` — `RscSettings`: Settings.xml values, ranges, defaults (pure).
   - `Source/Diagnostics/` — the bounded journal buffer (pure).
+  - `Source/Logistics/` — drone docks: cargo holds, routes, flights, recovery, save
+    format and window messages (pure).
   - `Source/Game/` — the only layer allowed to touch game/Unity types
     (`IModApi` entry point, `Log`, console commands).
     - `Source/Game/Topology/` — wire tree projection and wire rules.
     - `Source/Game/Providers/` — vanilla container providers, the host
       transfer service, and `rsc net` commands.
     - `Source/Game/Persistence/` — RSC save files (`nodes.dat`, `disks.dat`,
-      `jobs.dat`, `aliases.dat` via `RscSaveFile`) and the save/removal hooks.
+      `jobs.dat`, `aliases.dat`, `logistics.dat` via `RscSaveFile`) and the save/removal hooks.
       `transfers.dat` uses a dedicated append-only, durably flushed recovery log;
       never delete it or replace it with an older per-file backup. Only the verified
       RecoveryLogFiles projection may compact it; preserve every replay identity.
@@ -62,7 +64,8 @@ stations. Targets game 3.5.0; managed assembly references come from
       data `RefinedStorageControl/recovery/`; these are not in the host save.
     - `Source/Game/Blocks/` — `BlockRscNode` (E action for terminals,
       interfaces and drive cabinets; pickup/destruction hooks; sets the
-      `T_Block` tag on bundled models; keeps the vanilla powered tile entity).
+      `T_Block` tag on bundled models; keeps the vanilla powered tile entity),
+      `BlockRscDock` and the display-only drone `DockCourier`.
     - `Source/Game/UI/` — XUi controllers and host/client window backends;
       layouts live in `Mod/Config/XUi_InGame/`.
     - `Source/Game/Crafting/` — native station adapter, the host crafting

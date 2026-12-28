@@ -36,12 +36,15 @@ do not replace the verification work below or authorize P5 automation.
 - [ ] Native claim/Configure revocation acceptance: [M0-TEST-GUIDE.md](M0-TEST-GUIDE.md).
 - [ ] Resolve in-flight client item loss/replay, run real co-op/contention and performance gates before M2.
 
-## M6 - Drone Re-Supply (started; waiting on native spike)
+## M6 - Drone Re-Supply (built; awaiting co-op and by-hand checks)
 
 - [x] Record owner decisions DRONE-D1..D9 in SPECS and the design.
-- [x] Build dev-only `rsc proto dock` spike probe (compiled; no native result yet).
-- [ ] Owner runs M6-TEST-GUIDE.md; record findings; promote DRONE-01..12 to SPECS.
-- [ ] Build pure core, local freight, remote freight, then player workflow.
+- [x] Native spike passed in the test kit; findings recorded and the spike code removed.
+- [x] DRONE-01..12 promoted to SPECS and built: dock, routes, flights, recall, recovery, window, co-op packages.
+- [x] Scripted game tests `m6-dock` and `m6-dock-away` pass (one player, conduit world).
+- [ ] Owner runs M6-TEST-GUIDE.md, including the two-player part; adjust balance.
+- [ ] Wire-mode world, dedicated server and crash behaviour.
+- [ ] Optional: the dock's own model (needs Unity).
 
 Current handoff: M6-STATUS.md.
 

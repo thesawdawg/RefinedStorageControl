@@ -3,9 +3,9 @@
 The move to game 3.5.0 b16 is complete: see [GAME-3.5.md](GAME-3.5.md) for changes,
 results, known issues and how to host from Linux.
 
-Current work: M6 Drone Re-Supply is waiting on its native spike. Start at
-M6-STATUS.md and M6-TEST-GUIDE.md. Earlier deferred native acceptance is still
-deferred, not passed.
+Current work: M6 Drone Re-Supply is implemented and passes its scripted game tests.
+Start at M6-STATUS.md; M6-TEST-GUIDE.md has the open by-hand and two-player checks.
+Earlier deferred native acceptance is still deferred, not passed.
 
 Earlier: M4 keep-stock/manual replenishment started. Pure target/shortage/
 manual-batch confirmation foundation is built; native identity, persistence,
@@ -214,7 +214,7 @@ verification. The label names the archive; it does not change `Mod/ModInfo.xml`
 or assembly versions. Update those separately when required. Packaging uses the
 committed model bundle, does not install into the game, and does not upload to Nexus.
 
-**Where the mod keeps world data:** `%AppData%\7DaysToDie\Saves\<world>\<save>\RefinedStorageControl\` (`nodes.dat`, `disks.dat`, `jobs.dat`, `aliases.dat`, `transfers.dat`, `journal.log`, `export/`).
+**Where the mod keeps world data:** `%AppData%\7DaysToDie\Saves\<world>\<save>\RefinedStorageControl\` (`nodes.dat`, `disks.dat`, `jobs.dat`, `aliases.dat`, `logistics.dat`, `transfers.dat`, `journal.log`, `export/`).
 
 **After a rename of block names**, old worlds lose those blocks; use a new world (ENV-04 allows it).
 

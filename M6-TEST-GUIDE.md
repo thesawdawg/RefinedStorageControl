@@ -1,92 +1,49 @@
-# M6 native spike guide
+# M6 test guide: Drone Dock
 
-This answers engine questions before the shipment and custody design is locked.
-It tests no player feature: there is no dock block, Logistics UI or courier yet.
-Use a **new Creative world or a backed-up copy**, not a real save.
+About 15 minutes, no console needed. Use a new Creative world or a copy, not your real save. Steps marked
+**2P** need a second player with the same build.
 
-Allow about 20 minutes. S1-S3 and S5 work alone. S4 is the most important check
-and needs a second player on a separate Steam account.
+The scripted tests already checked that items arrive exactly, once, and survive a restart. This guide is
+for what only a person can judge.
 
-Open the console with F1. All commands run as the host. Close the game before
-reinstalling. Results are in `%AppData%\7DaysToDie\logs\output_log_client__*.txt`
-(newest file); search for `[RSC] dock` or just send me the file.
+## 1. Build it
 
-## Setup
+1. Place a powered advanced controller, storage, and a Drone Dock joined by conduit. Put ammo, a modded
+   weapon and gas cans in storage.
+2. Walk at least 200 blocks away. Place a second dock beside a storage box and wire it to a generator.
+3. Press E on the second dock, open **Setup**, name it, and click the first dock under
+   **Accept deliveries from**.
 
-1. Start the world with `RefinedStorageControl_Dev` installed.
-2. Place a controller and power it (`rsc proto look` shows the coordinates of the
-   block you face).
-3. Place a storage box close by, unlocked. Put in one stack of ammo in slot 0 and
-   one modded, damaged weapon in slot 1.
-4. Bind them. Replace the coordinates with yours:
-   ```
-   rsc proto dock bind <controller x y z> <box x y z>
-   ```
+Look for: does the drone sit properly on the dock? Is it clear what to do next?
 
-## S1: exact cargo in a host file
+## 2. Send
 
-1. Run `rsc proto dock capture 0`, then `rsc proto dock capture 1`. Note both `hash` values.
-2. Check that the slots are empty in the box.
-3. Save and quit to the menu, then load the world again.
-4. Run `rsc proto dock status`. **Expect:** two stacks with the same hashes.
-5. Run `rsc proto dock drain`. **Expect:** the log shows `exactBytes=True` for each stack.
-6. Open the box. **Expect:** same ammo count, and the weapon has the same quality,
-   durability and mods.
+1. At the first dock, open **Send**. Click items to load them, click one in the courier bay to put it back.
+2. Try Search, an Amount, and one of your loadouts.
+3. Click the destination, then **Launch**. Close the window and watch the drone leave.
+4. Launch again and stand at the destination to watch it land.
 
-## S2: dock identity (uses a controller as a stand-in)
+Look for: long item names, whether the four columns read well at your screen size, whether distance, time
+and fuel feel fair, and whether the take-off looks right.
 
-1. Run `rsc proto dock status`. **Expect:** `id=same`.
-2. Restart the world and run it again. **Expect:** `id=same`.
-3. Break the controller, place a new one in the same spot, and run it again.
-   **Expect:** `id=CHANGED`, proving a replacement doesn't inherit the identity.
-4. Rebind so later steps start clean: run the `bind` command again.
+## 3. Change your mind
 
-## S3: arrival at an unloaded base
+1. Launch and press **Cancel** before it leaves. Everything goes back to the courier bay.
+2. Launch and press **Recall** in the air. The cargo comes home; the fuel is spent.
+3. Try to pick up a dock that holds cargo. It should refuse and say why.
 
-1. Capture a stack with `rsc proto dock capture <slot>`, then run `rsc proto dock drainonload`.
-   The box is loaded, so this drains within seconds. Check the box, then capture again.
-2. Run `rsc proto dock watch`.
-3. Travel far away (`teleport <x> <y> <z>` at least 2,000 blocks). Wait 2 minutes.
-   Run `rsc proto dock status`. **Record:** do `controllerChunk` and `targetChunk`
-   go `absent`, how long does that take, and does `power` still read a value?
-4. While away, run `rsc proto dock drain`. **Expect:** `held: target chunk absent`, no item change.
-5. Run `rsc proto dock drainonload`, then travel back. **Expect:** the log shows
-   `drainonload: drained` after arrival and the item is in the box.
-6. Save, restart and check the box. **Expect:** the item is there exactly once.
+## 4. Two players (2P)
 
-## S4: drain with the owner offline (second player)
+1. Your friend opens your dock. They should see only who owns it.
+2. Allow them under **Setup**. They load and send something.
+3. Become allies. Your friend accepts deliveries from your dock at their own dock. Send them something
+   while they are away from it, and again while they are offline.
+4. Both watch one take-off and one landing.
 
-1. Have the second player join, place a lockable storage box, put a stack in
-   slot 0, lock it with a password, and close it.
-2. Host: run `rsc proto dock players` and copy that player's ID.
-3. Host: bind with their ID:
-   ```
-   rsc proto dock bind <controller x y z> <their box x y z> <their id>
-   ```
-4. Host: `rsc proto dock capture 0`, then `rsc proto dock status`.
-   **Expect:** `ownerOnline=True access=True ownerIsThisMachine=False`.
-5. The second player logs out. Host: `rsc proto dock status`.
-   **Expect:** `ownerOnline=False access=True`.
-6. Host: `rsc proto dock drain`. **Expect:** `drained ... ownerOnline=False`.
-7. The second player rejoins and opens the box. **Expect:** the item is there and intact.
+Look for: anything they can see or take that they should not, and drones that look different on the two
+screens.
 
-Denied case, which works alone too:
+## Report
 
-1. Lock a box with a stack in slot 0 and close it. The buffer must be empty.
-2. Run the `bind` command with that box and `stranger` as the last argument.
-3. Run `rsc proto dock status`. **Expect:** `access=False`.
-4. Run `rsc proto dock capture 0`. **Expect:** `rejected: owner denied by the target's lock`.
-
-`debugMenu=True` can make the host's own identity pass any lock, so only trust
-access results for your own identity with the debug menu off. S4 isn't affected.
-
-## S5: clean up
-
-Empty the buffer with `rsc proto dock drain`, then run `rsc proto dock reset`.
-
-## What to send back
-
-Send the log file, and say which steps did not match. For S3 step 3, the time to
-`absent` is useful even if everything else passes. If you can't run S4, say so:
-draining would stay unproven for offline owners, and I'd make the design hold
-cargo until the owner is back.
+Tell me what felt wrong and which values to change. All numbers are in `Settings.xml`, and the fuel item
+and recipe are in `Config/`. If items go missing, send the log and do not save over the world.

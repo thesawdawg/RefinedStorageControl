@@ -1461,3 +1461,20 @@ owner-identity draining (D7) looks possible from code reading; the host debug-me
 bypass in TEFeatureLockable.IsUserAllowed means host-identity results can mislead.
 The native spike must prove this with a real offline client before custody design.
 Equipment (D9) requires raw ItemValue bytes through every custody stage.
+
+## M6 implementation (December 28, 2026)
+
+The spike confirmed every assumption above, so the design was built as decided. Choices made while building:
+
+- **One hold type.** Bay, flight, incoming cargo and fuel are all `CargoHold`, so the "each item is in one
+  place" rule has a single implementation.
+- **Fuel is taken at Launch but spent at departure**, so Cancel can return it.
+- **No return trip after a delivery.** The courier is free again once its cargo is delivered. Only a recall
+  flies back.
+- **Saved with the world, not at once.** Writing after each change would leave `logistics.dat` newer than
+  the boxes after a crash and copy items. Written together, they go back to about the same moment.
+- **Docks may take vanilla power directly**, in wire and conduit worlds, like controllers. Without that a
+  remote dock would need a controller just to receive.
+- **Dock state reaches clients through the block's `meta2` bits**, so late joiners see it without a package.
+- **The first guesses for balance** (20 blocks/s, 10,000 blocks, 5 gas cans per 100 blocks, Wiring 101 level
+  70 with Advanced Engineering 4) are settings or XML and wait for play testing.
