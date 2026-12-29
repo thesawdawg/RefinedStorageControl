@@ -281,7 +281,7 @@ Game conventions that the builder already handles, learned the hard way:
 
 ## 9. Git and commits
 
-- `main` holds the work that passed in game. Mod pack v2026.12.28 was built from `a8bb7cb`; it added the drone docks (M6) and the Beacon-Pad, which are not played in co-op yet. The build before it (v2026.12.26) is on `game-3.5`. New work goes on its own branch from `main` and is merged after it passes in game; merging is the owner's decision. `develop` is the older alpha line, fully contained in `main`. The remote is `origin` on GitHub. Pushing, opening PRs and publishing to Nexus need the owner's go-ahead.
+- `main` holds the work that passed in game. Mod pack v2026.12.28 was built from `a8bb7cb`; it added the drone docks (M6) and the Beacon-Pad, which are not played in co-op yet. Mod pack v2026.12.28.1 was built from `92dc5cf`; it only changes the look of the blocks (server room). The build before them (v2026.12.26) is on `game-3.5`. New work goes on its own branch from `main` and is merged after it passes in game; merging is the owner's decision. `develop` is the older alpha line, fully contained in `main`. The remote is `origin` on GitHub. Pushing, opening PRs and publishing to Nexus need the owner's go-ahead.
 - Keep build output out of git (`bin/`, `obj/`, `Artifacts/`, Unity `Library/`, `Temp/`, `Logs/`, `UserSettings/`, `Assets/RSC/`, `BundleOut/`, `*.blend1`, `Investigation/`, `.tools/`).
 - One logical change per commit, with the message explaining why. Agent commits end with the co-author line the harness provides.
 
