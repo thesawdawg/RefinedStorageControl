@@ -402,9 +402,7 @@ namespace RefinedStorageControl.Game.Providers
             view.OnNetwork = reason.Length == 0;
             view.Courier = view.Courier.Length > 0 ? view.Courier : reason.Length > 0 ? reason
                 : order.Note.Length > 0 ? order.Note : "Click items to order them, then call the drone. It can also come empty.";
-            DockEditorService.Fill(view[DockList.Stock], q.Starts[(int)DockList.Stock], stock.Where(e => q.Search.Length == 0
-                    || e.Sample.ItemClass.GetLocalizedItemName().IndexOf(q.Search, StringComparison.OrdinalIgnoreCase) >= 0),
-                e => new DockRow { Item = CargoStack.FingerprintOf(e.Key), Label = DockCargo.Label(DockCargo.Create(e.Sample, e.Count)) });
+            DockEditorService.FillStock(view, q, stock);
             DockEditorService.Fill(view[DockList.Saved], q.Starts[(int)DockList.Saved], LoadoutFile.Store?.List(v.Actor) ?? new Loadouts.LoadoutProfile[0],
                 p => new DockRow { Id = p.Id, Label = p.Name + " (" + p.Lines.Count + ")" });
             view.CanCall = dock != null && view.OnNetwork && v.Store.CourierOf(dock.Id) == null && rules.Plan(dock, v.Beacon).InRange;

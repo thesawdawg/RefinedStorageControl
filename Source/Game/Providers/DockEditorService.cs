@@ -279,9 +279,7 @@ namespace RefinedStorageControl.Game.Providers
 
             if (send)
             {
-                Fill(view[DockList.Stock], q.Starts[(int)DockList.Stock], Stock(v).Where(e => q.Search.Length == 0
-                        || e.Sample.ItemClass.GetLocalizedItemName().IndexOf(q.Search, StringComparison.OrdinalIgnoreCase) >= 0),
-                    e => new DockRow { Item = CargoStack.FingerprintOf(e.Key), Label = DockCargo.Label(DockCargo.Create(e.Sample, e.Count)) });
+                FillStock(view, q, Stock(v));
                 Fill(view[DockList.Routes], q.Starts[(int)DockList.Routes],
                     v.Store.Routes.Where(r => r.SourceDockId == dock.Id).Select(r => v.Store.Get(r.DestinationDockId)).Where(d => d?.Present == true),
                     d => { var plan = rules.Plan(dock, d); return new DockRow { Id = d.Id, Marked = plan.InRange, Label = d.Label,
@@ -306,6 +304,15 @@ namespace RefinedStorageControl.Game.Providers
 
         public static DockRow CargoRow(CargoStack cargo, int slot) =>
             new DockRow { Slot = slot, Item = cargo.Fingerprint, Label = DockCargo.Label(cargo) };
+
+        /// <summary>Fills the list of items in storage, for the dock and the Beacon-Pad.</summary>
+        /// <param name="view">View to fill.</param>
+        /// <param name="q">Request with the search text and the page.</param>
+        /// <param name="stock">Items in storage.</param>
+        public static void FillStock(DockView view, DockRequest q, IEnumerable<TransferService.Entry> stock) =>
+            Fill(view[DockList.Stock], q.Starts[(int)DockList.Stock], stock.Where(e => q.Search.Length == 0
+                    || e.Sample.ItemClass.GetLocalizedItemName().IndexOf(q.Search, StringComparison.OrdinalIgnoreCase) >= 0),
+                e => new DockRow { Item = CargoStack.FingerprintOf(e.Key), Slot = e.Count, Label = DockCargo.Label(DockCargo.Create(e.Sample, e.Count)) });
 
         public static void Fill<T>(DockPage page, int start, IEnumerable<T> items, Func<T, DockRow> row)
         {

@@ -68,6 +68,8 @@ namespace RefinedStorageControl.Game.UI
             _name = GetChildById("dockName") as XUiC_TextInput;
             if (_search != null)
                 _search.OnChangeHandler += (s, text, fromCode) => _starts[(int)DockList.Stock] = 0;
+            if (_amount != null)
+                _amount.OnChangeHandler += (s, text, fromCode) => RefreshBindings();
             foreach (string tab in Tabs)
                 Button("tab_" + tab, () => Select(tab));
             for (int list = 0; list < ListNames.Length; list++)
@@ -250,9 +252,14 @@ namespace RefinedStorageControl.Game.UI
                 case DockList.Routes: return RouteText(row);
                 case DockList.Sources:
                 case DockList.People: return (row.Marked ? "[x] " : "[ ] ") + row.Label;
+                case DockList.Stock: return StockText(row);
                 default: return row.Label;
             }
         }
+
+        /// <summary>Returns a storage row's text. With an amount entered it says how many a click takes.</summary>
+        private string StockText(DockRow row) =>
+            int.TryParse(_amount?.Text, out int amount) && amount > 0 ? Math.Min(amount, row.Slot) + " of " + row.Label : row.Label;
 
         public override bool GetBindingValueInternal(ref string value, string name)
         {

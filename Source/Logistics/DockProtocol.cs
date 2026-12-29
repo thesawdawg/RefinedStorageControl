@@ -68,6 +68,7 @@ namespace RefinedStorageControl.Logistics
     {
         public Guid Id;
         public long Item;
+        /// <summary>The cargo slot, or the number in storage for a row of the Stock list.</summary>
         public int Slot;
         public bool Marked;
         public string Text = "", Label = "";
