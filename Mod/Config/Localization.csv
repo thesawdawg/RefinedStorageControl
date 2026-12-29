@@ -3,9 +3,9 @@ rscControllerSimple,blocks,Block,,,Storage Controller
 rscControllerAdvanced,blocks,Block,,,Advanced Storage Controller
 rscHub,blocks,Block,,,Storage Relay
 rscInterface,blocks,Block,,,Storage Interface
-rscWireConflict,ui,UI,,,Would join two storage controllers
-rscWireVanillaParent,ui,UI,,,Only a storage controller can connect to power. Wire power to the controller and wire other storage blocks from the controller or a hub.
-rscWireVanillaChild,ui,UI,,,Storage blocks cannot power other devices. Wire them from a relay or generator instead.
+rscWireConflict,ui,UI,,,"These blocks belong to two different storage networks. Disconnect one of them first."
+rscWireVanillaParent,ui,UI,,,"Only a storage controller, or a drone dock on its own, can connect to normal power. Wire this block to a storage controller instead."
+rscWireVanillaChild,ui,UI,,,"Storage blocks cannot power other devices. To power a controller, start the wire at the power source."
 rscTerminal,blocks,Block,,,Storage Terminal
 blockcommand_rsc_open,UI,UI,,,Open
 rscPromptTerminal,UI,UI,,,{0} Open {1}
@@ -50,15 +50,18 @@ rscCraft,UI,UI,,,Craft
 rscCraftMax,UI,UI,,,Max
 rscCraftCancel,UI,UI,,,Cancel
 rscCraftPick,UI,UI,,,Pick a recipe. Ingredients come from your storage (the forge uses its own materials).
-rscControllerSimpleDesc,blocks,Block,,,"Heart of a storage network. Needs no power; moves 2 stacks per second. One per network."
-rscControllerAdvancedDesc,blocks,Block,,,"Powered heart of a storage network. Moves items quickly and runs drive cabinets. One per network."
-rscHubDesc,blocks,Block,,,"Branches a storage network's wiring. Uses no power."
+rscControllerSimpleDesc,blocks,Block,,,"Heart of a storage network. Join the other storage blocks to it with the wire tool. Needs no power; moves 2 stacks per second. One per network."
+rscControllerAdvancedDesc,blocks,Block,,,"Powered heart of a storage network. Wire it to a power source, and it supplies every storage block wired to it. Moves items quickly and runs drive cabinets. One per network."
+rscHubDesc,blocks,Block,,,"Carries a storage network further. A wire reaches 15 blocks and a block feeds up to 9 others, so use relays for long runs and extra branches. Uses no power."
 rscInterfaceDesc,blocks,Block,,,"Connects the containers and crafting stations touching it to the network. Set its priority and filter with E."
 rscTerminalDesc,blocks,Block,,,"Browse, store, take and craft with everything on the network."
 rscDriveCabinetDesc,blocks,Block,,,"Holds up to six storage disks on a powered network. Destroying it can lose disks."
 rscConduit,blocks,Block,,,Storage Conduit
-rscConduitDesc,blocks,Block,,,Salvaged cable tray. Place a continuous face-connected path between RSC devices. Hold E to inspect or cap a world-axis face. Vanilla power connects only to the controller.
-rscWireUseConduit,UI,UI,,,Use Storage Conduit between RSC devices. Vanilla electrical wires connect only to a controller.
+rscConduitDesc,blocks,Block,,,"No longer needed. Storage blocks are now joined with the wire tool. Conduits only work in an older world that has not been switched to wires yet."
+rscWireSwitchFirst,UI,UI,,,"This world still uses conduits. The host can switch it to wires: hold E on a storage controller."
+rscWireSwitchTitle,UI,UI,,,Replace conduits with wires
+rscWireSwitchBackup,UI,UI,,,"Your blocks and items stay where they are. This cannot be undone, so back up this save first."
+rscWireNoConduit,UI,UI,,,"Conduits are no longer used. Wire the storage blocks to each other."
 blockcommand_rsc_inspect,UI,UI,,,Inspect network
 blockcommand_rsc_face0,UI,UI,,,Toggle east port (+X)
 blockcommand_rsc_face1,UI,UI,,,Toggle west port (-X)
@@ -66,8 +69,7 @@ blockcommand_rsc_face2,UI,UI,,,Toggle upper port (+Y)
 blockcommand_rsc_face3,UI,UI,,,Toggle lower port (-Y)
 blockcommand_rsc_face4,UI,UI,,,Toggle north port (+Z)
 blockcommand_rsc_face5,UI,UI,,,Toggle south port (-Z)
-blockcommand_rsc_previewConduits,UI,UI,,,Preview conduit conversion
-blockcommand_rsc_convertConduits,UI,UI,,,Confirm world conversion (backup first)
+blockcommand_rsc_convertWires,UI,UI,,,Replace conduits with wires
 rscPromptInspect,UI,UI,,,{0} Inspect {1} (hold for options)
 rscDeviceNameHint,UI,Window,,,Device name (1-40 characters)
 rscRenameDevice,UI,Window,,,Rename

@@ -19,7 +19,7 @@ namespace RefinedStorageControl.Core
 
     public enum ControllerTier { Simple, Advanced }
 
-    public enum LinkCheck { Ok, UnknownNode, SelfLink, AlreadyLinked, ControllerConflict, VanillaParent, VanillaChild }
+    public enum LinkCheck { Ok, UnknownNode, SelfLink, AlreadyLinked, ControllerConflict, VanillaParent, VanillaChild, WireLimit }
 
     public enum NodeState { Connected, Disconnected, Conflict }
 

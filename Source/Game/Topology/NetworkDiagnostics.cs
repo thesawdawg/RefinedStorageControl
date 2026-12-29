@@ -72,9 +72,7 @@ namespace RefinedStorageControl.Game.Topology
             bool linked = status.State == NodeState.Connected && status.Controller.HasValue;
             var tier = linked ? graph.TierOf(status.Controller.Value) ?? ControllerTier.Simple : ControllerTier.Simple;
             bool loaded = !ConnectionMode.Conduits || (linked && ConduitTopology.Complete(id));
-            bool powered = tier == ControllerTier.Simple || (ConnectionMode.Conduits
-                ? ConduitTopology.Powered(status.Controller.Value)
-                : ServerTopology.PowerItemAt(RscBlocks.FromNodeId(status.Controller.Value))?.IsPowered == true);
+            bool powered = tier == ControllerTier.Simple || NetworkPower.Powered(status.Controller.Value);
             string state = status.State == NodeState.Conflict ? "Conflict: separate the controllers"
                 : !linked ? "Disconnected: restore the controller connection"
                 : !loaded ? "Unavailable: load the complete conduit path"

@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using System.IO;
 using RefinedStorageControl.Core;
 using RefinedStorageControl.Game.Topology;
@@ -35,62 +34,80 @@ namespace RefinedStorageControl.Game.Net
 
     internal static class ConduitActions
     {
-        private static readonly Dictionary<int, double> ConversionPreviews = new Dictionary<int, double>();
+        /// <summary>Command of a controller that replaces the conduits with wires.</summary>
+        public const string ConvertCommand = "rsc_convertWires";
+        private const int ConvertAction = -2;
 
+        /// <summary>Runs a conduit command for the local player, on the host or by asking the host.</summary>
+        /// <param name="player">The local player.</param>
+        /// <param name="pos">Block that was used.</param>
+        /// <param name="command">Name of the block command.</param>
+        /// <param name="expected">Conduit faces the player saw.</param>
         public static void Request(EntityPlayerLocal player, Vector3i pos, string command, byte expected)
         {
-            int action = command == "rsc_inspect" ? -1 : command == "rsc_previewConduits" ? -2 : command == "rsc_convertConduits" ? -3 :
+            int action = command == ConvertCommand ? ConvertAction :
                 int.TryParse(command.Substring("rsc_face".Length), out int f) ? f : -99;
-            if (ConnectionManager.Instance.IsServer)
+            if (!ConnectionManager.Instance.IsServer)
             {
-                var user = GameManager.Instance.persistentPlayers.GetPlayerDataFromEntityID(player.entityId)?.PrimaryId;
-                string message = Act(player, user, pos, action, expected);
-                GameManager.ShowTooltip(player, message, string.Empty, "");
-            }
-            else
                 ConnectionManager.Instance.SendToServer(NetPackageManager.GetPackage<NetPackageRscConduit>()
                     .Setup(pos, action, expected));
+                return;
+            }
+            var user = GameManager.Instance.persistentPlayers.GetPlayerDataFromEntityID(player.entityId)?.PrimaryId;
+            if (action == ConvertAction)
+                Convert(player, user, pos);
+            else
+                GameManager.ShowTooltip(player, Act(player, user, pos, action, expected), string.Empty, "");
+        }
+
+        // The switch cannot be undone, so the host reads what it will do and confirms it in a window. A tip at the
+        // bottom of the screen is too short-lived for that.
+        private static void Convert(EntityPlayerLocal player, PlatformUserIdentifierAbs user, Vector3i pos)
+        {
+            string text = Refusal(player, user, pos, out var kind, out _), title = Localization.Get("rscWireSwitchTitle");
+            bool possible = text == null && kind == NodeKind.Controller;
+            if (possible)
+                text = WireConversion.Preview(pos, out possible);
+            var xui = LocalPlayerUI.GetUIForPlayer(player).xui;
+            if (!possible)
+            {
+                XUiC_MessageBoxWindowGroup.ShowOk(xui, title, text ?? HostOnly, _openMainMenuOnClose: false);
+                return;
+            }
+            XUiC_MessageBoxWindowGroup.ShowConfirmCancel(xui, title, text + "\n\n" + Localization.Get("rscWireSwitchBackup"),
+                _onConfirm: () => XUiC_MessageBoxWindowGroup.ShowOk(xui, title,
+                    Refusal(player, user, pos, out _, out _) ?? WireConversion.Apply(pos), _openMainMenuOnClose: false),
+                _openMainMenuOnClose: false);
+        }
+
+        private const string HostOnly = "Only the host can do this, at a storage controller";
+
+        private static string Refusal(EntityPlayer player, PlatformUserIdentifierAbs user, Vector3i pos, out NodeKind kind, out BlockValue value)
+        {
+            kind = default;
+            value = default;
+            var world = GameManager.Instance.World;
+            if (player == null || user == null || world == null || Vector3.Distance(player.position, pos.ToVector3() + Vector3.one * 0.5f) > 8)
+                return "Too far from the storage device";
+            value = world.GetBlock(pos);
+            if (!RscBlocks.TryGetRole(value.Block, out kind, out _)) return "The storage device is gone";
+            if (!ConnectionMode.Ready) return "World connection mode is not ready";
+            var profile = GameManager.Instance.persistentPlayers.GetPlayerData(user);
+            if (profile == null) return "Player permissions are not available";
+            return world.CanPlaceBlockAt(pos, profile) ? null : "You cannot modify this claimed block";
         }
 
         public static string Act(EntityPlayer player, PlatformUserIdentifierAbs user, Vector3i pos, int action, byte expected)
         {
-            var world = GameManager.Instance.World;
-            if (player == null || user == null || world == null || Vector3.Distance(player.position, pos.ToVector3() + Vector3.one * 0.5f) > 8)
-                return "Too far from the storage device";
-            var value = world.GetBlock(pos);
-            if (!RscBlocks.TryGetRole(value.Block, out var kind, out _)) return "The storage device is gone";
-            if (action == -1) return ConduitTopology.Describe(pos);
-            if (!ConnectionMode.Ready) return "World connection mode is not ready";
-            var profile = GameManager.Instance.persistentPlayers.GetPlayerData(user);
-            if (profile == null) return "Player permissions are not available";
-            if (!world.CanPlaceBlockAt(pos, profile))
-                return "You cannot modify this claimed block";
-            if (action == -2 || action == -3)
-            {
-                if (kind != NodeKind.Controller || !(player is EntityPlayerLocal)) return "Only the host at a controller can convert this world";
-                if (ConnectionMode.Conduits) return "This world already uses conduits";
-                string failure = ConversionCheck();
-                if (failure != null) return failure;
-                if (action == -2)
-                {
-                    ConversionPreviews[player.entityId] = Time.realtimeSinceStartupAsDouble + 30;
-                    return "Conduit preflight passed. Back up this whole save first. Within 30 seconds choose Confirm conversion. All RSC data wires will be detached.";
-                }
-                if (!ConversionPreviews.TryGetValue(player.entityId, out double expiry) || expiry < Time.realtimeSinceStartupAsDouble)
-                    return "Preview conversion first; confirm within 30 seconds after backing up the save";
-                ConversionPreviews.Remove(player.entityId);
-                if (!ConnectionMode.EnableConduits()) return "Connection mode could not be saved; conversion refused";
-                Providers.TransferQueue.Reset();
-                Providers.TransferService.Reset();
-                ConduitTopology.RefreshPower();
-                RscLog.Out("Host explicitly converted this world to storage conduits");
-                return "World converted to conduits. Vanilla power inputs remain; reconnect data paths with conduit blocks.";
-            }
+            string refusal = Refusal(player, user, pos, out var kind, out var value);
+            if (refusal != null) return refusal;
+            if (action == ConvertAction) return HostOnly;
             if (kind != NodeKind.Conduit || action < 0 || action > 5 || !ConnectionMode.Conduits) return "This action requires a conduit world";
             if ((value.meta2and1 & 63) != expected) return "Conduit changed; inspect it and retry";
             value.meta2and1 = (byte)(expected ^ (1 << action));
             if ((value.meta2and1 & (1 << action)) == 0 && !ConduitTopology.CanApply(pos, value))
                 return "Would join two storage controllers; leave this face capped";
+            var world = GameManager.Instance.World;
             world.SetBlockRPC(pos, value);
             // SetBlockRPC is immediate on the server; native metadata persistence
             // and replication carry this mask without a separate client authority.
@@ -98,29 +115,6 @@ namespace RefinedStorageControl.Game.Net
             return ((value.meta2and1 & (1 << action)) == 0 ? "Opened " : "Capped ")
                 + new[] { "east (+X)", "west (-X)", "up (+Y)", "down (-Y)", "north (+Z)", "south (-Z)" }[action];
         }
-
-        private static string ConversionCheck()
-        {
-            if (Crafting.CraftService.HasActiveWork) return "Finish all terminal jobs/countdowns before conversion";
-            var graph = ConduitTopology.Snapshot();
-            if (ConduitGraph.HasConflict(graph)) return "Conduit preflight found multiple controllers; separate their paths";
-            var known = new HashSet<NodeId>();
-            foreach (var part in ConduitTopology.Known)
-            {
-                known.Add(part.Id);
-                if (part.Kind == NodeKind.Controller && !ConduitTopology.Complete(part.Id))
-                    return "Load and connect every conduit path before conversion";
-                if (part.Kind != NodeKind.Conduit && part.Kind != NodeKind.Dock && !graph.GetStatus(part.Id).Controller.HasValue)
-                    return "A device has no conduit controller; connect all devices before conversion";
-            }
-            if (PowerManager.Instance == null) return "Native power manager is not ready";
-            foreach (var item in PowerManager.Instance.PowerItemDictionary.Values)
-                if (RscBlocks.TryGetRole(Block.list[item.BlockID], out _, out _) && !known.Contains(RscBlocks.ToNodeId(item.Position)))
-                    return "An existing RSC device is not loaded; load every wired network before conversion";
-            return null;
-        }
-
-        public static void Reset() => ConversionPreviews.Clear();
     }
 
     [Preserve]

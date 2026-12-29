@@ -58,14 +58,16 @@ namespace RefinedStorageControl.Game.Topology
             view.Label = kind != NodeKind.DriveCabinet || view.CanRename ? config.Label : "";
             string fallback = value.Block.GetLocalizedBlockName() + " " + pos;
             view.Title = view.Label.Length > 0 ? view.Label : fallback;
-            view.Details = fallback + "\n" + (ConnectionMode.Conduits ? "Conduit connections" : "Legacy wire connections");
-            if (kind == NodeKind.Conduit)
+            view.Details = fallback + "\n" + (ConnectionMode.Conduits ? "Conduit connections" : "Wire connections");
+            if (kind == NodeKind.Conduit && ConnectionMode.Conduits)
             {
                 int mask = value.meta2and1 & 63;
                 var faces = new[] { "east", "west", "up", "down", "north", "south" };
                 view.Details += "\nCapped faces: " + (mask == 0 ? "none" : string.Join(", ", faces.Where((_, i) => (mask & (1 << i)) != 0)));
             }
             if (!ConnectionMode.Ready) view.Status = "World connections are not ready.";
+            else if (kind == NodeKind.Conduit && !ConnectionMode.Conduits)
+                view.Status = "Not in use. This world connects storage blocks with wires, so you can remove this conduit.";
             else Describe(pos, view);
             if (view.CanRename && (kind == NodeKind.Interface || kind == NodeKind.DriveCabinet))
             {
@@ -100,12 +102,15 @@ namespace RefinedStorageControl.Game.Topology
             return true;
         }
 
+        private static string ConnectHint => ConnectionMode.Conduits ? "Connect this device to one storage controller."
+            : "Use the wire tool to connect it to a storage controller, or to any block that is already connected.";
+
         private static void Describe(Vector3i pos, DeviceInspection view)
         {
             var graph = ServerTopology.Snapshot();
             var id = RscBlocks.ToNodeId(pos);
             if (!graph.Contains(id))
-            { view.Status = "Disconnected. Connect this device to one storage controller."; return; }
+            { view.Status = "Disconnected. " + ConnectHint; return; }
             var status = graph.GetStatus(id);
             if (graph.KindOf(id) == NodeKind.Dock && !status.Controller.HasValue)
             { view.Status = "Stand-alone dock. It can receive, and unloads into boxes beside it."; return; }
@@ -118,8 +123,7 @@ namespace RefinedStorageControl.Game.Topology
             bool advanced = graph.TierOf(controller) == ControllerTier.Advanced;
             if (ConnectionMode.Conduits && !ConduitTopology.Complete(id))
                 view.Status = "Unavailable. Move closer to load the whole conduit path.";
-            else if (advanced && (ConnectionMode.Conduits ? !ConduitTopology.Powered(controller)
-                : ServerTopology.PowerItemAt(RscBlocks.FromNodeId(controller))?.IsPowered != true))
+            else if (advanced && !NetworkPower.Powered(controller))
                 view.Status = "No power. Check the controller's vanilla power source and available watts.";
             else view.Status = advanced ? "Ready. Powered storage network." : "Ready. Simple storage network (no power required).";
             view.Details += "\nController: " + DisplayName(RscBlocks.FromNodeId(controller));
@@ -127,7 +131,7 @@ namespace RefinedStorageControl.Game.Topology
                 + members.Count(n => graph.KindOf(n) == NodeKind.Interface) + " interfaces, "
                 + members.Count(n => graph.KindOf(n) == NodeKind.Terminal) + " terminals, "
                 + members.Count(n => graph.KindOf(n) == NodeKind.DriveCabinet) + " cabinets)";
-            if (advanced && ConnectionMode.Conduits)
+            if (advanced)
             {
                 var item = ServerTopology.PowerItemAt(RscBlocks.FromNodeId(controller));
                 view.Details += "\nController demand: " + (item == null ? "awaiting power connection" : item.RequiredPower + " W");

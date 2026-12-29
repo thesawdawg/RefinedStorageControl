@@ -106,7 +106,6 @@ namespace RefinedStorageControl.Game
             Persistence.PlayerSaveCheckpointFile.Close();
             Persistence.ProviderSaveCheckpointFile.Close();
             Persistence.PhysicalChunkCheckpointFile.Close();
-            Net.ConduitActions.Reset();
             Persistence.RemovalHooks.Reset();
             Topology.ConduitTopology.Reset();
             Topology.ConduitVisuals.Reset();

@@ -57,35 +57,6 @@ namespace RefinedStorageControl.Core
             return CountControllers(merged) > 1 ? LinkCheck.ControllerConflict : LinkCheck.Ok;
         }
 
-        // Wire-tool re-parenting (NET-04): a wire tree node has one parent, so a
-        // new wire detaches child (and its subtree) from oldParent before joining
-        // newParent. Moving a branch is allowed when the result has at most one
-        // controller. The registry is left unchanged.
-        public LinkCheck EvaluateReparent(NodeId child, NodeId? oldParent, NodeId newParent)
-        {
-            if (!_nodes.ContainsKey(child) || !_nodes.ContainsKey(newParent))
-                return LinkCheck.UnknownNode;
-            bool detach = oldParent.HasValue && oldParent.Value != newParent
-                && _nodes.ContainsKey(oldParent.Value) && _links[child].Contains(oldParent.Value);
-            if (detach)
-            {
-                _links[child].Remove(oldParent.Value);
-                _links[oldParent.Value].Remove(child);
-            }
-            try
-            {
-                return EvaluateLink(child, newParent);
-            }
-            finally
-            {
-                if (detach)
-                {
-                    _links[child].Add(oldParent.Value);
-                    _links[oldParent.Value].Add(child);
-                }
-            }
-        }
-
         // NET-06: only a controller may hang off vanilla wiring, and RSC blocks
         // only feed RSC blocks. A null kind means a vanilla (non-RSC) block.
         public static LinkCheck EvaluateWireKinds(NodeKind? child, NodeKind? parent)

@@ -55,7 +55,7 @@ namespace RefinedStorageControl.Core
             return false;
         }
 
-        public static int Demand(NetworkRegistry graph, NodeId controller, IDictionary<NodeId, Part> parts)
+        public static int Demand(NetworkRegistry graph, NodeId controller, IReadOnlyDictionary<NodeId, Part> parts)
         {
             if (graph.GetStatus(controller).State != NodeState.Connected)
                 return parts[controller].Watts;

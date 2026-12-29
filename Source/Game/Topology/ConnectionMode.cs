@@ -4,9 +4,13 @@ using RefinedStorageControl.Game.Persistence;
 
 namespace RefinedStorageControl.Game.Topology
 {
+    /// <summary>
+    /// How the storage blocks of this world are connected. Wires are the design; conduits only remain so that a
+    /// world built with them keeps working until its host switches it (see WireConversion).
+    /// </summary>
     internal static class ConnectionMode
     {
-        public static bool Conduits { get; private set; } = true;
+        public static bool Conduits { get; private set; }
         public static bool Ready { get; private set; }
         private static string _path;
 
@@ -36,16 +40,12 @@ namespace RefinedStorageControl.Game.Topology
                     RscLog.Error("Previously unreadable connection mode requires restoring a backup; RSC remains disabled.");
                     return;
                 }
-                // A previous RSC save must retain its native-wire topology.
-                Conduits = !Directory.Exists(folder) ||
-                    (Directory.GetFiles(folder, "nodes.dat*").Length == 0
-                    && Directory.GetFiles(folder, "disks.dat*").Length == 0
-                    && Directory.GetFiles(folder, "jobs.dat*").Length == 0);
+                Conduits = false;
                 if (!Write(Conduits)) return;
             }
             Ready = true;
-            ConduitTopology.Invalidate();
-            RscLog.Out("World connections: " + (Conduits ? "storage conduits" : "legacy wires"));
+            Forget();
+            RscLog.Out("World connections: " + (Conduits ? "storage conduits" : "wires"));
         }
 
         private static bool Read(BinaryReader r)
@@ -62,11 +62,13 @@ namespace RefinedStorageControl.Game.Topology
             w.Write(0x52534343); w.Write((byte)1); w.Write(value);
         }, "connection mode");
 
-        public static bool EnableConduits()
+        /// <summary>Switches a conduit world to wires for good. Host only.</summary>
+        /// <returns>False if the choice could not be saved; nothing is changed then.</returns>
+        public static bool EnableWires()
         {
-            if (!Ready || !ConnectionManager.Instance.IsServer || !Write(true)) return false;
-            Conduits = true;
-            ConduitTopology.Invalidate();
+            if (!Ready || !ConnectionManager.Instance.IsServer || !Write(false)) return false;
+            Conduits = false;
+            Forget();
             ConnectionManager.Instance.SendPackage(NetPackageManager.GetPackage<Net.NetPackageRscModeState>().Setup());
             return true;
         }
@@ -75,9 +77,16 @@ namespace RefinedStorageControl.Game.Topology
         {
             if (ConnectionManager.Instance.IsServer) return;
             Ready = ready; Conduits = conduits;
-            ConduitTopology.Invalidate();
+            Forget();
         }
 
-        public static void Reset() { Ready = false; Conduits = true; _path = null; }
+        public static void Reset() { Ready = false; Conduits = false; _path = null; Forget(); NetworkPower.Reset(); }
+
+        private static void Forget()
+        {
+            ConduitTopology.Invalidate();
+            WireTopology.Invalidate();
+            NetworkPower.Invalidate();
+        }
     }
 }

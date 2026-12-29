@@ -179,7 +179,9 @@ namespace RefinedStorageControl.Game.Providers
             if (dock == null || !dock.Present)
                 return false;
             var pos = Position(dock);
-            return ServerTopology.PowerItemAt(pos)?.IsPowered == true
+            var item = ServerTopology.PowerItemAt(pos);
+            // On a storage network the item's flag only says that the network works, and a dock needs an advanced one.
+            return item != null && item.IsPowered && item.Parent != null && !WireTopology.IsStorage(item.Parent)
                 || GameManager.Instance.World?.GetChunkFromWorldPos(pos) != null
                     && TransferService.TryResolveNetwork(pos, out var net, out _) && net.Tier == ControllerTier.Advanced;
         }

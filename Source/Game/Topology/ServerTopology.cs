@@ -3,42 +3,21 @@ using RefinedStorageControl.Core;
 
 namespace RefinedStorageControl.Game.Topology
 {
-    // Server-side projection of the native power graph restricted to RSC nodes.
-    // Links exist only between RSC nodes: data does not pass through vanilla
-    // power devices even when they sit inside the wire tree.
+    /// <summary>The host's view of the storage networks, from wires or, in a world not switched yet, from conduits.</summary>
     internal static class ServerTopology
     {
-        public static NetworkRegistry Snapshot()
-        {
-            if (ConnectionMode.Conduits)
-                return ConduitTopology.Snapshot();
-            var registry = new NetworkRegistry();
-            var pm = PowerManager.Instance;
-            var world = GameManager.Instance.World;
-            if (pm == null || world == null)
-                return registry;
+        /// <summary>Returns the current network graph.</summary>
+        /// <returns>A graph that must not be changed.</returns>
+        public static NetworkRegistry Snapshot() =>
+            ConnectionMode.Conduits ? ConduitTopology.Snapshot() : WireTopology.Snapshot();
 
-            var nodes = new HashSet<Vector3i>();
-            foreach (var item in pm.PowerItemDictionary.Values)
-            {
-                var block = world.GetBlock(item.Position).Block;
-                if (!RscBlocks.TryGetRole(block, out var kind, out var tier))
-                    continue;
-                if (kind == NodeKind.Conduit) continue; // inert until explicit world conversion
-                registry.AddNode(RscBlocks.ToNodeId(item.Position), kind, tier);
-                nodes.Add(item.Position);
-            }
-            foreach (var item in pm.PowerItemDictionary.Values)
-            {
-                if (item.Parent == null || !nodes.Contains(item.Position) || !nodes.Contains(item.Parent.Position))
-                    continue;
-                // LoadLink bypasses validation: if a multi-controller topology
-                // ever exists on disk it must surface as Conflict, not be hidden.
-                registry.LoadLink(RscBlocks.ToNodeId(item.Position), RscBlocks.ToNodeId(item.Parent.Position));
-            }
-            return registry;
-        }
+        /// <summary>The blocks in that graph.</summary>
+        public static IReadOnlyDictionary<NodeId, ConduitGraph.Part> Parts =>
+            ConnectionMode.Conduits ? ConduitTopology.Known : WireTopology.Parts;
 
+        /// <summary>Returns the game's power data for a block.</summary>
+        /// <param name="pos">Block position.</param>
+        /// <returns>The power item, or null if the block was never wired.</returns>
         public static PowerItem PowerItemAt(Vector3i pos) =>
             PowerManager.Instance?.GetPowerItemByWorldPos(pos);
     }

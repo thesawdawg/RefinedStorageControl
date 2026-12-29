@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using HarmonyLib;
 using RefinedStorageControl.Core;
 
 namespace RefinedStorageControl.Game.Topology
@@ -12,9 +11,7 @@ namespace RefinedStorageControl.Game.Topology
     {
         private static readonly Dictionary<NodeId, ConduitGraph.Part> Parts = new Dictionary<NodeId, ConduitGraph.Part>();
         private static NetworkRegistry _graph;
-        private static bool _powerDirty = true;
-        private static readonly HashSet<NodeId> VerifiedPower = new HashSet<NodeId>();
-        public static IEnumerable<ConduitGraph.Part> Known => Parts.Values;
+        public static IReadOnlyDictionary<NodeId, ConduitGraph.Part> Known => Parts;
         public static bool Active => ConnectionMode.Conduits;
 
         public static void Track(Vector3i pos, BlockValue value)
@@ -23,7 +20,7 @@ namespace RefinedStorageControl.Game.Topology
             if (value.ischild || !RscBlocks.TryGetRole(value.Block, out var kind, out var tier))
             { Remove(pos); return; }
             byte caps = kind == NodeKind.Conduit ? (byte)(value.meta2and1 & 63) : (byte)0;
-            int watts = value.Block is BlockPowered powered ? Math.Max(0, powered.RequiredPower) : 0;
+            int watts = RscBlocks.Watts(value.Block);
             if (Parts.TryGetValue(id, out var old) && old.Kind == kind && old.Tier == tier && old.Caps == caps && old.Watts == watts)
                 return;
             Parts[id] = new ConduitGraph.Part { X = pos.x, Y = pos.y, Z = pos.z, Kind = kind, Tier = tier, Caps = caps, Watts = watts };
@@ -46,7 +43,8 @@ namespace RefinedStorageControl.Game.Topology
 
         public static void Invalidate()
         {
-            _graph = null; _powerDirty = true; VerifiedPower.Clear();
+            _graph = null;
+            if (Active) NetworkPower.Invalidate();
         }
 
         public static NetworkRegistry Snapshot() => _graph ?? (_graph = ConduitGraph.Build(Parts.Values));
@@ -104,37 +102,20 @@ namespace RefinedStorageControl.Game.Topology
             return result;
         }
 
-        public static void RefreshPower()
+        /// <summary>Takes storage wires off the game's wire tree. In a conduit world only controllers and docks
+        /// have a wire, and it comes from the game's own power.</summary>
+        public static void DetachWires()
         {
-            if (!Active || !ConnectionMode.Ready || !ConnectionManager.Instance.IsServer) return;
             var pm = PowerManager.Instance;
-            if (pm == null) return;
-            bool dirty = _powerDirty;
-            _powerDirty = false;
-            var graph = Snapshot();
             foreach (var part in Parts.Values)
             {
                 var item = pm.GetPowerItemByWorldPos(RscBlocks.FromNodeId(part.Id));
                 if (item == null) continue;
-                // Migration cleanup is idempotent, including late-loaded wire TE
-                // data. Non-controller RSC devices have no electrical parents.
-                if (item.Parent != null && ((part.Kind != NodeKind.Controller && part.Kind != NodeKind.Dock) ||
-                    RscBlocks.TryGetRole(Block.list[item.Parent.BlockID], out _, out _)))
-                {
+                // Repeated because wire data can arrive late, with a chunk that loads after the world.
+                if (item.Parent != null && ((part.Kind != NodeKind.Controller && part.Kind != NodeKind.Dock)
+                    || WireTopology.IsStorage(item.Parent)))
                     Detach(item);
-                }
                 foreach (var child in item.Children.ToArray()) Detach(child);
-                if (part.Kind != NodeKind.Controller || part.Tier != ControllerTier.Advanced) continue;
-                int watts = ConduitGraph.Demand(graph, part.Id, Parts);
-                if (watts < 0) { VerifiedPower.Remove(part.Id); watts = ushort.MaxValue; }
-                if (dirty || item.RequiredPower != watts)
-                {
-                    VerifiedPower.Remove(part.Id);
-                    item.isPowered = false;
-                    item.RequiredPower = (ushort)watts;
-                    item.TileEntity?.SetModified();
-                    item.SendHasLocalChangesToRoot();
-                }
             }
         }
 
@@ -156,86 +137,6 @@ namespace RefinedStorageControl.Game.Topology
             }
         }
 
-        public static bool Powered(NodeId controller)
-        {
-            RefreshPower();
-            var item = ServerTopology.PowerItemAt(RscBlocks.FromNodeId(controller));
-            return VerifiedPower.Contains(controller) && item != null && item.IsPowered && item.Parent != null;
-        }
-
-        public static void Allocated(PowerItem item)
-        {
-            if (!Active || !ConnectionManager.Instance.IsServer) return;
-            var id = RscBlocks.ToNodeId(item.Position);
-            if (Parts.TryGetValue(id, out var part) && part.Kind == NodeKind.Controller && part.Tier == ControllerTier.Advanced
-                && ConduitGraph.Demand(Snapshot(), id, Parts) == item.RequiredPower)
-                VerifiedPower.Add(id);
-        }
-
-        public static void BeginAllocation(PowerSource source, bool force = false)
-        {
-            if (!Active || !ConnectionMode.Ready || !ConnectionManager.Instance.IsServer || (!force && !source.hasChangesLocal)) return;
-            foreach (var part in Parts.Values)
-            {
-                if (part.Kind != NodeKind.Controller || part.Tier != ControllerTier.Advanced) continue;
-                var item = ServerTopology.PowerItemAt(RscBlocks.FromNodeId(part.Id));
-                if (item == null) continue;
-                var parent = item.Parent;
-                while (parent != null && parent != source) parent = parent.Parent;
-                if (parent == null) continue;
-                VerifiedPower.Remove(part.Id);
-                item.isPowered = false;
-            }
-        }
-
-        public static string Describe(Vector3i pos)
-        {
-            if (!ConnectionMode.Ready) return "RSC world connections are not ready";
-            if (!Active) return "Legacy wire mode. Back up the save before converting to conduits.";
-            var graph = Snapshot();
-            var id = RscBlocks.ToNodeId(pos);
-            if (!graph.Contains(id)) return "Disconnected";
-            var state = graph.GetStatus(id);
-            if (state.State == NodeState.Conflict) return "Conflict: separate the paths joining controllers";
-            if (!state.Controller.HasValue) return "Disconnected: connect this device to one controller";
-            if (!Complete(id)) return "Unverified: part of the conduit path is not loaded";
-            var controller = state.Controller.Value;
-            bool advanced = graph.TierOf(controller) == ControllerTier.Advanced;
-            return (advanced ? (Powered(controller) ? "Powered" : "No power / awaiting allocation") : "Unpowered simple network")
-                + "; " + graph.Members(controller).Count + " nodes; "
-                + (advanced ? ConduitGraph.Demand(graph, controller, Parts) : 0) + " W; controller " + RscBlocks.FromNodeId(controller);
-        }
-
         public static void Reset() { Parts.Clear(); Invalidate(); }
-    }
-
-    [HarmonyPatch(typeof(PowerManager), nameof(PowerManager.Update))]
-    internal static class ConduitDemandPatch
-    {
-        private static void Prefix() => ConduitTopology.RefreshPower();
-    }
-
-    [HarmonyPatch(typeof(PowerItem), nameof(PowerItem.HandlePowerReceived))]
-    internal static class ConduitAllocationPatch
-    {
-        private static void Postfix(PowerItem __instance) => ConduitTopology.Allocated(__instance);
-    }
-
-    [HarmonyPatch]
-    internal static class ConduitBeginAllocationPatch
-    {
-        private static IEnumerable<System.Reflection.MethodBase> TargetMethods()
-        {
-            yield return AccessTools.DeclaredMethod(typeof(PowerSource), nameof(PowerSource.HandleSendPower));
-            yield return AccessTools.DeclaredMethod(typeof(PowerBatteryBank), nameof(PowerSource.HandleSendPower));
-            yield return AccessTools.DeclaredMethod(typeof(PowerSolarPanel), nameof(PowerSource.HandleSendPower));
-        }
-        private static void Prefix(PowerSource __instance) => ConduitTopology.BeginAllocation(__instance);
-    }
-
-    [HarmonyPatch(typeof(PowerBatteryBank), nameof(PowerBatteryBank.HandlePowerReceived))]
-    internal static class ConduitBatteryAllocationPatch
-    {
-        private static void Prefix(PowerBatteryBank __instance) => ConduitTopology.BeginAllocation(__instance, true);
     }
 }

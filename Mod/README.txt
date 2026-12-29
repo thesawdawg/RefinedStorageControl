@@ -4,16 +4,25 @@ Refined Storage Control - 7 Days to Die 3.5.0 b16
 A wired storage network: reach every connected container and storage disk
 from one terminal, and craft at connected workbenches, forges and campfires.
 
-EXPERIMENTAL CONDUIT BRANCH
-- New RSC worlds use placed Storage Conduit between devices. Devices that merely
-  touch do not connect. An interface still must touch the storage or station.
-- Use vanilla electrical wires only from power sources to controllers.
-- E inspects a controller/relay/conduit; hold E on conduit to cap/open a face.
-- Existing RSC saves stay in legacy wire mode. Back up the whole save before
-  host-only Preview/Confirm conversion actions on a controller. Build conduit
-  paths first, finish terminal work and load all bases before conversion.
-- Unloaded/uncertain conduit paths block access; no new chunk keepalive is added.
-- Gameplay power/co-op/migration/performance verification is pending.
+CONNECTING STORAGE BLOCKS
+- Join the blocks to a storage controller with the wire tool, in any order. Blocks
+  that only touch are not connected. An interface still must touch the storage or station.
+- Any storage block passes the connection on. A wire reaches 15 blocks and a block
+  feeds up to 9 others. Use a Storage Relay for long runs and extra branches.
+- Storage wires are violet and show while you hold the wire tool. The flow stops
+  when the network has no power.
+- Normal power goes to the advanced controller, which supplies all blocks wired to it.
+
+WORLDS THAT USE STORAGE CONDUIT
+- They keep working. To switch, back up the whole save. The host then holds E on a
+  storage controller and picks "Replace conduits with wires". A window shows what will
+  happen before you confirm.
+- The wires are made for you, and your items stay where they are. A block that is too
+  far away is listed and needs a relay.
+- At a base that was not loaded, do the same at its controller afterwards.
+- Old conduits do nothing after the switch. Something may rest on them, so check
+  before you pick them up. Conduit can no longer be crafted.
+- There is no way back except your backup. Every player needs this version.
 
 INSTALL
 - Start the game without EasyAntiCheat (EAC must be off).
@@ -68,7 +77,7 @@ Requires the game's own Mods/0_TFP_Harmony folder. If it is missing, verify the 
 files in Steam to restore it.
 
 Device inspection and names (experimental M1 increment)
-E on a controller, relay or conduit opens Inspect. Hold E on a terminal,
+E on a controller or relay opens Inspect. Hold E on a terminal,
 interface or cabinet and select Inspect. Use Refresh status after changing power
 or connections. Rename requires native build/claim permission; a cabinet also
 requires Configure on every installed disk. Default name clears the label.

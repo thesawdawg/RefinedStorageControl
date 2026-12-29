@@ -4,12 +4,6 @@
        controllers additionally need Advanced Engineering rank 2 / 5 (PROG-01/02).
        Amounts are first-pass balance, configurable here. -->
   <append xpath="/recipes">
-    <!-- Experimental conduit branch: provisional workbench recipe. -->
-    <recipe name="rscConduit" count="4" craft_area="workbench">
-      <ingredient name="resourceForgedIron" count="2" />
-      <ingredient name="resourceElectricParts" count="1" />
-      <ingredient name="resourceScrapPolymers" count="2" />
-    </recipe>
     <recipe name="rscHub" count="1" craft_area="workbench" tags="perkAdvancedEngineering,learnable">
       <ingredient name="resourceForgedIron" count="2" />
       <ingredient name="resourceElectricParts" count="1" />

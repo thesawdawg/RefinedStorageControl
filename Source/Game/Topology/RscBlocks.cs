@@ -32,6 +32,11 @@ namespace RefinedStorageControl.Game.Topology
             }
         }
 
+        /// <summary>Returns the watts a block adds to its network.</summary>
+        /// <param name="block">Storage block.</param>
+        /// <returns>Watts from the block's XML; 0 if it uses none.</returns>
+        public static int Watts(Block block) => block is BlockPowered powered ? System.Math.Max(0, powered.RequiredPower) : 0;
+
         public static NodeId ToNodeId(Vector3i pos) => new NodeId(PositionKey.Pack(pos.x, pos.y, pos.z));
 
         public static Vector3i FromNodeId(NodeId id)

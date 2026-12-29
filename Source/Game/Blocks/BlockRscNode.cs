@@ -97,13 +97,10 @@ namespace RefinedStorageControl.Game.Blocks
             if (Opens(out var kind))
                 list.Add(new BlockActivationCommand(OpenCommand, kind == NodeKind.Terminal ? "hand" : "tool", true));
             list.Add(new BlockActivationCommand("rsc_inspect", "hand", true));
-            if (role == NodeKind.Conduit)
+            if (role == NodeKind.Conduit && ConnectionMode.Conduits)
                 for (int f = 0; f < 6; f++) list.Add(new BlockActivationCommand("rsc_face" + f, "tool", true));
-            if (role == NodeKind.Controller)
-            {
-                list.Add(new BlockActivationCommand("rsc_previewConduits", "tool", true));
-                list.Add(new BlockActivationCommand("rsc_convertConduits", "tool", true));
-            }
+            if (role == NodeKind.Controller && WireConversion.Offered(_world, _blockPos))
+                list.Add(new BlockActivationCommand(Net.ConduitActions.ConvertCommand, "tool", true));
             list.AddRange(inherited);
             return list.ToArray();
         }
@@ -131,7 +128,7 @@ namespace RefinedStorageControl.Game.Blocks
                 UI.XUiC_RscInspect.Open(_player, _blockPos);
                 return true;
             }
-            if (_commandName.StartsWith("rsc_face") || _commandName == "rsc_previewConduits" || _commandName == "rsc_convertConduits")
+            if (_commandName.StartsWith("rsc_face") || _commandName == Net.ConduitActions.ConvertCommand)
             {
                 Net.ConduitActions.Request(_player, _blockPos, _commandName, _blockValue.meta2and1);
                 return true;

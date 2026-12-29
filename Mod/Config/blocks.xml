@@ -6,22 +6,24 @@
        Class keeps the vanilla powered tile entity and adds the E action for
        terminals and interfaces. -->
   <append xpath="/blocks">
+    <!-- No longer craftable. The block stays so that worlds built with conduits keep loading and working
+         until their host switches them to wires. Removing it would delete the conduits from those worlds. -->
     <block name="rscConduit">
       <property name="Extends" value="electricwirerelay" />
-      <!-- RSC is a six-face voxel network, not a non-supporting wall relay. -->
+      <!-- Unlike the wall relay it extends, this holds weight and can be placed on any face. -->
       <property name="StabilitySupport" value="true" />
       <property name="HandleFace" value="None" />
       <property name="DescriptionKey" value="rscConduitDesc" />
       <property name="Class" value="RefinedStorageControl.Game.Blocks.RscNode, RefinedStorageControl" />
       <property name="Model" value="#@modfolder:Resources/rsc.unity3d?Assets/RSC/Prefabs/rscConduit.prefab" />
       <property name="CustomIcon" value="rscConduit" />
-      <property name="CreativeMode" value="Player" />
+      <property name="CreativeMode" value="None" />
       <property name="RequiredPower" value="0" />
       <property name="RscRole" value="Conduit" />
     </block>
     <block name="rscControllerSimple">
       <property name="Extends" value="electricwirerelay" />
-      <!-- RSC is a six-face voxel network, not a non-supporting wall relay. -->
+      <!-- Unlike the wall relay it extends, this holds weight and can be placed on any face. -->
       <property name="StabilitySupport" value="true" />
       <property name="HandleFace" value="None" />
       <property name="DescriptionKey" value="rscControllerSimpleDesc" />
@@ -35,7 +37,7 @@
     </block>
     <block name="rscControllerAdvanced">
       <property name="Extends" value="electricwirerelay" />
-      <!-- RSC is a six-face voxel network, not a non-supporting wall relay. -->
+      <!-- Unlike the wall relay it extends, this holds weight and can be placed on any face. -->
       <property name="StabilitySupport" value="true" />
       <property name="HandleFace" value="None" />
       <property name="DescriptionKey" value="rscControllerAdvancedDesc" />
@@ -49,7 +51,7 @@
     </block>
     <block name="rscHub">
       <property name="Extends" value="electricwirerelay" />
-      <!-- RSC is a six-face voxel network, not a non-supporting wall relay. -->
+      <!-- Unlike the wall relay it extends, this holds weight and can be placed on any face. -->
       <property name="StabilitySupport" value="true" />
       <property name="HandleFace" value="None" />
       <property name="DescriptionKey" value="rscHubDesc" />
@@ -62,7 +64,7 @@
     </block>
     <block name="rscInterface">
       <property name="Extends" value="electricwirerelay" />
-      <!-- RSC is a six-face voxel network, not a non-supporting wall relay. -->
+      <!-- Unlike the wall relay it extends, this holds weight and can be placed on any face. -->
       <property name="StabilitySupport" value="true" />
       <property name="HandleFace" value="None" />
       <property name="DescriptionKey" value="rscInterfaceDesc" />
@@ -75,7 +77,7 @@
     </block>
     <block name="rscTerminal">
       <property name="Extends" value="electricwirerelay" />
-      <!-- RSC is a six-face voxel network, not a non-supporting wall relay. -->
+      <!-- Unlike the wall relay it extends, this holds weight and can be placed on any face. -->
       <property name="StabilitySupport" value="true" />
       <property name="HandleFace" value="None" />
       <property name="DescriptionKey" value="rscTerminalDesc" />
@@ -88,7 +90,7 @@
     </block>
     <block name="rscDriveCabinet">
       <property name="Extends" value="electricwirerelay" />
-      <!-- RSC is a six-face voxel network, not a non-supporting wall relay. -->
+      <!-- Unlike the wall relay it extends, this holds weight and can be placed on any face. -->
       <property name="StabilitySupport" value="true" />
       <property name="HandleFace" value="None" />
       <property name="DescriptionKey" value="rscDriveCabinetDesc" />

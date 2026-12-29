@@ -50,6 +50,7 @@ internal static class Program
             LogisticsTests.Run();
             StackPlacementTests.Run();
             CoreTests.Run();
+            WirePlanTests.Run();
             ConduitTests.Run();
             NodeConfigTests.Run();
             ViewTests.Run();

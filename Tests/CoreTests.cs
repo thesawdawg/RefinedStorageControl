@@ -56,20 +56,6 @@ internal static class CoreTests
         Check(net.EvaluateLink(other, hub) == LinkCheck.ControllerConflict && net.GetStatus(other).Controller == other,
             "A rejected link must leave the topology unchanged.");
 
-        // Re-parenting: hub -> iface -> terminal is a branch under controller.
-        Check(net.EvaluateReparent(iface, hub, other) == LinkCheck.Ok,
-            "Moving a controller-free branch to another network must be allowed.");
-        Check(net.EvaluateLink(other, hub) == LinkCheck.ControllerConflict && net.IsConnected(terminal, controller),
-            "Evaluating a re-parent must leave the topology unchanged.");
-        Check(net.EvaluateReparent(iface, null, other) == LinkCheck.ControllerConflict,
-            "A second parent without detaching must still report ControllerConflict.");
-        Check(net.EvaluateReparent(hub, controller, other) == LinkCheck.Ok,
-            "Detaching a branch from its controller lets it join another network.");
-        Check(net.EvaluateReparent(controller, null, other) == LinkCheck.ControllerConflict,
-            "Wiring one controller under another must report ControllerConflict.");
-        Check(net.EvaluateReparent(iface, hub, new NodeId(77)) == LinkCheck.UnknownNode,
-            "Re-parenting to an unknown node must report UnknownNode.");
-
         WireKindTests();
 
         net.Unlink(hub, iface);

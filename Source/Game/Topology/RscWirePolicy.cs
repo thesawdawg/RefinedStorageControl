@@ -2,31 +2,27 @@ using RefinedStorageControl.Core;
 
 namespace RefinedStorageControl.Game.Topology
 {
-    // Server-side decision for a pending SetParent(child, newParent) wire.
-    // NET-06: only a controller may be wired from vanilla power; RSC blocks only
-    // feed RSC blocks. NET-04: a wire that would put two controllers on one
-    // network is rejected; moving a branch between networks is otherwise fine.
+    // Server-side decision for a wire that a player is about to make.
+    // NET-06: only a controller, or a dock that stands alone, may be wired from the game's own power; storage
+    // blocks only feed storage blocks. NET-04: a wire between two networks is rejected.
     internal static class RscWirePolicy
     {
-        public static (bool allowed, string reason, string tooltipKey) Evaluate(Vector3i childPos, Vector3i newParentPos)
+        /// <summary>Decides on a wire.</summary>
+        /// <param name="childPos">Block picked second.</param>
+        /// <param name="parentPos">Block picked first.</param>
+        /// <param name="bothStorage">True if RSC has to make this wire itself, because it runs between storage blocks.</param>
+        /// <returns>Whether it is allowed, the reason for the log, and the message for the player.</returns>
+        public static (bool allowed, string reason, string tooltipKey) Evaluate(Vector3i childPos, Vector3i parentPos, out bool bothStorage)
         {
+            bothStorage = false;
             var world = GameManager.Instance.World;
             if (world == null)
                 return (true, "no world", null);
-            NodeKind? childKind = RscBlocks.TryGetRole(world.GetBlock(childPos).Block, out var ck, out _) ? ck : (NodeKind?)null;
-            NodeKind? parentKind = RscBlocks.TryGetRole(world.GetBlock(newParentPos).Block, out var pk, out _) ? pk : (NodeKind?)null;
+            NodeKind? childKind = KindAt(world, childPos), parentKind = KindAt(world, parentPos);
             if (!childKind.HasValue && !parentKind.HasValue)
                 return (true, "not an RSC wire", null);
             if (childKind == NodeKind.Conduit || parentKind == NodeKind.Conduit)
-                return (false, "conduits never accept vanilla wires", "rscWireUseConduit");
-            if (ConnectionMode.Conduits)
-            {
-                // A dock can stand alone at an outpost on its own power.
-                if ((childKind == NodeKind.Controller || childKind == NodeKind.Dock) && !parentKind.HasValue)
-                    return (true, "vanilla power", null);
-                return (false, "use storage conduit between RSC devices", "rscWireUseConduit");
-            }
-
+                return (false, "conduits never accept wires", ConnectionMode.Conduits ? "rscWireSwitchFirst" : "rscWireNoConduit");
             switch (NetworkRegistry.EvaluateWireKinds(childKind, parentKind))
             {
                 case LinkCheck.VanillaChild:
@@ -36,14 +32,21 @@ namespace RefinedStorageControl.Game.Topology
             }
             if (!childKind.HasValue || !parentKind.HasValue)
                 return (true, "vanilla power", null);
-
-            var registry = ServerTopology.Snapshot();
-            var oldParent = ServerTopology.PowerItemAt(childPos)?.Parent;
-            NodeId? oldParentId = oldParent != null ? RscBlocks.ToNodeId(oldParent.Position) : (NodeId?)null;
-            var check = registry.EvaluateReparent(RscBlocks.ToNodeId(childPos), oldParentId, RscBlocks.ToNodeId(newParentPos));
-            if (check == LinkCheck.ControllerConflict)
-                return (false, "would join two storage controllers", "rscWireConflict");
-            return (true, "ok", null);
+            if (ConnectionMode.Conduits)
+                return (false, "this world still uses conduits", "rscWireSwitchFirst");
+            bothStorage = true;
+            switch (WireTopology.Check(parentPos, childPos))
+            {
+                case LinkCheck.ControllerConflict:
+                    return (false, "would join two storage controllers", "rscWireConflict");
+                case LinkCheck.WireLimit:
+                    return (false, "too many wires out of one block", "ttWireLimit");
+                default:
+                    return (true, "ok", null);
+            }
         }
+
+        private static NodeKind? KindAt(World world, Vector3i pos) =>
+            RscBlocks.TryGetRole(world.GetBlock(pos).Block, out var kind, out _) ? kind : (NodeKind?)null;
     }
 }

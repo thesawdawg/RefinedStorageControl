@@ -306,8 +306,8 @@ namespace RefinedStorageControl.Game.Providers
             }
             var registry = ServerTopology.Snapshot();
             var nodeId = RscBlocks.ToNodeId(nodePos);
-            // A powered block only joins the wire graph once the wire tool first
-            // connects it, so a never-wired block is simply not in the registry.
+            // A block only joins the graph once it is first wired, so a block that
+            // was never wired is simply not in the registry.
             if (!registry.Contains(nodeId))
             {
                 reason = "not connected to a storage controller";
@@ -328,14 +328,10 @@ namespace RefinedStorageControl.Game.Providers
                 reason = "conduit path is not fully loaded; move closer to the unloaded branch";
                 return false;
             }
-            if (tier == ControllerTier.Advanced)
+            if (tier == ControllerTier.Advanced && !Topology.NetworkPower.Powered(controller))
             {
-                var item = ServerTopology.PowerItemAt(RscBlocks.FromNodeId(controller));
-                if (Topology.ConnectionMode.Conduits ? !Topology.ConduitTopology.Powered(controller) : item == null || !item.IsPowered)
-                {
-                    reason = "network has no power";
-                    return false;
-                }
+                reason = "network has no power";
+                return false;
             }
             var interfaces = new List<Vector3i>();
             foreach (var member in registry.Members(controller))
@@ -363,6 +359,9 @@ namespace RefinedStorageControl.Game.Providers
             var store = Persistence.DiskFile.Store;
             foreach (var member in registry.Members(controller))
             {
+                // The wire tree also lists blocks that are not loaded; their storage cannot be checked, so it is left out.
+                if (world.GetChunkFromWorldPos(RscBlocks.FromNodeId(member)) == null)
+                    continue;
                 var kind = registry.KindOf(member);
                 if (kind == NodeKind.Interface)
                 {
