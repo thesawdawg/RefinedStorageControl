@@ -6,15 +6,14 @@ Centralized storage access is the primary goal. v1 covers wired physical storage
 
 ## Status
 
-New worlds connect devices using placed **Storage Conduit**. Existing RSC saves keep vanilla data wires
-until explicit host conversion. See [CONDUIT-TEST-GUIDE.md](CONDUIT-TEST-GUIDE.md)
-before testing or converting; native power and co-op validation are pending.
+Storage blocks are joined with the game's wire tool. Worlds built with the older **Storage Conduit** keep working
+until the host switches them to wires; back up the save first. See [WIRE-STATUS.md](WIRE-STATUS.md).
 
 The owner confirmed normal co-op storage/crafting/transfers and the earlier terminal UI. M4 keep-stock planning and M5 co-op supply requests are now implemented; subsequent native/co-op/fault/lifecycle and full regression acceptance remains deferred. See [M5-STATUS.md](M5-STATUS.md) and [M5-TEST-GUIDE.md](M5-TEST-GUIDE.md) for current scope and the no-console walkthrough.
 
 ## What it does
 
-- **Network:** new worlds join controllers, interfaces, terminals and cabinets through face-connected Storage Conduit. Vanilla wires supply advanced controllers; existing worlds retain legacy wiring until converted. A simple controller needs no power and moves 2 stacks per second; an advanced controller needs power, moves 20 per second and enables disks.
+- **Network:** wire controllers, interfaces, terminals, cabinets and docks to each other in any order. A wire reaches 15 blocks and a block feeds up to 9 others; relays extend it. Storage wires are violet, so they stand out from normal power. A simple controller needs no power and moves 2 stacks per second; an advanced controller takes normal power for the whole network, moves 20 per second and enables disks.
 - **Physical storage:** any player-placed container touching an interface joins the network, with its normal lock and access rules. Interfaces have a priority and a deposit filter.
 - **Digital storage:** disks from 1k to 1m items go into drive cabinets, with an owner and a per-player access list (deposit, withdraw, craft, configure).
 - **Terminal:** search, categories, sorting and favorites; take and store from one window.

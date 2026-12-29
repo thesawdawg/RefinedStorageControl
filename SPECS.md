@@ -212,7 +212,29 @@ Proposed, not approved: shared versioned creator-stat records, freezing effectiv
 
 Primary performance scenario: **24 storage interfaces, two terminals, two drive cabinets, three players, and one active claimed base**. This is a benchmark target, not a hard limit. Measure stored item variants separately from total item quantity. CPU, memory, response-time, and traffic budgets must be measured and agreed; no numerical performance guarantee exists yet.
 
+## Wire network amendment (December 28, 2026)
+
+The owner retired the conduit and made wires the connection between storage blocks. These requirements replace
+NET-02/03/06 where they differ, and the conduit amendment below, which now only describes worlds that were not
+switched yet.
+
+| ID | Requirement |
+|---|---|
+| WIRE-01 | Storage blocks connect only through wires made with the game's wire tool. Touching blocks do not connect. New worlds use wires. |
+| WIRE-02 | Any storage block passes the connection on. The game's own limits apply: 15 blocks per wire, 9 wires out of a block. The relay stays as a block that only passes the connection on. |
+| WIRE-03 | Two storage blocks may be picked in either order. A new wire never takes a block off its network; a loose chain joins as a whole, whichever end is picked. |
+| WIRE-04 | A wire between two networks is refused, for the host and for other players, and changes neither. |
+| WIRE-05 | An advanced controller is the only storage block that draws normal power, and draws the watts of its whole network. A dock with a wire from normal power runs on its own. Any other wire between storage and normal electrical blocks is refused. |
+| WIRE-06 | Storage wires are violet, unlike normal power (yellow), electric fences (blue) and trip wires (magenta). They show only while a player holds the wire tool. The flow stops while the network has no power. |
+| WIRE-07 | A network keeps its size and power demand when part of it is not loaded. Storage at blocks that are not loaded is left out until they load. |
+| WIRE-08 | A world that uses conduits keeps doing so until its host previews and confirms the switch at a controller. The switch wires every loaded network and lists the blocks that are too far away. It leaves blocks, settings, stock and conduits in place. |
+| WIRE-09 | The switch can be repeated at a controller that still touches conduits. It then only makes wires that are missing. |
+| WIRE-10 | The conduit has no recipe and is not in the creative menu, but the block remains so that old worlds load. |
+
 ## Conduit branch amendment (October 24, 2026)
+
+**Superseded on December 28, 2026** by the wire network amendment above, except in worlds not switched yet. CON-08
+(switching from wires to conduits) and the recipe in CON-09 no longer exist.
 
 Owner authorized implementation of [the conduit option](CONDUIT-PROPOSAL.md).
 The following requirements override native-wire topology rules NET-01/02/03/06

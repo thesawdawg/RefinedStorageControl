@@ -11,7 +11,7 @@ for what only a person can judge.
 
 ## 1. Build it
 
-1. Place a powered advanced controller, storage, and a Drone Dock joined by conduit. Put ammo, a modded
+1. Place a powered advanced controller, storage, and a Drone Dock joined by wires. Put ammo, a modded
    weapon and gas cans in storage.
 2. Walk at least 200 blocks away. Place a second dock beside a storage box and wire it to a generator.
 3. Press E on the second dock, open **Setup**, name it, and click the first dock under

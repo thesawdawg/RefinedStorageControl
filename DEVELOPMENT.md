@@ -37,15 +37,10 @@ How to set up a new machine, build, test, change the art, and pick the work back
 
 ## 1. Where things stand (October 28, 2026)
 
-**Experimental branch `design/storage-conduits`:** new worlds use placed conduit;
-old RSC saves stay in wire mode until explicit host conversion. See
-[CONDUIT-TEST-GUIDE.md](CONDUIT-TEST-GUIDE.md) and SPECS CON-01..10. The source and
-bundle are built, but gameplay/power/migration/co-op checks are still pending.
-Connection mode lives in `<save>/RefinedStorageControl/connections.dat`; native
-conduit block metadata stores capped faces. Include both in whole-save backups.
-The owner confirmed the vertical-placement and flush-model fixes in game on
-October 24, 2026; the latest build passed 391 automated checks. Power, migration,
-co-op and scale validation remain open.
+**Wire network, `feat/wire-network` (December 28, 2026):** storage blocks are joined with the game's wire tool, and
+conduits are retired. See [WIRE-STATUS.md](WIRE-STATUS.md) and SPECS WIRE-01..10. Worlds that use conduits keep
+doing so until the host switches them. The choice is saved in `<save>/RefinedStorageControl/connections.dat`, and
+the wires in the game's `power.dat`; include both in backups.
 
 | Phase | State |
 |---|---|
@@ -273,8 +268,8 @@ Game conventions that the builder already handles, learned the hard way:
 ## 8. Other gotchas found during development
 
 - **Item identity:** stackable items are keyed without their seed (`ItemKeys.FromItemValue`). The game stamps a clock-based seed on every new item and ignores it when stacking; keying on it split crafted batches into separate slots.
-- **Wire rules:** only a controller may take vanilla power, and RSC blocks never feed vanilla devices (NET-06). The host sees the reason as a swapped tooltip.
-- **Blocks that were never wired** have no power item, so in wire mode they aren't on any network until the wire tool first connects them. They have no tile entity either, which is normal in conduit worlds: never require one from a terminal, interface or cabinet; use `ConduitTopology.Placement` to tell whether a block was replaced or reloaded.
+- **Wire rules:** only a controller, or a dock on its own, may take vanilla power, and RSC blocks never feed vanilla devices (NET-06). The host sees the reason as a swapped tooltip.
+- **Blocks that were never wired** have no power item, so they aren't on any network. They have no tile entity either, because the game creates it when the wire tool first touches the block: never require one from a terminal, interface or cabinet; use `ConduitTopology.Placement` to tell whether a block was replaced or reloaded.
 - **Pickup** uses the vanilla land-claim rule (only inside your own claim). Cabinets with disks refuse pickup.
 - **Station attribution:** terminal jobs tag their queue entries with a negative crafter id (`CraftTags`), and a Harmony patch keeps those records from merging with players' own crafting.
 - **The shell on Windows:** the Bash tool's heredocs mishandle some quoting, and `python -c` is unreliable through the pyenv shim. Write helper scripts to a file and run them with `python -I <file> <args>`.

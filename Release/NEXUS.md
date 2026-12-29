@@ -24,7 +24,7 @@ A wired storage network for 7 Days to Die: reach every connected container and s
 Inspired by Minecraft's Refined Storage and Simple Storage Network.
 
 **Build a network with the wire tool**
-- A storage controller, hubs, interfaces, terminals and drive cabinets, wired like any electrical device.
+- A storage controller, relays, interfaces, terminals and drive cabinets, wired like any electrical device.
 - The simple controller runs without power; the advanced controller uses electricity, moves items faster and unlocks storage disks.
 
 **Use the storage you already have**

@@ -1,5 +1,7 @@
 # Conduit branch in-game test guide
 
+**Superseded on December 28, 2026:** wires replaced conduits, see [WIRE-STATUS.md](WIRE-STATUS.md). Kept as history.
+
 This is the experimental `design/storage-conduits` build. Asset generation and
 unit tests are separate from gameplay evidence; the checks below still require
 the owner to run them. EAC off, identical builds on host and clients. No console

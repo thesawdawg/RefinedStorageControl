@@ -1,5 +1,7 @@
 # Option: replace RSC wires with storage conduits
 
+**Superseded on December 28, 2026:** wires replaced conduits, see [WIRE-STATUS.md](WIRE-STATUS.md). Kept as history.
+
 October 24, 2026. Branch: `design/storage-conduits`.
 **Implementation authorized October 24, 2026.** The first branch integration is
 built; native power, migration, multiplayer and performance acceptance still

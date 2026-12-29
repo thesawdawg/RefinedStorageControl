@@ -386,6 +386,23 @@ Accepted by the project owner. All numbers are configurable defaults to tune aft
 
 ## Remaining decisions
 
+### Wire network decision (December 28, 2026)
+
+The owner found the conduit redundant beside the game's wires and retired it; WIRE-01..10 in SPECS replace the
+decision below. Accepted choices:
+
+- Wires join all storage blocks. The controller is the only bridge between normal power and the network; a dock
+  on its own may keep normal power.
+- The relay stays. Storage wires are violet, and their flow stops on power loss.
+- They are visible only with the wire tool, like the game's own. A visible, pipe-like connection routed through
+  placed "string" points is an idea for later.
+- Reach is 15 blocks everywhere, and storage blocks can be clicked in either order.
+- Conduits stay in the world after the switch, because other blocks may rest on them.
+
+The game's wire tree is the only record of the network, so nothing has to be kept in step with it, and
+blocks that are not loaded still count. The cost is one parent per block: a loop is impossible, and removing a
+block separates everything wired after it.
+
 ### Conduit branch decision (October 24, 2026)
 
 The owner authorized implementing [CONDUIT-PROPOSAL.md](CONDUIT-PROPOSAL.md)

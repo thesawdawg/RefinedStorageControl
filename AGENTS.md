@@ -1,5 +1,8 @@
 # RefinedStorageControl
 
+Latest change: storage blocks are joined with wires and conduits are retired; read
+WIRE-STATUS.md before touching connections or power.
+
 Current feature handoff: M6-STATUS.md. M6 Drone Re-Supply is implemented and passes its
 scripted game tests; the by-hand and two-player checks in M6-TEST-GUIDE.md are open. The
 Beacon-Pad that extends it is described in BEACON-STATUS.md. M5

@@ -36,6 +36,17 @@ do not replace the verification work below or authorize P5 automation.
 - [ ] Native claim/Configure revocation acceptance: [M0-TEST-GUIDE.md](M0-TEST-GUIDE.md).
 - [ ] Resolve in-flight client item loss/replay, run real co-op/contention and performance gates before M2.
 
+## Wire network (built; awaiting by-hand checks)
+
+- [x] Record the owner's decisions; WIRE-01..10 in SPECS.
+- [x] Wires replace conduits: either click order, power through the controller, violet wires, conversion of older worlds.
+- [x] Scripted game tests pass with one player: wiring rules, power, restart and the switch, plus all M2-M6 and Beacon-Pad suites on wires.
+- [ ] Owner tries wiring by hand and switches a copy of the main world, then plays it with a second player.
+- [ ] Later: "string" points that always show a connection as a pipe-like line the player can route (see WIRE-STATUS.md).
+- [ ] Later: remove the conduit block and code once no world needs them.
+
+Current handoff: WIRE-STATUS.md.
+
 ## M6 - Drone Re-Supply (built; awaiting co-op and by-hand checks)
 
 - [x] Record owner decisions DRONE-D1..D9 in SPECS and the design.
@@ -43,7 +54,7 @@ do not replace the verification work below or authorize P5 automation.
 - [x] DRONE-01..12 promoted to SPECS and built: dock, routes, flights, recall, recovery, window, co-op packages.
 - [x] Scripted game tests `m6-dock` and `m6-dock-away` pass (one player, conduit world).
 - [ ] Owner runs M6-TEST-GUIDE.md, including the two-player part; adjust balance.
-- [ ] Wire-mode world, dedicated server and crash behaviour.
+- [ ] Dedicated server and crash behaviour.
 - [x] First by-hand run: destination ticks, item names in finished flights, blocks hidden after a flight.
 - [x] Give the dock and its drone their own look (DRONE-D10): helipad and scout drone.
 
@@ -128,12 +139,6 @@ Current scope and next slice: [M2-STATUS.md](M2-STATUS.md). M0 tests are deferre
 - [ ] Deferred M0 loss/replay, co-op and benchmark acceptance; owner authorizes M2 implementation with existing safeguards.
 
 ## Roadmap
-
-Experimental connection-system work: `design/storage-conduits` implements the
-[conduit proposal](CONDUIT-PROPOSAL.md). Pure graph tests, native power integration,
-models, host conversion UI and saved mode are built. In-game A16-A24, conversion
-on a save copy, real co-op and performance checks remain open; follow the
-[conduit test guide](CONDUIT-TEST-GUIDE.md).
 
 | Stage | Outcome | Dependency |
 |---|---|---|

@@ -50,7 +50,7 @@ Game 3.5.0 b16 under Proton, one player, a world that uses conduits, test kit su
 
 - A second player: the box lock, someone else's dock, the window and the drone on their screen.
 - Two calls at once, the limit on loaded areas, loadouts on an order.
-- Wire worlds, dedicated servers, crashes, and balance. The gas price was judged a good starting point; a price by weight is
+- Dedicated servers, crashes, and balance. The gas price was judged a good starting point; a price by weight is
   an open idea.
 
 ## Known limits
