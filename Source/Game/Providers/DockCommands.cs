@@ -14,6 +14,7 @@ namespace RefinedStorageControl.Game.Providers
     {
         public const string Usage =
             "rsc dock list - all docks and flights (host only)\n" +
+            "rsc dock marks - the dock waypoints on your map\n" +
             "rsc dock <x y z> show - what the dock window shows\n" +
             "rsc dock <x y z> open [send|receive|setup] - open the dock window\n" +
             "rsc dock <x y z> <stock|bay|buffer|routes|sources|people|saved> <row> [amount] - click that row\n" +
@@ -31,6 +32,8 @@ namespace RefinedStorageControl.Game.Providers
             }
             if (args.Count == 1 && args[0] == "list")
                 List();
+            else if (args.Count == 1 && args[0] == "marks")
+                Marks();
             else if (args.Count >= 4 && int.TryParse(args[0], out int x) && int.TryParse(args[1], out int y) && int.TryParse(args[2], out int z))
                 Run(new Vector3i(x, y, z), args[3].ToLowerInvariant(), args.GetRange(4, args.Count - 4));
             else
@@ -41,6 +44,13 @@ namespace RefinedStorageControl.Game.Providers
         {
             SdtdConsole.Instance.Output("[RSC dock] " + message);
             RscLog.Out("dock " + message);
+        }
+
+        private static void Marks()
+        {
+            var lines = UI.DockWaypoints.Describe().ToList();
+            lines.ForEach(Say);
+            Say("total waypoints=" + lines.Count);
         }
 
         private static void List()

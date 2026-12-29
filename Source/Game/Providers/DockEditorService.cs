@@ -248,7 +248,7 @@ namespace RefinedStorageControl.Game.Providers
             bool send = v.Can(DigitalPermission.Deposit), take = v.Can(DigitalPermission.Withdraw), configure = v.Can(DigitalPermission.Configure);
             var view = new DockView { Name = dock.Label, Message = message };
             string owner = CabinetService.NameOf(dock.Acl.OwnerId);
-            if (!send && !take && !configure)
+            if (!dock.IsOpenTo(v.Actor))
             {
                 view.Message = message.Length > 0 ? message : "This dock belongs to " + owner + ". Ask them for access.";
                 return view;

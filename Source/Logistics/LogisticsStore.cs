@@ -21,6 +21,10 @@ namespace RefinedStorageControl.Logistics
         public CargoHold Buffer { get; } = new CargoHold();
         public bool HasCargo => !Staging.IsEmpty || !Buffer.IsEmpty;
         public string Label => Name.Length > 0 ? Name : "Dock " + X + ", " + Y + ", " + Z;
+
+        /// <summary>True if a player may use this dock in any way, and so may know where it is.</summary>
+        public bool IsOpenTo(string player) => Acl.Has(player, DigitalPermission.Deposit) || Acl.Has(player, DigitalPermission.Withdraw)
+            || Acl.Has(player, DigitalPermission.Configure);
     }
 
     /// <summary>
@@ -99,6 +103,10 @@ namespace RefinedStorageControl.Logistics
 
         /// <summary>Returns a dock, or null.</summary>
         public Dock Get(Guid id) => DockMap.TryGetValue(id, out var dock) ? dock : null;
+
+        /// <summary>Lists the docks to mark on a player's map: every one that exists and that they may use.</summary>
+        public DockMark[] MarksFor(string player) => DockMap.Values.Where(d => d.Present && d.IsOpenTo(player)).OrderBy(d => d.Id)
+            .Take(DockMarks.Max).Select(d => new DockMark(d.Id, d.X, d.Y, d.Z, d.Label)).ToArray();
 
         /// <summary>Returns the flight a dock's own courier is on, or null.</summary>
         public Shipment CourierOf(Guid source) => ShipmentMap.Values.FirstOrDefault(s => s.Route.SourceDockId == source);

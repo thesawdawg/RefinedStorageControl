@@ -51,6 +51,7 @@ internal static class LogisticsTests
         DestroyedDocks();
         SaveAndLoad();
         Protocol();
+        Marks();
         BeaconTrip();
         LostBeacon();
         BeaconSave();
@@ -284,6 +285,22 @@ internal static class LogisticsTests
         v[DockList.Bay].Rows = new[] { new DockRow { Label = "gun", Marked = true } };
         var read = DockView.Read(v.Encode());
         Check(read.Name == "Main" && read.Message.Length == 1024 && read[DockList.Bay].Rows[0].Label == "gun", "Views round-trip within limits");
+    }
+
+    private static void Marks()
+    {
+        var w = new World();
+        var mine = w.Store.MarksFor(Owner);
+        Check(mine.Length == 1 && mine[0].Id == w.A.Id && mine[0].Label == w.A.Label, "The map marks a player's own docks");
+        Check(w.Store.MarksFor(Stranger).Length == 0 && w.Store.MarksFor(null).Length == 0, "Strangers learn no dock's place");
+        w.Store.SetOperator(w.A.Id, Owner, Stranger, DigitalAcl.DefaultGrant);
+        w.Store.Rename(w.A.Id, Owner, new string('\u8349', LogisticsStore.MaxNameLength));
+        var theirs = w.Store.MarksFor(Stranger);
+        Check(theirs.Length == 1 && !theirs[0].Equals(mine[0]), "Access adds a mark, and a new name changes it");
+        Check(DockMarks.Read(DockMarks.Encode(theirs)).SequenceEqual(theirs), "Marks round-trip");
+        Check(DockMarks.Encode(Enumerable.Repeat(theirs[0], DockMarks.Max).ToArray()).Length > 0, "The longest list fits in one message");
+        w.Store.SetPresent(w.A.Id, false);
+        Check(w.Store.MarksFor(Owner).Length == 0, "A lost dock leaves the map");
     }
 
     private static byte[] Save(LogisticsStore store)

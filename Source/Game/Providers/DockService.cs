@@ -53,6 +53,7 @@ namespace RefinedStorageControl.Game.Providers
             LoadedFor.Clear(); Misses.Clear(); Loads.Clear(); LoadNotes.Clear(); StoreNotes.Clear(); Placed.Clear();
             RemoteArea.Reset();
             BeaconService.Reset();
+            DockMarkService.Reset();
             _elapsed = 0;
             _lastFault = null;
         }
@@ -128,6 +129,7 @@ namespace RefinedStorageControl.Game.Providers
                     Show(store, dock);
                 });
             Guard(() => BeaconService.Step(store));
+            Guard(() => DockMarkService.Step(store));
         }
 
         public static Dock Register(LogisticsStore store, Guid id, Vector3i pos, string owner)

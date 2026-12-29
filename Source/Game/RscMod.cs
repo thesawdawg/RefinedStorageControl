@@ -115,6 +115,7 @@ namespace RefinedStorageControl.Game
             Topology.BlockIdentity.Beacons.Reset();
             Providers.DockService.Reset();
             Net.NetPackageRscDockEdit.Reset();
+            UI.DockWaypoints.Reset();
             Persistence.LogisticsFile.Close();
         }
     }
