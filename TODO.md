@@ -41,7 +41,8 @@ do not replace the verification work below or authorize P5 automation.
 - [x] Record the owner's decisions; WIRE-01..10 in SPECS.
 - [x] Wires replace conduits: either click order, power through the controller, violet wires, conversion of older worlds.
 - [x] Scripted game tests pass with one player: wiring rules, power, restart and the switch, plus all M2-M6 and Beacon-Pad suites on wires.
-- [ ] Owner tries wiring by hand and switches a copy of the main world, then plays it with a second player.
+- [x] Owner tried wiring, power loss, refusals, the switch, the dock and the Beacon-Pad by hand on small test bases (December 29, 2026).
+- [ ] Switch a copy of the main world, then play it with a second player.
 - [ ] Later: "string" points that always show a connection as a pipe-like line the player can route (see WIRE-STATUS.md).
 - [ ] Later: remove the conduit block and code once no world needs them.
 
@@ -55,6 +56,7 @@ Current handoff: WIRE-STATUS.md.
 - [x] Scripted game tests `m6-dock` and `m6-dock-away` pass (one player, conduit world).
 - [ ] Owner runs M6-TEST-GUIDE.md, including the two-player part; adjust balance.
 - [ ] Dedicated server and crash behaviour.
+- [ ] Later (owner idea): a map waypoint for each Drone Dock, placed with the dock and renamed with it, so a dock name can be matched to a place.
 - [x] First by-hand run: destination ticks, item names in finished flights, blocks hidden after a flight.
 - [x] Give the dock and its drone their own look (DRONE-D10): helipad and scout drone.
 
