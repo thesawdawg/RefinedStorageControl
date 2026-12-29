@@ -35,6 +35,15 @@ namespace RefinedStorageControl.Game.Topology
             if (Parts.Remove(RscBlocks.ToNodeId(pos))) Invalidate();
         }
 
+        /// <summary>
+        /// Returns an object that stays the same while a placed RSC block stays loaded, so a held review can tell
+        /// that its block was replaced or reloaded. A tile entity cannot serve here: the game creates it only when
+        /// the wire tool touches a block, which blocks joined by conduits never need.
+        /// </summary>
+        /// <param name="pos">Block position.</param>
+        /// <returns>The block's current placement, or null if no RSC block is loaded there.</returns>
+        public static object Placement(Vector3i pos) => Parts.TryGetValue(RscBlocks.ToNodeId(pos), out var part) ? part : null;
+
         public static void Invalidate()
         {
             _graph = null; _powerDirty = true; VerifiedPower.Clear();

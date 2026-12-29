@@ -374,8 +374,8 @@ Settings -> Presets on interface/cabinet uses XUiC_RscPresets, PresetProtocol an
 PresetEditorService with native authority via RoutingPresetService. RPC actor/
 player comes from Sender; sequence ids span windows. No uploaded rule or owner.
 Copy/clipboard is private per connection/world; a source read needs Configure.
-Apply uses server preview id, fresh settings/authority, and a live tile entity/
-block-type stamp so replacement/reload requires new review. Pages include all
+Apply uses server preview id, fresh settings/authority, and a live placement
+(`ConduitTopology.Placement`)/block-type stamp so replacement/reload requires new review. Pages include all
 explicit names, 12 per column, bounded 60 KiB frames. Save current/replace capture
 TARGET, not staged values. Preserve labels/ACL/items and ordinary routing policy.
 Only Query may resynchronize after timeout; never auto-retry mutations. All peers

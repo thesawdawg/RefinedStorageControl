@@ -274,7 +274,7 @@ Game conventions that the builder already handles, learned the hard way:
 
 - **Item identity:** stackable items are keyed without their seed (`ItemKeys.FromItemValue`). The game stamps a clock-based seed on every new item and ignores it when stacking; keying on it split crafted batches into separate slots.
 - **Wire rules:** only a controller may take vanilla power, and RSC blocks never feed vanilla devices (NET-06). The host sees the reason as a swapped tooltip.
-- **Blocks that were never wired** have no power item, so they aren't on any network until the wire tool first connects them.
+- **Blocks that were never wired** have no power item, so in wire mode they aren't on any network until the wire tool first connects them. They have no tile entity either, which is normal in conduit worlds: never require one from a terminal, interface or cabinet; use `ConduitTopology.Placement` to tell whether a block was replaced or reloaded.
 - **Pickup** uses the vanilla land-claim rule (only inside your own claim). Cabinets with disks refuse pickup.
 - **Station attribution:** terminal jobs tag their queue entries with a negative crafter id (`CraftTags`), and a Harmony patch keeps those records from merging with players' own crafting.
 - **The shell on Windows:** the Bash tool's heredocs mishandle some quoting, and `python -c` is unreliable through the pyenv shim. Write helper scripts to a file and run them with `python -I <file> <args>`.

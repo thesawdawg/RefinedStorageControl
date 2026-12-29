@@ -48,7 +48,7 @@ namespace RefinedStorageControl.Game.Providers
             if (!BlockIdentity.Controllers.TryResolve(RscBlocks.FromNodeId(net.Controller), out var controller, out reason)) throw new InvalidOperationException(reason);
             var store = StockTargetFile.Store ?? throw new InvalidOperationException(StockTargetFile.Error ?? "Keep-stock plans are unavailable.");
             if (store.World != world) throw new InvalidOperationException("Keep-stock world changed. Reopen the terminal.");
-            var stamp = native.GetTileEntity(terminal) ?? throw new InvalidOperationException("The terminal entity is unavailable.");
+            var stamp = ConduitTopology.Placement(terminal) ?? throw new InvalidOperationException("The terminal is not loaded.");
             var counts = new Dictionary<LoadoutItem, long>();
             foreach (var provider in net.Providers)
                 if (!provider.InUse && provider.CanView(actor))

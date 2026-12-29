@@ -11,7 +11,7 @@ namespace RefinedStorageControl.Game.Providers
     // No uploaded rule or clipboard is accepted as native configuration authority.
     internal static class RoutingPresetService
     {
-        private sealed class TargetStamp { public Guid Preview; public object Entity; public int BlockType; }
+        private sealed class TargetStamp { public Guid Preview; public object Placement; public int BlockType; }
         private static readonly ConditionalWeakTable<RoutingPresetSession, TargetStamp> Targets = new ConditionalWeakTable<RoutingPresetSession, TargetStamp>();
         public static RoutingPresetSession CreateSession(PlatformUserIdentifierAbs actor)
         {
@@ -68,15 +68,15 @@ namespace RefinedStorageControl.Game.Providers
                 desired = p.Rule;
             }
             else desired = session.Clipboard ?? throw new InvalidOperationException("Copy routing settings first.");
-            var entity = GameManager.Instance.World.GetTileEntity(target);
-            if (entity == null) throw new InvalidOperationException("Target tile entity unavailable; reload before reviewing routing.");
+            var placement = ConduitTopology.Placement(target)
+                ?? throw new InvalidOperationException("The target is not loaded; reopen it before reviewing routing.");
             var preview = session.Stage(window, RscBlocks.ToNodeId(target).Value, current, desired);
-            Targets.Remove(session); Targets.Add(session, new TargetStamp { Preview = preview, Entity = entity, BlockType = GameManager.Instance.World.GetBlock(target).type });
+            Targets.Remove(session); Targets.Add(session, new TargetStamp { Preview = preview, Placement = placement, BlockType = GameManager.Instance.World.GetBlock(target).type });
             return preview;
         }
         public static bool SameTarget(RoutingPresetSession session, Guid preview, Vector3i target)
             => Targets.TryGetValue(session, out var stamp) && stamp.Preview == preview && GameManager.Instance.World != null
-                && ReferenceEquals(stamp.Entity, GameManager.Instance.World.GetTileEntity(target)) && stamp.BlockType == GameManager.Instance.World.GetBlock(target).type;
+                && ReferenceEquals(stamp.Placement, ConduitTopology.Placement(target)) && stamp.BlockType == GameManager.Instance.World.GetBlock(target).type;
         public static void Apply(PlatformUserIdentifierAbs actor, EntityPlayer player, Vector3i target,
             RoutingPresetSession session, Guid window, Guid preview)
         {

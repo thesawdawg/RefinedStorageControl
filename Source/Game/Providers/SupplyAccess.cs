@@ -27,7 +27,7 @@ namespace RefinedStorageControl.Game.Providers
             var cp = RscBlocks.FromNodeId(net.Controller);
             if (!BlockIdentity.Controllers.TryResolve(cp, out var id, out error)) throw new InvalidOperationException(error);
             return new SupplyScope { Controller = id, ControllerPosition = cp, Network = net,
-                Terminal = native.GetTileEntity(pos) ?? throw new InvalidOperationException("Terminal entity unavailable.") };
+                Terminal = ConduitTopology.Placement(pos) ?? throw new InvalidOperationException("The terminal is not loaded.") };
         }
         internal static string PlayerId(string text)
         {

@@ -68,6 +68,7 @@ Current handoff: BEACON-STATUS.md.
 - [x] TEAM-06: native GUID binding, unavailable/archive hooks and no location-based reassignment.
 - [x] Searchable public material references plus authorized visible variants, terminal UI and bounded authenticated co-op packages.
 - [x] 8,787 automated checks, static Supply (61 controls) and Stock (50 controls) checks; build/package validation.
+- [x] Scripted game test `m5-supply` passes (one player, conduit world): board, projects, capped and refused contributions, restart.
 - [ ] Deferred real two-client, native authority/privacy, source/return, save/replacement, fault and combined regression acceptance.
 
 Current feature handoff: M5-STATUS.md; queued native run: M5-TEST-GUIDE.md.
@@ -80,6 +81,7 @@ Current feature handoff: M5-STATUS.md; queued native run: M5-TEST-GUIDE.md.
 - [x] World-bound RSCK v1 target metadata codec and validated stocktargets.dat lifecycle (native lifecycle acceptance pending).
 - [x] Native stored-only stock/recipe/station/ingredient adapters and exact new-job attribution; private server review/confirm service (native acceptance pending).
 - [x] Terminal target/replenishment UI plus authenticated private co-op commands, explicit selection/confirmation into normal manual crafting (native acceptance pending).
+- [x] Scripted game test `m4-keep-stock` passes (one player, conduit world): target, review, exactly one batch, blocked batch, restart.
 - [ ] Deferred native/co-op/lifecycle/permission/regression acceptance; see M4-TEST-GUIDE.md.
 
 Current handoff: M4-STATUS.md. Terminal -> Keep stock is implemented; native/Steam acceptance remains deferred.
@@ -93,6 +95,7 @@ Current handoff: M4-STATUS.md. Terminal -> Keep stock is implemented; native/Ste
 - [x] Authenticated private co-op endpoints, connection/world clipboard and request/window/reply guards (built; native acceptance pending).
 - [x] Interface/cabinet preset/copy/paste UI, complete 12-row before/after pagination and explicit Apply/Discard with live target stamps (built; native acceptance pending).
 - [x] Native service delegates to existing Configure/native authority, reach/role and unknown-selection checks (compiled; UI/native acceptance pending).
+- [x] Scripted game test `m3-presets` passes (one player, conduit world): save, preview, stale preview refused, apply, routing, restart.
 - [ ] Deferred native/co-op acceptance and regression run; see M3-TEST-GUIDE.md.
 
 Current handoff: M3-STATUS.md. Starting M3 does not accept the deferred M0/M2 tests.
@@ -108,6 +111,7 @@ Current handoff: M3-STATUS.md. Starting M3 does not accept the deferred M0/M2 te
 - [x] Host/solo Restock/Cancel UI, queued native Withdraw with fresh retry observations and shared controller budget/owner fairness (built; native acceptance pending).
 - [x] Retained no-drop co-op Take application with global pending gate, exact remainders and full-placement applied evidence (built; native/co-op acceptance pending).
 - [x] Remote Restock UI/host shortage authority, shared scheduling, bounded command/state protocol and exact durable attempt/full-application receipt correlation (built; native/co-op acceptance deferred).
+- [x] Scripted game test `m2-loadouts` passes (one player, conduit world): capture, restock of the shortage only, full backpack, restart.
 - [ ] Deferred M2 native/co-op/fault/performance acceptance; combined walkthrough is at the top of M2-TEST-GUIDE.md.
 
 Current scope and next slice: [M2-STATUS.md](M2-STATUS.md). M0 tests are deferred by explicit owner instruction, not passed.
