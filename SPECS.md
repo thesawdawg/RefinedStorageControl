@@ -1345,6 +1345,7 @@ was tested in the game; co-op acceptance is still open.
 | DRONE-16 | The dock pays fuel for both ways before departure. Cancel before departure returns cargo and fuel; Recall in the air brings the cargo back. A call that cannot load ends with a reason and puts loaded items back. |
 | DRONE-17 | Only the player who placed a pad can pick it up, with an empty box and no drone on its way. The box starts locked and uses the game's own lock and code. |
 | DRONE-18 | One drone per pad and one flight per dock. If the pad is destroyed before landing, the drone turns back; if afterwards, it flies home with what is on board. A new pad in the same spot starts empty. Pads and trips are saved. |
+| DRONE-19 | Every dock is a waypoint on the map of its owner and of each player with access to it, and of nobody else. It appears with the dock, follows its name, and goes when the dock or the access goes. The host sends the list, so it is right for docks in unloaded areas too. |
 
 Acceptance scenarios RM-A11..A15 are in [ROADMAP.md](ROADMAP.md).
 
@@ -1368,6 +1369,7 @@ Accepted decisions:
 | DRONE-D14 | The dock's storage pays the fuel for both ways up front. | DRONE-D4 |
 | DRONE-D15 | The pad's storage is one of the game's own boxes with 16 slots; the drone carries its usual 8. | DRONE-D8 |
 | DRONE-D16 | The pad is an open field case with the landing deck in its base and the controls in its lid. | Pad look |
+| DRONE-D17 | Dock waypoints start on the map only, not on the compass. Beacon-Pads get none. | DRONE-19 |
 
 Known limit: cargo moves between native region files and the shipment file, which
 are not saved together. SAVE-02 applies; no crash-conservation guarantee is

@@ -42,6 +42,8 @@ and fuel feel fair, and whether the take-off looks right.
 3. Become allies. Your friend accepts deliveries from your dock at their own dock. Send them something
    while they are away from it, and again while they are offline.
 4. Both watch one take-off and one landing.
+5. Both open the map (M). Before step 2 your friend must not see your dock in the Waypoints list; after it they
+   must. Rename the dock: the name changes on both maps within seconds. Remove their access: it goes from theirs.
 
 Look for: anything they can see or take that they should not, and drones that look different on the two
 screens.

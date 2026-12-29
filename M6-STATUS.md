@@ -17,6 +17,8 @@ Requirements: DRONE-01..12 and the accepted decisions DRONE-D1..D9 are in [SPECS
 | Save file `logistics.dat` (RSCF v2; v1 loads) with a `.bak` | `Source/Game/Persistence/LogisticsFile.cs` |
 | Block, drone on the pad | `Source/Game/Blocks/BlockRscDock.cs`, `DockCourier.cs` |
 | Window, packages, console | `XUiC_RscDock.cs`, `DockPackages.cs`, `DockCommands.cs` (`rsc dock`) |
+| Dock waypoints: who sees which | `LogisticsStore.MarksFor`, `Source/Logistics/DockMarks.cs` (pure), `DockMarkService.cs` (host) |
+| Dock waypoints on the local map | `Source/Game/UI/DockWaypoints.cs` |
 | Dock IDs, one per placement | `Source/Game/Topology/BlockIdentity.cs` (shared with controllers) |
 
 Things to know before changing it:
@@ -32,6 +34,9 @@ Things to know before changing it:
   of blocks once, when the model appears. A drone 30 blocks up made that group a tall box, and a player
   standing inside it saw none of its blocks.
 - `rsc dock` runs the same code as the window, so the scripted tests cover the window's actions.
+- Dock waypoints are the game's own `Waypoint` with `IsSaved = false`, so player files never hold them. The host
+  sends a player the whole list whenever it changes. Tracking and the compass choice are therefore forgotten on
+  leaving the world, and a waypoint deleted from the list comes back at the next join.
 
 ## Tested in the real game, December 28, 2026
 
@@ -46,6 +51,9 @@ that uses conduits:
 - Without power, incoming cargo waited. After its dock was destroyed, a new dock in the same spot had no
   route and no cargo until Recover, which worked once.
 - A box locked by someone else was refused, and the cargo could still be taken by hand.
+- December 29, suite `m6-dock-map`: a new dock appeared in the map's Waypoints list, followed two renames, stayed
+  tracked through one, and went when its dock was destroyed. After a restart it was back once, and still listed
+  700 blocks away. Not tested: a second player's map.
 
 The unit tests cover the same rules plus damaged files, revoked routes and full buffers.
 
@@ -60,3 +68,6 @@ The unit tests cover the same rules plus damaged files, revoked routes and full 
 - A dock powered through its network cannot charge its courier while its chunk is unloaded. A dock with its
   own wire can. Flights already in the air continue either way.
 - Unlocked boxes beside a dock are open to everyone, as in the base game.
+- A map shows at most 400 docks per player.
+- A dock waypoint shared with the game's Share button becomes a normal waypoint of the other player. It does not
+  follow the dock.

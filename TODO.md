@@ -57,7 +57,8 @@ Current handoff: WIRE-STATUS.md.
 - [x] Scripted game tests `m6-dock` and `m6-dock-away` pass (one player, conduit world).
 - [ ] Owner runs M6-TEST-GUIDE.md, including the two-player part; adjust balance.
 - [ ] Dedicated server and crash behaviour.
-- [ ] Later (owner idea): a map waypoint for each Drone Dock, placed with the dock and renamed with it, so a dock name can be matched to a place.
+- [x] A map waypoint for each Drone Dock, placed with the dock and renamed with it (DRONE-19).
+- [ ] Owner tries the waypoints by hand, then with a second player.
 - [x] First by-hand run: destination ticks, item names in finished flights, blocks hidden after a flight.
 - [x] Give the dock and its drone their own look (DRONE-D10): helipad and scout drone.
 

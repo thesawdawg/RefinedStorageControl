@@ -39,6 +39,8 @@ DRONE DOCK
   from your storage; longer flights need more.
 - Storage disks cannot be sent.
 - If a dock is destroyed, use Recover cargo at another dock you own.
+- Your docks, and docks you were given access to, are in the Waypoints list of
+  your map under the name set in Setup. Track one there to see it on the compass.
 
 BEACON-PAD
 - Calls a drone to wherever you place it. The pad needs no power or land claim.
