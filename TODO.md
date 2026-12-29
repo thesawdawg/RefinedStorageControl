@@ -42,7 +42,8 @@ do not replace the verification work below or authorize P5 automation.
 - [x] Wires replace conduits: either click order, power through the controller, violet wires, conversion of older worlds.
 - [x] Scripted game tests pass with one player: wiring rules, power, restart and the switch, plus all M2-M6 and Beacon-Pad suites on wires.
 - [x] Owner tried wiring, power loss, refusals, the switch, the dock and the Beacon-Pad by hand on small test bases (December 29, 2026).
-- [ ] Switch a copy of the main world, then play it with a second player.
+- [x] A copy of the main world was switched with all items and disks intact; the owner accepted it (December 29, 2026).
+- [ ] Switch the main world itself, then play it with a second player.
 - [ ] Later: "string" points that always show a connection as a pipe-like line the player can route (see WIRE-STATUS.md).
 - [ ] Later: remove the conduit block and code once no world needs them.
 

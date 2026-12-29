@@ -60,11 +60,15 @@ Game 3.5.0 b16 under Proton, one player, throwaway worlds, test kit suites `rsc-
   restart, and a conduit could then be removed without effect. Repeating the switch made only a missing wire.
 - The M2-M6 and Beacon-Pad suites pass on wires.
 
+December 29, 2026: the owner tried wiring, power loss, refusals, the switch, the dock and the Beacon-Pad by hand. A copy
+of a long-played world was switched too: 28 conduits became 5 wires, and 181 kinds of items (166,231 in total) and
+8 disks were the same before, after Cancel, after the switch and after a restart. The owner looked it over and accepted it.
+
 ## Not tested
 
 - A second player. One who is connected during the switch may not see the new wires until they rejoin or the area
   reloads; the network itself works. Switch while nobody else is connected.
-- A large base, a dedicated server, a crash during the switch, and a network that is only partly loaded.
+- A base with many networks, a dedicated server, a crash during the switch, and a network that is only partly loaded.
 
 ## Later
 
