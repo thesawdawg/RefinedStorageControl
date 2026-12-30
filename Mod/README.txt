@@ -93,7 +93,7 @@ stock, alerts, pinned items, drones, crafting or camera. Low stock uses your
 Keep stock targets. A warning sign blinks on every page while something needs attention.
 Each player sees only the storage that they may open.
 Pinned items: choose them in Settings, up to 16 per monitor.
-Large screen: hang monitors side by side in a rectangle, open Settings on one
+Large screen: hang monitors side by side in a rectangle, up to 3x3, open Settings on one
 and press JOIN. One wire to any of them is enough.
 
 Surveillance Camera

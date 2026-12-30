@@ -3,7 +3,8 @@
 The block `rscMonitor` is a wall screen for its network. It is wired like any storage block, costs 3 W at the
 controller and only displays. The owner tried it by hand on December 29, 2026, likes it and wants to build on it.
 All pages and the large screens were tried on December 30, 2026: "looks and feels good". The menu on E had grown too large
-and the game's help text was in the way, so there is now one settings window and a smaller, lower text.
+and the game's help text was in the way, so there is now one settings window and a smaller, lower text. The owner tried
+those and the camera the same day and likes them.
 
 ## What a player gets
 
@@ -27,7 +28,7 @@ and the game's help text was in the way, so there is now one settings window and
   monitor shows one camera, chosen in Settings, or all of them in turn for 10 seconds each. A camera that is too far away
   to be loaded shows the last picture that this player saw, darker and with its age, until the game is left.
 - **Large screens**: press JOIN in Settings. The largest full rectangle of monitors
-  around it, up to 8 on a side, becomes one picture. One wire to any of them is enough for the picture; the others need
+  around it, up to 3x3 (the owner's choice), becomes one picture. One wire to any of them is enough for the picture; the others need
   none. Long lists use several columns on a wide picture and more rows on a tall one. If one monitor is lost, the others
   show the page on their own again.
 - No signal, no power, two controllers and storage that is not loaded each have their own message.
@@ -39,7 +40,7 @@ and the game's help text was in the way, so there is now one settings window and
   on the monitor, such as "Front gate".
 - **The model is the game's motion sensor**, copied from the running game and painted there. The mod's bundle holds only
   a collider, because a mod must not ship the game's files. A prefab of its own also keeps its copies out of the game's
-  pool of motion sensors.
+  pool of motion sensors. The preview before placing and the camera in the player's hand get the same look.
 - **Every game takes its own pictures**, because the world has to be drawn once more for each. One frame draws at most
   one, and only for a camera on a monitor that is near, in view and facing the player. More than three cameras in
   view share the pictures of three. `CameraPicturesPerSecond` in `Settings.xml` changes the rate; each player's own file counts.
@@ -88,5 +89,5 @@ and the game's help text was in the way, so there is now one settings window and
 `rsc-monitor` in the test kit covers the first three pages, a stranger's lock, power loss, a restart and removal with
 one player. `rsc-monitor-alerts` covers low stock, running out, restocking and a restart. `rsc-monitor-pages` covers
 pinned items, a flight, a crafting order and large screens. `rsc-camera` covers two cameras, choosing
-and taking turns, aiming, night, a camera out of reach, a restart and removal. The unit tests cover full
+and taking turns, aiming, night, a camera out of reach, the preview before placing, a restart and removal. The unit tests cover full
 storage and storage that is not loaded. Not tested: a second player, a dedicated server, and the cost of many monitors on a very large storage.

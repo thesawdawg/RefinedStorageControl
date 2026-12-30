@@ -58,9 +58,11 @@ Current handoff: WIRE-STATUS.md.
 - [x] Pages for pinned items, drones and crafting, and monitors that join into one large screen.
 - [x] Owner tried those four by hand and likes them (`rsc-monitor-pages-feel`, December 30, 2026).
 - [x] One settings window instead of a large menu on E, and a help text that does not cover the screen.
-- [ ] Owner tries the settings window and the new place of the help text.
+- [x] Owner tried the settings window and the new place of the help text: "looks really good" (December 30, 2026).
 - [x] Surveillance Camera block, and a camera page that shows its picture.
-- [ ] Owner tries the camera by hand: aiming, the picture by day and at night, and whether the game stays smooth.
+- [x] Owner tried the camera by hand, by day and at night: "this is awesome and works well" (`rsc-camera-feel`, December 30, 2026).
+- [x] Found by the owner: the camera could not be seen before it was placed. The preview and the hand show it now.
+- [x] Large screens are 3x3 at most, as the owner asked.
 - [ ] Check it with a second player: their own view of locked storage, and a page changed by the other player.
 
 How it works: [MONITOR-STATUS.md](MONITOR-STATUS.md).

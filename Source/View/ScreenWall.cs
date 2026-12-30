@@ -29,7 +29,7 @@ namespace RefinedStorageControl.View
     public static class ScreenWall
     {
         /// <summary>The most screens in one row or column.</summary>
-        public const int MaxSide = 8;
+        public const int MaxSide = 3;
         private static readonly WallArea Alone = new WallArea(0, 0, 1, 1);
 
         /// <summary>

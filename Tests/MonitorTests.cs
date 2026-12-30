@@ -143,8 +143,8 @@ internal static class MonitorTests
         }
         Check(Area(ScreenWall.Linked, "aabb", "aAbb") == "-1,-1 2x2", "Two pictures side by side stay apart.");
         Check(Area(ScreenWall.Linked, "aa.", "aAa") == "0,0 1x1", "A picture with a missing screen falls back to single screens.");
-        Check(Area(ScreenWall.Linked, "A.a") == "0,0 1x1" && Area(ScreenWall.Linked, "Aaaaaaaaa") == "0,0 1x1", "A gap or too many screens do not join.");
+        Check(Area(ScreenWall.Linked, "A.a") == "0,0 1x1" && Area(ScreenWall.Linked, "Aaaa") == "0,0 1x1", "A gap or too many screens do not join.");
         Check(Area(ScreenWall.Largest, "a...", "aaAa", "aaa.") == "-2,0 3x2", "The largest full rectangle is joined.");
-        Check(Area(ScreenWall.Largest, "aaaaaAaaaa") == "-5,0 8x1", "A picture has a largest size.");
+        Check(Area(ScreenWall.Largest, "aaaaaAaaaa") == "-2,0 3x1", "A picture has a largest size.");
     }
 }
