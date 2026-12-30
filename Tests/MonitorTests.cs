@@ -33,10 +33,11 @@ internal static class MonitorTests
 
         Alerts(report);
         Activity(report);
-        report = report.WithPins(new[] { "iron", "steel", "gold" }, new Dictionary<string, long> { ["iron"] = 50, ["steel"] = 20, ["wood"] = 9 });
+        report = report.WithSetup(new MonitorSetup(new[] { "iron", "steel", "gold" }, 6, false), new Dictionary<string, long> { ["iron"] = 50, ["steel"] = 20, ["wood"] = 9 });
         Check(string.Join(" ", report.Pinned.Select(l => l.Name + l.Count)) == "iron50 steel20 gold0",
             "Pinned items keep their order and are shown when there are none.");
-        Pins();
+        Cameras(report);
+        Setups();
         Walls();
         byte[] bytes = report.Encode();
         Check(MonitorReport.Read(bytes).Encode().SequenceEqual(bytes), "A report survives being sent.");
@@ -101,20 +102,32 @@ internal static class MonitorTests
         Check(string.Join(" ", new[] { -3, 5, 750, 3900 }.Select(MonitorReport.Clock)) == "0:00 0:05 12:30 1h 05m", "Times are short.");
     }
 
-    private static void Pins()
+    private static void Cameras(MonitorReport report)
     {
-        var pins = new MonitorPins();
-        pins.Set(7, MonitorPins.Change(MonitorPins.Change(pins.Get(7), "ammo", true), "food", true));
-        pins.Set(8, MonitorPins.Change(pins.Get(8), "ammo", true));
-        pins.Set(8, MonitorPins.Change(pins.Get(8), "ammo", false));
+        Check(report.CameraAt(0) == -1, "A network can have no camera.");
+        report.Cameras = new[] { new MonitorCamera(5, "Gate"), new MonitorCamera(6, ""), new MonitorCamera(9, "") };
+        Check(report.CameraAt(25) == 1, "A monitor shows the camera chosen for it.");
+        report.Camera = 7;
+        Check(report.CameraAt(25) == 0, "If that camera is gone, it shows the first one.");
+        report.CameraCycles = true;
+        Check(string.Join(" ", new[] { 0, 9, 10, 25, 30 }.Select(report.CameraAt)) == "0 0 1 2 0", "Cameras take turns.");
+    }
+
+    private static void Setups()
+    {
+        var store = new MonitorSetups();
+        store.Set(7, store.Get(7).WithPin("ammo", true).WithPin("food", true).WithCamera(12, true));
+        store.Set(8, store.Get(8).WithPin("ammo", true));
+        store.Set(8, store.Get(8).WithPin("ammo", false));
         var bytes = new MemoryStream();
-        pins.Write(new BinaryWriter(bytes));
-        var copy = MonitorPins.Read(new BinaryReader(new MemoryStream(bytes.ToArray())));
-        Check(copy.Get(7).SequenceEqual(new[] { "ammo", "food" }) && copy.Get(8).Length == 0 && !copy.Dirty, "Pinned items survive a restart.");
-        Reject<InvalidDataException>(() => MonitorPins.Read(new BinaryReader(new MemoryStream(bytes.ToArray(), 0, (int)bytes.Length - 1))),
+        store.Write(new BinaryWriter(bytes));
+        var copy = MonitorSetups.Read(new BinaryReader(new MemoryStream(bytes.ToArray())));
+        Check(copy.Get(7).Pins.SequenceEqual(new[] { "ammo", "food" }) && copy.Get(7).Camera == 12 && copy.Get(7).Cycles
+            && copy.Get(8).Equals(MonitorSetup.Default) && !copy.Dirty, "What players chose for a monitor survives a restart.");
+        Reject<InvalidDataException>(() => MonitorSetups.Read(new BinaryReader(new MemoryStream(bytes.ToArray(), 0, (int)bytes.Length - 1))),
             "A cut monitor file is refused.");
-        var full = Enumerable.Range(0, MonitorPins.Max).Select(i => "item" + i).ToArray();
-        Check(MonitorPins.Change(full, "more", true).Length == MonitorPins.Max, "A monitor holds a limited number of pinned items.");
+        var full = new MonitorSetup(Enumerable.Range(0, MonitorSetup.MaxPins).Select(i => "item" + i).ToArray(), 0, false);
+        Check(full.WithPin("more", true).Pins.Count == MonitorSetup.MaxPins, "A monitor holds a limited number of pinned items.");
     }
 
     private static void Walls()

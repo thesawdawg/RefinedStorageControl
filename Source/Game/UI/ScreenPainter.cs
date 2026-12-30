@@ -140,6 +140,16 @@ namespace RefinedStorageControl.Game.UI
             Materials.Clear();
         }
 
+        /// <summary>Forgets an image that is about to be freed.</summary>
+        public static void Forget(Texture texture)
+        {
+            foreach (var key in Materials.Keys.Where(k => k.Item2 == texture).ToList())
+            {
+                UnityEngine.Object.Destroy(Materials[key]);
+                Materials.Remove(key);
+            }
+        }
+
         /// <summary>Spreads the picture over a rectangle of screens, of which this is the top left one.</summary>
         /// <param name="columns">Screens side by side.</param>
         /// <param name="rows">Screens above each other.</param>
@@ -218,6 +228,17 @@ namespace RefinedStorageControl.Game.UI
                 new[] { new Vector2(left, top), new Vector2(right, top), new Vector2(right, bottom), new Vector2(left, bottom) }, item.GetIconTint());
         }
 
+        /// <summary>Draws a picture. It fills the space, so what does not fit at the sides or at the top and bottom is left out.</summary>
+        /// <param name="strength">1 as it is; less makes it darker.</param>
+        public void Picture(RenderTexture image, float x, float y, float width, float height, float strength = 1)
+        {
+            float shape = width / height * image.height / image.width;
+            float wide = Mathf.Min(1, shape) / 2, tall = Mathf.Min(1, 1 / shape) / 2;
+            _icons.Quad(image, new[] { new Vector2(x, y), new Vector2(x + width, y), new Vector2(x + width, y + height), new Vector2(x, y + height) },
+                new[] { new Vector2(0.5f - wide, 0.5f + tall), new Vector2(0.5f + wide, 0.5f + tall), new Vector2(0.5f + wide, 0.5f - tall),
+                    new Vector2(0.5f - wide, 0.5f - tall) }, new Color(strength, strength, strength));
+        }
+
         /// <summary>Shows what was drawn since the last call.</summary>
         public void Finish()
         {
@@ -243,7 +264,11 @@ namespace RefinedStorageControl.Game.UI
         private static Material MaterialFor(Material model, Texture texture)
         {
             if (!Materials.TryGetValue((model, texture), out var material) || material == null)
+            {
                 Materials[(model, texture)] = material = new Material(model) { mainTexture = texture };
+                // What the game draws has no meaning in alpha, where other images say what is see-through.
+                material.SetFloat("_Opaque", texture is RenderTexture ? 1 : 0);
+            }
             return material;
         }
 

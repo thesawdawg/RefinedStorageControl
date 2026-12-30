@@ -60,4 +60,9 @@
        is how many such areas may be loaded at once (0-8); 0 turns calls off. -->
   <setting name="BeaconWaitMinutes" value="10" />
   <setting name="BeaconLoadedAreas" value="2" />
+
+  <!-- Surveillance cameras. Pictures per second of each camera on a monitor that you
+       can see (1-30). Each one makes your game draw the world once more, so lower
+       it if your frame rate drops. In co-op every player's own file counts. -->
+  <setting name="CameraPicturesPerSecond" value="8" />
 </settings>

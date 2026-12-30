@@ -114,6 +114,18 @@
       <property name="RequiredPower" value="3" />
       <property name="RscRole" value="Monitor" />
     </block>
+    <!-- The monitors of its network can show its picture. Its model is the game's motion sensor, which the
+         mod copies and paints while the game runs; the bundle only holds its collider. -->
+    <block name="rscCamera">
+      <property name="Extends" value="motionsensor" />
+      <property name="DescriptionKey" value="rscCameraDesc" />
+      <property name="Class" value="RefinedStorageControl.Game.Blocks.RscCamera, RefinedStorageControl" />
+      <property name="Model" value="#@modfolder:Resources/rsc.unity3d?Assets/RSC/Prefabs/rscCamera.prefab" />
+      <property name="CustomIcon" value="motionsensor" />
+      <property name="CustomIconTint" value="7A6AA8" />
+      <property name="RequiredPower" value="3" />
+      <property name="RscRole" value="Camera" />
+    </block>
     <!-- Sends and receives cargo by drone. RscFuelItem is taken from storage for each flight; how
          much, how far and how fast is in Settings.xml. The drone on top is added by the mod. -->
     <block name="rscDroneDock">

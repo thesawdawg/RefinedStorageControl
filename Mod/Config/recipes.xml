@@ -24,6 +24,12 @@
       <ingredient name="resourceElectricParts" count="6" />
       <ingredient name="resourceScrapPolymers" count="6" />
     </recipe>
+    <recipe name="rscCamera" count="1" craft_area="workbench" tags="perkAdvancedEngineering,learnable">
+      <ingredient name="resourceForgedIron" count="2" />
+      <ingredient name="resourceElectricParts" count="5" />
+      <ingredient name="resourceMechanicalParts" count="1" />
+      <ingredient name="resourceScopeLens" count="1" />
+    </recipe>
     <recipe name="rscControllerSimple" count="1" craft_area="workbench" tags="perkAdvancedEngineering,learnable">
       <ingredient name="resourceForgedIron" count="10" />
       <ingredient name="resourceElectricParts" count="6" />

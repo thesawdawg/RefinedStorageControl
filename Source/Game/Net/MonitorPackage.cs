@@ -68,7 +68,7 @@ namespace RefinedStorageControl.Game.Net
         public override void read(PooledBinaryReader r)
         {
             _pos = StreamUtils.ReadVector3i(r);
-            _name = SupplyWire.Text(r, MonitorPins.MaxNameLength);
+            _name = SupplyWire.Text(r, MonitorSetup.MaxNameLength);
             _pinned = r.ReadBoolean();
         }
 
@@ -84,6 +84,46 @@ namespace RefinedStorageControl.Game.Net
         {
             if (ConnectionManager.Instance.IsServer && Sender != null && !Sender.disconnecting)
                 MonitorService.Pin(world?.GetEntity(Sender.entityId) as EntityPlayer, _pos, _name, _pinned);
+        }
+    }
+
+    /// <summary>A player chooses the camera that a monitor shows.</summary>
+    [Preserve]
+    public class NetPackageRscMonitorCamera : NetPackage
+    {
+        private Vector3i _pos;
+        private long _camera;
+        private bool _cycles;
+
+        public override NetPackageDirection PackageDirection => NetPackageDirection.ToServer;
+
+        internal NetPackageRscMonitorCamera Setup(Vector3i pos, long camera, bool cycles)
+        {
+            _pos = pos;
+            _camera = camera;
+            _cycles = cycles;
+            return this;
+        }
+
+        public override void read(PooledBinaryReader r)
+        {
+            _pos = StreamUtils.ReadVector3i(r);
+            _camera = r.ReadInt64();
+            _cycles = r.ReadBoolean();
+        }
+
+        public override void write(PooledBinaryWriter bw)
+        {
+            base.write(bw);
+            StreamUtils.Write(bw, _pos);
+            var w = (BinaryWriter)bw;
+            w.Write(_camera); w.Write(_cycles);
+        }
+
+        public override void ProcessPackage(World world, GameManager callbacks)
+        {
+            if (ConnectionManager.Instance.IsServer && Sender != null && !Sender.disconnecting)
+                MonitorService.ChooseCamera(world?.GetEntity(Sender.entityId) as EntityPlayer, _pos, _camera, _cycles);
         }
     }
 }

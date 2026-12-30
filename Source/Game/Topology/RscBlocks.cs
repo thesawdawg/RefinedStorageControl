@@ -28,6 +28,7 @@ namespace RefinedStorageControl.Game.Topology
                 case "Conduit": kind = NodeKind.Conduit; return true;
                 case "Dock": kind = NodeKind.Dock; return true;
                 case "Monitor": kind = NodeKind.Monitor; return true;
+                case "Camera": kind = NodeKind.Camera; return true;
                 case "Beacon": kind = NodeKind.Beacon; return true; // never part of a network
                 default: return false;
             }

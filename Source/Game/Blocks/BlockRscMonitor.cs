@@ -23,7 +23,7 @@ namespace RefinedStorageControl.Game.Blocks
         public override void OnBlockAdded(WorldBase world, Chunk chunk, Vector3i pos, BlockValue value, PlatformUserIdentifierAbs addedBy)
         {
             base.OnBlockAdded(world, chunk, pos, value, addedBy);
-            ForgetPins(pos); // of a monitor that was here before and got lost without a removal
+            ForgetSetup(pos); // of a monitor that was here before and got lost without a removal
             MonitorService.Track(pos);
         }
 
@@ -42,14 +42,14 @@ namespace RefinedStorageControl.Game.Blocks
         public override void OnBlockRemoved(WorldBase world, Chunk chunk, Vector3i pos, BlockValue value)
         {
             MonitorService.Forget(pos);
-            ForgetPins(pos);
+            ForgetSetup(pos);
             base.OnBlockRemoved(world, chunk, pos, value);
         }
 
-        private static void ForgetPins(Vector3i pos)
+        private static void ForgetSetup(Vector3i pos)
         {
             if (ConnectionManager.Instance.IsServer)
-                Persistence.MonitorFile.Set(pos, new string[0]);
+                Persistence.MonitorFile.Set(pos, MonitorSetup.Default);
         }
 
         public override void OnBlockEntityTransformAfterActivated(WorldBase world, Vector3i pos, BlockValue value, BlockEntityData data)

@@ -8,6 +8,8 @@ Shader "RSC/Screen"
         _Brightness ("Brightness", Range(0, 2)) = 0.8
         // A font's image holds the letters' shape in alpha and no colour.
         [Toggle] _Letters ("Use alpha only", Float) = 0
+        // A camera's picture has no meaning in alpha.
+        [Toggle] _Opaque ("Ignore alpha", Float) = 0
     }
     SubShader
     {
@@ -24,7 +26,7 @@ Shader "RSC/Screen"
             #include "UnityCG.cginc"
 
             sampler2D _MainTex;
-            float _Letters, _Brightness;
+            float _Letters, _Opaque, _Brightness;
 
             struct appdata { float4 vertex : POSITION; float2 uv : TEXCOORD0; fixed4 color : COLOR; };
             struct v2f { float4 pos : SV_POSITION; float2 uv : TEXCOORD0; fixed4 color : COLOR; UNITY_FOG_COORDS(1) };
@@ -44,6 +46,7 @@ Shader "RSC/Screen"
             {
                 fixed4 c = tex2D(_MainTex, i.uv);
                 c.rgb = lerp(c.rgb, fixed3(1, 1, 1), _Letters);
+                c.a = max(c.a, _Opaque);
                 c *= i.color;
                 UNITY_APPLY_FOG(i.fogCoord, c);
                 return c;

@@ -89,12 +89,19 @@ The node save format upgrades to v2; back up the whole save before downgrading.
 Storage Monitor
 Wire it to a storage network like any other storage block. E shows the next
 page. Hold E and open Settings to pick one: storage, top items, changes, low
-stock, alerts, pinned items, drones or crafting. Low stock uses your Keep stock
-targets. A warning sign blinks on every page while something needs attention.
+stock, alerts, pinned items, drones, crafting or camera. Low stock uses your
+Keep stock targets. A warning sign blinks on every page while something needs attention.
 Each player sees only the storage that they may open.
 Pinned items: choose them in Settings, up to 16 per monitor.
 Large screen: hang monitors side by side in a rectangle, open Settings on one
 and press JOIN. One wire to any of them is enough.
+
+Surveillance Camera
+Wire it to the same network as a monitor and choose the camera page there. Press
+E on the camera to aim it with the mouse. Settings on the monitor picks the
+camera or shows all of them in turn. Give a camera a name with hold E, Inspect.
+If it is too far away to be loaded, you see the last picture and its age.
+Pictures cost some frame rate: see CameraPicturesPerSecond in Settings.xml.
 
 Terminal Network tab (experimental M1)
 Use Network -> Devices, Providers or Disconnected. Refresh status after changing

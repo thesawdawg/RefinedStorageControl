@@ -52,9 +52,10 @@ namespace RefinedStorageControl.Game.UI
         private static readonly Color White = new Color(0.93f, 0.96f, 1f), Grey = new Color(0.55f, 0.62f, 0.7f),
             Steel = new Color(0.45f, 0.6f, 0.75f), Line = ScreenPainter.Dim(Steel, 0.35f), Cyan = Hex(0x3FC4F0), Violet = Hex(0xD468E0), Amber = Hex(0xFFA030),
             Green = Hex(0x58E068), Red = Hex(0xFF5A48), Dark = Hex(0x14100C),
-            Teal = Hex(0x4FE0C0), Blue = Hex(0x86A6FF), Yellow = Hex(0xF4D84A);
+            Teal = Hex(0x4FE0C0), Blue = Hex(0x86A6FF), Yellow = Hex(0xF4D84A),
+            Silver = Hex(0xC9D6E4);
         // By the number of the page.
-        private static readonly Color[] PageColors = { Cyan, Green, Amber, Violet, Red, Teal, Blue, Yellow };
+        private static readonly Color[] PageColors = { Cyan, Green, Amber, Violet, Red, Teal, Blue, Yellow, Silver };
         private static readonly Dictionary<Vector3i, MonitorScreen> Shown = new Dictionary<Vector3i, MonitorScreen>();
 
         private ScreenPainter _painter;
@@ -65,6 +66,8 @@ namespace RefinedStorageControl.Game.UI
         private Blocks.MonitorGroup _group;
         private bool _stale, _alarm, _lit, _timed;
         private int _second;
+        private CameraFeed _feed;
+        private RenderTexture _shot;
         private float _next;
 
         /// <summary>Shows a monitor's picture on its model.</summary>
@@ -130,6 +133,7 @@ namespace RefinedStorageControl.Game.UI
 
         private void Update()
         {
+            CameraFeeds.Tick();
             if (Time.time < _next)
                 return;
             _next = Time.time + SecondsBetween;
@@ -151,6 +155,11 @@ namespace RefinedStorageControl.Game.UI
             var page = Blocks.BlockRscMonitor.PageOf(GameManager.Instance.World.GetBlock(_pos));
             bool lit = !_alarm || (int)(Time.time / SecondsLit) % 2 == 0;
             int second = (int)MonitorFeed.Clock;
+            if (page != MonitorPage.Camera)
+                _feed = null;
+            else if (_feed != null && Watched())
+                CameraFeeds.Want(_feed, FilmSize);
+            _stale |= _feed != null && _feed.Picture != _shot;
             if (!_stale && report == _report && page == _page && lit == _lit && !(_timed && second != _second))
                 return;
             _lit = lit;
@@ -189,6 +198,8 @@ namespace RefinedStorageControl.Game.UI
                     Drones();
                 else if (_page == MonitorPage.Crafting)
                     Crafting();
+                else if (_page == MonitorPage.Camera)
+                    Film();
                 else
                     Overview();
             }
@@ -547,5 +558,66 @@ namespace RefinedStorageControl.Game.UI
                 _painter.Shape(new Vector2(x, from - 0.5f), new Vector2(x + step, to - 0.5f), new Vector2(x + step, to + 0.5f), new Vector2(x, from + 0.5f), Amber);
             }
         }
+
+        private const float FilmTop = 14.5f, FilmFoot = 9.5f;
+
+        /// <summary>Size of a camera's picture in pixels, in the shape of this screen.</summary>
+        private Vector2Int FilmSize
+        {
+            get
+            {
+                int tall = _group.Joined ? 540 : 360;
+                return new Vector2Int(Mathf.RoundToInt(tall * Wide / (_painter.Height - FilmTop - FilmFoot)), tall);
+            }
+        }
+
+        // Nobody needs a new picture on a screen that is behind the player or turned away.
+        private bool Watched()
+        {
+            var eye = GameManager.Instance.World.GetPrimaryPlayer()?.playerCamera;
+            if (eye == null || Vector3.Dot(eye.transform.position - _screen.position, _screen.forward) > 0)
+                return false;
+            var middle = _screen.position + _screen.rotation * new Vector3(_group.Width / 2f, -_group.Height / 2f, 0);
+            var size = Vector3.one * Mathf.Max(_group.Width, _group.Height);
+            return GeometryUtility.TestPlanesAABB(GeometryUtility.CalculateFrustumPlanes(eye), new Bounds(middle, size));
+        }
+
+        private void Film()
+        {
+            int index = _report.CameraAt((int)MonitorFeed.Clock);
+            _feed = null;
+            if (index < 0)
+            {
+                Message("NoCameras", Grey);
+                return;
+            }
+            _timed = true; // the age of the picture, and whose turn it is
+            var camera = _report.Cameras[index];
+            var pos = Topology.RscBlocks.FromNodeId(new Core.NodeId(camera.Position));
+            _feed = CameraFeeds.Get(pos);
+            _shot = _feed.Picture;
+            bool live = CameraHead.At(pos) != null;
+            if (_shot != null)
+                _painter.Picture(_shot, Left, FilmTop, Wide, _painter.Height - FilmTop - FilmFoot, live ? 1 : 0.4f);
+            else if (!live)
+                Message("CameraAway", Red);
+            if (live)
+                CameraFeeds.Want(_feed, FilmSize);
+
+            float line = _painter.Height - 5;
+            string state = live ? Say("CameraLive") : _shot == null ? "" : Ago(Time.time - _feed.Taken);
+            var color = live ? Red : Amber;
+            if (state.Length > 0)
+                _painter.Box(Left, line - 1.4f, 2.8f, 2.8f, live && _second % 2 == 0 ? ScreenPainter.Dim(color, 0.45f) : color);
+            _painter.Text(state, Left + 4.5f, line, 5.5f, live ? White : color);
+            float used = 6.5f + _painter.Measure(state, 5.5f);
+            string name = camera.Name.Length > 0 ? camera.Name : string.Format(Say("CameraNumber"), index + 1);
+            if (_report.Cameras.Length > 1)
+                name += "   " + (index + 1) + " / " + _report.Cameras.Length;
+            _painter.Text(name, Right, line, 5.5f, White, TextAlign.Right, Wide - used);
+        }
+
+        private static string Ago(float seconds) => seconds < 60
+            ? string.Format(Say("SecondsAgo"), (int)seconds) : string.Format(Say("MinutesAgo"), (int)(seconds / 60));
     }
 }

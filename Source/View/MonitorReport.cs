@@ -12,7 +12,7 @@ namespace RefinedStorageControl.View
     public enum MonitorState { Ready, Partial, Disconnected, Conflict, NoPower }
 
     /// <summary>What a monitor shows. The number is kept in the block, so only add at the end.</summary>
-    public enum MonitorPage { Overview, Items, Changes, LowStock, Alerts, Pinned, Drones, Crafting }
+    public enum MonitorPage { Overview, Items, Changes, LowStock, Alerts, Pinned, Drones, Crafting, Camera }
 
     /// <summary>One kind of item on a monitor.</summary>
     public readonly struct MonitorLine
@@ -43,6 +43,23 @@ namespace RefinedStorageControl.View
             Name = name;
             Stored = stored;
             Target = target;
+        }
+    }
+
+    /// <summary>A camera that a monitor can show.</summary>
+    public readonly struct MonitorCamera
+    {
+        /// <summary>Where it is, packed into a number.</summary>
+        public long Position { get; }
+
+        /// <summary>The name that a player gave it, or nothing.</summary>
+        public string Name { get; }
+
+        /// <summary>Creates an entry.</summary>
+        public MonitorCamera(long position, string name)
+        {
+            Position = position;
+            Name = name;
         }
     }
 
@@ -83,6 +100,9 @@ namespace RefinedStorageControl.View
     /// <summary>What one player sees on the monitors of one network. It only counts storage that this player may open.</summary>
     public sealed class MonitorReport
     {
+        public const int MaxCameras = 64;
+        /// <summary>How long each camera is shown when they take turns.</summary>
+        public const int SecondsPerCamera = 10;
         public const int MaxLines = 16, MaxPoints = MonitorHistory.MaxSamples + 1;
         /// <summary>From this percentage on, storage counts as nearly full.</summary>
         public const int NearlyFull = 90;
@@ -128,6 +148,19 @@ namespace RefinedStorageControl.View
         public MonitorJob[] Jobs = new MonitorJob[0];
         public int JobCount, Stations;
 
+        /// <summary>The cameras of the network, always in the same order.</summary>
+        public MonitorCamera[] Cameras = new MonitorCamera[0];
+
+        /// <summary>The camera chosen for this monitor (0 for the first one), and whether it shows all in turn.</summary>
+        public long Camera;
+        public bool CameraCycles;
+
+        /// <summary>Returns which of <see cref="Cameras"/> to show, or -1 if there is none. All players see the same one.</summary>
+        /// <param name="clock">Seconds on the host's clock.</param>
+        public int CameraAt(int clock) => Cameras.Length == 0 ? -1
+            : CameraCycles ? clock / SecondsPerCamera % Cameras.Length
+            : Math.Max(0, Array.FindIndex(Cameras, c => c.Position == Camera)); // the first one, if the chosen one is gone
+
         /// <summary>Number of warnings, including those that <see cref="Alerts"/> has no room for.</summary>
         public int AlertCount => Alerts.Length + (State == MonitorState.Ready ? Unmet - Low.Length : 0);
 
@@ -164,15 +197,17 @@ namespace RefinedStorageControl.View
                 .Select(t => new MonitorShortage(t.Line.Item.ItemName, t.Stored, t.Line.Target)).ToArray();
         }
 
-        /// <summary>Returns the same report for a monitor with its own pinned items.</summary>
-        /// <param name="names">Internal names of the pinned items.</param>
+        /// <summary>Returns the same report for a monitor with its own setup.</summary>
+        /// <param name="setup">What players chose for it.</param>
         /// <param name="counts">Items by internal name.</param>
-        public MonitorReport WithPins(string[] names, IReadOnlyDictionary<string, long> counts)
+        public MonitorReport WithSetup(MonitorSetup setup, IReadOnlyDictionary<string, long> counts)
         {
-            if (names.Length == 0)
+            if (setup.Equals(MonitorSetup.Default))
                 return this;
             var copy = (MonitorReport)MemberwiseClone();
-            copy.Pinned = names.Select(n => new MonitorLine(n, counts.TryGetValue(n, out long count) ? count : 0)).ToArray();
+            copy.Pinned = setup.Pins.Select(n => new MonitorLine(n, counts.TryGetValue(n, out long count) ? count : 0)).ToArray();
+            copy.Camera = setup.Camera;
+            copy.CameraCycles = setup.Cycles;
             return copy;
         }
 
@@ -245,6 +280,11 @@ namespace RefinedStorageControl.View
             {
                 w.Write(job.Item); w.Write(job.Count); w.Write(job.Station); w.Write((int)job.State); w.Write(job.Ends);
             }
+            w.Write(Camera); w.Write(CameraCycles); w.Write(Cameras.Length);
+            foreach (var camera in Cameras)
+            {
+                w.Write(camera.Position); w.Write(camera.Name);
+            }
         });
 
         /// <summary>Reads and checks a report.</summary>
@@ -280,6 +320,10 @@ namespace RefinedStorageControl.View
                 for (int i = 0; i < report.Jobs.Length; i++)
                     report.Jobs[i] = new MonitorJob(SupplyWire.Text(r, MaxNameBytes), r.ReadInt32(), SupplyWire.Text(r, MaxNameBytes),
                         ReadState<MonitorJobState>(r), r.ReadInt32());
+                report.Camera = r.ReadInt64(); report.CameraCycles = r.ReadBoolean();
+                report.Cameras = new MonitorCamera[SupplyWire.Count(r, MaxCameras)];
+                for (int i = 0; i < report.Cameras.Length; i++)
+                    report.Cameras[i] = new MonitorCamera(r.ReadInt64(), SupplyWire.Text(r, MaxNameBytes));
             });
             return report;
         }

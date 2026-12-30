@@ -55,6 +55,9 @@ namespace RefinedStorageControl.Config
         public double BeaconWaitMinutes { get; private set; } = 10;
         public int BeaconLoadedAreas { get; private set; } = 2;
 
+        // How often a surveillance camera takes a picture. Each player's own file counts, because it costs only them.
+        public int CameraPicturesPerSecond { get; private set; } = 8;
+
         public static RscSettings Current { get; set; } = new RscSettings();
 
         private static readonly Field[] Fields =
@@ -80,7 +83,8 @@ namespace RefinedStorageControl.Config
             Real("DockChargeSecondsPer100", 0, 60, (s, v) => s.DockChargeSecondsPer100 = v, s => s.DockChargeSecondsPer100),
             Real("DockFuelPer100", 0, 1000, (s, v) => s.DockFuelPer100 = v, s => s.DockFuelPer100),
             Real("BeaconWaitMinutes", 0.5, 1440, (s, v) => s.BeaconWaitMinutes = v, s => s.BeaconWaitMinutes),
-            Int("BeaconLoadedAreas", 0, 8, (s, v) => s.BeaconLoadedAreas = (int)v, s => s.BeaconLoadedAreas)
+            Int("BeaconLoadedAreas", 0, 8, (s, v) => s.BeaconLoadedAreas = (int)v, s => s.BeaconLoadedAreas),
+            Int("CameraPicturesPerSecond", 1, 30, (s, v) => s.CameraPicturesPerSecond = (int)v, s => s.CameraPicturesPerSecond)
         };
 
         public static IEnumerable<string> Names

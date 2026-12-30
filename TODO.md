@@ -59,6 +59,8 @@ Current handoff: WIRE-STATUS.md.
 - [x] Owner tried those four by hand and likes them (`rsc-monitor-pages-feel`, December 30, 2026).
 - [x] One settings window instead of a large menu on E, and a help text that does not cover the screen.
 - [ ] Owner tries the settings window and the new place of the help text.
+- [x] Surveillance Camera block, and a camera page that shows its picture.
+- [ ] Owner tries the camera by hand: aiming, the picture by day and at night, and whether the game stays smooth.
 - [ ] Check it with a second player: their own view of locked storage, and a page changed by the other player.
 
 How it works: [MONITOR-STATUS.md](MONITOR-STATUS.md).

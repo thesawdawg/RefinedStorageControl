@@ -67,20 +67,34 @@ namespace RefinedStorageControl.Game.Providers
         /// <param name="pinned">Whether it should be shown.</param>
         public static void Pin(EntityPlayer player, Vector3i pos, string name, bool pinned)
         {
+            if (!pinned || ItemClass.GetItemClass(name) != null)
+                Change(player, pos, setup => setup.WithPin(name, pinned));
+        }
+
+        /// <summary>Chooses the camera that a monitor shows, for all players. Host only.</summary>
+        /// <param name="player">Who asks; must stand near it.</param>
+        /// <param name="pos">The monitor. If it is part of a large screen, all of that changes.</param>
+        /// <param name="camera">Position of the camera, or 0 for the first one.</param>
+        /// <param name="cycles">Whether to show all cameras in turn.</param>
+        public static void ChooseCamera(EntityPlayer player, Vector3i pos, long camera, bool cycles) =>
+            Change(player, pos, setup => setup.WithCamera(camera, cycles));
+
+        private static void Change(EntityPlayer player, Vector3i pos, Func<MonitorSetup, MonitorSetup> change)
+        {
             var world = GameManager.Instance.World;
             if (player == null || Vector3.Distance(player.position, pos.ToVector3() + Vector3.one * 0.5f) > DockEditorService.Reach + ScreenWall.MaxSide
-                || !(world.GetBlock(pos).Block is Blocks.BlockRscMonitor) || pinned && ItemClass.GetItemClass(name) == null)
+                || !(world.GetBlock(pos).Block is Blocks.BlockRscMonitor))
                 return;
-            var names = MonitorPins.Change(PinsOf(pos), name, pinned);
+            var changed = change(SetupOf(pos));
             foreach (var panel in Blocks.MonitorWall.GroupOf(pos).Panels)
-                MonitorFile.Set(panel, names);
+                MonitorFile.Set(panel, changed);
             Jobs.Clear();
             _next = 0; // show it at once
         }
 
-        // A large screen shows what is pinned to its first monitor that has anything.
-        private static string[] PinsOf(Vector3i pos) =>
-            Blocks.MonitorWall.GroupOf(pos).Panels.Select(MonitorFile.Get).FirstOrDefault(p => p.Length > 0) ?? new string[0];
+        // A large screen follows its first monitor for which something was chosen.
+        private static MonitorSetup SetupOf(Vector3i pos) =>
+            Blocks.MonitorWall.GroupOf(pos).Panels.Select(MonitorFile.Get).FirstOrDefault(s => !s.Equals(MonitorSetup.Default)) ?? MonitorSetup.Default;
 
         /// <summary>Stops serving a monitor that was removed or unloaded.</summary>
         /// <param name="pos">Its position.</param>
@@ -145,7 +159,7 @@ namespace RefinedStorageControl.Game.Providers
             if (job.Client == null)
             {
                 foreach (var pos in job.Monitors)
-                    UI.MonitorFeed.Accept(pos, report.WithPins(PinsOf(pos), counts), Time.time);
+                    UI.MonitorFeed.Accept(pos, report.WithSetup(SetupOf(pos), counts), Time.time);
                 return;
             }
             if (job.Client.disconnecting || !(GameManager.Instance.World.GetEntity(job.Client.entityId) is EntityPlayer player))
@@ -160,8 +174,8 @@ namespace RefinedStorageControl.Game.Providers
                     sent.Remove(pos); // that player's game drops the report when it unloads the area
                     continue;
                 }
-                var pins = PinsOf(pos);
-                byte[] body = pins.Length == 0 ? plain : report.WithPins(pins, counts).Encode();
+                var setup = SetupOf(pos);
+                byte[] body = setup.Equals(MonitorSetup.Default) ? plain : report.WithSetup(setup, counts).Encode();
                 if (sent.TryGetValue(pos, out var last) && last.SequenceEqual(body))
                     continue;
                 sent[pos] = body;
@@ -194,6 +208,8 @@ namespace RefinedStorageControl.Game.Providers
             bool complete = members.All(m => LoadedAround(world, RscBlocks.FromNodeId(m)));
             report.State = complete ? MonitorState.Ready : MonitorState.Partial;
             report.Devices = members.Count;
+            report.Cameras = members.Where(m => graph.KindOf(m) == NodeKind.Camera).OrderBy(m => m).Take(MonitorReport.MaxCameras)
+                .Select(m => new MonitorCamera(m.Value, NodeConfigFile.Store.Get(m.Value).Label)).ToArray();
             report.Watts = net.Tier == ControllerTier.Advanced ? ConduitGraph.Demand(graph, controller, ServerTopology.Parts) : 0;
 
             var counts = new Dictionary<string, long>();

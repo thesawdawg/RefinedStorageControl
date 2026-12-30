@@ -93,6 +93,7 @@ public static class RscBundleBuilder
                 prefabs.Add(MakePrefab(name));
             foreach (string name in Parts)
                 prefabs.Add(MakePart(name));
+            prefabs.Add(MakeCamera());
 
             foreach (string p in prefabs)
                 AssetImporter.GetAtPath(p).SetAssetBundleNameAndVariant(BundleName, "");
@@ -125,6 +126,20 @@ public static class RscBundleBuilder
         var bounds = Bounds(model);
         model.transform.localPosition -= new Vector3(bounds.center.x, bounds.min.y, bounds.center.z);
         return SavePrefab(name, rootGo, bounds);
+    }
+
+    // Only what the game needs at start: the collider and the wire point of its motion sensor. The mod adds a painted
+    // copy of the sensor's model while the game runs, because a mod must not ship the game's own files.
+    private static string MakeCamera()
+    {
+        var rootGo = new GameObject("rscCamera") { tag = BlockTag, layer = 0 };
+        var box = rootGo.AddComponent<BoxCollider>();
+        box.center = new Vector3(0, 0.273f, -0.241f);
+        box.size = new Vector3(0.214f, 0.33f, 0.517f);
+        var wire = new GameObject("WireOffset");
+        wire.transform.SetParent(rootGo.transform, false);
+        wire.transform.localPosition = new Vector3(0, 0.16f, -0.495f);
+        return SavePrefab(rootGo.name, rootGo, new Bounds(box.center, box.size));
     }
 
     private static string SavePrefab(string name, GameObject rootGo, Bounds bounds)

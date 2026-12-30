@@ -224,7 +224,7 @@ rscBeaconNotOwner,UI,UI,false,false,Only the player who placed this Beacon-Pad c
 rscBeaconNotEmpty,UI,UI,false,false,Empty the Beacon-Pad's box before picking it up
 rscBeaconBusy,UI,UI,false,false,A drone is using this Beacon-Pad
 rscMonitor,blocks,Block,false,false,Storage Monitor
-rscMonitorDesc,blocks,Block,false,false,"A wall screen for your storage. It shows how full the network is, what you have most of, what changed and what runs low, items you pick yourself, your drones and what is being crafted. It blinks when something needs your attention. Each player sees only the storage they may open. Press E to change the page. Hold E and open Settings to pick one, choose items or join monitors that hang side by side."
+rscMonitorDesc,blocks,Block,false,false,"A wall screen for your storage. It shows how full the network is, what you have most of, what changed and what runs low, items you pick yourself, your drones, what is being crafted and the picture of a Surveillance Camera. It blinks when something needs your attention. Each player sees only the storage they may open. Press E to change the page. Hold E and open Settings to pick one, choose items or join monitors that hang side by side."
 rscPromptMonitor,UI,UI,false,false,{0} Next page   (hold: settings)
 blockcommand_rsc_page_next,UI,UI,false,false,Next page
 blockcommand_rsc_monitor_settings,UI,UI,false,false,Settings
@@ -312,3 +312,20 @@ rscPinsHint,UI,UI,false,false,Click an icon to remove it. Click one below to add
 rscPinsKnown,UI,UI,false,false,In your storage
 rscPinsFound,UI,UI,false,false,All items that match
 rscPinsNone,UI,UI,false,false,Nothing found
+rscCamera,blocks,Block,false,false,Surveillance Camera
+rscCameraDesc,blocks,Block,false,false,"Films its surroundings for the Storage Monitors of its network. Wire it like any other storage block and choose the camera page on a monitor. Press E to aim it. Hold E and open Inspect to give it a name. Your game can only film places near enough to be loaded; for a camera that is too far away, a monitor shows the last picture that you saw."
+rscPromptCamera,UI,UI,false,false,{0} Aim {1}
+rscCameraNoNetwork,UI,UI,false,false,Wire the camera to a working storage network first
+blockcommand_rsc_aim,UI,UI,false,false,Aim the camera
+rscMonitorPageCamera,UI,UI,false,false,CAMERA
+rscMonitorNoCameras,UI,UI,false,false,NO CAMERAS
+rscMonitorNoCamerasHint,UI,UI,false,false,Wire a Surveillance Camera to this network
+rscMonitorCameraAway,UI,UI,false,false,NO PICTURE
+rscMonitorCameraAwayHint,UI,UI,false,false,This camera is too far away
+rscMonitorCameraLive,UI,UI,false,false,LIVE
+rscMonitorSecondsAgo,UI,UI,false,false,{0} s ago
+rscMonitorMinutesAgo,UI,UI,false,false,{0} min ago
+rscMonitorCameraNumber,UI,UI,false,false,Camera {0}
+rscMonitorCameraNone,UI,UI,false,false,No cameras on this network
+rscMonitorCameraAll,UI,UI,false,false,"{0} cameras, {1} s each"
+rscMonitorCameraCycle,UI,UI,false,false,TAKE TURNS
