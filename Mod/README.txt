@@ -88,8 +88,9 @@ The node save format upgrades to v2; back up the whole save before downgrading.
 
 Storage Monitor
 Wire it to a storage network like any other storage block. E shows the next
-page, hold E picks one: storage, top items or changes. Each player sees only
-the storage that they may open.
+page, hold E picks one: storage, top items, changes, low stock or alerts. Low
+stock uses your Keep stock targets. A warning sign blinks on every page while
+something needs attention. Each player sees only the storage that they may open.
 
 Terminal Network tab (experimental M1)
 Use Network -> Devices, Providers or Disconnected. Refresh status after changing

@@ -224,7 +224,7 @@ rscBeaconNotOwner,UI,UI,false,false,Only the player who placed this Beacon-Pad c
 rscBeaconNotEmpty,UI,UI,false,false,Empty the Beacon-Pad's box before picking it up
 rscBeaconBusy,UI,UI,false,false,A drone is using this Beacon-Pad
 rscMonitor,blocks,Block,false,false,Storage Monitor
-rscMonitorDesc,blocks,Block,false,false,"A wall screen for your storage. It shows how full the network is, what you have most of and what changed. Each player sees only the storage they may open. Press E to change the page."
+rscMonitorDesc,blocks,Block,false,false,"A wall screen for your storage. It shows how full the network is, what you have most of, what changed and what runs low, and it blinks when something needs your attention. Each player sees only the storage they may open. Press E to change the page."
 rscPromptMonitor,UI,UI,false,false,{0} Next page
 blockcommand_rsc_page_next,UI,UI,false,false,Next page
 blockcommand_rsc_page0,UI,UI,false,false,Show the overview
@@ -254,3 +254,23 @@ rscMonitorConflict,UI,UI,false,false,CONFLICT
 rscMonitorConflictHint,UI,UI,false,false,Two controllers on one network
 rscMonitorNoPower,UI,UI,false,false,NO POWER
 rscMonitorNoPowerHint,UI,UI,false,false,Check the controller's supply
+blockcommand_rsc_page3,UI,UI,false,false,Show low stock
+blockcommand_rsc_page4,UI,UI,false,false,Show alerts
+rscMonitorPageLowStock,UI,UI,false,false,LOW STOCK
+rscMonitorPageAlerts,UI,UI,false,false,ALERTS
+rscMonitorShort,UI,UI,false,false,Below target: {0} of {1}
+rscMonitorNoTargets,UI,UI,false,false,NO TARGETS
+rscMonitorNoTargetsHint,UI,UI,false,false,Set them with Keep stock at a terminal
+rscMonitorStocked,UI,UI,false,false,ALL STOCKED
+rscMonitorStockedHint,UI,UI,false,false,Targets met: {0}
+rscMonitorAllGood,UI,UI,false,false,ALL GOOD
+rscMonitorAllGoodHint,UI,UI,false,false,Nothing needs your attention
+rscMonitorUnsure,UI,UI,false,false,NOT SURE
+rscMonitorUnsureHint,UI,UI,false,false,Part of the network is not loaded
+rscMonitorOneAlert,UI,UI,false,false,1 ALERT
+rscMonitorManyAlerts,UI,UI,false,false,{0} ALERTS
+rscMonitorDisksFull,UI,UI,false,false,Disks nearly full
+rscMonitorBoxesFull,UI,UI,false,false,Boxes nearly full
+rscMonitorOutOfStock,UI,UI,false,false,No {0}
+rscMonitorLowStock,UI,UI,false,false,{0}
+rscMonitorMore,UI,UI,false,false,and {0} more

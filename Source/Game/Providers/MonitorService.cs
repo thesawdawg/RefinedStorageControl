@@ -4,7 +4,10 @@ using System.Linq;
 using System.Runtime.CompilerServices;
 using RefinedStorageControl.Core;
 using RefinedStorageControl.Game.Net;
+using RefinedStorageControl.Game.Persistence;
 using RefinedStorageControl.Game.Topology;
+using RefinedStorageControl.Loadouts;
+using RefinedStorageControl.Stock;
 using RefinedStorageControl.View;
 using UnityEngine;
 
@@ -168,13 +171,17 @@ namespace RefinedStorageControl.Game.Providers
             report.Watts = net.Tier == ControllerTier.Advanced ? ConduitGraph.Demand(graph, controller, ServerTopology.Parts) : 0;
 
             var counts = new Dictionary<string, long>();
+            // A controller from before Keep stock has no identity, and therefore no targets, until that window is first used.
+            var identity = BlockIdentity.Controllers.Peek(RscBlocks.FromNodeId(controller));
+            var targets = identity == Guid.Empty ? null : StockTargetFile.Store?.Get(user.CombinedString, identity);
+            var stock = new TargetCounter(targets);
             foreach (var provider in net.Providers)
                 if (!provider.CanView(user))
                     report.Locked++;
                 else if (provider is DiskStorage disk)
-                    Count(disk, report, counts);
+                    Count(disk, report, counts, stock);
                 else if (provider is ContainerStorage box)
-                    Count(box, report, counts);
+                    Count(box, report, counts, stock);
             var key = (user.CombinedString, controller);
             if (!Histories.TryGetValue(key, out var history))
                 Histories[key] = history = new MonitorHistory();
@@ -182,6 +189,8 @@ namespace RefinedStorageControl.Game.Providers
             if (complete)
                 history.Add(Time.time, counts);
             report.SetItems(counts, history, Time.time);
+            if (targets != null)
+                report.SetTargets(StockPreview.Build(targets, stock.Counts, null, item => LoadoutService.Resolve(item, out _)));
             return report;
         }
 
@@ -190,17 +199,17 @@ namespace RefinedStorageControl.Game.Providers
             new[] { new Vector3i(1, 0, 0), new Vector3i(-1, 0, 0), new Vector3i(0, 0, 1), new Vector3i(0, 0, -1) }
                 .All(side => world.GetChunkFromWorldPos(pos + side) != null);
 
-        private static void Count(DiskStorage disk, MonitorReport report, Dictionary<string, long> counts)
+        private static void Count(DiskStorage disk, MonitorReport report, Dictionary<string, long> counts, TargetCounter stock)
         {
             report.Disks++;
             report.DiskUsed += disk.Record.Used;
             report.DiskCapacity += disk.Record.Capacity;
             foreach (var pair in disk.Record.Items)
-                Add(counts, ItemKeys.ToItemValue(pair.Key), pair.Value);
+                Add(counts, stock, ItemKeys.ToItemValue(pair.Key), pair.Value);
         }
 
         // Counts what the terminal lists: a slot that its owner locked is not part of the network.
-        private static void Count(ContainerStorage box, MonitorReport report, Dictionary<string, long> counts)
+        private static void Count(ContainerStorage box, MonitorReport report, Dictionary<string, long> counts, TargetCounter stock)
         {
             report.Boxes++;
             var container = box.Container;
@@ -213,17 +222,40 @@ namespace RefinedStorageControl.Game.Providers
                 if (GridEndpoint.IsEmpty(stack))
                     continue;
                 report.SlotsUsed++;
-                Add(counts, stack.itemValue, stack.count);
+                Add(counts, stock, stack.itemValue, stack.count);
             }
         }
 
-        private static void Add(Dictionary<string, long> counts, ItemValue item, long count)
+        private static void Add(Dictionary<string, long> counts, TargetCounter stock, ItemValue item, long count)
         {
             string name = item.ItemClass?.GetItemName();
             if (name == null)
                 return; // its mod was removed
             counts.TryGetValue(name, out long sum);
             counts[name] = sum + count;
+            stock.Add(name, item, count);
+        }
+
+        /// <summary>
+        /// Counts the items that have a Keep stock target. Like the Keep stock window it tells variants of an item
+        /// apart, which takes too long to do for everything that is stored.
+        /// </summary>
+        private sealed class TargetCounter
+        {
+            private readonly HashSet<string> _names;
+
+            public List<LoadoutCount> Counts { get; } = new List<LoadoutCount>();
+
+            public TargetCounter(StockTargetSet targets)
+            {
+                _names = new HashSet<string>(targets?.Lines.Select(l => l.Item.ItemName) ?? Enumerable.Empty<string>());
+            }
+
+            public void Add(string name, ItemValue item, long count)
+            {
+                if (_names.Contains(name) && LoadoutService.TryItem(item, out var kind))
+                    Counts.Add(new LoadoutCount(kind, count));
+            }
         }
     }
 }

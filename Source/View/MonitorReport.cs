@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Linq;
+using RefinedStorageControl.Stock;
 using RefinedStorageControl.Supply;
 
 namespace RefinedStorageControl.View
@@ -11,7 +12,7 @@ namespace RefinedStorageControl.View
     public enum MonitorState { Ready, Partial, Disconnected, Conflict, NoPower }
 
     /// <summary>What a monitor shows. The number is kept in the block, so only add at the end.</summary>
-    public enum MonitorPage { Overview, Items, Changes }
+    public enum MonitorPage { Overview, Items, Changes, LowStock, Alerts }
 
     /// <summary>One kind of item on a monitor.</summary>
     public readonly struct MonitorLine
@@ -28,10 +29,63 @@ namespace RefinedStorageControl.View
         }
     }
 
+    /// <summary>An item of which there is less than the player's Keep stock target.</summary>
+    public readonly struct MonitorShortage
+    {
+        /// <summary>The game's internal name.</summary>
+        public string Name { get; }
+        public long Stored { get; }
+        public int Target { get; }
+
+        /// <summary>Creates a line.</summary>
+        public MonitorShortage(string name, long stored, int target)
+        {
+            Name = name;
+            Stored = stored;
+            Target = target;
+        }
+    }
+
+    /// <summary>What a monitor warns of. The order is the order on the screen.</summary>
+    public enum MonitorAlertKind { DisksFull, BoxesFull, OutOfStock, LowStock }
+
+    /// <summary>One warning.</summary>
+    public readonly struct MonitorAlert
+    {
+        public MonitorAlertKind Kind { get; }
+
+        /// <summary>The item that is short. Only set for the two kinds about stock.</summary>
+        public MonitorShortage Item { get; }
+
+        /// <summary>How full the storage is. Only set for the two kinds about room.</summary>
+        public int Percent { get; }
+
+        /// <summary>Whether it is more than an early warning.</summary>
+        public bool Urgent => Kind == MonitorAlertKind.OutOfStock || Percent >= 98;
+
+        /// <summary>Creates a warning about room.</summary>
+        public MonitorAlert(MonitorAlertKind kind, int percent)
+        {
+            Kind = kind;
+            Percent = percent;
+            Item = default;
+        }
+
+        /// <summary>Creates a warning about an item.</summary>
+        public MonitorAlert(MonitorShortage item)
+        {
+            Kind = item.Stored == 0 ? MonitorAlertKind.OutOfStock : MonitorAlertKind.LowStock;
+            Percent = 0;
+            Item = item;
+        }
+    }
+
     /// <summary>What one player sees on the monitors of one network. It only counts storage that this player may open.</summary>
     public sealed class MonitorReport
     {
         public const int MaxLines = 8, MaxPoints = MonitorHistory.MaxSamples + 1;
+        /// <summary>From this percentage on, storage counts as nearly full.</summary>
+        public const int NearlyFull = 90;
         private const int MaxNameBytes = 256;
 
         public MonitorState State;
@@ -56,6 +110,48 @@ namespace RefinedStorageControl.View
 
         /// <summary>Minutes since the first point of the graph.</summary>
         public int GraphMinutes;
+
+        /// <summary>The player's Keep stock targets for this network, and how many of them are not met.</summary>
+        public int Targets, Unmet;
+
+        /// <summary>The items that are shortest of their target, the emptiest first.</summary>
+        public MonitorShortage[] Low = new MonitorShortage[0];
+
+        /// <summary>Number of warnings, including those that <see cref="Alerts"/> has no room for.</summary>
+        public int AlertCount => Alerts.Length + (State == MonitorState.Ready ? Unmet - Low.Length : 0);
+
+        /// <summary>What needs attention, the most important first.</summary>
+        public MonitorAlert[] Alerts
+        {
+            get
+            {
+                var alerts = new List<MonitorAlert>();
+                if (Percent(DiskUsed, DiskCapacity) >= NearlyFull)
+                    alerts.Add(new MonitorAlert(MonitorAlertKind.DisksFull, Percent(DiskUsed, DiskCapacity)));
+                if (Percent(SlotsUsed, Slots) >= NearlyFull)
+                    alerts.Add(new MonitorAlert(MonitorAlertKind.BoxesFull, Percent(SlotsUsed, Slots)));
+                // What is in an unloaded box would seem to have run out.
+                if (State == MonitorState.Ready)
+                    alerts.AddRange(Low.Select(item => new MonitorAlert(item)));
+                return alerts.OrderBy(a => a.Kind).ToArray();
+            }
+        }
+
+        /// <summary>Returns how full something is, rounded down, and 0 if there is no room at all.</summary>
+        public static int Percent(long used, long room) => room > 0 ? (int)(100.0 * used / room) : 0;
+
+        /// <summary>Fills the parts about Keep stock.</summary>
+        /// <param name="targets">All targets of the player with what is stored. Items the game no longer knows are left out.</param>
+        public void SetTargets(IEnumerable<StockShortage> targets)
+        {
+            var known = targets.Where(t => t.Resolved).ToArray();
+            var low = known.Where(t => t.Missing > 0).ToArray();
+            Targets = known.Length;
+            Unmet = low.Length;
+            Low = low.OrderBy(t => (double)t.Stored / t.Line.Target).ThenByDescending(t => t.Missing)
+                .ThenBy(t => t.Line.Item.ItemName, StringComparer.Ordinal).Take(MaxLines)
+                .Select(t => new MonitorShortage(t.Line.Item.ItemName, t.Stored, t.Line.Target)).ToArray();
+        }
 
         /// <summary>Fills the parts that depend on what is stored.</summary>
         /// <param name="counts">Items by internal name.</param>
@@ -93,6 +189,11 @@ namespace RefinedStorageControl.View
             foreach (long point in Graph)
                 w.Write(point);
             w.Write(GraphMinutes);
+            w.Write(Targets); w.Write(Unmet); w.Write(Low.Length);
+            foreach (var item in Low)
+            {
+                w.Write(item.Name); w.Write(item.Stored); w.Write(item.Target);
+            }
         });
 
         /// <summary>Reads and checks a report.</summary>
@@ -115,6 +216,10 @@ namespace RefinedStorageControl.View
                 for (int i = 0; i < report.Graph.Length; i++)
                     report.Graph[i] = r.ReadInt64();
                 report.GraphMinutes = r.ReadInt32();
+                report.Targets = r.ReadInt32(); report.Unmet = r.ReadInt32();
+                report.Low = new MonitorShortage[SupplyWire.Count(r, MaxLines)];
+                for (int i = 0; i < report.Low.Length; i++)
+                    report.Low[i] = new MonitorShortage(SupplyWire.Text(r, MaxNameBytes), r.ReadInt64(), r.ReadInt32());
             });
             return report;
         }

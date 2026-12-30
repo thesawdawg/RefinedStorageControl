@@ -29,10 +29,14 @@ namespace RefinedStorageControl.Game.UI
     internal sealed class MonitorScreen : MonoBehaviour
     {
         private const float SecondsBetween = 0.2f;
+        /// <summary>Half of a slow blink: urgent enough to notice, too slow to be a nuisance.</summary>
+        private const float SecondsLit = 0.7f;
         private const float Left = 5, Right = 95, Wide = Right - Left;
         private static readonly Color White = new Color(0.93f, 0.96f, 1f), Grey = new Color(0.55f, 0.62f, 0.7f),
             Steel = new Color(0.45f, 0.6f, 0.75f), Line = ScreenPainter.Dim(Steel, 0.35f), Cyan = Hex(0x3FC4F0), Violet = Hex(0xD468E0), Amber = Hex(0xFFA030),
-            Green = Hex(0x58E068), Red = Hex(0xFF5A48);
+            Green = Hex(0x58E068), Red = Hex(0xFF5A48), Dark = Hex(0x14100C);
+        // By the number of the page.
+        private static readonly Color[] PageColors = { Cyan, Green, Amber, Violet, Red };
         private static readonly Dictionary<Vector3i, MonitorScreen> Shown = new Dictionary<Vector3i, MonitorScreen>();
 
         private ScreenPainter _painter;
@@ -40,7 +44,7 @@ namespace RefinedStorageControl.Game.UI
         private Vector3i _pos;
         private MonitorReport _report;
         private MonitorPage _page;
-        private bool _stale;
+        private bool _stale, _alarm, _lit;
         private float _next;
 
         /// <summary>Shows a monitor's picture on its model.</summary>
@@ -110,8 +114,10 @@ namespace RefinedStorageControl.Game.UI
                 return;
             var report = MonitorFeed.Get(_pos);
             var page = Blocks.BlockRscMonitor.PageOf(GameManager.Instance.World.GetBlock(_pos));
-            if (!_stale && report == _report && page == _page)
+            bool lit = !_alarm || (int)(Time.time / SecondsLit) % 2 == 0;
+            if (!_stale && report == _report && page == _page && lit == _lit)
                 return;
+            _lit = lit;
             _report = report;
             _page = page;
             Paint();
@@ -123,9 +129,10 @@ namespace RefinedStorageControl.Game.UI
 
         private void Paint()
         {
+            _alarm = _report != null && (_report.State == MonitorState.NoPower || _report.State == MonitorState.Conflict || _report.AlertCount > 0);
             bool working = _report != null && (_report.State == MonitorState.Ready || _report.State == MonitorState.Partial);
             if (!working)
-                Message(_report == null ? "Starting" : _report.State.ToString(), _report == null ? Grey : Red);
+                Message(_report == null ? "Starting" : _report.State.ToString(), _report == null ? Grey : _alarm ? Blink(Red) : Red);
             else
             {
                 Header();
@@ -133,28 +140,40 @@ namespace RefinedStorageControl.Game.UI
                     Items();
                 else if (_page == MonitorPage.Changes)
                     Changes();
+                else if (_page == MonitorPage.LowStock)
+                    LowStock();
+                else if (_page == MonitorPage.Alerts)
+                    Alerts();
                 else
                     Overview();
             }
             _painter.Finish();
         }
 
-        private void Message(string key, Color color)
+        private Color Blink(Color color) => _lit ? color : ScreenPainter.Dim(color, 0.45f);
+
+        private void Message(string key, Color color, object number = null)
         {
             _painter.Box(42, 34, 16, 1.2f, color);
             _painter.Text(Say(key), 50, 43, 10, color, TextAlign.Center, Wide);
-            _painter.Text(Say(key + "Hint"), 50, 52, 5.5f, Grey, TextAlign.Center, Wide);
+            _painter.Text(string.Format(Say(key + "Hint"), number), 50, 52, 5.5f, Grey, TextAlign.Center, Wide);
         }
 
         private void Header()
         {
-            var color = _page == MonitorPage.Items ? Green : _page == MonitorPage.Changes ? Amber : Cyan;
+            var color = PageColors[(int)_page];
             _painter.Text(Say("Page" + _page), Left, 7, 9, color, maxWidth: 60);
             int pages = Enum.GetValues(typeof(MonitorPage)).Length;
             for (int i = 0; i < pages; i++)
                 _painter.Box(Right - (pages - i) * 4 + 1, 5.6f, 3, 2.6f, i == (int)_page ? color : Line);
+            float free = Right - pages * 4 - 2;
+            if (_report.AlertCount > 0)
+            {
+                Sign(free - 8, 2.8f, 8, Blink(_report.Alerts.Any(a => a.Urgent) ? Red : Amber));
+                free -= 10;
+            }
             if (_report.State == MonitorState.Partial)
-                _painter.Text(Say("NotAll"), Right - pages * 4 - 1, 7, 5, Red, TextAlign.Right, 30);
+                _painter.Text(Say("NotAll"), free, 7, 5, Red, TextAlign.Right, 28);
             _painter.Box(Left, 12, Wide, 0.5f, Line);
         }
 
@@ -184,13 +203,13 @@ namespace RefinedStorageControl.Game.UI
 
         private void Capacity(float y, string title, long used, long room, Color color)
         {
-            float part = room > 0 ? (float)((double)used / room) : 0;
+            int percent = MonitorReport.Percent(used, room);
             // A full store should be noticed from across the room.
-            var shown = part >= 0.95f ? Red : color;
+            var shown = percent >= MonitorReport.NearlyFull ? Red : color;
             _painter.Text(title, Left, y, 6.5f, shown, maxWidth: 40);
-            _painter.Text(room == 0 ? "-" : MonitorReport.Short(used) + " / " + MonitorReport.Short(room) + "   " + Mathf.FloorToInt(part * 100) + "%",
+            _painter.Text(room == 0 ? "-" : MonitorReport.Short(used) + " / " + MonitorReport.Short(room) + "   " + percent + "%",
                 Right, y, 6.5f, White, TextAlign.Right, 55);
-            _painter.Level(Left, y + 4.5f, Wide, 5, part, shown);
+            _painter.Level(Left, y + 4.5f, Wide, 5, percent / 100f, shown);
         }
 
         private void Items()
@@ -210,10 +229,8 @@ namespace RefinedStorageControl.Game.UI
 
         private void Item(MonitorLine line, float y, float height, string count, Color color)
         {
-            var item = ItemClass.GetItemClass(line.Name);
-            if (item != null)
-                _painter.Icon(item, Left + 1.5f, y + 0.3f, height - 0.6f);
-            _painter.Text(item?.GetLocalizedItemName() ?? line.Name, Left + height + 4, y + height / 2, 6.3f, White, maxWidth: 55);
+            Icon(line.Name, Left + 1.5f, y + 0.3f, height - 0.6f);
+            _painter.Text(NameOf(line.Name), Left + height + 4, y + height / 2, 6.3f, White, maxWidth: 55);
             _painter.Text(count, Right - 1.5f, y + height / 2, 6.8f, color, TextAlign.Right, 22);
         }
 
@@ -231,6 +248,79 @@ namespace RefinedStorageControl.Game.UI
             }
             if (_report.Changes.Length == 0)
                 _painter.Text(Say("NoChange"), 50, 68, 7, Grey, TextAlign.Center, Wide);
+        }
+
+        private void LowStock()
+        {
+            const float Row = 11.6f;
+            if (_report.Unmet == 0)
+            {
+                Message(_report.Targets == 0 ? "NoTargets" : "Stocked", _report.Targets == 0 ? Grey : Green, _report.Targets);
+                return;
+            }
+            _painter.Text(string.Format(Say("Short"), _report.Unmet, _report.Targets), Left, 17, 5.5f, Grey, maxWidth: Wide);
+            for (int i = 0; i < _report.Low.Length && i < 6; i++)
+            {
+                var item = _report.Low[i];
+                var color = item.Stored == 0 ? Red : Amber;
+                float y = 21.5f + i * Row, text = Left + Row + 1;
+                Icon(item.Name, Left, y + 0.4f, Row - 2);
+                _painter.Text(NameOf(item.Name), text, y + 3, 6.2f, White, maxWidth: 40);
+                _painter.Text(MonitorReport.Short(item.Stored) + " / " + MonitorReport.Short(item.Target), Right - 19, y + 3, 5.4f, Grey, TextAlign.Right, 22);
+                _painter.Text(Signed(item.Stored - item.Target), Right, y + 3, 6.8f, color, TextAlign.Right, 18);
+                _painter.Level(text, y + 7.2f, Right - text, 1.8f, (float)item.Stored / item.Target, color);
+            }
+        }
+
+        private void Alerts()
+        {
+            const float Row = 10;
+            var alerts = _report.Alerts;
+            int count = _report.AlertCount;
+            if (count == 0)
+            {
+                Message(_report.State == MonitorState.Partial ? "Unsure" : "AllGood", _report.State == MonitorState.Partial ? Grey : Green);
+                return;
+            }
+            // The last line tells how many there was no room for.
+            int shown = count > 6 ? 5 : alerts.Length;
+            _painter.Box(Left, 14.5f, Wide, 11, Blink(alerts.Any(a => a.Urgent) ? Red : Amber));
+            _painter.Text(count == 1 ? Say("OneAlert") : string.Format(Say("ManyAlerts"), count), 50, 20, 8, Dark, TextAlign.Center, Wide - 4);
+            for (int i = 0; i < shown; i++)
+            {
+                float y = 28.5f + i * Row;
+                var alert = alerts[i];
+                var color = alert.Urgent ? Red : Amber;
+                bool stock = alert.Kind == MonitorAlertKind.OutOfStock || alert.Kind == MonitorAlertKind.LowStock;
+                _painter.Box(Left, y, Wide, Row - 1.2f, ScreenPainter.Dim(color, 0.14f));
+                _painter.Box(Left, y, 1, Row - 1.2f, color);
+                if (stock)
+                    Icon(alert.Item.Name, Left + 2.5f, y + 0.4f, Row - 2);
+                else
+                    Sign(Left + 3, y + 1, Row - 3.2f, color);
+                _painter.Text(string.Format(Say(alert.Kind.ToString()), stock ? NameOf(alert.Item.Name) : ""), Left + Row + 3, y + 4.4f, 6, White, maxWidth: 50);
+                _painter.Text(stock ? MonitorReport.Short(alert.Item.Stored) + " / " + MonitorReport.Short(alert.Item.Target) : alert.Percent + "%",
+                    Right - 1.5f, y + 4.4f, 6, color, TextAlign.Right, 24);
+            }
+            if (count > shown)
+                _painter.Text(string.Format(Say("More"), count - shown), 50, 28.5f + shown * Row + 4.4f, 6, Grey, TextAlign.Center, Wide);
+        }
+
+        private static string NameOf(string item) => ItemClass.GetItemClass(item)?.GetLocalizedItemName() ?? item;
+
+        private void Icon(string name, float x, float y, float size)
+        {
+            var item = ItemClass.GetItemClass(name);
+            if (item != null)
+                _painter.Icon(item, x, y, size);
+        }
+
+        // A warning triangle. Its two upper corners are one point.
+        private void Sign(float x, float y, float size, Color color)
+        {
+            var top = new Vector2(x + size / 2, y);
+            _painter.Shape(top, top, new Vector2(x + size, y + size), new Vector2(x, y + size), color);
+            _painter.Text("!", x + size / 2, y + size * 0.65f, size * 0.85f, Dark, TextAlign.Center);
         }
 
         private static string Signed(long number) => (number > 0 ? "+" : "") + MonitorReport.Short(number);

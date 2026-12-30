@@ -51,8 +51,10 @@ Current handoff: WIRE-STATUS.md.
 
 ## Storage Monitor (built; awaiting co-op checks)
 
-- [x] A wall screen with three pages: how full the network is, the biggest stocks, and what changed in the last hour.
+- [x] A wall screen with pages: how full the network is, the biggest stocks, and what changed in the last hour.
 - [x] Owner tried it by hand and likes the look, by day and at night (`rsc-monitor-feel`, December 29, 2026).
+- [x] Low stock page from the Keep stock targets, and an alerts page with a blinking sign on every page.
+- [ ] Owner tries low stock and alerts by hand (`rsc-monitor-alerts-feel`).
 - [ ] Check it with a second player: their own view of locked storage, and a page changed by the other player.
 
 How it works: [MONITOR-STATUS.md](MONITOR-STATUS.md).

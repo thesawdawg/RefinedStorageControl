@@ -10,6 +10,9 @@ controller and only displays. The owner tried it by hand on December 29, 2026, l
 - **Top items**: the eight biggest stocks with their icons.
 - **Changes**: the total over the last hour as a line, and the biggest gains and losses since then. The host takes a
   sample every two minutes while the monitor is loaded. The history is not saved, so it starts again with the game.
+- **Low stock**: what is below the player's own Keep stock targets for this controller, the emptiest first.
+- **Alerts**: disks or boxes that are 90% full, and items that are low or have run out. While there is an alert, a
+  warning sign blinks in the corner of every page. No power and two controllers blink too.
 - No signal, no power, two controllers and storage that is not loaded each have their own message.
 
 ## Rules
@@ -19,6 +22,9 @@ controller and only displays. The owner tried it by hand on December 29, 2026, l
 - It never moves items and saves nothing of its own. The page is in the block's `meta2`. The numbers in `MonitorPage`
   and `NodeKind.Monitor` are saved, so only append to them.
 - While part of the network is not loaded, the screen says so and takes no sample. Otherwise it would look like a loss.
+- For the same reason, low stock raises no alert while part of the network is not loaded.
+- Low stock uses the same comparison as the Keep stock window (`StockPreview`), so variants of an item count apart.
+  One difference: a box that somebody has open still counts here, or opening it would raise an alert.
 - Slots that the owner locked in a box are left out, as in the terminal.
 
 ## Code
@@ -36,5 +42,6 @@ controller and only displays. The owner tried it by hand on December 29, 2026, l
 
 ## Tests
 
-`rsc-monitor` in the test kit covers the three pages, a stranger's lock, power loss, a restart and removal with one
-player. Not tested: a second player, a dedicated server, and the cost of many monitors on a very large storage.
+`rsc-monitor` in the test kit covers the first three pages, a stranger's lock, power loss, a restart and removal with
+one player. `rsc-monitor-alerts` covers low stock, running out, restocking and a restart. The unit tests cover full
+storage and storage that is not loaded. Not tested: a second player, a dedicated server, and the cost of many monitors on a very large storage.
