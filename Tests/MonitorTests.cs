@@ -3,7 +3,9 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using RefinedStorageControl.Loadouts;
+using RefinedStorageControl.Logistics;
 using RefinedStorageControl.Stock;
+using RefinedStorageControl.Storage;
 using RefinedStorageControl.View;
 using static Harness;
 
@@ -30,6 +32,12 @@ internal static class MonitorTests
         Check(report.Graph.Length == MonitorReport.MaxPoints && report.Changes.Length == 0, "The history is limited.");
 
         Alerts(report);
+        Activity(report);
+        report = report.WithPins(new[] { "iron", "steel", "gold" }, new Dictionary<string, long> { ["iron"] = 50, ["steel"] = 20, ["wood"] = 9 });
+        Check(string.Join(" ", report.Pinned.Select(l => l.Name + l.Count)) == "iron50 steel20 gold0",
+            "Pinned items keep their order and are shown when there are none.");
+        Pins();
+        Walls();
         byte[] bytes = report.Encode();
         Check(MonitorReport.Read(bytes).Encode().SequenceEqual(bytes), "A report survives being sent.");
         Reject<IOException>(() => MonitorReport.Read(bytes.Take(bytes.Length - 1).ToArray()), "A cut report is refused.");
@@ -57,5 +65,73 @@ internal static class MonitorTests
         report.State = MonitorState.Partial;
         Check(report.AlertCount == 1, "Items in storage that is not loaded raise no alarm.");
         report.State = MonitorState.Ready;
+    }
+
+    private static void Activity(MonitorReport report)
+    {
+        var store = new LogisticsStore(Guid.NewGuid());
+        Dock Add(string name, int x, string owner)
+        {
+            var dock = store.AddDock(Guid.NewGuid(), x, 60, 0, owner);
+            store.Rename(dock.Id, owner, name);
+            return dock;
+        }
+        Dock home = Add("Home", 0, "me"), mine = Add("Mine", 100, "me"), other = Add("Hidden", 200, "someone");
+        var iron = new CargoStack("iron", new ItemKey(new byte[] { 1 }), 40, 100);
+        store.Approve(home.Id, mine.Id, "me");
+        store.Stage(home.Id, iron, 10);
+        var rules = new FreightRules { CourierSlots = 10, BufferSlots = 10, MaxRange = 1000, BlocksPerSecond = 10, ChargeSecondsPer100 = 5 };
+        string Shown(double now, bool power = true) => string.Join(" ", MonitorFlight.For(store, "me", now, d => power)
+            .Select(f => f.Dock + ">" + f.Target + ":" + f.State + (f.Ends > 0 ? "@" + f.Ends : "") + ":" + f.Items + f.Item));
+        Check(Shown(100) == "Home>:Parked:40iron Mine>:Parked:0", "The drone page lists the docks a player may use, and no others.");
+        var flight = store.Launch(home.Id, mine.Id, "me", rules.Plan(home, mine), null);
+        Check(Shown(100) == "Home>Mine:Leaving@" + (100 + flight.Remaining) + ":40iron Mine>:Parked:0", "A charging drone leaves at a known time.");
+        Check(Shown(100, false).StartsWith("Home>Mine:NoPower:40iron"), "Without power it does not leave.");
+        store.Advance(flight.Remaining, id => true, 10);
+        Check(Shown(200) == "Home>Mine:Outbound@" + (200 + flight.TravelSeconds) + ":40iron Mine>:Parked:0", "A flying drone lands at a known time.");
+        store.Advance(flight.TravelSeconds, id => true, 0);
+        Check(Shown(300) == "Home>Mine:Stuck:40iron Mine>:Parked:0", "A drone that cannot unload asks for help.");
+        report.SetFlights(MonitorFlight.For(store, "me", 300, d => true));
+        report.SetJobs(2, MonitorJob.Sort(new[]
+        {
+            new MonitorJob("steel", 3, "forge", MonitorJobState.Queued, 90), new MonitorJob("iron", 5, "forge", MonitorJobState.Running, 40),
+            new MonitorJob("stew", 1, "campfire", MonitorJobState.NoFuel, 0)
+        }));
+        Check(string.Join(" ", report.Jobs.Select(j => j.Item)) == "stew iron steel", "A stopped station comes first, then what is done next.");
+        Check(string.Join(" ", new[] { -3, 5, 750, 3900 }.Select(MonitorReport.Clock)) == "0:00 0:05 12:30 1h 05m", "Times are short.");
+    }
+
+    private static void Pins()
+    {
+        var pins = new MonitorPins();
+        pins.Set(7, MonitorPins.Change(MonitorPins.Change(pins.Get(7), "ammo", true), "food", true));
+        pins.Set(8, MonitorPins.Change(pins.Get(8), "ammo", true));
+        pins.Set(8, MonitorPins.Change(pins.Get(8), "ammo", false));
+        var bytes = new MemoryStream();
+        pins.Write(new BinaryWriter(bytes));
+        var copy = MonitorPins.Read(new BinaryReader(new MemoryStream(bytes.ToArray())));
+        Check(copy.Get(7).SequenceEqual(new[] { "ammo", "food" }) && copy.Get(8).Length == 0 && !copy.Dirty, "Pinned items survive a restart.");
+        Reject<InvalidDataException>(() => MonitorPins.Read(new BinaryReader(new MemoryStream(bytes.ToArray(), 0, (int)bytes.Length - 1))),
+            "A cut monitor file is refused.");
+        var full = Enumerable.Range(0, MonitorPins.Max).Select(i => "item" + i).ToArray();
+        Check(MonitorPins.Change(full, "more", true).Length == MonitorPins.Max, "A monitor holds a limited number of pinned items.");
+    }
+
+    private static void Walls()
+    {
+        // Seen from the front; the screen in question is the capital letter.
+        string Area(Func<Func<int, int, bool>, WallArea> find, params string[] wall)
+        {
+            int row = Array.FindIndex(wall, r => r.Any(char.IsUpper)), column = wall[row].ToList().FindIndex(char.IsUpper);
+            char own = char.ToLower(wall[row][column]);
+            var a = find((x, y) => row + y >= 0 && row + y < wall.Length && column + x >= 0 && column + x < wall[row + y].Length
+                && char.ToLower(wall[row + y][column + x]) == own);
+            return a.Left + "," + a.Top + " " + a.Width + "x" + a.Height;
+        }
+        Check(Area(ScreenWall.Linked, "aabb", "aAbb") == "-1,-1 2x2", "Two pictures side by side stay apart.");
+        Check(Area(ScreenWall.Linked, "aa.", "aAa") == "0,0 1x1", "A picture with a missing screen falls back to single screens.");
+        Check(Area(ScreenWall.Linked, "A.a") == "0,0 1x1" && Area(ScreenWall.Linked, "Aaaaaaaaa") == "0,0 1x1", "A gap or too many screens do not join.");
+        Check(Area(ScreenWall.Largest, "a...", "aaAa", "aaa.") == "-2,0 3x2", "The largest full rectangle is joined.");
+        Check(Area(ScreenWall.Largest, "aaaaaAaaaa") == "-5,0 8x1", "A picture has a largest size.");
     }
 }

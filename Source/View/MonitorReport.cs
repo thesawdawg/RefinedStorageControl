@@ -12,7 +12,7 @@ namespace RefinedStorageControl.View
     public enum MonitorState { Ready, Partial, Disconnected, Conflict, NoPower }
 
     /// <summary>What a monitor shows. The number is kept in the block, so only add at the end.</summary>
-    public enum MonitorPage { Overview, Items, Changes, LowStock, Alerts }
+    public enum MonitorPage { Overview, Items, Changes, LowStock, Alerts, Pinned, Drones, Crafting }
 
     /// <summary>One kind of item on a monitor.</summary>
     public readonly struct MonitorLine
@@ -83,10 +83,10 @@ namespace RefinedStorageControl.View
     /// <summary>What one player sees on the monitors of one network. It only counts storage that this player may open.</summary>
     public sealed class MonitorReport
     {
-        public const int MaxLines = 8, MaxPoints = MonitorHistory.MaxSamples + 1;
+        public const int MaxLines = 16, MaxPoints = MonitorHistory.MaxSamples + 1;
         /// <summary>From this percentage on, storage counts as nearly full.</summary>
         public const int NearlyFull = 90;
-        private const int MaxNameBytes = 256;
+        private const int MaxNameBytes = 512;
 
         public MonitorState State;
         public long Items;
@@ -116,6 +116,17 @@ namespace RefinedStorageControl.View
 
         /// <summary>The items that are shortest of their target, the emptiest first.</summary>
         public MonitorShortage[] Low = new MonitorShortage[0];
+
+        /// <summary>What players pinned to this monitor, in their order, with what is stored.</summary>
+        public MonitorLine[] Pinned = new MonitorLine[0];
+
+        /// <summary>The docks this player may use, and how many there are in all.</summary>
+        public MonitorFlight[] Flights = new MonitorFlight[0];
+        public int Docks;
+
+        /// <summary>What the stations beside interfaces make, how many entries there are in all, and how many stations.</summary>
+        public MonitorJob[] Jobs = new MonitorJob[0];
+        public int JobCount, Stations;
 
         /// <summary>Number of warnings, including those that <see cref="Alerts"/> has no room for.</summary>
         public int AlertCount => Alerts.Length + (State == MonitorState.Ready ? Unmet - Low.Length : 0);
@@ -153,6 +164,36 @@ namespace RefinedStorageControl.View
                 .Select(t => new MonitorShortage(t.Line.Item.ItemName, t.Stored, t.Line.Target)).ToArray();
         }
 
+        /// <summary>Returns the same report for a monitor with its own pinned items.</summary>
+        /// <param name="names">Internal names of the pinned items.</param>
+        /// <param name="counts">Items by internal name.</param>
+        public MonitorReport WithPins(string[] names, IReadOnlyDictionary<string, long> counts)
+        {
+            if (names.Length == 0)
+                return this;
+            var copy = (MonitorReport)MemberwiseClone();
+            copy.Pinned = names.Select(n => new MonitorLine(n, counts.TryGetValue(n, out long count) ? count : 0)).ToArray();
+            return copy;
+        }
+
+        /// <summary>Fills the part about drones.</summary>
+        /// <param name="flights">All docks in the order of the screen.</param>
+        public void SetFlights(MonitorFlight[] flights)
+        {
+            Docks = flights.Length;
+            Flights = flights.Take(MaxLines).ToArray();
+        }
+
+        /// <summary>Fills the part about crafting.</summary>
+        /// <param name="stations">Number of stations beside interfaces.</param>
+        /// <param name="jobs">All queue entries in the order of the screen.</param>
+        public void SetJobs(int stations, MonitorJob[] jobs)
+        {
+            Stations = stations;
+            JobCount = jobs.Length;
+            Jobs = jobs.Take(MaxLines).ToArray();
+        }
+
         /// <summary>Fills the parts that depend on what is stored.</summary>
         /// <param name="counts">Items by internal name.</param>
         /// <param name="history">Earlier counts.</param>
@@ -177,7 +218,7 @@ namespace RefinedStorageControl.View
         {
             w.Write((int)State); w.Write(Items); w.Write(Types); w.Write(Disks); w.Write(DiskUsed); w.Write(DiskCapacity);
             w.Write(Boxes); w.Write(SlotsUsed); w.Write(Slots); w.Write(Devices); w.Write(Watts); w.Write(Locked);
-            foreach (var lines in new[] { Top, Changes })
+            foreach (var lines in new[] { Top, Changes, Pinned })
             {
                 w.Write(lines.Length);
                 foreach (var line in lines)
@@ -194,6 +235,16 @@ namespace RefinedStorageControl.View
             {
                 w.Write(item.Name); w.Write(item.Stored); w.Write(item.Target);
             }
+            w.Write(Docks); w.Write(Flights.Length);
+            foreach (var flight in Flights)
+            {
+                w.Write(flight.Dock); w.Write(flight.Target); w.Write((int)flight.State); w.Write(flight.Ends); w.Write(flight.Items); w.Write(flight.Item);
+            }
+            w.Write(Stations); w.Write(JobCount); w.Write(Jobs.Length);
+            foreach (var job in Jobs)
+            {
+                w.Write(job.Item); w.Write(job.Count); w.Write(job.Station); w.Write((int)job.State); w.Write(job.Ends);
+            }
         });
 
         /// <summary>Reads and checks a report.</summary>
@@ -203,15 +254,14 @@ namespace RefinedStorageControl.View
             var report = new MonitorReport();
             SupplyWire.Decode(bytes, r =>
             {
-                report.State = (MonitorState)r.ReadInt32();
-                if (!Enum.IsDefined(typeof(MonitorState), report.State))
-                    throw new InvalidDataException("Invalid monitor state.");
+                report.State = ReadState<MonitorState>(r);
                 report.Items = r.ReadInt64(); report.Types = r.ReadInt32(); report.Disks = r.ReadInt32();
                 report.DiskUsed = r.ReadInt64(); report.DiskCapacity = r.ReadInt64();
                 report.Boxes = r.ReadInt32(); report.SlotsUsed = r.ReadInt32(); report.Slots = r.ReadInt32();
                 report.Devices = r.ReadInt32(); report.Watts = r.ReadInt32(); report.Locked = r.ReadInt32();
                 report.Top = ReadLines(r);
                 report.Changes = ReadLines(r);
+                report.Pinned = ReadLines(r);
                 report.Graph = new long[SupplyWire.Count(r, MaxPoints)];
                 for (int i = 0; i < report.Graph.Length; i++)
                     report.Graph[i] = r.ReadInt64();
@@ -220,8 +270,24 @@ namespace RefinedStorageControl.View
                 report.Low = new MonitorShortage[SupplyWire.Count(r, MaxLines)];
                 for (int i = 0; i < report.Low.Length; i++)
                     report.Low[i] = new MonitorShortage(SupplyWire.Text(r, MaxNameBytes), r.ReadInt64(), r.ReadInt32());
+                report.Docks = r.ReadInt32();
+                report.Flights = new MonitorFlight[SupplyWire.Count(r, MaxLines)];
+                for (int i = 0; i < report.Flights.Length; i++)
+                    report.Flights[i] = new MonitorFlight(SupplyWire.Text(r, MaxNameBytes), SupplyWire.Text(r, MaxNameBytes),
+                        ReadState<MonitorFlightState>(r), r.ReadInt32(), r.ReadInt64(), SupplyWire.Text(r, MaxNameBytes));
+                report.Stations = r.ReadInt32(); report.JobCount = r.ReadInt32();
+                report.Jobs = new MonitorJob[SupplyWire.Count(r, MaxLines)];
+                for (int i = 0; i < report.Jobs.Length; i++)
+                    report.Jobs[i] = new MonitorJob(SupplyWire.Text(r, MaxNameBytes), r.ReadInt32(), SupplyWire.Text(r, MaxNameBytes),
+                        ReadState<MonitorJobState>(r), r.ReadInt32());
             });
             return report;
+        }
+
+        private static T ReadState<T>(BinaryReader r) where T : struct
+        {
+            int number = r.ReadInt32();
+            return Enum.IsDefined(typeof(T), number) ? (T)(object)number : throw new InvalidDataException("Invalid " + typeof(T).Name + ".");
         }
 
         private static MonitorLine[] ReadLines(BinaryReader r)
@@ -230,6 +296,15 @@ namespace RefinedStorageControl.View
             for (int i = 0; i < lines.Length; i++)
                 lines[i] = new MonitorLine(SupplyWire.Text(r, MaxNameBytes), r.ReadInt64());
             return lines;
+        }
+
+        /// <summary>Writes a time as 0:05, 12:30 or 1h 05m.</summary>
+        /// <param name="seconds">Any time; less than nothing counts as nothing.</param>
+        public static string Clock(int seconds)
+        {
+            seconds = Math.Max(0, seconds);
+            return seconds < 3600 ? seconds / 60 + ":" + (seconds % 60).ToString("00")
+                : seconds / 3600 + "h " + (seconds / 60 % 60).ToString("00") + "m";
         }
 
         /// <summary>Shortens a number to what fits on a small screen: 9,999, then 12.3k, 45k, 4.5M and so on.</summary>
