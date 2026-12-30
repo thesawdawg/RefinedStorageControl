@@ -222,7 +222,7 @@ See [AGENTS.md](AGENTS.md) for the folder map. The rules that matter most:
 - **Purity boundary:** everything outside `Source/Game/` is pure C# with no game or Unity types. `Tests/` compiles all of `Source/` except `Source/Game/`, so a game type there breaks the test build. Put logic in the pure modules and unit-test it; keep `Source/Game/` thin.
 - **Host authority:** every mutation happens on the host/server; clients send packages (`Source/Game/Net/`) and the server re-validates.
 - **Network packages:** the game finds packages by class name, so names must be unique. Write primitives through `((BinaryWriter)_bw)`, because the game's `PooledBinaryWriter` has span overloads net48 can't resolve.
-- **Game references:** `Source/RefinedStorageControl.csproj` references Assembly-CSharp, UnityEngine.CoreModule, UnityEngine.PhysicsModule, LogLibrary and InControl, all with `Private=false`. The build refuses to package any game assembly.
+- **Game references:** `Source/RefinedStorageControl.csproj` references Assembly-CSharp, UnityEngine.CoreModule, UnityEngine.PhysicsModule, Unity.Addressables, LogLibrary and InControl, all with `Private=false`. The build refuses to package any game assembly.
 - **XML and localization:** mod XML lives in `Mod/Config/` (validated by the build). The game reads only `Config/Localization.csv`, with the header `Key,File,Type,UsedInMainMenu,NoTranslate,english`.
 - **Settings:** balance values live in `Mod/Settings.xml` (`Source/Config/RscSettings.cs` defines names, ranges and defaults).
 

@@ -601,8 +601,6 @@ namespace RefinedStorageControl.Game.UI
                 _painter.Picture(_shot, Left, FilmTop, Wide, _painter.Height - FilmTop - FilmFoot, live ? 1 : 0.4f);
             else if (!live)
                 Message("CameraAway", Red);
-            if (live)
-                CameraFeeds.Want(_feed, FilmSize);
 
             float line = _painter.Height - 5;
             string state = live ? Say("CameraLive") : _shot == null ? "" : Ago(Time.time - _feed.Taken);
