@@ -1,7 +1,7 @@
 # Storage Monitor
 
-A trial block (`rscMonitor`): a wall screen for its network. It is wired like any storage block, costs 3 W at the
-controller and only displays. The owner decides after trying it whether it stays in the mod.
+The block `rscMonitor` is a wall screen for its network. It is wired like any storage block, costs 3 W at the
+controller and only displays. The owner tried it by hand on December 29, 2026, likes it and wants to build on it.
 
 ## What a player gets
 

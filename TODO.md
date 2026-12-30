@@ -49,10 +49,10 @@ do not replace the verification work below or authorize P5 automation.
 
 Current handoff: WIRE-STATUS.md.
 
-## Storage Monitor (trial; the owner decides whether it stays)
+## Storage Monitor (built; awaiting co-op checks)
 
 - [x] A wall screen with three pages: how full the network is, the biggest stocks, and what changed in the last hour.
-- [ ] Owner judges the look and usefulness by hand (`rsc-monitor-feel`).
+- [x] Owner tried it by hand and likes the look, by day and at night (`rsc-monitor-feel`, December 29, 2026).
 - [ ] Check it with a second player: their own view of locked storage, and a page changed by the other player.
 
 How it works: [MONITOR-STATUS.md](MONITOR-STATUS.md).
