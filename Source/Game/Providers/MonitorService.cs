@@ -96,6 +96,16 @@ namespace RefinedStorageControl.Game.Providers
         private static MonitorSetup SetupOf(Vector3i pos) =>
             Blocks.MonitorWall.GroupOf(pos).Panels.Select(MonitorFile.Get).FirstOrDefault(s => !s.Equals(MonitorSetup.Default)) ?? MonitorSetup.Default;
 
+        // Something can be chosen for one monitor before it joins a large screen. The others that have no choice of their own
+        // take it over, so that it is not lost with that one.
+        private static MonitorSetup Settle(Vector3i pos)
+        {
+            var setup = SetupOf(pos);
+            if (!setup.Equals(MonitorSetup.Default) && MonitorFile.Get(pos).Equals(MonitorSetup.Default))
+                MonitorFile.Set(pos, setup);
+            return setup;
+        }
+
         /// <summary>Stops serving a monitor that was removed or unloaded.</summary>
         /// <param name="pos">Its position.</param>
         public static void Forget(Vector3i pos)
@@ -159,7 +169,7 @@ namespace RefinedStorageControl.Game.Providers
             if (job.Client == null)
             {
                 foreach (var pos in job.Monitors)
-                    UI.MonitorFeed.Accept(pos, report.WithSetup(SetupOf(pos), counts), Time.time);
+                    UI.MonitorFeed.Accept(pos, report.WithSetup(Settle(pos), counts), Time.time);
                 return;
             }
             if (job.Client.disconnecting || !(GameManager.Instance.World.GetEntity(job.Client.entityId) is EntityPlayer player))
@@ -174,7 +184,7 @@ namespace RefinedStorageControl.Game.Providers
                     sent.Remove(pos); // that player's game drops the report when it unloads the area
                     continue;
                 }
-                var setup = SetupOf(pos);
+                var setup = Settle(pos);
                 byte[] body = setup.Equals(MonitorSetup.Default) ? plain : report.WithSetup(setup, counts).Encode();
                 if (sent.TryGetValue(pos, out var last) && last.SequenceEqual(body))
                     continue;
