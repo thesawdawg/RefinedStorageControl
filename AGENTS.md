@@ -60,7 +60,7 @@ stations. Targets game 3.5.0; managed assembly references come from
     - `Source/Game/Providers/` — vanilla container providers, the host
       transfer service, and `rsc net` commands.
     - `Source/Game/Persistence/` — RSC save files (`nodes.dat`, `disks.dat`,
-      `jobs.dat`, `aliases.dat`, `logistics.dat` via `RscSaveFile`) and the save/removal hooks.
+      `jobs.dat`, `aliases.dat`, `logistics.dat`, `monitors.dat` via `RscSaveFile`) and the save/removal hooks.
       `transfers.dat` uses a dedicated append-only, durably flushed recovery log;
       never delete it or replace it with an older per-file backup. Only the verified
       RecoveryLogFiles projection may compact it; preserve every replay identity.

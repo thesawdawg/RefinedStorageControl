@@ -13,14 +13,28 @@ controller and only displays. The owner tried it by hand on December 29, 2026, l
 - **Low stock**: what is below the player's own Keep stock targets for this controller, the emptiest first.
 - **Alerts**: disks or boxes that are 90% full, and items that are low or have run out. While there is an alert, a
   warning sign blinks in the corner of every page. No power and two controllers blink too.
+- **Pinned**: up to 16 items that players choose for this monitor (hold E, "Choose the pinned items"), such as an ammo
+  board by the door. Few items get large rows. An item that ran out is red. The list is shared, the counts are per player.
+- **Drones**: each dock the player may use, what its drone carries, where it flies and when it lands. A drone that cannot
+  unload or has no power is on top, in red. It lists docks everywhere, not only those on this network, like the map does.
+- **Crafting**: what every station beside an interface makes, whoever queued it, with the time until it is done. A
+  station that stands still (not burning, in use, output full) is on top, in red.
+- **Large screens**: hold E on a monitor and choose "Join into one large screen". The largest full rectangle of monitors
+  around it, up to 8 on a side, becomes one picture. One wire to any of them is enough for the picture; the others need
+  none. Long lists use several columns on a wide picture and more rows on a tall one. If one monitor is lost, the others
+  show the page on their own again.
 - No signal, no power, two controllers and storage that is not loaded each have their own message.
 
 ## Rules
 
 - **Nobody sees what they may not open.** The host makes a report for each player and counts only boxes and disks
   that this player may view. Everything else is one number: locked. Two players can see different numbers on one screen.
-- It never moves items and saves nothing of its own. The page is in the block's `meta2`. The numbers in `MonitorPage`
-  and `NodeKind.Monitor` are saved, so only append to them.
+- It never moves items. The page is in the block's `meta2` (4 bits, so 16 pages at most) and the number that joined
+  monitors share is in `meta` (0 is alone). The numbers in `MonitorPage` and `NodeKind.Monitor` are saved, so only append.
+- Pinned items are names in `<save>/RefinedStorageControl/monitors.dat`, by position. Removing the monitor forgets them.
+  Every monitor of a large screen keeps the page and the pins, so none is lost with one of them.
+- Times are sent as a moment on the host's clock, and each game counts down by itself. Otherwise every report would
+  differ from the last one and be sent every two seconds.
 - While part of the network is not loaded, the screen says so and takes no sample. Otherwise it would look like a loss.
 - For the same reason, low stock raises no alert while part of the network is not loaded.
 - Low stock uses the same comparison as the Keep stock window (`StockPreview`), so variants of an item count apart.
@@ -32,8 +46,12 @@ controller and only displays. The owner tried it by hand on December 29, 2026, l
 | Part | File |
 |---|---|
 | What a screen shows, its bytes, the history (pure, unit tests) | `Source/View/MonitorReport.cs` |
+| Drones and crafting, pinned items and their file, which screens join (pure, unit tests) | `Source/View/MonitorActivity.cs`, `MonitorPins.cs`, `ScreenWall.cs` |
 | Host: one report per player and network, one per frame, about every 2 s; sent only when changed and near | `Source/Game/Providers/MonitorService.cs` |
-| Package to the players | `Source/Game/Net/MonitorPackage.cs` |
+| Queues of the stations | `Source/Game/Crafting/StationBoard.cs` |
+| Packages: the report, and a player's pin | `Source/Game/Net/MonitorPackage.cs` |
+| Joining and splitting | `Source/Game/Blocks/MonitorWall.cs` |
+| Window for the pinned items | `Source/Game/UI/XUiC_RscPins.cs` |
 | Pages | `Source/Game/UI/MonitorScreen.cs` |
 | Text, boxes and icons as three meshes | `Source/Game/UI/ScreenPainter.cs` |
 | Block, pages by E | `Source/Game/Blocks/BlockRscMonitor.cs` |
@@ -43,5 +61,6 @@ controller and only displays. The owner tried it by hand on December 29, 2026, l
 ## Tests
 
 `rsc-monitor` in the test kit covers the first three pages, a stranger's lock, power loss, a restart and removal with
-one player. `rsc-monitor-alerts` covers low stock, running out, restocking and a restart. The unit tests cover full
+one player. `rsc-monitor-alerts` covers low stock, running out, restocking and a restart. `rsc-monitor-pages` covers
+pinned items, a flight, a crafting order and large screens. The unit tests cover full
 storage and storage that is not loaded. Not tested: a second player, a dedicated server, and the cost of many monitors on a very large storage.
