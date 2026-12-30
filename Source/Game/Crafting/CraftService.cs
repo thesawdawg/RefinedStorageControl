@@ -269,6 +269,18 @@ namespace RefinedStorageControl.Game.Crafting
             return views;
         }
 
+        // Requests that are still counting down on one network, for its monitors.
+        internal static IEnumerable<(string Item, int Count, string Station, double Seconds)> Countdowns(NodeId controller)
+        {
+            double now = Now;
+            foreach (var r in Pending.All.Where(r => r.Controller == controller.Value))
+            {
+                var d = (Details)r.Payload;
+                int each = TryRecipe(d.RecipeIndex, d.ItemName, out var recipe) ? recipe.count : 1;
+                yield return (d.ItemName, d.Crafts * each, GameManager.Instance.World.GetBlock(d.StationPos).Block.GetBlockName(), r.Deadline - now);
+            }
+        }
+
         public static List<string> Report()
         {
             var lines = new List<string>();

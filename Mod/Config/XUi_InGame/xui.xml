@@ -36,5 +36,8 @@
     <window_group name="rscBeacon" close_compass_on_open="true">
       <window name="windowRscBeacon" />
     </window_group>
+    <window_group name="rscPins" close_compass_on_open="true">
+      <window name="windowRscPins" />
+    </window_group>
   </append>
 </configs>

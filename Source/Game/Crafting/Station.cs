@@ -36,7 +36,7 @@ namespace RefinedStorageControl.Game.Crafting
 
         public string Label => Localization.Get(BlockName);
 
-        public static bool TryResolve(World world, Vector3i pos, out Station station)
+        public static bool TryResolve(World world, Vector3i pos, out Station station, bool anyKind = false)
         {
             station = null;
             var blockValue = world.GetBlock(pos);
@@ -46,7 +46,7 @@ namespace RefinedStorageControl.Game.Crafting
                 blockValue = world.GetBlock(pos);
             }
             string name = blockValue.Block?.GetBlockName();
-            if (name == null || !Supported.Contains(name))
+            if (name == null || !anyKind && !Supported.Contains(name))
                 return false;
             if (!(world.GetTileEntity(pos) is TileEntityWorkstation te) || !te.IsPlayerPlaced)
                 return false;
@@ -55,14 +55,14 @@ namespace RefinedStorageControl.Game.Crafting
         }
 
         // Stations in the six blocks around each interface, each once, in the
-        // interfaces' fixed position order.
-        public static List<(Station station, Vector3i iface)> Around(World world, IEnumerable<Vector3i> interfaces)
+        // interfaces' fixed position order. anyKind also finds stations without an adapter, only to look at.
+        public static List<(Station station, Vector3i iface)> Around(World world, IEnumerable<Vector3i> interfaces, bool anyKind = false)
         {
             var found = new List<(Station, Vector3i)>();
             var seen = new HashSet<Vector3i>();
             foreach (var iface in interfaces)
                 foreach (var dir in Neighbors)
-                    if (TryResolve(world, iface + dir, out var s) && seen.Add(s.Position))
+                    if (TryResolve(world, iface + dir, out var s, anyKind) && seen.Add(s.Position))
                         found.Add((s, iface));
             return found;
         }

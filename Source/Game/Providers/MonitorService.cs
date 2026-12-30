@@ -32,6 +32,7 @@ namespace RefinedStorageControl.Game.Providers
         }
 
         private static readonly HashSet<Vector3i> Loaded = new HashSet<Vector3i>();
+        private static readonly Dictionary<string, long> Nothing = new Dictionary<string, long>();
         private static readonly Queue<Job> Jobs = new Queue<Job>();
         private static readonly Dictionary<(string User, NodeId Controller), MonitorHistory> Histories =
             new Dictionary<(string, NodeId), MonitorHistory>();
@@ -58,6 +59,28 @@ namespace RefinedStorageControl.Game.Providers
         /// <summary>Starts to serve a monitor.</summary>
         /// <param name="pos">Its position.</param>
         public static void Track(Vector3i pos) => Loaded.Add(pos);
+
+        /// <summary>Pins an item to a monitor, or takes one away, for all players. Host only.</summary>
+        /// <param name="player">Who asks; must stand near it.</param>
+        /// <param name="pos">The monitor. If it is part of a large screen, all of that changes.</param>
+        /// <param name="name">Internal name of the item.</param>
+        /// <param name="pinned">Whether it should be shown.</param>
+        public static void Pin(EntityPlayer player, Vector3i pos, string name, bool pinned)
+        {
+            var world = GameManager.Instance.World;
+            if (player == null || Vector3.Distance(player.position, pos.ToVector3() + Vector3.one * 0.5f) > DockEditorService.Reach + ScreenWall.MaxSide
+                || !(world.GetBlock(pos).Block is Blocks.BlockRscMonitor) || pinned && ItemClass.GetItemClass(name) == null)
+                return;
+            var names = MonitorPins.Change(PinsOf(pos), name, pinned);
+            foreach (var panel in Blocks.MonitorWall.GroupOf(pos).Panels)
+                MonitorFile.Set(panel, names);
+            Jobs.Clear();
+            _next = 0; // show it at once
+        }
+
+        // A large screen shows what is pinned to its first monitor that has anything.
+        private static string[] PinsOf(Vector3i pos) =>
+            Blocks.MonitorWall.GroupOf(pos).Panels.Select(MonitorFile.Get).FirstOrDefault(p => p.Length > 0) ?? new string[0];
 
         /// <summary>Stops serving a monitor that was removed or unloaded.</summary>
         /// <param name="pos">Its position.</param>
@@ -118,16 +141,16 @@ namespace RefinedStorageControl.Game.Providers
         // Also for a player who is far away, so that the graph has no gap when they come back.
         private static void Run(Job job)
         {
-            var report = Build(job.User, job.Monitors[0]);
+            var report = Build(job.User, job.Monitors[0], out var counts);
             if (job.Client == null)
             {
                 foreach (var pos in job.Monitors)
-                    UI.MonitorFeed.Accept(pos, report);
+                    UI.MonitorFeed.Accept(pos, report.WithPins(PinsOf(pos), counts), Time.time);
                 return;
             }
             if (job.Client.disconnecting || !(GameManager.Instance.World.GetEntity(job.Client.entityId) is EntityPlayer player))
                 return;
-            byte[] body = report.Encode();
+            byte[] plain = report.Encode();
             var sent = _sent.GetOrCreateValue(job.Client);
             foreach (var pos in job.Monitors)
             {
@@ -137,6 +160,8 @@ namespace RefinedStorageControl.Game.Providers
                     sent.Remove(pos); // that player's game drops the report when it unloads the area
                     continue;
                 }
+                var pins = PinsOf(pos);
+                byte[] body = pins.Length == 0 ? plain : report.WithPins(pins, counts).Encode();
                 if (sent.TryGetValue(pos, out var last) && last.SequenceEqual(body))
                     continue;
                 sent[pos] = body;
@@ -144,8 +169,9 @@ namespace RefinedStorageControl.Game.Providers
             }
         }
 
-        private static MonitorReport Build(PlatformUserIdentifierAbs user, Vector3i pos)
+        private static MonitorReport Build(PlatformUserIdentifierAbs user, Vector3i pos, out IReadOnlyDictionary<string, long> stored)
         {
+            stored = Nothing;
             var graph = ServerTopology.Snapshot();
             var id = RscBlocks.ToNodeId(pos);
             var report = new MonitorReport { State = MonitorState.Disconnected };
@@ -171,6 +197,7 @@ namespace RefinedStorageControl.Game.Providers
             report.Watts = net.Tier == ControllerTier.Advanced ? ConduitGraph.Demand(graph, controller, ServerTopology.Parts) : 0;
 
             var counts = new Dictionary<string, long>();
+            stored = counts;
             // A controller from before Keep stock has no identity, and therefore no targets, until that window is first used.
             var identity = BlockIdentity.Controllers.Peek(RscBlocks.FromNodeId(controller));
             var targets = identity == Guid.Empty ? null : StockTargetFile.Store?.Get(user.CombinedString, identity);
@@ -191,6 +218,10 @@ namespace RefinedStorageControl.Game.Providers
             report.SetItems(counts, history, Time.time);
             if (targets != null)
                 report.SetTargets(StockPreview.Build(targets, stock.Counts, null, item => LoadoutService.Resolve(item, out _)));
+            if (LogisticsFile.Store != null)
+                report.SetFlights(MonitorFlight.For(LogisticsFile.Store, user.CombinedString, DockService.SteppedAt, DockService.Powered));
+            var jobs = Crafting.StationBoard.Read(net, out int stations);
+            report.SetJobs(stations, jobs);
             return report;
         }
 

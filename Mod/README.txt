@@ -88,9 +88,13 @@ The node save format upgrades to v2; back up the whole save before downgrading.
 
 Storage Monitor
 Wire it to a storage network like any other storage block. E shows the next
-page, hold E picks one: storage, top items, changes, low stock or alerts. Low
-stock uses your Keep stock targets. A warning sign blinks on every page while
-something needs attention. Each player sees only the storage that they may open.
+page, hold E picks one: storage, top items, changes, low stock, alerts, pinned
+items, drones or crafting. Low stock uses your Keep stock targets. A warning sign
+blinks on every page while something needs attention. Each player sees only the
+storage that they may open.
+Pinned items: hold E and choose the items, up to 16 per monitor.
+Large screen: hang monitors side by side in a rectangle, hold E on one and choose
+Join into one large screen. One wire to any of them is enough.
 
 Terminal Network tab (experimental M1)
 Use Network -> Devices, Providers or Disconnected. Refresh status after changing

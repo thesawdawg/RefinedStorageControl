@@ -37,6 +37,9 @@ namespace RefinedStorageControl.Game.UI
             }
         }
 
+        /// <summary>For a list of kinds of items: the icon counts as filled without any stock, and the tooltip is only the name.</summary>
+        public bool KindOnly { get; set; }
+
         public event Action<XUiC_RscCell, int> Clicked;
 
         public override void Init()
@@ -85,7 +88,7 @@ namespace RefinedStorageControl.Game.UI
             base.Update(_dt);
         }
 
-        private bool HasItem => _item != null && !_item.IsEmpty() && (_count > 0 || _recipe);
+        private bool HasItem => _item != null && !_item.IsEmpty() && (_count > 0 || _recipe || KindOnly);
 
         public override bool GetBindingValueInternal(ref string value, string bindingName)
         {
@@ -130,7 +133,8 @@ namespace RefinedStorageControl.Game.UI
                     value = _selected ? "60,85,120,255" : _locked ? "60,45,30,255" : "40,40,40,255";
                     return true;
                 case "tooltip":
-                    value = HasItem && _recipe
+                    value = HasItem && KindOnly ? _item.ItemClass.GetLocalizedItemName()
+                        : HasItem && _recipe
                         ? _item.ItemClass.GetLocalizedItemName() + ": can craft " + _count
                         : HasItem
                         ? _item.ItemClass.GetLocalizedItemName() + " x" + _count

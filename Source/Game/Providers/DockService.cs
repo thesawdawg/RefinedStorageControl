@@ -36,6 +36,9 @@ namespace RefinedStorageControl.Game.Providers
         private static readonly Dictionary<Guid, string> LoadNotes = new Dictionary<Guid, string>(), StoreNotes = new Dictionary<Guid, string>();
         private static readonly Dictionary<Vector3i, string> Placed = new Dictionary<Vector3i, string>();
         private static double _elapsed;
+
+        /// <summary>When the flights last moved on. Their remaining time counts from here.</summary>
+        public static float SteppedAt { get; private set; }
         private static string _lastFault;
 
         public static FreightRules Rules
@@ -84,6 +87,7 @@ namespace RefinedStorageControl.Game.Providers
                 return;
             double seconds = _elapsed;
             _elapsed = 0;
+            SteppedAt = Time.time;
             Guard(() => Step(store, seconds));
         }
 

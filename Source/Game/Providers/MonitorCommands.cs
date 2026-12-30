@@ -19,8 +19,13 @@ namespace RefinedStorageControl.Game.Providers
             }
             var monitors = MonitorService.Monitors.ToList();
             foreach (var pos in monitors)
+            {
+                var group = Blocks.MonitorWall.GroupOf(pos);
                 Say("monitor " + pos.x + " " + pos.y + " " + pos.z + " page=" + Blocks.BlockRscMonitor.PageOf(GameManager.Instance.World.GetBlock(pos))
-                    + " state=" + (UI.MonitorFeed.Get(pos)?.State.ToString() ?? "none") + " screen=" + (UI.MonitorScreen.TextAt(pos) ?? "not displayed"));
+                    + " state=" + (UI.MonitorFeed.Get(group)?.State.ToString() ?? "none") + (group.Joined ? " joined=" + group.Width + "x" + group.Height : "")
+                    + " screen=" + (group.Leader != pos ? "drawn by " + group.Leader.x + " " + group.Leader.y + " " + group.Leader.z
+                        : UI.MonitorScreen.TextAt(pos) ?? "not displayed"));
+            }
             Say("total monitors=" + monitors.Count);
         }
 

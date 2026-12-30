@@ -1,6 +1,8 @@
 using System.IO;
+using RefinedStorageControl.Game.Providers;
 using RefinedStorageControl.Supply;
 using RefinedStorageControl.View;
+using UnityEngine;
 using UnityEngine.Scripting;
 
 namespace RefinedStorageControl.Game.Net
@@ -10,6 +12,7 @@ namespace RefinedStorageControl.Game.Net
     public class NetPackageRscMonitor : NetPackage
     {
         private Vector3i _pos;
+        private float _clock;
         private byte[] _body;
 
         public override NetPackageDirection PackageDirection => NetPackageDirection.ToClient;
@@ -17,6 +20,7 @@ namespace RefinedStorageControl.Game.Net
         internal NetPackageRscMonitor Setup(Vector3i pos, byte[] body)
         {
             _pos = pos;
+            _clock = Time.time; // apart from the report, so that time alone is no reason to send it again
             _body = body;
             return this;
         }
@@ -24,6 +28,7 @@ namespace RefinedStorageControl.Game.Net
         public override void read(PooledBinaryReader r)
         {
             _pos = StreamUtils.ReadVector3i(r);
+            _clock = r.ReadSingle();
             _body = SupplyWire.Bytes(r, SupplyWire.Count(r, SupplyWire.MaxBytes));
         }
 
@@ -32,13 +37,53 @@ namespace RefinedStorageControl.Game.Net
             base.write(bw);
             StreamUtils.Write(bw, _pos);
             var w = (BinaryWriter)bw;
-            w.Write(_body.Length); w.Write(_body);
+            w.Write(_clock); w.Write(_body.Length); w.Write(_body);
         }
 
         public override void ProcessPackage(World world, GameManager callbacks)
         {
             if (!ConnectionManager.Instance.IsServer)
-                UI.MonitorFeed.Accept(_pos, MonitorReport.Read(_body));
+                UI.MonitorFeed.Accept(_pos, MonitorReport.Read(_body), _clock);
+        }
+    }
+
+    /// <summary>A player pins an item to a monitor or takes one away. One item at a time, so two players do not undo each other.</summary>
+    [Preserve]
+    public class NetPackageRscMonitorPin : NetPackage
+    {
+        private Vector3i _pos;
+        private string _name;
+        private bool _pinned;
+
+        public override NetPackageDirection PackageDirection => NetPackageDirection.ToServer;
+
+        internal NetPackageRscMonitorPin Setup(Vector3i pos, string name, bool pinned)
+        {
+            _pos = pos;
+            _name = name;
+            _pinned = pinned;
+            return this;
+        }
+
+        public override void read(PooledBinaryReader r)
+        {
+            _pos = StreamUtils.ReadVector3i(r);
+            _name = SupplyWire.Text(r, MonitorPins.MaxNameLength);
+            _pinned = r.ReadBoolean();
+        }
+
+        public override void write(PooledBinaryWriter bw)
+        {
+            base.write(bw);
+            StreamUtils.Write(bw, _pos);
+            var w = (BinaryWriter)bw;
+            w.Write(_name); w.Write(_pinned);
+        }
+
+        public override void ProcessPackage(World world, GameManager callbacks)
+        {
+            if (ConnectionManager.Instance.IsServer && Sender != null && !Sender.disconnecting)
+                MonitorService.Pin(world?.GetEntity(Sender.entityId) as EntityPlayer, _pos, _name, _pinned);
         }
     }
 }

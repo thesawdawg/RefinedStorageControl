@@ -10,12 +10,17 @@ namespace RefinedStorageControl.Game.UI
     internal enum TextAlign { Left, Center, Right }
 
     /// <summary>
-    /// Draws text, boxes and item icons on a screen in the world. A screen is 100 units wide, and y goes down from its
-    /// top. Everything ends up in three meshes, however much is on the screen. The model brings the font and materials.
+    /// Draws text, boxes and item icons on a screen in the world. A single screen is 100 units wide, and y goes down from
+    /// its top. A picture across several screens is drawn larger and has a size of its own. Everything ends up in three meshes, however much is on the screen. The model brings the font and materials.
     /// </summary>
     internal sealed class ScreenPainter
     {
-        public const float Width = 100;
+        /// <summary>The size of a single screen.</summary>
+        public const float PanelWidth = 100, PanelHeight = 92.5f;
+        /// <summary>From one screen to the next, in units of a single screen: a block is one metre, and the glass a bit less.</summary>
+        private const float Pitch = 107.3f;
+        /// <summary>How far a large picture stands in front of the glass, to cover the frames between its screens.</summary>
+        private const float Lift = 2.2f;
         private const int GlyphPixels = 64;
         private static readonly Color Glass = new Color(0.04f, 0.047f, 0.055f);
         private const string Ellipsis = "…";
@@ -25,6 +30,7 @@ namespace RefinedStorageControl.Game.UI
         {
             public readonly Mesh Mesh = new Mesh { name = "RscScreen" };
             public readonly MeshRenderer Renderer;
+            private readonly Transform _part;
             private readonly List<Vector3> _points = new List<Vector3>();
             private readonly List<Vector2> _uvs = new List<Vector2>();
             private readonly List<Color> _colors = new List<Color>();
@@ -33,9 +39,19 @@ namespace RefinedStorageControl.Game.UI
 
             public Layer(Transform screen, string name)
             {
-                var part = screen.Find(name);
-                Renderer = part.GetComponent<MeshRenderer>();
-                part.GetComponent<MeshFilter>().sharedMesh = Mesh;
+                _part = screen.Find(name);
+                Renderer = _part.GetComponent<MeshRenderer>();
+                _part.GetComponent<MeshFilter>().sharedMesh = Mesh;
+                // The game hides groups of blocks that are out of sight. A large picture can be in sight when the block
+                // that draws it is not.
+                _part.tag = "NoOcclude";
+            }
+
+            /// <summary>Sets how large everything is drawn and how far in front of the glass.</summary>
+            public void Fit(float scale, float lift)
+            {
+                _part.localScale = new Vector3(scale, scale, 1);
+                _part.localPosition = new Vector3(0, 0, -lift);
             }
 
             /// <summary>Adds a four-cornered shape, clockwise from its top left corner as the viewer sees it.</summary>
@@ -84,6 +100,12 @@ namespace RefinedStorageControl.Game.UI
         private readonly List<Label> _labels = new List<Label>();
         private readonly Font _font;
 
+        private bool _large;
+
+        /// <summary>Size of the picture in units.</summary>
+        public float Width { get; private set; } = PanelWidth;
+        public float Height { get; private set; } = PanelHeight;
+
         /// <summary>All text on the screen, for tests.</summary>
         public string Written { get; private set; } = "";
 
@@ -118,6 +140,28 @@ namespace RefinedStorageControl.Game.UI
             Materials.Clear();
         }
 
+        /// <summary>Spreads the picture over a rectangle of screens, of which this is the top left one.</summary>
+        /// <param name="columns">Screens side by side.</param>
+        /// <param name="rows">Screens above each other.</param>
+        public void Spread(int columns, int rows)
+        {
+            float wide = (columns - 1) * Pitch + PanelWidth, tall = (rows - 1) * Pitch + PanelHeight;
+            // Never less room than on a single screen, so every page still fits.
+            float scale = Mathf.Min(wide / PanelWidth, tall / PanelHeight);
+            Width = wide / scale;
+            Height = tall / scale;
+            _large = columns * rows > 1;
+            foreach (var layer in new[] { _fill, _icons, _text })
+                layer.Fit(scale, _large ? Lift : 0);
+        }
+
+        /// <summary>Starts a picture.</summary>
+        public void Begin()
+        {
+            if (_large)
+                Box(0, 0, Width, Height, Glass);
+        }
+
         /// <summary>Draws a filled box.</summary>
         public void Box(float x, float y, float width, float height, Color color) =>
             Shape(new Vector2(x, y), new Vector2(x + width, y), new Vector2(x + width, y + height), new Vector2(x, y + height), color);
@@ -145,7 +189,7 @@ namespace RefinedStorageControl.Game.UI
         /// <param name="y">Middle of the capital letters.</param>
         /// <param name="size">Height of a line.</param>
         /// <param name="maxWidth">Longer text is cut and ends with dots.</param>
-        public void Text(string text, float x, float y, float size, Color color, TextAlign align = TextAlign.Left, float maxWidth = Width) =>
+        public void Text(string text, float x, float y, float size, Color color, TextAlign align = TextAlign.Left, float maxWidth = float.MaxValue) =>
             _labels.Add(new Label { Text = text, X = x, Y = y, Size = size, Color = color, Align = align, MaxWidth = maxWidth });
 
         /// <summary>Returns how wide a line of text will be.</summary>

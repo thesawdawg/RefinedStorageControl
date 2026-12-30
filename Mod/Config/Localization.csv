@@ -224,7 +224,7 @@ rscBeaconNotOwner,UI,UI,false,false,Only the player who placed this Beacon-Pad c
 rscBeaconNotEmpty,UI,UI,false,false,Empty the Beacon-Pad's box before picking it up
 rscBeaconBusy,UI,UI,false,false,A drone is using this Beacon-Pad
 rscMonitor,blocks,Block,false,false,Storage Monitor
-rscMonitorDesc,blocks,Block,false,false,"A wall screen for your storage. It shows how full the network is, what you have most of, what changed and what runs low, and it blinks when something needs your attention. Each player sees only the storage they may open. Press E to change the page."
+rscMonitorDesc,blocks,Block,false,false,"A wall screen for your storage. It shows how full the network is, what you have most of, what changed and what runs low, items you pick yourself, your drones and what is being crafted. It blinks when something needs your attention. Each player sees only the storage they may open. Press E to change the page, or hold E to pick one, choose items or join monitors that hang side by side."
 rscPromptMonitor,UI,UI,false,false,{0} Next page
 blockcommand_rsc_page_next,UI,UI,false,false,Next page
 blockcommand_rsc_page0,UI,UI,false,false,Show the overview
@@ -274,3 +274,46 @@ rscMonitorBoxesFull,UI,UI,false,false,Boxes nearly full
 rscMonitorOutOfStock,UI,UI,false,false,No {0}
 rscMonitorLowStock,UI,UI,false,false,{0}
 rscMonitorMore,UI,UI,false,false,and {0} more
+blockcommand_rsc_page5,UI,UI,false,false,Show the pinned items
+blockcommand_rsc_page6,UI,UI,false,false,Show the drones
+blockcommand_rsc_page7,UI,UI,false,false,Show the crafting
+blockcommand_rsc_pins,UI,UI,false,false,Choose the pinned items
+blockcommand_rsc_join,UI,UI,false,false,Join into one large screen
+blockcommand_rsc_split,UI,UI,false,false,Split into single screens
+rscMonitorCannotJoin,UI,UI,false,false,These monitors do not form a larger rectangle
+rscMonitorPagePinned,UI,UI,false,false,PINNED
+rscMonitorPageDrones,UI,UI,false,false,DRONES
+rscMonitorPageCrafting,UI,UI,false,false,CRAFTING
+rscMonitorNoPins,UI,UI,false,false,NOTHING PINNED
+rscMonitorNoPinsHint,UI,UI,false,false,Hold E and choose the pinned items
+rscMonitorNoDocks,UI,UI,false,false,NO DOCKS
+rscMonitorNoDocksHint,UI,UI,false,false,You have no access to a Drone Dock
+rscMonitorDockCount,UI,UI,false,false,Docks: {0}   Away: {1}
+rscMonitorNoCargo,UI,UI,false,false,No cargo
+rscMonitorCargo,UI,UI,false,false,{0} items
+rscMonitorPad,UI,UI,false,false,Beacon-Pad
+rscMonitorWay,UI,UI,false,false,To {0}: {1}
+rscMonitorDroneParked,UI,UI,false,false,Parked
+rscMonitorDroneLeaving,UI,UI,false,false,Leaves in {0}
+rscMonitorDroneNoPower,UI,UI,false,false,NO POWER
+rscMonitorDroneOutbound,UI,UI,false,false,Lands in {0}
+rscMonitorDroneOnPad,UI,UI,false,false,Waits {0}
+rscMonitorDroneStuck,UI,UI,false,false,CANNOT UNLOAD
+rscMonitorDroneReturning,UI,UI,false,false,Back in {0}
+rscMonitorNoStations,UI,UI,false,false,NO STATIONS
+rscMonitorNoStationsHint,UI,UI,false,false,Put a workbench or forge beside an Interface
+rscMonitorIdle,UI,UI,false,false,ALL IDLE
+rscMonitorIdleHint,UI,UI,false,false,Stations waiting for work: {0}
+rscMonitorStationCount,UI,UI,false,false,Stations: {0}   Orders: {1}
+rscMonitorJobRunning,UI,UI,false,false,working
+rscMonitorJobQueued,UI,UI,false,false,queued
+rscMonitorJobStarting,UI,UI,false,false,about to start
+rscMonitorJobNoFuel,UI,UI,false,false,NOT BURNING
+rscMonitorJobInUse,UI,UI,false,false,IN USE
+rscMonitorJobFull,UI,UI,false,false,OUTPUT FULL
+rscPinsTitle,UI,UI,false,false,Pinned items
+rscPinsCount,UI,UI,false,false,On this monitor: {0} of {1}
+rscPinsHint,UI,UI,false,false,Click an icon to remove it. Click one below to add it.
+rscPinsKnown,UI,UI,false,false,In your storage
+rscPinsFound,UI,UI,false,false,All items that match
+rscPinsNone,UI,UI,false,false,Nothing found
