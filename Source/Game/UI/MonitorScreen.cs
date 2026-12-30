@@ -230,8 +230,7 @@ namespace RefinedStorageControl.Game.UI
         private void Item(MonitorLine line, float y, float height, string count, Color color)
         {
             Icon(line.Name, Left + 1.5f, y + 0.3f, height - 0.6f);
-            _painter.Text(NameOf(line.Name), Left + height + 4, y + height / 2, 6.3f, White, maxWidth: 55);
-            _painter.Text(count, Right - 1.5f, y + height / 2, 6.8f, color, TextAlign.Right, 22);
+            TwoTexts(NameOf(line.Name), Left + height + 4, 6.3f, count, Right - 1.5f, 6.8f, y + height / 2, color);
         }
 
         private void Changes()
@@ -265,10 +264,10 @@ namespace RefinedStorageControl.Game.UI
                 var color = item.Stored == 0 ? Red : Amber;
                 float y = 21.5f + i * Row, text = Left + Row + 1;
                 Icon(item.Name, Left, y + 0.4f, Row - 2);
-                _painter.Text(NameOf(item.Name), text, y + 3, 6.2f, White, maxWidth: 40);
-                _painter.Text(MonitorReport.Short(item.Stored) + " / " + MonitorReport.Short(item.Target), Right - 19, y + 3, 5.4f, Grey, TextAlign.Right, 22);
-                _painter.Text(Signed(item.Stored - item.Target), Right, y + 3, 6.8f, color, TextAlign.Right, 18);
-                _painter.Level(text, y + 7.2f, Right - text, 1.8f, (float)item.Stored / item.Target, color);
+                TwoTexts(NameOf(item.Name), text, 6.2f, Signed(item.Stored - item.Target), Right, 6.8f, y + 3, color);
+                string counts = Counts(item);
+                _painter.Text(counts, Right, y + 8.3f, 4.8f, Grey, TextAlign.Right);
+                _painter.Level(text, y + 7.4f, Right - text - _painter.Measure(counts, 4.8f) - 2, 1.8f, (float)item.Stored / item.Target, color);
             }
         }
 
@@ -298,12 +297,21 @@ namespace RefinedStorageControl.Game.UI
                     Icon(alert.Item.Name, Left + 2.5f, y + 0.4f, Row - 2);
                 else
                     Sign(Left + 3, y + 1, Row - 3.2f, color);
-                _painter.Text(string.Format(Say(alert.Kind.ToString()), stock ? NameOf(alert.Item.Name) : ""), Left + Row + 3, y + 4.4f, 6, White, maxWidth: 50);
-                _painter.Text(stock ? MonitorReport.Short(alert.Item.Stored) + " / " + MonitorReport.Short(alert.Item.Target) : alert.Percent + "%",
-                    Right - 1.5f, y + 4.4f, 6, color, TextAlign.Right, 24);
+                TwoTexts(string.Format(Say(alert.Kind.ToString()), stock ? NameOf(alert.Item.Name) : ""), Left + Row + 2, 6,
+                    stock ? Counts(alert.Item) : alert.Percent + "%", Right - 1.5f, 5.6f, y + 4.4f, color);
             }
             if (count > shown)
                 _painter.Text(string.Format(Say("More"), count - shown), 50, 28.5f + shown * Row + 4.4f, 6, Grey, TextAlign.Center, Wide);
+        }
+
+        private static string Counts(MonitorShortage item) =>
+            MonitorReport.Short(item.Stored, 1000) + " / " + MonitorReport.Short(item.Target, 1000);
+
+        // A name and its number on one line. A long name gives way, because a cut number would be wrong.
+        private void TwoTexts(string name, float left, float nameSize, string number, float right, float numberSize, float y, Color color)
+        {
+            _painter.Text(name, left, y, nameSize, White, maxWidth: right - left - _painter.Measure(number, numberSize) - 2);
+            _painter.Text(number, right, y, numberSize, color, TextAlign.Right);
         }
 
         private static string NameOf(string item) => ItemClass.GetItemClass(item)?.GetLocalizedItemName() ?? item;

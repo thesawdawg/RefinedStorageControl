@@ -34,7 +34,7 @@ internal static class MonitorTests
         Check(MonitorReport.Read(bytes).Encode().SequenceEqual(bytes), "A report survives being sent.");
         Reject<IOException>(() => MonitorReport.Read(bytes.Take(bytes.Length - 1).ToArray()), "A cut report is refused.");
 
-        Check(string.Join(" ", new long[] { 0, 9999, 12345, 999949, 999950, 1300000, -45678 }.Select(MonitorReport.Short))
+        Check(string.Join(" ", new long[] { 0, 9999, 12345, 999949, 999950, 1300000, -45678 }.Select(n => MonitorReport.Short(n)))
             == "0 9,999 12.3k 999.9k 1M 1.3M -45.7k", "Large numbers are shortened.");
     }
 

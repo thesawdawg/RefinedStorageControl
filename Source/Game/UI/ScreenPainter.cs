@@ -148,6 +148,13 @@ namespace RefinedStorageControl.Game.UI
         public void Text(string text, float x, float y, float size, Color color, TextAlign align = TextAlign.Left, float maxWidth = Width) =>
             _labels.Add(new Label { Text = text, X = x, Y = y, Size = size, Color = color, Align = align, MaxWidth = maxWidth });
 
+        /// <summary>Returns how wide a line of text will be.</summary>
+        public float Measure(string text, float size)
+        {
+            _font.RequestCharactersInTexture(text, GlyphPixels);
+            return WidthOf(text, size);
+        }
+
         /// <summary>Draws the icon that an item has in the inventory. Does nothing if the game has none.</summary>
         public void Icon(ItemClass item, float x, float y, float size)
         {

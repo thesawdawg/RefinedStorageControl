@@ -234,10 +234,11 @@ namespace RefinedStorageControl.View
 
         /// <summary>Shortens a number to what fits on a small screen: 9,999, then 12.3k, 45k, 4.5M and so on.</summary>
         /// <param name="number">Any number.</param>
-        public static string Short(long number)
+        /// <param name="from">The first number to shorten.</param>
+        public static string Short(long number, int from = 10000)
         {
             double size = Math.Abs((double)number);
-            if (size < 10000)
+            if (size < from)
                 return number.ToString("#,0", CultureInfo.InvariantCulture);
             int unit = 0;
             // 999,950 would otherwise be rounded to 1000.0k.
