@@ -224,12 +224,17 @@ rscBeaconNotOwner,UI,UI,false,false,Only the player who placed this Beacon-Pad c
 rscBeaconNotEmpty,UI,UI,false,false,Empty the Beacon-Pad's box before picking it up
 rscBeaconBusy,UI,UI,false,false,A drone is using this Beacon-Pad
 rscMonitor,blocks,Block,false,false,Storage Monitor
-rscMonitorDesc,blocks,Block,false,false,"A wall screen for your storage. It shows how full the network is, what you have most of, what changed and what runs low, items you pick yourself, your drones and what is being crafted. It blinks when something needs your attention. Each player sees only the storage they may open. Press E to change the page, or hold E to pick one, choose items or join monitors that hang side by side."
-rscPromptMonitor,UI,UI,false,false,{0} Next page
+rscMonitorDesc,blocks,Block,false,false,"A wall screen for your storage. It shows how full the network is, what you have most of, what changed and what runs low, items you pick yourself, your drones and what is being crafted. It blinks when something needs your attention. Each player sees only the storage they may open. Press E to change the page. Hold E and open Settings to pick one, choose items or join monitors that hang side by side."
+rscPromptMonitor,UI,UI,false,false,{0} Next page   (hold: settings)
 blockcommand_rsc_page_next,UI,UI,false,false,Next page
-blockcommand_rsc_page0,UI,UI,false,false,Show the overview
-blockcommand_rsc_page1,UI,UI,false,false,Show the top items
-blockcommand_rsc_page2,UI,UI,false,false,Show what changed
+blockcommand_rsc_monitor_settings,UI,UI,false,false,Settings
+rscMonitorSettingsTitle,UI,UI,false,false,Monitor settings
+rscMonitorChoosePage,UI,UI,false,false,Page
+rscMonitorJoin,UI,UI,false,false,JOIN
+rscMonitorSplit,UI,UI,false,false,SPLIT
+rscMonitorJoined,UI,UI,false,false,Large screen: {0} x {1}
+rscMonitorCanJoin,UI,UI,false,false,Monitors beside it can join
+rscMonitorAlone,UI,UI,false,false,No monitors beside it to join
 rscMonitorPageOverview,UI,UI,false,false,STORAGE
 rscMonitorPageItems,UI,UI,false,false,TOP ITEMS
 rscMonitorPageChanges,UI,UI,false,false,CHANGES
@@ -254,8 +259,6 @@ rscMonitorConflict,UI,UI,false,false,CONFLICT
 rscMonitorConflictHint,UI,UI,false,false,Two controllers on one network
 rscMonitorNoPower,UI,UI,false,false,NO POWER
 rscMonitorNoPowerHint,UI,UI,false,false,Check the controller's supply
-blockcommand_rsc_page3,UI,UI,false,false,Show low stock
-blockcommand_rsc_page4,UI,UI,false,false,Show alerts
 rscMonitorPageLowStock,UI,UI,false,false,LOW STOCK
 rscMonitorPageAlerts,UI,UI,false,false,ALERTS
 rscMonitorShort,UI,UI,false,false,Below target: {0} of {1}
@@ -274,18 +277,11 @@ rscMonitorBoxesFull,UI,UI,false,false,Boxes nearly full
 rscMonitorOutOfStock,UI,UI,false,false,No {0}
 rscMonitorLowStock,UI,UI,false,false,{0}
 rscMonitorMore,UI,UI,false,false,and {0} more
-blockcommand_rsc_page5,UI,UI,false,false,Show the pinned items
-blockcommand_rsc_page6,UI,UI,false,false,Show the drones
-blockcommand_rsc_page7,UI,UI,false,false,Show the crafting
-blockcommand_rsc_pins,UI,UI,false,false,Choose the pinned items
-blockcommand_rsc_join,UI,UI,false,false,Join into one large screen
-blockcommand_rsc_split,UI,UI,false,false,Split into single screens
-rscMonitorCannotJoin,UI,UI,false,false,These monitors do not form a larger rectangle
 rscMonitorPagePinned,UI,UI,false,false,PINNED
 rscMonitorPageDrones,UI,UI,false,false,DRONES
 rscMonitorPageCrafting,UI,UI,false,false,CRAFTING
 rscMonitorNoPins,UI,UI,false,false,NOTHING PINNED
-rscMonitorNoPinsHint,UI,UI,false,false,Hold E and choose the pinned items
+rscMonitorNoPinsHint,UI,UI,false,false,Hold E, then Settings
 rscMonitorNoDocks,UI,UI,false,false,NO DOCKS
 rscMonitorNoDocksHint,UI,UI,false,false,You have no access to a Drone Dock
 rscMonitorDockCount,UI,UI,false,false,Docks: {0}   Away: {1}
@@ -311,8 +307,7 @@ rscMonitorJobStarting,UI,UI,false,false,about to start
 rscMonitorJobNoFuel,UI,UI,false,false,NOT BURNING
 rscMonitorJobInUse,UI,UI,false,false,IN USE
 rscMonitorJobFull,UI,UI,false,false,OUTPUT FULL
-rscPinsTitle,UI,UI,false,false,Pinned items
-rscPinsCount,UI,UI,false,false,On this monitor: {0} of {1}
+rscPinsCount,UI,UI,false,false,Pinned items: {0} of {1}
 rscPinsHint,UI,UI,false,false,Click an icon to remove it. Click one below to add it.
 rscPinsKnown,UI,UI,false,false,In your storage
 rscPinsFound,UI,UI,false,false,All items that match

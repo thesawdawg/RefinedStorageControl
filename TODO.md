@@ -54,9 +54,11 @@ Current handoff: WIRE-STATUS.md.
 - [x] A wall screen with pages: how full the network is, the biggest stocks, and what changed in the last hour.
 - [x] Owner tried it by hand and likes the look, by day and at night (`rsc-monitor-feel`, December 29, 2026).
 - [x] Low stock page from the Keep stock targets, and an alerts page with a blinking sign on every page.
-- [ ] Owner tries low stock and alerts by hand (`rsc-monitor-alerts-feel`).
+- [x] Owner tried low stock and alerts by hand (part of `rsc-monitor-pages-feel`, December 30, 2026).
 - [x] Pages for pinned items, drones and crafting, and monitors that join into one large screen.
-- [ ] Owner tries those four by hand (`rsc-monitor-pages-feel`).
+- [x] Owner tried those four by hand and likes them (`rsc-monitor-pages-feel`, December 30, 2026).
+- [x] One settings window instead of a large menu on E, and a help text that does not cover the screen.
+- [ ] Owner tries the settings window and the new place of the help text.
 - [ ] Check it with a second player: their own view of locked storage, and a page changed by the other player.
 
 How it works: [MONITOR-STATUS.md](MONITOR-STATUS.md).

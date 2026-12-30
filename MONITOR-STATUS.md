@@ -2,10 +2,14 @@
 
 The block `rscMonitor` is a wall screen for its network. It is wired like any storage block, costs 3 W at the
 controller and only displays. The owner tried it by hand on December 29, 2026, likes it and wants to build on it.
+All pages and the large screens were tried on December 30, 2026: "looks and feels good". The menu on E had grown too large
+and the game's help text was in the way, so there is now one settings window and a smaller, lower text.
 
 ## What a player gets
 
-- E shows the next page; hold E to pick one. All players see the same page. It survives a restart.
+- E shows the next page. Hold E for **Settings**, a window with the page, the large screen and the pinned items. It opens at
+  the right edge, so the monitor stays in view. All players see the same page. It survives a restart.
+- The help text ("E Next page") is small and just above the toolbelt, so that it does not cover the screen.
 - **Storage**: items, kinds, how full the disks and boxes are, devices, power and the number of locked stores.
 - **Top items**: the eight biggest stocks with their icons.
 - **Changes**: the total over the last hour as a line, and the biggest gains and losses since then. The host takes a
@@ -13,13 +17,13 @@ controller and only displays. The owner tried it by hand on December 29, 2026, l
 - **Low stock**: what is below the player's own Keep stock targets for this controller, the emptiest first.
 - **Alerts**: disks or boxes that are 90% full, and items that are low or have run out. While there is an alert, a
   warning sign blinks in the corner of every page. No power and two controllers blink too.
-- **Pinned**: up to 16 items that players choose for this monitor (hold E, "Choose the pinned items"), such as an ammo
+- **Pinned**: up to 16 items that players choose for this monitor (in Settings), such as an ammo
   board by the door. Few items get large rows. An item that ran out is red. The list is shared, the counts are per player.
 - **Drones**: each dock the player may use, what its drone carries, where it flies and when it lands. A drone that cannot
   unload or has no power is on top, in red. It lists docks everywhere, not only those on this network, like the map does.
 - **Crafting**: what every station beside an interface makes, whoever queued it, with the time until it is done. A
   station that stands still (not burning, in use, output full) is on top, in red.
-- **Large screens**: hold E on a monitor and choose "Join into one large screen". The largest full rectangle of monitors
+- **Large screens**: press JOIN in Settings. The largest full rectangle of monitors
   around it, up to 8 on a side, becomes one picture. One wire to any of them is enough for the picture; the others need
   none. Long lists use several columns on a wide picture and more rows on a tall one. If one monitor is lost, the others
   show the page on their own again.
@@ -51,7 +55,8 @@ controller and only displays. The owner tried it by hand on December 29, 2026, l
 | Queues of the stations | `Source/Game/Crafting/StationBoard.cs` |
 | Packages: the report, and a player's pin | `Source/Game/Net/MonitorPackage.cs` |
 | Joining and splitting | `Source/Game/Blocks/MonitorWall.cs` |
-| Window for the pinned items | `Source/Game/UI/XUiC_RscPins.cs` |
+| Settings window | `Source/Game/UI/XUiC_RscMonitorSettings.cs` |
+| Moves the game's help text out of the way (Harmony patch) | `Source/Game/UI/MonitorPrompt.cs` |
 | Pages | `Source/Game/UI/MonitorScreen.cs` |
 | Text, boxes and icons as three meshes | `Source/Game/UI/ScreenPainter.cs` |
 | Block, pages by E | `Source/Game/Blocks/BlockRscMonitor.cs` |

@@ -10,23 +10,27 @@ using UnityEngine.Scripting;
 namespace RefinedStorageControl.Game.UI
 {
     /// <summary>
-    /// Chooses what a monitor's page of pinned items shows. The upper icons are pinned, the lower ones can be. Finding
-    /// items needs no host: every game knows all kinds of items, and a pinned kind tells nothing about stock.
+    /// The settings of one monitor: its page, whether it is part of a large screen, and what its page of pinned items
+    /// shows. The upper icons are pinned, the lower ones can be. Finding items needs no host: every game knows all kinds
+    /// of items, and a pinned kind tells nothing about stock.
     /// </summary>
     [Preserve]
-    public class XUiC_RscPins : XUiController
+    public class XUiC_RscMonitorSettings : XUiController
     {
-        private const string GroupName = "rscPins";
+        private const string GroupName = "rscMonitorSettings";
         /// <summary>How long the window trusts its own click before it believes the host's list again.</summary>
         private const float SecondsToTrust = 4;
         private static Vector3i _pendingPos;
         private XUiC_RscCell[] _pinCells = new XUiC_RscCell[0], _findCells = new XUiC_RscCell[0];
+        private readonly Dictionary<MonitorPage, XUiC_SimpleButton> _pages = new Dictionary<MonitorPage, XUiC_SimpleButton>();
+        private XUiC_SimpleButton _join, _split;
         private XUiC_TextInput _search;
         private Vector3i _pos;
         private string[] _pins = new string[0];
         private List<ItemClass> _found = new List<ItemClass>();
         private int _start;
         private float _trustUntil, _next;
+        private string _screen = "";
 
         /// <summary>Opens the window for one monitor.</summary>
         public static void Open(EntityPlayerLocal player, Vector3i pos)
@@ -45,6 +49,11 @@ namespace RefinedStorageControl.Game.UI
                 _search.OnChangeHandler += (sender, text, fromCode) => Find();
             Button("findPrev", () => Page(-1));
             Button("findNext", () => Page(1));
+            foreach (MonitorPage page in Enum.GetValues(typeof(MonitorPage)))
+                if (Button("page" + page, () => Blocks.MonitorWall.Show(_pos, page)) is XUiC_SimpleButton button)
+                    _pages[page] = button;
+            _join = Button("btnJoin", () => Blocks.MonitorWall.Join(_pos));
+            _split = Button("btnSplit", () => Blocks.MonitorWall.Split(_pos));
         }
 
         public override void OnOpen()
@@ -56,6 +65,7 @@ namespace RefinedStorageControl.Game.UI
             if (_search != null)
                 _search.Text = "";
             Find();
+            ShowScreen();
         }
 
         public override void Update(float dt)
@@ -69,6 +79,7 @@ namespace RefinedStorageControl.Game.UI
                 xui.playerUI.windowManager.Close(GroupName);
                 return;
             }
+            ShowScreen();
             var pins = PinsAtHost();
             if (Time.realtimeSinceStartup < _trustUntil || pins.SequenceEqual(_pins))
                 return;
@@ -114,6 +125,23 @@ namespace RefinedStorageControl.Game.UI
             Show();
         }
 
+        // The page and the joined monitors are part of the blocks, which other players can change too.
+        private void ShowScreen()
+        {
+            var shown = Blocks.MonitorWall.PageOf(_pos);
+            foreach (var page in _pages)
+                page.Value.Button.Selected = page.Key == shown;
+            var group = Blocks.MonitorWall.GroupOf(_pos);
+            bool canJoin = Blocks.MonitorWall.CanJoin(_pos);
+            if (_join != null)
+                _join.Enabled = canJoin;
+            if (_split != null)
+                _split.Enabled = group.Joined;
+            _screen = group.Joined ? string.Format(Localization.Get("rscMonitorJoined"), group.Width, group.Height)
+                : Localization.Get(canJoin ? "rscMonitorCanJoin" : "rscMonitorAlone");
+            RefreshBindings();
+        }
+
         private void Show()
         {
             for (int i = 0; i < _pinCells.Length; i++)
@@ -145,6 +173,7 @@ namespace RefinedStorageControl.Game.UI
         {
             switch (name)
             {
+                case "screen": value = _screen; return true;
                 case "pinCount": value = string.Format(Localization.Get("rscPinsCount"), _pins.Length, MonitorPins.Max); return true;
                 case "findTitle": value = Localization.Get(string.IsNullOrWhiteSpace(_search?.Text) ? "rscPinsKnown" : "rscPinsFound"); return true;
                 case "findPage": value = _found.Count == 0 ? Localization.Get("rscPinsNone")
@@ -154,10 +183,16 @@ namespace RefinedStorageControl.Game.UI
             return base.GetBindingValueInternal(ref value, name);
         }
 
-        private void Button(string id, Action run)
+        private XUiC_SimpleButton Button(string id, Action run)
         {
-            if (GetChildById(id) is XUiC_SimpleButton button)
-                button.OnPressed += (sender, mouse) => run();
+            var button = GetChildById(id) as XUiC_SimpleButton;
+            if (button != null)
+                button.OnPressed += (sender, mouse) =>
+                {
+                    run();
+                    ShowScreen();
+                };
+            return button;
         }
     }
 }

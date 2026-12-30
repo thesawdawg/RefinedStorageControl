@@ -14,8 +14,7 @@ namespace RefinedStorageControl.Game.Blocks
     [Preserve]
     public class BlockRscMonitor : BlockRscNode
     {
-        private const string NextCommand = "rsc_page_next", PageCommand = "rsc_page", PinsCommand = "rsc_pins", JoinCommand = "rsc_join",
-            SplitCommand = "rsc_split";
+        private const string NextCommand = "rsc_page_next", SettingsCommand = "rsc_monitor_settings";
         private static readonly int Pages = Enum.GetValues(typeof(MonitorPage)).Length;
 
         /// <summary>Returns the page that a monitor shows.</summary>
@@ -61,52 +60,33 @@ namespace RefinedStorageControl.Game.Blocks
 
         public override BlockActivationCommand[] GetBlockActivationCommands(WorldBase world, BlockValue value, Vector3i pos, EntityAlive focusing)
         {
-            var group = MonitorWall.GroupOf(pos);
-            int shown = (int)PageOf(world.GetBlock(group.Leader));
-            var list = new List<BlockActivationCommand> { new BlockActivationCommand(NextCommand, "hand", true) };
-            // The game's menu has room for 13 entries. With everything enabled, this list and the inherited one fill it.
-            for (int i = 0; i < Pages; i++)
-                list.Add(new BlockActivationCommand(PageCommand + i, "tool", i != shown));
-            list.Add(new BlockActivationCommand(PinsCommand, "hand", true));
-            list.Add(new BlockActivationCommand(JoinCommand, "tool", MonitorWall.HasNeighbour(pos)));
-            list.Add(new BlockActivationCommand(SplitCommand, "tool", group.Joined));
+            var list = new List<BlockActivationCommand>
+            {
+                new BlockActivationCommand(NextCommand, "hand", true),
+                new BlockActivationCommand(SettingsCommand, "tool", true),
+            };
             list.AddRange(base.GetBlockActivationCommands(world, value, pos, focusing));
             return list.ToArray();
         }
 
-        // Short, because the game writes it across the very screen that the player is reading.
-        public override string GetActivationText(WorldBase world, BlockValue value, Vector3i pos, EntityAlive focusing) =>
-            focusing is EntityPlayerLocal player
-                ? string.Format(Localization.Get("rscPromptMonitor"), player.playerInput.Activate.GetBindingXuiMarkupString()
-                    + player.playerInput.PermanentActions.Activate.GetBindingXuiMarkupString())
-                : base.GetActivationText(world, value, pos, focusing);
+        public override string GetActivationText(WorldBase world, BlockValue value, Vector3i pos, EntityAlive focusing)
+        {
+            if (!(focusing is EntityPlayerLocal player))
+                return base.GetActivationText(world, value, pos, focusing);
+            string text = string.Format(Localization.Get("rscPromptMonitor"), player.playerInput.Activate.GetBindingXuiMarkupString()
+                + player.playerInput.PermanentActions.Activate.GetBindingXuiMarkupString());
+            UI.MonitorPrompt.Lower(text);
+            return text;
+        }
 
         public override bool OnBlockActivated(string command, WorldBase world, Vector3i pos, BlockValue value, EntityPlayerLocal player)
         {
-            int page;
-            if (command == PinsCommand)
-            {
-                UI.XUiC_RscPins.Open(player, pos);
-                return true;
-            }
-            if (command == JoinCommand)
-            {
-                if (!MonitorWall.Join(pos))
-                    GameManager.ShowTooltip(player, Localization.Get("rscMonitorCannotJoin"), string.Empty, "ui_denied");
-                return true;
-            }
-            if (command == SplitCommand)
-            {
-                MonitorWall.Split(pos);
-                return true;
-            }
-            if (command == NextCommand)
-                page = ((int)PageOf(world.GetBlock(MonitorWall.GroupOf(pos).Leader)) + 1) % Pages;
-            else if (!command.StartsWith(PageCommand, StringComparison.Ordinal) || !int.TryParse(command.Substring(PageCommand.Length), out page))
+            if (command == SettingsCommand)
+                UI.XUiC_RscMonitorSettings.Open(player, pos);
+            else if (command == NextCommand)
+                MonitorWall.Show(pos, (MonitorPage)(((int)MonitorWall.PageOf(pos) + 1) % Pages));
+            else
                 return base.OnBlockActivated(command, world, pos, value, player);
-            if (page < 0 || page >= Pages)
-                return false;
-            MonitorWall.Show(pos, (MonitorPage)page);
             return true;
         }
     }

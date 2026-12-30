@@ -99,28 +99,24 @@ namespace RefinedStorageControl.Game.Blocks
             return grid.Group(ScreenWall.Linked((x, y) => grid.LinkAt(x, y) == link));
         }
 
-        /// <summary>Whether a monitor hangs beside this one that is not in the same picture.</summary>
-        public static bool HasNeighbour(Vector3i pos)
-        {
-            if (!Grid.TryGet(pos, out var grid))
-                return false;
-            var own = new HashSet<Vector3i>(GroupOf(pos).Panels);
-            foreach (var (x, y) in new[] { (1, 0), (-1, 0), (0, 1), (0, -1) })
-                if (grid.LinkAt(x, y) >= 0 && !own.Contains(grid.At(x, y)))
-                    return true;
-            return false;
-        }
+        /// <summary>Returns the page that the picture of a monitor shows.</summary>
+        public static MonitorPage PageOf(Vector3i pos) => BlockRscMonitor.PageOf(GameManager.Instance.World.GetBlock(GroupOf(pos).Leader));
+
+        /// <summary>Whether <see cref="Join"/> would make the picture of a monitor larger.</summary>
+        public static bool CanJoin(Vector3i pos) => TryPlan(pos, out _, out _, out _);
 
         /// <summary>
-        /// Joins the largest full rectangle around a monitor. Monitors that already belong to another large screen keep it.
-        /// The page of this monitor becomes the page of the whole screen.
+        /// Finds the largest full rectangle around a monitor and a free number for it. Monitors that already belong to
+        /// another large screen keep it.
         /// </summary>
         /// <returns>False if there is no rectangle larger than what is joined now.</returns>
-        public static bool Join(Vector3i pos)
+        private static bool TryPlan(Vector3i pos, out MonitorGroup own, out MonitorGroup group, out byte link)
         {
+            own = group = default;
+            link = 0;
             if (!Grid.TryGet(pos, out var grid))
                 return false;
-            var own = GroupOf(pos);
+            own = GroupOf(pos);
             var mine = new HashSet<Vector3i>(own.Panels);
             var known = new Dictionary<(int, int), bool>();
             bool Free(int x, int y)
@@ -140,21 +136,25 @@ namespace RefinedStorageControl.Game.Blocks
                 for (int x = area.Left - 1; x <= area.Left + area.Width; x++)
                     if (x < area.Left || x >= area.Left + area.Width || y < area.Top || y >= area.Top + area.Height)
                         taken.Add(grid.LinkAt(x, y));
-            int link = 1;
             while (taken.Contains(link))
                 link++;
-            if (link > MaxLink)
-                return false;
+            group = grid.Group(area);
+            return link <= MaxLink;
+        }
+
+        /// <summary>Joins the monitors around this one into the largest full rectangle, which shows the page of this one.</summary>
+        public static void Join(Vector3i pos)
+        {
+            if (!TryPlan(pos, out var own, out var group, out byte link))
+                return;
             // What is left of the old picture must not keep a number that could match the new one.
-            var group = grid.Group(area);
             var kept = new HashSet<Vector3i>(group.Panels);
             foreach (var panel in own.Panels)
                 if (!kept.Contains(panel))
                     Write(panel, 0, null);
             var page = BlockRscMonitor.PageOf(GameManager.Instance.World.GetBlock(pos));
             foreach (var panel in group.Panels)
-                Write(panel, (byte)link, page);
-            return true;
+                Write(panel, link, page);
         }
 
         /// <summary>Makes every monitor of a picture stand on its own again. They keep the page.</summary>
