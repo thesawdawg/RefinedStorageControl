@@ -31,19 +31,27 @@ namespace RefinedStorageControl.Game.UI
         /// <param name="pos">The block's position.</param>
         public static void Show(Transform root, Vector3i pos)
         {
-            if (root == null || GameManager.IsDedicatedServer)
-                return;
-            var head = root.GetComponent<CameraHead>();
+            var head = Dress(root);
             if (head == null)
-            {
-                head = root.gameObject.AddComponent<CameraHead>();
-                if (!head.Build())
-                    return;
-            }
+                return;
             head._entity = null;
             head._pos = pos;
             head._placed = true;
             Shown[pos] = head;
+        }
+
+        /// <summary>Gives a block's model the look of a camera, without a place in the world: for the preview and the hand.</summary>
+        /// <param name="root">The block's model, or null when it is not displayed.</param>
+        /// <returns>The camera, or null if there is nothing to look at.</returns>
+        public static CameraHead Dress(Transform root)
+        {
+            if (root == null || GameManager.IsDedicatedServer)
+                return null;
+            var head = root.GetComponent<CameraHead>();
+            if (head != null)
+                return head.Lens != null ? head : null;
+            head = root.gameObject.AddComponent<CameraHead>();
+            return head.Build() ? head : null;
         }
 
         /// <summary>Returns a camera whose model is in the displayed part of the world, or null.</summary>
@@ -71,6 +79,7 @@ namespace RefinedStorageControl.Game.UI
             _yaw.BaseRotation = new Vector3(-90, 0, 0);
             _pitch = model.GetComponentInChildren<AutoTurretPitchLerp>(true);
             _parts = model.GetComponentsInChildren<Renderer>(true);
+            Wear(false);
             return true;
         }
 
@@ -99,7 +108,7 @@ namespace RefinedStorageControl.Game.UI
 
         private void Update()
         {
-            if (Lens == null)
+            if (Lens == null || !_placed)
                 return;
             // Knows where the camera is aimed. It can come later than the model, and a co-op host can send a new one.
             _entity = GameManager.Instance.World.GetTileEntity(_pos) as TileEntityPowered ?? _entity;
@@ -117,9 +126,14 @@ namespace RefinedStorageControl.Game.UI
                 _yaw.SetYaw();
                 _pitch.SetPitch();
             }
+            Wear(_entity.IsPowered);
+        }
+
+        private void Wear(bool powered)
+        {
             if (_lit == null || _dark == null)
                 Paint(_parts[0].sharedMaterial);
-            var paint = _entity.IsPowered ? _lit : _dark;
+            var paint = powered ? _lit : _dark;
             foreach (var part in _parts)
                 if (part.sharedMaterial != paint)
                     part.sharedMaterial = paint;

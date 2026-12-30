@@ -1,4 +1,6 @@
 using System.Collections.Generic;
+using HarmonyLib;
+using UnityEngine;
 using UnityEngine.Scripting;
 
 namespace RefinedStorageControl.Game.Blocks
@@ -52,6 +54,20 @@ namespace RefinedStorageControl.Game.Blocks
             ((XUiC_PowerCameraWindowGroup)windows.GetWindow<XUiWindowGroup>(XUiC_PowerCameraWindowGroup.ID).Controller).TileEntity = entity;
             windows.Open(XUiC_PowerCameraWindowGroup.ID, true);
             return true;
+        }
+    }
+
+    /// <summary>
+    /// The game copies a block's own model for the preview before placing and for the player's hand. The camera's is empty,
+    /// because the look comes from the game's sensor, so those copies get it here.
+    /// </summary>
+    [HarmonyPatch(typeof(BlockShapeModelEntity), nameof(BlockShapeModelEntity.CloneModel))]
+    internal static class CameraCopyPatch
+    {
+        private static void Postfix(BlockValue _blockValue, Transform __result)
+        {
+            if (_blockValue.Block is BlockRscCamera)
+                UI.CameraHead.Dress(__result);
         }
     }
 }
