@@ -53,7 +53,8 @@ that uses conduits:
 - A box locked by someone else was refused, and the cargo could still be taken by hand.
 - December 29, suite `m6-dock-map`: a new dock appeared in the map's Waypoints list, followed two renames, stayed
   tracked through one, and went when its dock was destroyed. After a restart it was back once, and still listed
-  700 blocks away. Not tested: a second player's map.
+  700 blocks away. The owner then named, tracked, placed and broke docks by hand (`m6-dock-map-feel`) and had
+  nothing to change. Not tested: a second player's map.
 
 The unit tests cover the same rules plus damaged files, revoked routes and full buffers.
 
