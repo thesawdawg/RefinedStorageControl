@@ -32,12 +32,13 @@ public static class RscBundleBuilder
 
     private static readonly string[] Blocks =
     {
-        "rscControllerSimple", "rscControllerAdvanced", "rscHub", "rscInterface", "rscTerminal", "rscDriveCabinet", "rscConduit", Dock, BeaconPad
+        "rscControllerSimple", "rscControllerAdvanced", "rscHub", "rscInterface", "rscTerminal", "rscDriveCabinet", "rscConduit", Dock, BeaconPad, Monitor
     };
 
     // Models the mod's own code places; not blocks, so no collider or wire point.
     private static readonly string[] Parts = { "rscDockDrone" };
-    private const string Dock = "rscDroneDock", BeaconPad = "rscBeaconPad";
+    private const string Dock = "rscDroneDock", BeaconPad = "rscBeaconPad", Monitor = "rscMonitor";
+    private const string FontPath = Base + "/Rajdhani-Bold.ttf";
 
     // Emission is toned down from the Blender renders: the game adds its own
     // bloom, and icons are rendered separately.
@@ -68,6 +69,7 @@ public static class RscBundleBuilder
             foreach (string name in models)
                 foreach (string src in Directory.GetFiles(Path.Combine(root, "Art", "Textures"), name + "_*.png"))
                     File.Copy(src, TextureDir + "/" + Path.GetFileName(src), true);
+            File.Copy(Path.Combine(root, "Tools", "Art", "fonts", Path.GetFileName(FontPath)), FontPath, true);
             AssetDatabase.Refresh(ImportAssetOptions.ForceUpdate);
 
             foreach (string name in models)
@@ -164,6 +166,11 @@ public static class RscBundleBuilder
         // centred on x/z, whatever the exporter's pivot. Taller parts stick
         // out at the top only.
         var bounds = Bounds(model);
+        if (name == Monitor)
+        {
+            FitMonitor(rootGo, model);
+            return SavePrefab(name, rootGo, bounds);
+        }
         bool voxelModel = name != "rscHub" && name != BeaconPad;
         model.transform.localPosition -= voxelModel ? bounds.center
             : new Vector3(bounds.center.x, bounds.min.y + 0.5f, bounds.center.z);
@@ -211,6 +218,67 @@ public static class RscBundleBuilder
         var ring = Part(model, "landing_ring").bounds;
         stand.transform.localPosition = new Vector3(ring.center.x, ring.max.y, ring.center.z) - rootGo.transform.position;
         Debug.Log("[RSC] beacon pad: drone stands at " + stand.transform.localPosition.ToString("F3"));
+    }
+
+    // The panel hangs at the back of its voxel, so it is not centred like the others and has a thin collider.
+    // MonitorScreen draws on "Screen": 100 units wide, from the top left corner of the glass, y up.
+    private static void FitMonitor(GameObject rootGo, GameObject model)
+    {
+        model.transform.localPosition = new Vector3(0, -0.5f, 0);
+        foreach (var renderer in model.GetComponentsInChildren<Renderer>())
+            if (renderer.name.StartsWith("sample", StringComparison.Ordinal)) // only for the icon
+                UnityEngine.Object.DestroyImmediate(renderer.gameObject);
+        rootGo.tag = BlockTag;
+        rootGo.layer = 0;
+        var bounds = Bounds(model);
+        if (Mathf.Abs(Mathf.Abs(bounds.center.z) + bounds.extents.z - 0.5f) > 0.0001f)
+            throw new Exception("the monitor does not touch the wall behind it: " + bounds);
+        var box = rootGo.AddComponent<BoxCollider>();
+        box.center = bounds.center;
+        box.size = bounds.size;
+        var wire = new GameObject("WireOffset");
+        wire.transform.SetParent(rootGo.transform, false);
+        wire.transform.localPosition = new Vector3(0, bounds.max.y - 0.03f, bounds.center.z);
+
+        float outward = -Mathf.Sign(bounds.center.z);
+        var glass = Part(model, "screen").bounds;
+        var screen = new GameObject("Screen").transform;
+        screen.SetParent(rootGo.transform, false);
+        screen.localRotation = Quaternion.LookRotation(new Vector3(0, 0, -outward)); // forward is into the wall, as the viewer looks
+        screen.localPosition = new Vector3(glass.center.x, glass.max.y, glass.center.z + outward * (glass.extents.z + 0.002f))
+            - screen.localRotation * Vector3.right * glass.extents.x;
+        screen.localScale = Vector3.one * (glass.size.x / 100);
+
+        var importer = (TrueTypeFontImporter)AssetImporter.GetAtPath(FontPath);
+        importer.fontTextureCase = FontTextureCase.Dynamic;
+        importer.includeFontData = true;
+        importer.SaveAndReimport();
+        AddLayer(screen, "Fill", 3000, false);
+        AddLayer(screen, "Icons", 3001, false);
+        AddLayer(screen, "Text", 3002, true);
+        // The only component that can carry a font into the game without drawing anything.
+        var carrier = new GameObject("Font", typeof(TextMesh));
+        carrier.transform.SetParent(screen, false);
+        carrier.GetComponent<TextMesh>().font = AssetDatabase.LoadAssetAtPath<Font>(FontPath);
+        carrier.SetActive(false);
+        Debug.Log("[RSC] monitor: screen at " + screen.localPosition.ToString("F3") + ", faces z " + outward + ", height "
+            + (glass.size.y / glass.size.x * 100).ToString("F1"));
+    }
+
+    private static void AddLayer(Transform screen, string name, int queue, bool letters)
+    {
+        var part = new GameObject(name, typeof(MeshFilter), typeof(MeshRenderer));
+        part.transform.SetParent(screen, false);
+        var shader = Shader.Find("RSC/Screen");
+        if (shader == null)
+            throw new Exception("the shader RSC/Screen is missing or does not compile");
+        var material = new Material(shader) { name = "rsc_screen_" + name, renderQueue = queue };
+        material.SetFloat("_Letters", letters ? 1 : 0);
+        AssetDatabase.CreateAsset(material, MaterialDir + "/" + material.name + ".mat");
+        var renderer = part.GetComponent<MeshRenderer>();
+        renderer.sharedMaterial = material;
+        renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        renderer.receiveShadows = false;
     }
 
     private static Renderer Part(GameObject model, string name)

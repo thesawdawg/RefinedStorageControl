@@ -338,6 +338,41 @@ def terminal(name: str, color: str):
     return r
 
 
+def monitor(name: str, color: str):
+    """A thin panel at the back of its block, so that it hangs on the wall behind it. Monitors side by side join up.
+
+    The game draws on 'screen'. The picture in 'sample' is only for the icon: the Unity builder leaves it out.
+    """
+    r = root(name)
+    front = 0.4
+    box(r, "case", (1, 0.07, 1), (0, 0.465, 0.5), body(), 0.008, part="case", segments=2)
+    for z in (0.02, 0.98):
+        box(r, "rail", (0.98, 0.036, 0.034), (0, front + 0.018, z), shade(), 0.006)
+    for x in (-0.483, 0.483):
+        box(r, "rail", (0.032, 0.036, 0.98), (x, front + 0.018, 0.5), shade(), 0.006)
+        box(r, "light", (0.007, 0.004, 0.84), (x * 0.985, front - 0.001, 0.53), glow(color, 1.6), 0.001)
+    box(r, "chin", (0.94, 0.03, 0.062), (0, front + 0.017, 0.066), body(), 0.004)
+    word(r, "MONITOR", 0.05, (0, front + 0.0014, 0.066), lettering(color))
+    cylinder(r, "led", 0.008, 0.006, (0.41, front + 0.001, 0.066), glow("58E068", 2.2), TO_FRONT, 12)
+    for i in range(3):
+        box(r, "button", (0.03, 0.008, 0.016), (-0.42 + i * 0.042, front + 0.001, 0.066), key(), 0.002)
+    box(r, "screen", (0.932, 0.02, 0.862), (0, front + 0.024, 0.53), glass(), part="screen")
+
+    y = front + 0.0125
+    def sample(wide, tall, x, z, tone, light):
+        box(r, "mark", (wide, 0.002, tall), (x, y, z), glow(tone, light), part="sample")
+    word(r, "STORAGE", 0.09, (-0.42, y, 0.89), glow("3FC4F0", 1.5), align="LEFT", part="sample")
+    word(r, "166,231", 0.19, (-0.42, y, 0.74), glow("EEF5FF", 1.5), align="LEFT", part="sample")
+    for z, tone, label, part in ((0.55, "D468E0", "DISKS", 0.55), (0.36, "FFA030", "BOXES", 0.8)):
+        word(r, label, 0.075, (-0.42, y, z + 0.055), glow(tone, 1.4), align="LEFT", part="sample")
+        sample(0.84, 0.055, 0, z - 0.015, tone, 0.18)
+        sample(0.84 * part, 0.055, -0.42 + 0.42 * part, z - 0.0152, tone, 1.2)
+    for i in range(9):
+        tall = 0.05 + 0.1 * abs(math.sin(i * 1.3 + 0.7))
+        sample(0.07, tall, -0.385 + i * 0.096, 0.14 + tall / 2, "58E068", 1.1)
+    return r
+
+
 def drive_cabinet(name: str, color: str):
     r = root(name)
     shell(r, "DRIVES", color)

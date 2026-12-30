@@ -86,6 +86,11 @@ requires Configure on every installed disk. Default name clears the label.
 Names save with the world and clear when the device is removed or destroyed.
 The node save format upgrades to v2; back up the whole save before downgrading.
 
+Storage Monitor
+Wire it to a storage network like any other storage block. E shows the next
+page, hold E picks one: storage, top items or changes. Each player sees only
+the storage that they may open.
+
 Terminal Network tab (experimental M1)
 Use Network -> Devices, Providers or Disconnected. Refresh status after changing
 power, connections or permissions. Hold an item before opening/refreshing to probe

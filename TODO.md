@@ -49,6 +49,14 @@ do not replace the verification work below or authorize P5 automation.
 
 Current handoff: WIRE-STATUS.md.
 
+## Storage Monitor (trial; the owner decides whether it stays)
+
+- [x] A wall screen with three pages: how full the network is, the biggest stocks, and what changed in the last hour.
+- [ ] Owner judges the look and usefulness by hand (`rsc-monitor-feel`).
+- [ ] Check it with a second player: their own view of locked storage, and a page changed by the other player.
+
+How it works: [MONITOR-STATUS.md](MONITOR-STATUS.md).
+
 ## M6 - Drone Re-Supply (built; awaiting co-op and by-hand checks)
 
 - [x] Record owner decisions DRONE-D1..D9 in SPECS and the design.

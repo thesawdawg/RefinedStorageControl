@@ -100,6 +100,7 @@ namespace RefinedStorageControl.Game.Providers
                     Net.RemoteRestockService.Tick();
                     SupplyContributions.Tick();
                     DockService.Tick();
+                    MonitorService.Tick();
                     Crafting.CraftService.Tick();
                     RscJournal.Tick();
                 }

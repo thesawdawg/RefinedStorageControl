@@ -116,6 +116,9 @@ namespace RefinedStorageControl.Game
             Providers.DockService.Reset();
             Net.NetPackageRscDockEdit.Reset();
             UI.DockWaypoints.Reset();
+            Providers.MonitorService.Reset();
+            UI.MonitorFeed.Reset();
+            UI.ScreenPainter.Reset();
             Persistence.LogisticsFile.Close();
         }
     }

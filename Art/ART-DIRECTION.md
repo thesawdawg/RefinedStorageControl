@@ -30,10 +30,12 @@ colour per role.
 | Drone Dock | DRONE DOCK: helipad on four legs over a black-fronted cabinet, H icon, corner lamps |
 | Dock drone | Six-rotor scout with a cargo crate and red strobe; flown by `DockCourier` |
 | Beacon-Pad | BEACON-PAD: open field case with orange landing marks, radar screen and a lit CALL button in the lid |
+| Storage Monitor | MONITOR: thin wall panel with an ice white edge light; the game draws its picture |
 | Six disk tiers | Black-faced cartridges with a lit capacity and colour band |
 
-The lettering uses Rajdhani and Share Tech Mono (SIL Open Font License, in `Tools/Art/fonts`). Only the finished
-letter shapes ship with the mod.
+The lettering uses Rajdhani and Share Tech Mono (SIL Open Font License, in `Tools/Art/fonts`). On the
+blocks only the finished letter shapes ship. The monitor's screen writes with Rajdhani in the game, so that font is in
+the bundle and its licence is beside it in `Mod/Resources`.
 
 ## Reproduction and compatibility
 
@@ -53,11 +55,15 @@ The Beacon-Pad joins no conduits and does not fill its voxel. Its colliders foll
 `case_lid`, so a player can step on it. The drone stands at `DroneStand`, which the Unity builder places in the
 middle of `landing_ring`: slightly forward, so the rear rotor stays clear of the lid.
 
+The Storage Monitor is a panel at the back of its voxel, so panels side by side join into one wall. Its picture is not
+part of the model: the Unity builder adds `Screen` over the glass, with the font and the shader from
+`Tools/Unity/RscBundle/Assets/Shaders`, and drops the parts named `sample`, which only the icon needs.
+
 `Tools/Art/rsc_art.py` owns render/export, `rsc_server.py` geometry and `rsc_surfaces.py` surfaces and baking.
 A piece's `"part"` names the mesh that it is merged into. The game finds `conduit_arm*`, `conduit_cap*`,
 `rotor_blade*`, `case_base`, `case_lid` and `landing_ring` by name, so keep those names.
 Use the normal Blender/Unity workflow in [DEVELOPMENT.md](../DEVELOPMENT.md).
-All nine blocks, the dock's drone and six cartridge meshes export as FBX, previews and inventory
+All ten blocks, the dock's drone and six cartridge meshes export as FBX, previews and inventory
 icons. The Unity bundle deploys the nine placeable block models and the drone; held
 and dropped disk items retain their vanilla model until item-prefab integration
 is separately implemented and tested. Their new cartridge geometry is available

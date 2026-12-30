@@ -1,6 +1,6 @@
 <configs>
   <!-- Storage network blocks.
-       RequiredPower watts are the F01 defaults (controller 10, interface 2, terminal 3, cabinet 5, hub 0).
+       RequiredPower watts are the F01 defaults (controller 10, interface 2, terminal 3, monitor 3, cabinet 5, hub 0).
        Models come from Resources/rsc.unity3d (Tools/Unity/BuildBundle.ps1);
        icons from Tools/Art/rsc_art.py in UIAtlases/ItemIconAtlas.
        Class keeps the vanilla powered tile entity and adds the E action for
@@ -100,6 +100,19 @@
       <property name="CreativeMode" value="Player" />
       <property name="RequiredPower" value="5" />
       <property name="RscRole" value="DriveCabinet" />
+    </block>
+    <!-- Shows its network's stock on a wall screen. It only displays, and each player sees only what they may open. -->
+    <block name="rscMonitor">
+      <property name="Extends" value="electricwirerelay" />
+      <property name="StabilitySupport" value="true" />
+      <property name="HandleFace" value="None" />
+      <property name="DescriptionKey" value="rscMonitorDesc" />
+      <property name="Class" value="RefinedStorageControl.Game.Blocks.RscMonitor, RefinedStorageControl" />
+      <property name="Model" value="#@modfolder:Resources/rsc.unity3d?Assets/RSC/Prefabs/rscMonitor.prefab" />
+      <property name="CustomIcon" value="rscMonitor" />
+      <property name="CreativeMode" value="Player" />
+      <property name="RequiredPower" value="3" />
+      <property name="RscRole" value="Monitor" />
     </block>
     <!-- Sends and receives cargo by drone. RscFuelItem is taken from storage for each flight; how
          much, how far and how fast is in Settings.xml. The drone on top is added by the mod. -->

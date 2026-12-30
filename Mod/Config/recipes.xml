@@ -19,6 +19,11 @@
       <ingredient name="resourceScrapPolymers" count="4" />
       <ingredient name="resourceMechanicalParts" count="2" />
     </recipe>
+    <recipe name="rscMonitor" count="1" craft_area="workbench" tags="perkAdvancedEngineering,learnable">
+      <ingredient name="resourceForgedIron" count="4" />
+      <ingredient name="resourceElectricParts" count="6" />
+      <ingredient name="resourceScrapPolymers" count="6" />
+    </recipe>
     <recipe name="rscControllerSimple" count="1" craft_area="workbench" tags="perkAdvancedEngineering,learnable">
       <ingredient name="resourceForgedIron" count="10" />
       <ingredient name="resourceElectricParts" count="6" />

@@ -223,3 +223,34 @@ rscBeaconBoxHint,UI,UI,false,false,"Arriving cargo goes into the pad's box. When
 rscBeaconNotOwner,UI,UI,false,false,Only the player who placed this Beacon-Pad can pick it up
 rscBeaconNotEmpty,UI,UI,false,false,Empty the Beacon-Pad's box before picking it up
 rscBeaconBusy,UI,UI,false,false,A drone is using this Beacon-Pad
+rscMonitor,blocks,Block,false,false,Storage Monitor
+rscMonitorDesc,blocks,Block,false,false,"A wall screen for your storage. It shows how full the network is, what you have most of and what changed. Each player sees only the storage they may open. Press E to change the page."
+rscPromptMonitor,UI,UI,false,false,{0} Next page
+blockcommand_rsc_page_next,UI,UI,false,false,Next page
+blockcommand_rsc_page0,UI,UI,false,false,Show the overview
+blockcommand_rsc_page1,UI,UI,false,false,Show the top items
+blockcommand_rsc_page2,UI,UI,false,false,Show what changed
+rscMonitorPageOverview,UI,UI,false,false,STORAGE
+rscMonitorPageItems,UI,UI,false,false,TOP ITEMS
+rscMonitorPageChanges,UI,UI,false,false,CHANGES
+rscMonitorStored,UI,UI,false,false,items stored
+rscMonitorKinds,UI,UI,false,false,kinds
+rscMonitorDisks,UI,UI,false,false,DISKS
+rscMonitorBoxes,UI,UI,false,false,BOXES
+rscMonitorDevices,UI,UI,false,false,DEVICES
+rscMonitorPower,UI,UI,false,false,POWER
+rscMonitorLocked,UI,UI,false,false,LOCKED
+rscMonitorNotAll,UI,UI,false,false,not all loaded
+rscMonitorEmpty,UI,UI,false,false,Nothing stored yet
+rscMonitorSince,UI,UI,false,false,last {0} min
+rscMonitorNoChange,UI,UI,false,false,Nothing changed
+rscMonitorStarting,UI,UI,false,false,STARTING
+rscMonitorStartingHint,UI,UI,false,false,Waiting for the storage network
+rscMonitorPartial,UI,UI,false,false,NOT LOADED
+rscMonitorPartialHint,UI,UI,false,false,Part of the network is out of range
+rscMonitorDisconnected,UI,UI,false,false,NO SIGNAL
+rscMonitorDisconnectedHint,UI,UI,false,false,Wire it to a storage network
+rscMonitorConflict,UI,UI,false,false,CONFLICT
+rscMonitorConflictHint,UI,UI,false,false,Two controllers on one network
+rscMonitorNoPower,UI,UI,false,false,NO POWER
+rscMonitorNoPowerHint,UI,UI,false,false,Check the controller's supply

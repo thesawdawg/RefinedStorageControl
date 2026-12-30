@@ -17,6 +17,7 @@ namespace RefinedStorageControl.Game
             Providers.DiskCommands.Usage + "\n" +
             Crafting.CraftCommands.Usage + "\n" +
             Providers.DockCommands.Usage + "\n" +
+            Providers.MonitorCommands.Usage + "\n" +
             "rsc journal [lines] [text] - recent transfers, disk, crafting and admin events (default 30), optionally only lines containing text\n" +
             "rsc recovery - host-local read-only recovery status/recent records\n" +
             "rsc settings - the values in use from Settings.xml\n" +
@@ -54,6 +55,9 @@ namespace RefinedStorageControl.Game
                         return;
                     case "dock":
                         Providers.DockCommands.Dispatch(_params.GetRange(1, _params.Count - 1), _senderInfo);
+                        return;
+                    case "monitor":
+                        Providers.MonitorCommands.Dispatch(_params.GetRange(1, _params.Count - 1));
                         return;
                     case "net":
                         Providers.NetCommands.Dispatch(_params.GetRange(1, _params.Count - 1), _senderInfo);

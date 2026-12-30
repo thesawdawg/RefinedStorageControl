@@ -55,6 +55,7 @@ internal static class Program
             NodeConfigTests.Run();
             ViewTests.Run();
             NetworkHistoryTests.Run();
+            MonitorTests.Run();
             M1CompletionTests.Run();
             DiskStoreTests.Run();
             CraftingTests.Run();
