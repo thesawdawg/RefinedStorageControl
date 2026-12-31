@@ -53,9 +53,9 @@ namespace RefinedStorageControl.Game.UI
             Steel = new Color(0.45f, 0.6f, 0.75f), Line = ScreenPainter.Dim(Steel, 0.35f), Cyan = Hex(0x3FC4F0), Violet = Hex(0xD468E0), Amber = Hex(0xFFA030),
             Green = Hex(0x58E068), Red = Hex(0xFF5A48), Dark = Hex(0x14100C),
             Teal = Hex(0x4FE0C0), Blue = Hex(0x86A6FF), Yellow = Hex(0xF4D84A),
-            Silver = Hex(0xC9D6E4), Lime = Hex(0xB4F03C), Pink = Hex(0xFF8FC4);
+            Silver = Hex(0xC9D6E4), Lime = Hex(0xB4F03C), Pink = Hex(0xFF8FC4), Copper = Hex(0xE8935A);
         // By the number of the page.
-        private static readonly Color[] PageColors = { Cyan, Green, Amber, Violet, Red, Teal, Blue, Yellow, Silver, Lime, Pink };
+        private static readonly Color[] PageColors = { Cyan, Green, Amber, Violet, Red, Teal, Blue, Yellow, Silver, Lime, Pink, Copper };
         private static readonly Dictionary<Vector3i, MonitorScreen> Shown = new Dictionary<Vector3i, MonitorScreen>();
 
         private ScreenPainter _painter;
@@ -206,6 +206,8 @@ namespace RefinedStorageControl.Game.UI
                     Power();
                 else if (_page == MonitorPage.Traps)
                     Traps();
+                else if (_page == MonitorPage.Machines)
+                    Machines();
                 else
                     Overview();
             }
@@ -224,10 +226,10 @@ namespace RefinedStorageControl.Game.UI
 
         private void Header()
         {
-            const float Step = 3.4f;
+            const float Step = 2.6f;
             var color = PageColors[(int)_page];
             for (int i = 0; i < PageColors.Length; i++)
-                _painter.Box(Right - (PageColors.Length - i) * Step + 0.8f, 5.6f, Step - 0.8f, 2.6f, i == (int)_page ? color : Line);
+                _painter.Box(Right - (PageColors.Length - i) * Step + 0.8f, 5.6f, Step - 0.8f, 2.2f, i == (int)_page ? color : Line);
             float free = Right - PageColors.Length * Step - 2;
             if (_report.AlertCount > 0)
             {
@@ -435,6 +437,14 @@ namespace RefinedStorageControl.Game.UI
                     TwoTexts(TrapText.Title(alert.Trap), x + Row + 2, 6, TrapText.Trouble(alert.Trap), x + rows.Wide - 1.5f, 5.6f, y + 4.4f, color);
                     continue;
                 }
+                if (alert.Machine != null)
+                {
+                    Icon(alert.Machine.Block, x + 2.5f, y + 0.4f, Row - 2);
+                    TwoTexts(MachineText.Title(alert.Machine, _pos), x + Row + 2, 6,
+                        alert.Kind == MonitorAlertKind.FuelLow ? string.Format(Say("Fuel"), TimeTo(alert.Machine.Ends)) : MachineText.State(alert.Machine),
+                        x + rows.Wide - 1.5f, 5.6f, y + 4.4f, color);
+                    continue;
+                }
                 if (stock)
                     Icon(alert.Item.Name, x + 2.5f, y + 0.4f, Row - 2);
                 else
@@ -566,6 +576,97 @@ namespace RefinedStorageControl.Game.UI
                 string ammo = TrapText.Ammo(trap);
                 TwoLines(x, y, rows.Wide, rows.Tall, color, trap.Block, TrapText.Title(trap), TrapText.State(trap),
                     TrapText.Health(trap) + (ammo.Length > 0 ? ", " + ammo : ""), TrapText.Way(trap, _pos));
+            }
+        }
+
+        private void Machines()
+        {
+            // A full bar is an hour of fuel or more: full slots would last for days, and then the bar would always look empty.
+            const float FullBar = 3600, Top = 21.5f, Between = 1.2f;
+            if (_report.MachineCount == 0)
+            {
+                Message("NoMachines", Grey);
+                return;
+            }
+            _painter.Text(string.Format(Say(_report.MachinesBad == 0 ? "MachinesFine" : "MachineCount"), _report.MachineCount, _report.MachinesBad),
+                Left, 17, 5.5f, Grey, maxWidth: Wide);
+            // Only a forge with something molten needs the higher row, so this list cannot use Rows.
+            var heights = _report.Machines.Select(m => m.Metals.Length > 0 ? 20.5f : 15).ToArray();
+            int columns = 1;
+            var places = Flow(heights, columns, Top, Between);
+            while (places.Count < heights.Length && columns < MostColumns)
+                places = Flow(heights, ++columns, Top, Between);
+            float wide = (Wide - (columns - 1) * Gap) / columns, bottom = _painter.Height - 0.5f;
+            int shown = places.Count;
+            if (shown < _report.MachineCount)
+            {
+                const float More = 7;
+                float under = Top;
+                for (; shown > 0; shown--)
+                {
+                    var (column, start) = places[shown - 1];
+                    under = column < columns - 1 ? Top : start + heights[shown - 1] + Between;
+                    if (under + More <= bottom)
+                        break;
+                }
+                _painter.Text(string.Format(Say("More"), _report.MachineCount - shown), Left + (columns - 1) * (wide + Gap) + wide / 2, under + More / 2, 6, Grey,
+                    TextAlign.Center, wide);
+            }
+            for (int i = 0; i < shown; i++)
+            {
+                var machine = _report.Machines[i];
+                float tall = heights[i], x = Left + places[i].Column * (wide + Gap), y = places[i].Y;
+                bool active = machine.State == MachineState.Working || machine.State == MachineState.Burning || machine.State == MachineState.Filling;
+                var color = machine.Level == PowerLevel.Critical ? Red : machine.Level == PowerLevel.Low ? Amber : active ? Copper : Steel;
+                Bar(x, y, wide, tall, color);
+                Icon(machine.Block, x + 2.2f, y + 1.5f, 12);
+                float text = x + 16.5f, end = x + wide - 1.5f;
+                TwoTexts(MachineText.Title(machine, _pos), text, 6, MachineText.State(machine), end, 5.8f, y + 3.6f, color == Steel ? Grey : color);
+                float left = machine.Ends > 0 ? Mathf.Max(0, machine.Ends - _second) : machine.Fuel;
+                _painter.Level(text, y + 7.2f, end - text, 2, machine.Station ? Mathf.Min(1, left / FullBar) : (float)machine.Ready / Mathf.Max(1, machine.Places), color);
+                string time = machine.Ends > 0 ? TimeTo(machine.Ends) : MonitorReport.Clock(machine.Fuel);
+                string rest = machine.Station ? string.Format(Say("Fuel"), time) : machine.Ends > 0 ? string.Format(Say("NextIn"), time) : "";
+                string detail = !machine.Station ? string.Format(Say("Ready"), machine.Ready, machine.Places)
+                    : machine.Item.Length > 0 ? MonitorReport.Short(machine.Count) + " " + NameOf(machine.Item) : "";
+                _painter.Text(detail, text, y + 12, 4.8f, Grey, maxWidth: end - text - _painter.Measure(rest, 4.8f) - 2);
+                _painter.Text(rest, end, y + 12, 4.8f, White, TextAlign.Right);
+                Metals(machine, text, y + 17.2f, end);
+            }
+        }
+
+        // Places rows of different heights below each other, column by column, until one finds no room.
+        private List<(int Column, float Y)> Flow(float[] heights, int columns, float top, float between)
+        {
+            var places = new List<(int, float)>();
+            int column = 0;
+            float y = top;
+            foreach (float height in heights)
+            {
+                if (y + height > _painter.Height - 0.5f)
+                {
+                    if (++column == columns)
+                        break;
+                    y = top;
+                }
+                places.Add((column, y));
+                y += height + between;
+            }
+            return places;
+        }
+
+        // What is molten in a forge, as pictures with amounts. What has no room is left out.
+        private void Metals(MachineReading machine, float x, float y, float end)
+        {
+            const float Size = 4.8f;
+            foreach (var metal in machine.Metals.OrderByDescending(m => m.Count))
+            {
+                string amount = MonitorReport.Short(metal.Count, 1000);
+                float wide = Size + 0.8f + _painter.Measure(amount, 4.6f);
+                if (x + wide > end)
+                    return;
+                Icon(metal.Name, x, y - Size / 2, Size);
+                _painter.Text(amount, x + Size + 0.8f, y, 4.6f, White);
+                x += wide + 2.5f;
             }
         }
 

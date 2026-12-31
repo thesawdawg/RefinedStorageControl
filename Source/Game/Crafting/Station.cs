@@ -67,7 +67,7 @@ namespace RefinedStorageControl.Game.Crafting
             return found;
         }
 
-        private static readonly Vector3i[] Neighbors =
+        internal static readonly Vector3i[] Neighbors =
         {
             new Vector3i(1, 0, 0), new Vector3i(-1, 0, 0), new Vector3i(0, 1, 0),
             new Vector3i(0, -1, 0), new Vector3i(0, 0, 1), new Vector3i(0, 0, -1)

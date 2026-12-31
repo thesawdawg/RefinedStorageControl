@@ -41,6 +41,7 @@ internal static class MonitorTests
         Walls();
         Power(report);
         Traps(report);
+        Machines(report);
         byte[] bytes = report.Encode();
         Check(MonitorReport.Read(bytes).Encode().SequenceEqual(bytes), "A report survives being sent.");
         Reject<IOException>(() => MonitorReport.Read(bytes.Take(bytes.Length - 1).ToArray()), "A cut report is refused.");
@@ -109,6 +110,27 @@ internal static class MonitorTests
             "The most urgent source comes first, and equal ones are numbered.");
         Check(string.Join(" ", report.Alerts.Take(2).Select(a => a.Kind)) == "PowerOut PowerLow" && report.Alerts[0].Urgent && !report.Alerts[1].Urgent,
             "Low power is an alert.");
+    }
+
+    private static void Machines(MonitorReport report)
+    {
+        Check(MachineReading.OfStation(false, true, false, true, false) == MachineState.NotLit && MachineReading.OfStation(false, true, false, false, false) == MachineState.NoFuel
+            && MachineReading.OfStation(false, true, true, true, true) == MachineState.OutputFull && MachineReading.OfStation(false, false, false, false, false) == MachineState.Off
+            && MachineReading.OfStation(true, true, false, false, false) == MachineState.InUse, "A station tells why it stands still.");
+        Check(MachineReading.OfCollector(false, 3, 2, 0, true) == MachineState.Filling && MachineReading.OfCollector(false, 3, 3, 0, true) == MachineState.Full
+            && MachineReading.OfCollector(false, 3, 1, 2, true) == MachineState.NoSupply && MachineReading.OfCollector(true, 1, 1, 0, true) == MachineState.Blocked,
+            "A collector is only full when nothing can go on.");
+
+        MachineReading Of(MachineState state, double fuel) => new MachineReading { Block = "forge", Station = true, State = state,
+            Metals = new[] { new MonitorLine("unit_iron", 1200) } }.Judge(fuel);
+        Check(Of(MachineState.Off, 0).Level == PowerLevel.Good && Of(MachineState.InUse, 5).Level == PowerLevel.Good
+            && Of(MachineState.Burning, 599).Level == PowerLevel.Low && Of(MachineState.Working, 600).Level == PowerLevel.Good
+            && Of(MachineState.NotLit, 900).Level == PowerLevel.Critical, "A machine with nothing to do needs no fuel.");
+        int before = report.AlertCount;
+        report.SetMachines(new[] { Of(MachineState.Off, 0), Of(MachineState.Working, 60), Of(MachineState.NoFuel, 0),
+            new MachineReading { Block = "cntDewCollector", State = MachineState.Full, Ready = 9, Places = 9 }.Judge() });
+        Check(report.Machines[0].State == MachineState.NoFuel && report.Machines[0].Number == 3 && report.Machines[1].Number == 2 && report.AlertCount == before + 3
+            && report.Alerts.Count(a => a.Machine != null) == 3 && report.Alerts.Single(a => a.Kind == MonitorAlertKind.MachineStopped).Urgent, "Machines raise alerts.");
     }
 
     private static void Traps(MonitorReport report)

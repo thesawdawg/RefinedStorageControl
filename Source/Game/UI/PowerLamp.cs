@@ -84,10 +84,40 @@ namespace RefinedStorageControl.Game.UI
         /// <summary>Returns how far it is from a place and which way, such as "12 m NE".</summary>
         /// <param name="trap">The trap.</param>
         /// <param name="from">Usually the monitor.</param>
-        public static string Way(TrapReading trap, Vector3i from)
+        public static string Way(TrapReading trap, Vector3i from) => Way(trap.X, trap.Z, from);
+
+        /// <summary>Returns how far a place is from another and which way.</summary>
+        /// <param name="x">Its position to the east.</param>
+        /// <param name="z">Its position to the north.</param>
+        /// <param name="from">Usually the monitor.</param>
+        public static string Way(int x, int z, Vector3i from)
         {
-            int east = trap.X - from.x, north = trap.Z - from.z, way = TrapReading.WayTo(east, north);
+            int east = x - from.x, north = z - from.z, way = TrapReading.WayTo(east, north);
             return Mathf.RoundToInt(Mathf.Sqrt(east * east + north * north)) + " m" + (way < 0 ? "" : " " + Localization.Get("rscWay" + Ways[way]));
+        }
+    }
+
+    /// <summary>How a machine is written for this player.</summary>
+    internal static class MachineText
+    {
+        /// <summary>Returns the name of a machine. If there are several of its kind, a number and the way to it follow.</summary>
+        /// <param name="machine">The machine.</param>
+        /// <param name="from">The monitor.</param>
+        public static string Title(MachineReading machine, Vector3i from)
+        {
+            string name = Localization.Get(machine.Block);
+            return machine.Number == 0 ? name : name + " " + machine.Number + " (" + TrapText.Way(machine.X, machine.Z, from) + ")";
+        }
+
+        /// <summary>Returns what it is doing, or what it lacks.</summary>
+        public static string State(MachineReading machine)
+        {
+            string text = Localization.Get("rscMachine" + machine.State);
+            if (machine.State != MachineState.NoSupply && machine.State != MachineState.NoAnimals)
+                return text;
+            var block = Block.GetBlockByName(machine.Block) as BlockCollector;
+            string lacks = machine.State == MachineState.NoSupply ? block?.FuelTitleText : block?.CatalystTitleText;
+            return string.Format(text, string.IsNullOrEmpty(lacks) ? Localization.Get("rscMachineSupplies") : Localization.Get(lacks));
         }
     }
 

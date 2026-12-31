@@ -251,6 +251,7 @@ namespace RefinedStorageControl.Game.Providers
                 report.SetFlights(MonitorFlight.For(LogisticsFile.Store, user.CombinedString, DockService.SteppedAt, DockService.Powered));
             var jobs = Crafting.StationBoard.Read(net, out int stations);
             report.SetJobs(stations, jobs);
+            report.SetMachines(Crafting.MachineBoard.Read(net));
             return report;
         }
 

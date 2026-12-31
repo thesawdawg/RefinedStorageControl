@@ -12,7 +12,7 @@ namespace RefinedStorageControl.View
     public enum MonitorState { Ready, Partial, Disconnected, Conflict, NoPower }
 
     /// <summary>What a monitor shows. The number is kept in the block, so only add at the end.</summary>
-    public enum MonitorPage { Overview, Items, Changes, LowStock, Alerts, Pinned, Drones, Crafting, Camera, Power, Traps }
+    public enum MonitorPage { Overview, Items, Changes, LowStock, Alerts, Pinned, Drones, Crafting, Camera, Power, Traps, Machines }
 
     /// <summary>One kind of item on a monitor.</summary>
     public readonly struct MonitorLine
@@ -64,7 +64,7 @@ namespace RefinedStorageControl.View
     }
 
     /// <summary>What a monitor warns of. The order is the order on the screen.</summary>
-    public enum MonitorAlertKind { PowerOut, TrapsDark, TrapDown, PowerLow, TrapWorn, DisksFull, BoxesFull, OutOfStock, LowStock }
+    public enum MonitorAlertKind { PowerOut, TrapsDark, TrapDown, MachineStopped, PowerLow, TrapWorn, FuelLow, CollectorFull, DisksFull, BoxesFull, OutOfStock, LowStock }
 
     /// <summary>One warning.</summary>
     public readonly struct MonitorAlert
@@ -83,12 +83,15 @@ namespace RefinedStorageControl.View
         /// <summary>The trap that needs attention. Only set for TrapDown and TrapWorn.</summary>
         public TrapReading Trap { get; }
 
+        /// <summary>The machine that needs attention. Only set for MachineStopped, FuelLow and CollectorFull.</summary>
+        public MachineReading Machine { get; }
+
         /// <summary>How many traps have no power. Only set for TrapsDark: one dead wire would otherwise fill the page.</summary>
         public int Count { get; }
 
         /// <summary>Whether it is more than an early warning.</summary>
         public bool Urgent => Kind == MonitorAlertKind.PowerOut || Kind == MonitorAlertKind.TrapsDark
-            || Kind == MonitorAlertKind.TrapDown || Kind == MonitorAlertKind.OutOfStock || Percent >= 98;
+            || Kind == MonitorAlertKind.TrapDown || Kind == MonitorAlertKind.MachineStopped || Kind == MonitorAlertKind.OutOfStock || Percent >= 98;
 
         /// <summary>Creates a warning about room.</summary>
         public MonitorAlert(MonitorAlertKind kind, int percent)
@@ -98,6 +101,7 @@ namespace RefinedStorageControl.View
             Item = default;
             Power = default;
             Trap = default;
+            Machine = null;
             Count = 0;
         }
 
@@ -109,6 +113,7 @@ namespace RefinedStorageControl.View
             Item = default;
             Power = power;
             Trap = default;
+            Machine = null;
             Count = 0;
         }
 
@@ -120,6 +125,10 @@ namespace RefinedStorageControl.View
         /// <param name="traps">How many there are.</param>
         public static MonitorAlert Dark(int traps) => new MonitorAlert(MonitorAlertKind.TrapsDark, 0, traps);
 
+        /// <summary>Creates a warning about a machine.</summary>
+        public MonitorAlert(MachineReading machine) : this(machine.Level == PowerLevel.Critical ? MonitorAlertKind.MachineStopped
+            : machine.Station ? MonitorAlertKind.FuelLow : MonitorAlertKind.CollectorFull, 0) => Machine = machine;
+
         private MonitorAlert(MonitorAlertKind kind, int percent, int count) : this(kind, percent) => Count = count;
 
         /// <summary>Creates a warning about an item.</summary>
@@ -130,6 +139,7 @@ namespace RefinedStorageControl.View
             Item = item;
             Power = default;
             Trap = default;
+            Machine = null;
             Count = 0;
         }
     }
@@ -199,6 +209,10 @@ namespace RefinedStorageControl.View
         /// <summary>The powered traps on the wires of those sources, the most urgent first, and how many there are in all.</summary>
         public TrapReading[] Traps = new TrapReading[0];
         public int TrapCount;
+        /// <summary>The machines beside interfaces, the most urgent first, how many there are in all and how many need attention.</summary>
+        public MachineReading[] Machines = new MachineReading[0];
+        public int MachineCount, MachinesBad;
+
         /// <summary>How many of all traps are without power, and how many others need attention.</summary>
         public int TrapsDark, TrapsBad;
 
@@ -209,7 +223,8 @@ namespace RefinedStorageControl.View
             : Math.Max(0, Array.FindIndex(Cameras, c => c.Position == Camera)); // the first one, if the chosen one is gone
 
         /// <summary>Number of warnings, including those that <see cref="Alerts"/> has no room for.</summary>
-        public int AlertCount => Alerts.Length + TrapsBad - Traps.Count(Bad) + (State == MonitorState.Ready ? Unmet - Low.Length : 0);
+        public int AlertCount => Alerts.Length + TrapsBad - Traps.Count(Bad) + MachinesBad - Machines.Count(Bad)
+            + (State == MonitorState.Ready ? Unmet - Low.Length : 0);
 
         /// <summary>What needs attention, the most important first.</summary>
         public MonitorAlert[] Alerts
@@ -220,6 +235,7 @@ namespace RefinedStorageControl.View
                 if (TrapsDark > 0)
                     alerts.Add(MonitorAlert.Dark(TrapsDark));
                 alerts.AddRange(Traps.Where(Bad).Select(t => new MonitorAlert(t)));
+                alerts.AddRange(Machines.Where(Bad).Select(m => new MonitorAlert(m)));
                 if (Percent(DiskUsed, DiskCapacity) >= NearlyFull)
                     alerts.Add(new MonitorAlert(MonitorAlertKind.DisksFull, Percent(DiskUsed, DiskCapacity)));
                 if (Percent(SlotsUsed, Slots) >= NearlyFull)
@@ -286,6 +302,17 @@ namespace RefinedStorageControl.View
             TrapsBad = readings.Count(Bad);
             Traps = TrapReading.Sort(readings).Take(MaxLines).ToArray();
         }
+
+        /// <summary>Fills the part about machines.</summary>
+        /// <param name="readings">All machines in an order that stays the same.</param>
+        public void SetMachines(IReadOnlyList<MachineReading> readings)
+        {
+            MachineCount = readings.Count;
+            MachinesBad = readings.Count(Bad);
+            Machines = MachineReading.Sort(readings).Take(MaxLines).ToArray();
+        }
+
+        private static bool Bad(MachineReading machine) => machine.Level != PowerLevel.Good;
 
         private static bool Bad(TrapReading trap) => !trap.Dark && trap.Level != PowerLevel.Good;
 
@@ -359,6 +386,8 @@ namespace RefinedStorageControl.View
             PowerReading.Write(w, Power);
             w.Write(TrapCount); w.Write(TrapsDark); w.Write(TrapsBad);
             TrapReading.Write(w, Traps);
+            w.Write(MachineCount); w.Write(MachinesBad);
+            MachineReading.Write(w, Machines);
         });
 
         /// <summary>Reads and checks a report.</summary>
@@ -402,6 +431,8 @@ namespace RefinedStorageControl.View
                 report.Power = PowerReading.Read(r, MaxLines);
                 report.TrapCount = r.ReadInt32(); report.TrapsDark = r.ReadInt32(); report.TrapsBad = r.ReadInt32();
                 report.Traps = TrapReading.Read(r, MaxLines);
+                report.MachineCount = r.ReadInt32(); report.MachinesBad = r.ReadInt32();
+                report.Machines = MachineReading.Read(r, MaxLines);
             });
             return report;
         }

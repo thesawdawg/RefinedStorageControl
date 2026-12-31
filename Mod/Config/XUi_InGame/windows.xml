@@ -846,6 +846,7 @@
         <simplebutton name="pageCamera" caption_key="rscMonitorPageCamera" pos="16,-112" width="117" height="32" depth="3" font_size="18" />
         <simplebutton name="pagePower" caption_key="rscMonitorPagePower" pos="137,-112" width="117" height="32" depth="3" font_size="18" />
         <simplebutton name="pageTraps" caption_key="rscMonitorPageTraps" pos="258,-112" width="117" height="32" depth="3" font_size="18" />
+        <simplebutton name="pageMachines" caption_key="rscMonitorPageMachines" pos="379,-112" width="117" height="32" depth="3" font_size="18" />
         <label name="screen" text="{screen}" pos="16,-156" width="234" height="26" font_size="18" overflow="shrinkcontent"/>
         <simplebutton name="btnJoin" caption_key="rscMonitorJoin" pos="258,-152" width="117" height="32" depth="3" font_size="18" />
         <simplebutton name="btnSplit" caption_key="rscMonitorSplit" pos="379,-152" width="117" height="32" depth="3" font_size="18" />

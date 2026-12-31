@@ -377,3 +377,24 @@ rscWayS,UI,UI,false,false,S
 rscWaySW,UI,UI,false,false,SW
 rscWayW,UI,UI,false,false,W
 rscWayNW,UI,UI,false,false,NW
+rscMonitorPageMachines,UI,UI,false,false,MACHINES
+rscMonitorNoMachines,UI,UI,false,false,NO MACHINES FOUND
+rscMonitorNoMachinesHint,UI,UI,false,false,Put a storage interface against a machine
+rscMonitorMachineCount,UI,UI,false,false,"Machines: {0}   Need attention: {1}"
+rscMonitorMachinesFine,UI,UI,false,false,"Machines: {0}   All in order"
+rscMonitorFuel,UI,UI,false,false,Fuel {0}
+rscMonitorNextIn,UI,UI,false,false,Next in {0}
+rscMonitorReady,UI,UI,false,false,{0} of {1} ready
+rscMachineWorking,UI,UI,false,false,Working
+rscMachineBurning,UI,UI,false,false,Burning
+rscMachineOff,UI,UI,false,false,Off
+rscMachineInUse,UI,UI,false,false,In use
+rscMachineNotLit,UI,UI,false,false,NOT LIT
+rscMachineNoFuel,UI,UI,false,false,NO FUEL
+rscMachineOutputFull,UI,UI,false,false,OUTPUT FULL
+rscMachineFilling,UI,UI,false,false,Filling
+rscMachineFull,UI,UI,false,false,FULL
+rscMachineNoSupply,UI,UI,false,false,Needs {0}
+rscMachineNoAnimals,UI,UI,false,false,Needs {0}
+rscMachineSupplies,UI,UI,false,false,supplies
+rscMachineBlocked,UI,UI,false,false,Blocked
