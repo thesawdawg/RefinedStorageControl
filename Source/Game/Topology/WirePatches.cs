@@ -112,6 +112,19 @@ namespace RefinedStorageControl.Game.Topology
         }
     }
 
+    // The game makes a wired block's tile entity only for the player who holds the wire tool. In the games of the other
+    // players the block has none until its chunk is sent again, and they drop what the host sends about it: its wires,
+    // its power and where a camera is aimed. The first such package makes the tile entity here.
+    [HarmonyPatch(typeof(NetPackageTileEntity), nameof(NetPackageTileEntity.ProcessPackage))]
+    internal static class TileEntityPackagePatch
+    {
+        private static void Prefix(NetPackageTileEntity __instance, World _world)
+        {
+            if (_world != null && _world.IsRemote() && _world.GetBlock(__instance.teWorldPos).type == __instance.teBlockId)
+                WireTopology.EnsureTile(__instance.teWorldPos);
+        }
+    }
+
     // NET-02: wires between storage blocks are violet, so they cannot be taken for normal power (yellow), electric
     // fences (blue) or trip wires (magenta). The flow in them stops while the network has no power. Whether it does
     // is read from the source block's powered flag, which NetworkPower keeps and the game sends to every player.

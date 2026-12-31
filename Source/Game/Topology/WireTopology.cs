@@ -86,7 +86,7 @@ namespace RefinedStorageControl.Game.Topology
 
         /// <summary>
         /// Returns a storage block's tile entity. The game creates it only when the wire tool first touches the
-        /// block, so blocks that are wired by the mod need it made here.
+        /// block, and only for the player who holds it, so other blocks and players need it made here.
         /// </summary>
         /// <param name="pos">Block position.</param>
         /// <returns>The tile entity, or null if no storage block is loaded there.</returns>
