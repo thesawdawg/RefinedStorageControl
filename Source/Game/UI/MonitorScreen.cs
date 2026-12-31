@@ -53,9 +53,9 @@ namespace RefinedStorageControl.Game.UI
             Steel = new Color(0.45f, 0.6f, 0.75f), Line = ScreenPainter.Dim(Steel, 0.35f), Cyan = Hex(0x3FC4F0), Violet = Hex(0xD468E0), Amber = Hex(0xFFA030),
             Green = Hex(0x58E068), Red = Hex(0xFF5A48), Dark = Hex(0x14100C),
             Teal = Hex(0x4FE0C0), Blue = Hex(0x86A6FF), Yellow = Hex(0xF4D84A),
-            Silver = Hex(0xC9D6E4), Lime = Hex(0xB4F03C);
+            Silver = Hex(0xC9D6E4), Lime = Hex(0xB4F03C), Pink = Hex(0xFF8FC4);
         // By the number of the page.
-        private static readonly Color[] PageColors = { Cyan, Green, Amber, Violet, Red, Teal, Blue, Yellow, Silver, Lime };
+        private static readonly Color[] PageColors = { Cyan, Green, Amber, Violet, Red, Teal, Blue, Yellow, Silver, Lime, Pink };
         private static readonly Dictionary<Vector3i, MonitorScreen> Shown = new Dictionary<Vector3i, MonitorScreen>();
 
         private ScreenPainter _painter;
@@ -204,6 +204,8 @@ namespace RefinedStorageControl.Game.UI
                     Film();
                 else if (_page == MonitorPage.Power)
                     Power();
+                else if (_page == MonitorPage.Traps)
+                    Traps();
                 else
                     Overview();
             }
@@ -420,6 +422,19 @@ namespace RefinedStorageControl.Game.UI
                     TwoTexts(PowerText.Title(alert.Power), x + Row + 2, 6, PowerText.Percent(alert.Power) + left, x + rows.Wide - 1.5f, 5.6f, y + 4.4f, color);
                     continue;
                 }
+                if (alert.Kind == MonitorAlertKind.TrapsDark)
+                {
+                    Sign(x + 3, y + 1, Row - 3.2f, color);
+                    _painter.Text(alert.Count == 1 ? Say("OneTrapDark") : string.Format(Say("TrapsDark"), alert.Count), x + Row + 2, y + 4.4f, 6, White,
+                        maxWidth: rows.Wide - Row - 3.5f);
+                    continue;
+                }
+                if (alert.Kind == MonitorAlertKind.TrapDown || alert.Kind == MonitorAlertKind.TrapWorn)
+                {
+                    Icon(alert.Trap.Block, x + 2.5f, y + 0.4f, Row - 2);
+                    TwoTexts(TrapText.Title(alert.Trap), x + Row + 2, 6, TrapText.Trouble(alert.Trap), x + rows.Wide - 1.5f, 5.6f, y + 4.4f, color);
+                    continue;
+                }
                 if (stock)
                     Icon(alert.Item.Name, x + 2.5f, y + 0.4f, Row - 2);
                 else
@@ -529,6 +544,28 @@ namespace RefinedStorageControl.Game.UI
                 string rest = PowerText.Rest(source);
                 _painter.Text(PowerText.Watts(source), text, y + 12, 4.8f, Grey, maxWidth: end - text - _painter.Measure(rest, 4.8f) - 2);
                 _painter.Text(rest, end, y + 12, 4.8f, White, TextAlign.Right);
+            }
+        }
+
+        private void Traps()
+        {
+            if (_report.TrapCount == 0)
+            {
+                Message(_report.Sources == 0 ? "NoSources" : "NoTraps", Grey);
+                return;
+            }
+            int bad = _report.TrapsDark + _report.TrapsBad;
+            _painter.Text(string.Format(Say(bad == 0 ? "TrapsFine" : "TrapCount"), _report.TrapCount, bad), Left, 17, 5.5f, Grey, maxWidth: Wide);
+            var rows = new Rows(this, _report.TrapCount, 21.5f, 12.6f, 1.4f);
+            int shown = Shorten(rows, _report.Traps.Length, _report.TrapCount);
+            for (int i = 0; i < shown; i++)
+            {
+                var trap = _report.Traps[i];
+                var (x, y) = rows.At(i);
+                var color = trap.Level == PowerLevel.Critical ? Red : trap.Level == PowerLevel.Low ? Amber : trap.State == TrapState.Off ? Steel : Green;
+                string ammo = TrapText.Ammo(trap);
+                TwoLines(x, y, rows.Wide, rows.Tall, color, trap.Block, TrapText.Title(trap), TrapText.State(trap),
+                    TrapText.Health(trap) + (ammo.Length > 0 ? ", " + ammo : ""), TrapText.Way(trap, _pos));
             }
         }
 

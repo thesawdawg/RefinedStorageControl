@@ -53,6 +53,7 @@ namespace RefinedStorageControl.Game.Providers
             Known.Clear();
             Meters.Clear();
             Readings.Clear();
+            TrapWatch.Reset();
             _sent = new ConditionalWeakTable<ClientInfo, Dictionary<Vector3i, byte[]>>();
             _next = 0;
             _lastFault = null;
@@ -127,6 +128,7 @@ namespace RefinedStorageControl.Game.Providers
             foreach (var source in Known.Values.SelectMany(a => a.Sources).Distinct())
                 if (ServerTopology.PowerItemAt(source) is PowerSource item)
                     Readings[source] = Measure(source, item);
+            TrapWatch.Read(Known.Select(k => (k.Key, k.Value.Sources)));
             foreach (var gone in Meters.Keys.Where(m => !Readings.ContainsKey(m)).ToArray())
                 Meters.Remove(gone);
             foreach (var alerter in Known.Values)

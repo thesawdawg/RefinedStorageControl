@@ -331,7 +331,7 @@ rscMonitorCameraNone,UI,UI,false,false,No cameras on this network
 rscMonitorCameraAll,UI,UI,false,false,"{0} cameras, {1} s each"
 rscMonitorCameraCycle,UI,UI,false,false,TAKE TURNS
 rscPowerAlerter,blocks,Block,false,false,Power Alerter
-rscPowerAlerterDesc,blocks,Block,false,false,"Watches your power supply. Place it right against a generator, battery bank or solar bank; it reads every one that it touches. Its light is green while all is well, yellow when fuel or charge runs low and blinking red when it is about to run out, even if your base has no power. Wire it to a storage network and the Storage Monitors show each source with its fuel or charge, its output and the time left, and warn you. Press E to choose when it warns. Hold E and open Inspect to give it a name."
+rscPowerAlerterDesc,blocks,Block,false,false,"Watches your power supply. Place it right against a generator, battery bank or solar bank; it reads every one that it touches. Its light is green while all is well, yellow when fuel or charge runs low and blinking red when it is about to run out, even if your base has no power. Wire it to a storage network and the Storage Monitors show each source with its fuel or charge, its output and the time left, list every powered trap on its wires, and warn you. Press E to choose when it warns. Hold E and open Inspect to give it a name."
 rscPromptPower,UI,UI,false,false,{0} {1}\n{2}
 blockcommand_rsc_power_settings,UI,UI,false,false,Settings
 rscPowerNone,UI,UI,false,false,Place it right against a generator or battery bank
@@ -351,3 +351,29 @@ rscMonitorPagePower,UI,UI,false,false,POWER
 rscMonitorNoSources,UI,UI,false,false,NOTHING WATCHED
 rscMonitorNoSourcesHint,UI,UI,false,false,Put a Power Alerter against a generator
 rscMonitorSourceCount,UI,UI,false,false,"Sources: {0}   Output: {1} of {2} W"
+rscMonitorPageTraps,UI,UI,false,false,TRAPS
+rscMonitorNoTraps,UI,UI,false,false,NO TRAPS FOUND
+rscMonitorNoTrapsHint,UI,UI,false,false,Wire traps to a source with a Power Alerter
+rscMonitorTrapCount,UI,UI,false,false,"Traps: {0}   Need attention: {1}"
+rscMonitorTrapsFine,UI,UI,false,false,"Traps: {0}   All in order"
+rscMonitorOneTrapDark,UI,UI,false,false,1 trap without power
+rscMonitorTrapsDark,UI,UI,false,false,{0} traps without power
+rscTrapWorking,UI,UI,false,false,On
+rscTrapArmed,UI,UI,false,false,Armed
+rscTrapOff,UI,UI,false,false,Off
+rscTrapUnlocked,UI,UI,false,false,Unlocked
+rscTrapNoPower,UI,UI,false,false,NO POWER
+rscTrapCutOff,UI,UI,false,false,WIRE CUT
+rscTrapEmpty,UI,UI,false,false,NO AMMO
+rscTrapBroken,UI,UI,false,false,BROKEN
+rscTrapHealth,UI,UI,false,false,{0}% health
+rscTrapUnseen,UI,UI,false,false,Health not seen yet
+rscTrapShots,UI,UI,false,false,{0} shots
+rscWayN,UI,UI,false,false,N
+rscWayNE,UI,UI,false,false,NE
+rscWayE,UI,UI,false,false,E
+rscWaySE,UI,UI,false,false,SE
+rscWayS,UI,UI,false,false,S
+rscWaySW,UI,UI,false,false,SW
+rscWayW,UI,UI,false,false,W
+rscWayNW,UI,UI,false,false,NW

@@ -58,6 +58,10 @@ POWER ALERTER
   about to run out. It works without a wire and when your base has no power.
 - Wire it to a storage network, and the power page of a Storage Monitor shows each
   source with its fuel or charge, its output and the time left. Monitors warn you too.
+- The traps page lists every turret, blade trap, dart trap and electric fence post on the
+  wires of these sources, through relays and switches: health, ammo, power and where it is.
+  Monitors warn when one is damaged, low on ammo or without power. A trap that you
+  switched off yourself is no alarm.
 - Press E to choose when it warns. Hold E and open Inspect to give it a name.
 
 SETTINGS

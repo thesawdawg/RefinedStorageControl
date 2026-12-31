@@ -54,6 +54,43 @@ namespace RefinedStorageControl.Game.UI
             Title(reading) + ": " + string.Join(", ", new[] { Percent(reading), Rest(reading), Watts(reading) }.Where(t => t.Length > 0));
     }
 
+    /// <summary>How a trap is written for this player.</summary>
+    internal static class TrapText
+    {
+        private static readonly string[] Ways = { "N", "NE", "E", "SE", "S", "SW", "W", "NW" };
+
+        /// <summary>Returns the name of a trap, with a number if there are several of its kind.</summary>
+        public static string Title(TrapReading trap) => Localization.Get(trap.Block) + (trap.Number > 0 ? " " + trap.Number : "");
+
+        /// <summary>Returns what it is doing.</summary>
+        public static string State(TrapReading trap) => Localization.Get("rscTrap" + trap.State);
+
+        /// <summary>Returns its health, or that nobody was near it yet.</summary>
+        public static string Health(TrapReading trap) =>
+            trap.Health < 0 ? Localization.Get("rscTrapUnseen") : string.Format(Localization.Get("rscTrapHealth"), trap.Health);
+
+        /// <summary>Returns the shots it has left, or an empty text for a trap that needs none.</summary>
+        public static string Ammo(TrapReading trap) =>
+            trap.Ammo < 0 ? "" : string.Format(Localization.Get("rscTrapShots"), MonitorReport.Short(trap.Ammo));
+
+        /// <summary>Returns the worst that there is to say about it, for the list of alerts.</summary>
+        public static string Trouble(TrapReading trap)
+        {
+            if (trap.State != TrapState.Working && trap.State != TrapState.Armed && trap.State != TrapState.Off)
+                return State(trap);
+            return trap.Health >= 0 && trap.Health < TrapReading.LowHealth ? Health(trap) : Ammo(trap);
+        }
+
+        /// <summary>Returns how far it is from a place and which way, such as "12 m NE".</summary>
+        /// <param name="trap">The trap.</param>
+        /// <param name="from">Usually the monitor.</param>
+        public static string Way(TrapReading trap, Vector3i from)
+        {
+            int east = trap.X - from.x, north = trap.Z - from.z, way = TrapReading.WayTo(east, north);
+            return Mathf.RoundToInt(Mathf.Sqrt(east * east + north * north)) + " m" + (way < 0 ? "" : " " + Localization.Get("rscWay" + Ways[way]));
+        }
+    }
+
     /// <summary>Lights the signal light and the battery on an alerter's model.</summary>
     internal sealed class PowerLamp : MonoBehaviour
     {
