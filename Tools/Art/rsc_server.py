@@ -373,6 +373,60 @@ def monitor(name: str, color: str):
     return r
 
 
+def power_alerter(name: str, color: str):
+    """A small panel at the back of its block, against the generator or battery bank that it watches.
+
+    The game lights one part of the signal light ('lamp_good', 'lamp_low', 'lamp_out') and as many bars of the
+    battery ('level1' to 'level5') as there is power left. Behind each is a dark one that always shows.
+    """
+    r = root(name)
+    front, tower = 0.3, 0.4
+    box(r, "mount", (0.7, 0.05, 0.7), (0, 0.475, 0.385), shade(), 0.012, segments=2)
+    for x in (-0.31, 0.31):
+        for z in (0.075, 0.695):
+            cylinder(r, "bolt", 0.018, 0.02, (x, 0.446, z), steel(), TO_FRONT, 6)
+    box(r, "case", (0.6, 0.15, 0.62), (0, 0.375, 0.385), body(), 0.022, segments=3)
+    box(r, "face", (0.53, 0.012, 0.55), (0, front, 0.385), glass(), 0.005)
+    y = front - 0.0066
+    word(r, "POWER", 0.13, (0.045, y, 0.59), lettering(color))
+    bolt = bmesh.new()
+    bolt.faces.new([bolt.verts.new((x, 0, z)) for x, z in ((0.012, 0.055), (-0.03, -0.008), (-0.003, -0.008), (-0.014, -0.055),
+                                                         (0.03, 0.012), (0.004, 0.012))])
+    _piece(r, "symbol", bolt, (-0.2, y - 0.0006, 0.59), (0, 0, 0), glow(color, 1.6), 0, 1, None)
+
+    # A battery on its side: a steel outline with five bars.
+    wide, tall, middle = 0.42, 0.2, 0.405
+    for z in (-1, 1):
+        box(r, "outline", (wide, 0.014, 0.014), (-0.012, y, middle + z * tall / 2), steel(), 0.003)
+    for x in (-1, 1):
+        box(r, "outline", (0.014, 0.014, tall + 0.014), (-0.012 + x * wide / 2, y, middle), steel(), 0.003)
+    box(r, "pole", (0.024, 0.016, 0.085), (-0.012 + wide / 2 + 0.018, y, middle), steel(), 0.003)
+    for i in range(5):
+        x = -0.012 + (i - 2) * 0.08
+        box(r, "bar", (0.066, 0.006, tall - 0.034), (x, y, middle), key())
+        box(r, "bar_light", (0.066, 0.006, tall - 0.034), (x, y - 0.0035, middle), glow(color, 1.3), part="level%d" % (i + 1))
+    word(r, "ALERTER", 0.062, (-0.012, y, 0.235), lettering(color))
+    for i in range(6):
+        box(r, "slot", (0.036, 0.006, 0.05), ((i - 2.5) * 0.062, y + 0.0016, 0.158), shade(), 0.002)
+
+    # A signal light like those on factory machines: green, amber, red from below.
+    cylinder(r, "foot", 0.064, 0.03, (0, tower, 0.708), steel(), verts=32, bevel=0.006)
+    cylinder(r, "stem", 0.03, 0.04, (0, tower, 0.735), black(), verts=20)
+    for i, (part, lit, dark) in enumerate((("lamp_good", "3CF060", "16401F"), ("lamp_low", "FFA818", "4A3410"), ("lamp_out", "FF3020", "4A1512"))):
+        z = 0.785 + i * 0.07
+        cylinder(r, "lens", 0.05, 0.06, (0, tower, z), surface(dark, 0, 0.2, 0, 0), verts=32)
+        cylinder(r, "lens_light", 0.0512, 0.056, (0, tower, z), glow(lit, 1.8), verts=32, part=part)
+        cylinder(r, "seam", 0.053, 0.012, (0, tower, z - 0.035), black(), verts=32)
+    cylinder(r, "cap", 0.053, 0.022, (0, tower, 0.968), black(), verts=32, bevel=0.008)
+
+    # Its two leads go around the case to whatever stands behind it.
+    for x, mat in ((-1, surface("8E1F1B", 0, 0.45, 0.1)), (1, black())):
+        tube(r, "lead", [(x * 0.29, 0.38, 0.3), (x * 0.36, 0.36, 0.25), (x * 0.395, 0.39, 0.14), (x * 0.37, 0.455, 0.07)], 0.013, mat)
+        box(r, "clamp", (0.05, 0.05, 0.036), (x * 0.365, 0.472, 0.065), brass(), 0.006)
+        cylinder(r, "gland", 0.022, 0.03, (x * 0.305, 0.38, 0.3), steel(), (0, math.pi / 2, 0), 16, 0.003)
+    return r
+
+
 def drive_cabinet(name: str, color: str):
     r = root(name)
     shell(r, "DRIVES", color)

@@ -32,12 +32,12 @@ public static class RscBundleBuilder
 
     private static readonly string[] Blocks =
     {
-        "rscControllerSimple", "rscControllerAdvanced", "rscHub", "rscInterface", "rscTerminal", "rscDriveCabinet", "rscConduit", Dock, BeaconPad, Monitor
+        "rscControllerSimple", "rscControllerAdvanced", "rscHub", "rscInterface", "rscTerminal", "rscDriveCabinet", "rscConduit", Dock, BeaconPad, Monitor, Alerter
     };
 
     // Models the mod's own code places; not blocks, so no collider or wire point.
     private static readonly string[] Parts = { "rscDockDrone" };
-    private const string Dock = "rscDroneDock", BeaconPad = "rscBeaconPad", Monitor = "rscMonitor";
+    private const string Dock = "rscDroneDock", BeaconPad = "rscBeaconPad", Monitor = "rscMonitor", Alerter = "rscPowerAlerter";
     private const string FontPath = Base + "/Rajdhani-Bold.ttf";
 
     // Emission is toned down from the Blender renders: the game adds its own
@@ -186,6 +186,11 @@ public static class RscBundleBuilder
             FitMonitor(rootGo, model);
             return SavePrefab(name, rootGo, bounds);
         }
+        if (name == Alerter)
+        {
+            FitAlerter(rootGo, model);
+            return SavePrefab(name, rootGo, bounds);
+        }
         bool voxelModel = name != "rscHub" && name != BeaconPad;
         model.transform.localPosition -= voxelModel ? bounds.center
             : new Vector3(bounds.center.x, bounds.min.y + 0.5f, bounds.center.z);
@@ -235,25 +240,47 @@ public static class RscBundleBuilder
         Debug.Log("[RSC] beacon pad: drone stands at " + stand.transform.localPosition.ToString("F3"));
     }
 
-    // The panel hangs at the back of its voxel, so it is not centred like the others and has a thin collider.
-    // MonitorScreen draws on "Screen": 100 units wide, from the top left corner of the glass, y up.
-    private static void FitMonitor(GameObject rootGo, GameObject model)
+    // The game lights its lamps and bars by name (PowerLamp), so a missing one must fail here and not go unnoticed.
+    private static void FitAlerter(GameObject rootGo, GameObject model)
+    {
+        var bounds = FitPanel(rootGo, model);
+        foreach (string part in new[] { "lamp_good", "lamp_low", "lamp_out", "level1", "level2", "level3", "level4", "level5" })
+            Part(model, part);
+        // Beside the signal light, on top of the case.
+        AddWirePoint(rootGo, new Vector3(0.2f, 0.2f, bounds.center.z));
+    }
+
+    // A flat block at the back of its voxel, with a collider of its own size.
+    private static Bounds FitPanel(GameObject rootGo, GameObject model)
     {
         model.transform.localPosition = new Vector3(0, -0.5f, 0);
-        foreach (var renderer in model.GetComponentsInChildren<Renderer>())
-            if (renderer.name.StartsWith("sample", StringComparison.Ordinal)) // only for the icon
-                UnityEngine.Object.DestroyImmediate(renderer.gameObject);
         rootGo.tag = BlockTag;
         rootGo.layer = 0;
         var bounds = Bounds(model);
         if (Mathf.Abs(Mathf.Abs(bounds.center.z) + bounds.extents.z - 0.5f) > 0.0001f)
-            throw new Exception("the monitor does not touch the wall behind it: " + bounds);
+            throw new Exception(rootGo.name + " does not touch what is behind it: " + bounds);
         var box = rootGo.AddComponent<BoxCollider>();
         box.center = bounds.center;
         box.size = bounds.size;
+        return bounds;
+    }
+
+    private static void AddWirePoint(GameObject rootGo, Vector3 position)
+    {
         var wire = new GameObject("WireOffset");
         wire.transform.SetParent(rootGo.transform, false);
-        wire.transform.localPosition = new Vector3(0, bounds.max.y - 0.03f, bounds.center.z);
+        wire.transform.localPosition = position;
+    }
+
+    // The panel hangs at the back of its voxel, so it is not centred like the others and has a thin collider.
+    // MonitorScreen draws on "Screen": 100 units wide, from the top left corner of the glass, y up.
+    private static void FitMonitor(GameObject rootGo, GameObject model)
+    {
+        foreach (var renderer in model.GetComponentsInChildren<Renderer>())
+            if (renderer.name.StartsWith("sample", StringComparison.Ordinal)) // only for the icon
+                UnityEngine.Object.DestroyImmediate(renderer.gameObject);
+        var bounds = FitPanel(rootGo, model);
+        AddWirePoint(rootGo, new Vector3(0, bounds.max.y - 0.03f, bounds.center.z));
 
         float outward = -Mathf.Sign(bounds.center.z);
         var glass = Part(model, "screen").bounds;
