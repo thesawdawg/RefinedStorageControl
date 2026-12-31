@@ -63,7 +63,8 @@ Current handoff: WIRE-STATUS.md.
 - [x] Owner tried the camera by hand, by day and at night: "this is awesome and works well" (`rsc-camera-feel`, December 30, 2026).
 - [x] Found by the owner: the camera could not be seen before it was placed. The preview and the hand show it now.
 - [x] Power Alerter block, and a power page and alerts on the monitor. Passes its scripted game test (`rsc-power`).
-- [ ] Owner tries the Power Alerter by hand.
+- [x] Owner tried the Power Alerter by hand: "it looks perfect to me" (`rsc-power-feel`, December 31, 2026).
+- [ ] Check with a second player that their game shows the same light and readings.
 - [x] Large screens are 3x3 at most, as the owner asked.
 - [ ] Check it with a second player: their own view of locked storage, and a page changed by the other player.
 
