@@ -207,6 +207,8 @@ namespace RefinedStorageControl.Game.Providers
             if (status.State != NodeState.Connected || !status.Controller.HasValue)
                 return report;
             var controller = status.Controller.Value;
+            // Also for a network without power: the screen then tells which source ran out.
+            report.SetPower(PowerWatch.ForNetwork(graph.Members(controller)));
             if (!TransferService.TryResolveNetwork(pos, out var net, out _))
             {
                 report.State = graph.TierOf(controller) == ControllerTier.Advanced && !NetworkPower.Powered(controller)

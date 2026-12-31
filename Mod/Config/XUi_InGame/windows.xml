@@ -781,6 +781,47 @@
       </rect>
     </window>
 
+    <!-- What a Power Alerter watches, at most one source on each of its six sides, and when it warns. -->
+    <window name="windowRscPower" width="600" height="546" pos="-300,273" anchor="Center" depth="18" cursor_area="true"
+            controller="RefinedStorageControl.Game.UI.RscPower, RefinedStorageControl">
+      <rect name="header" height="43" depth="1">
+        <headerbg />
+        <label style="header.name" text_key="rscPowerAlerter" width="560" />
+      </rect>
+      <rect name="content" pos="0,-46" width="600" height="500" depth="1">
+        <sprite depth="0" sprite="menu_empty3px" width="600" height="500" color="[black]" type="sliced" fillcenter="false" />
+        <sprite depth="0" sprite="menu_empty" width="600" height="500" color="[darkGrey]" type="sliced" />
+        <label name="noSource" text_key="rscPowerNone" pos="16,-14" width="568" height="52" font_size="21" visible="{nosource}"/>
+        <label name="source0" text="{source0}" pos="16,-14" width="300" height="26" font_size="21" color="{color0}" overflow="shrinkcontent"/>
+        <label name="left0" text="{left0}" pos="324,-14" width="260" height="26" font_size="21" color="{color0}" justify="right" overflow="shrinkcontent"/>
+        <label name="watts0" text="{watts0}" pos="16,-40" width="568" height="20" font_size="16" overflow="shrinkcontent"/>
+        <label name="source1" text="{source1}" pos="16,-66" width="300" height="26" font_size="21" color="{color1}" overflow="shrinkcontent"/>
+        <label name="left1" text="{left1}" pos="324,-66" width="260" height="26" font_size="21" color="{color1}" justify="right" overflow="shrinkcontent"/>
+        <label name="watts1" text="{watts1}" pos="16,-92" width="568" height="20" font_size="16" overflow="shrinkcontent"/>
+        <label name="source2" text="{source2}" pos="16,-118" width="300" height="26" font_size="21" color="{color2}" overflow="shrinkcontent"/>
+        <label name="left2" text="{left2}" pos="324,-118" width="260" height="26" font_size="21" color="{color2}" justify="right" overflow="shrinkcontent"/>
+        <label name="watts2" text="{watts2}" pos="16,-144" width="568" height="20" font_size="16" overflow="shrinkcontent"/>
+        <label name="source3" text="{source3}" pos="16,-170" width="300" height="26" font_size="21" color="{color3}" overflow="shrinkcontent"/>
+        <label name="left3" text="{left3}" pos="324,-170" width="260" height="26" font_size="21" color="{color3}" justify="right" overflow="shrinkcontent"/>
+        <label name="watts3" text="{watts3}" pos="16,-196" width="568" height="20" font_size="16" overflow="shrinkcontent"/>
+        <label name="source4" text="{source4}" pos="16,-222" width="300" height="26" font_size="21" color="{color4}" overflow="shrinkcontent"/>
+        <label name="left4" text="{left4}" pos="324,-222" width="260" height="26" font_size="21" color="{color4}" justify="right" overflow="shrinkcontent"/>
+        <label name="watts4" text="{watts4}" pos="16,-248" width="568" height="20" font_size="16" overflow="shrinkcontent"/>
+        <label name="source5" text="{source5}" pos="16,-274" width="300" height="26" font_size="21" color="{color5}" overflow="shrinkcontent"/>
+        <label name="left5" text="{left5}" pos="324,-274" width="260" height="26" font_size="21" color="{color5}" justify="right" overflow="shrinkcontent"/>
+        <label name="watts5" text="{watts5}" pos="16,-300" width="568" height="20" font_size="16" overflow="shrinkcontent"/>
+        <label name="percentTitle" text_key="rscPowerWarnPercent" pos="16,-346" width="340" height="28" font_size="20" overflow="shrinkcontent"/>
+        <simplebutton name="percentLess" caption="&lt;" pos="366,-340" width="50" height="34" depth="3" font_size="20" enabled="{maychange}"/>
+        <label name="percentLimit" text="{percent}" pos="420,-346" width="110" height="28" font_size="22" justify="center" overflow="shrinkcontent"/>
+        <simplebutton name="percentMore" caption="&gt;" pos="534,-340" width="50" height="34" depth="3" font_size="20" enabled="{maychange}"/>
+        <label name="timeTitle" text_key="rscPowerWarnTime" pos="16,-390" width="340" height="28" font_size="20" overflow="shrinkcontent"/>
+        <simplebutton name="timeLess" caption="&lt;" pos="366,-384" width="50" height="34" depth="3" font_size="20" enabled="{maychange}"/>
+        <label name="timeLimit" text="{time}" pos="420,-390" width="110" height="28" font_size="22" justify="center" overflow="shrinkcontent"/>
+        <simplebutton name="timeMore" caption="&gt;" pos="534,-384" width="50" height="34" depth="3" font_size="20" enabled="{maychange}"/>
+        <label name="hint" text="{hint}" pos="16,-434" width="568" height="56" font_size="17"/>
+      </rect>
+    </window>
+
     <!-- The settings of a monitor. It is at the right edge, so that the monitor in the middle shows each page at once.
          A click on one of the upper icons removes that item from the pinned ones, on a lower one adds it. -->
     <window name="windowRscMonitorSettings" width="512" height="792" pos="-532,396" anchor="Right" depth="18" cursor_area="true"
@@ -802,6 +843,7 @@
         <simplebutton name="pageDrones" caption_key="rscMonitorPageDrones" pos="113,-76" width="92" height="32" depth="3" font_size="18" />
         <simplebutton name="pageCrafting" caption_key="rscMonitorPageCrafting" pos="210,-76" width="92" height="32" depth="3" font_size="18" />
         <simplebutton name="pageCamera" caption_key="rscMonitorPageCamera" pos="307,-76" width="92" height="32" depth="3" font_size="18" />
+        <simplebutton name="pagePower" caption_key="rscMonitorPagePower" pos="404,-76" width="92" height="32" depth="3" font_size="18" />
         <label name="screen" text="{screen}" pos="16,-120" width="234" height="26" font_size="18" overflow="shrinkcontent"/>
         <simplebutton name="btnJoin" caption_key="rscMonitorJoin" pos="258,-116" width="117" height="32" depth="3" font_size="18" />
         <simplebutton name="btnSplit" caption_key="rscMonitorSplit" pos="379,-116" width="117" height="32" depth="3" font_size="18" />

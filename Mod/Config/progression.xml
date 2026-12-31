@@ -5,7 +5,7 @@
        both: the controllers also need Advanced Engineering rank 2 (simple) or
        rank 5 (advanced). -->
   <append xpath="/progression/crafting_skills/crafting_skill[@name='craftingElectrician']/effect_group">
-    <passive_effect name="RecipeTagUnlocked" operation="base_set" level="25,100" value="1" tags="rscHub,rscInterface,rscTerminal,rscMonitor,rscCamera" />
+    <passive_effect name="RecipeTagUnlocked" operation="base_set" level="25,100" value="1" tags="rscHub,rscInterface,rscTerminal,rscMonitor,rscCamera,rscPowerAlerter" />
     <passive_effect name="RecipeTagUnlocked" operation="base_set" level="25,100" value="1" tags="rscControllerSimple">
       <requirement name="ProgressionLevel" progression_name="perkAdvancedEngineering" operation="GTE" value="2" />
     </passive_effect>
@@ -26,7 +26,7 @@
   <!-- What the Wiring 101 page shows at each level. -->
   <insertBefore xpath="/progression/crafting_skills/crafting_skill[@name='craftingElectrician']/effect_group">
     <display_entry icon="rscTerminal" name_key="rscDisplayStorageT1" has_quality="false" unlock_level="25">
-      <unlock_entry item="rscHub,rscInterface,rscTerminal,rscMonitor,rscCamera,rscControllerSimple" unlock_tier="1" />
+      <unlock_entry item="rscHub,rscInterface,rscTerminal,rscMonitor,rscCamera,rscPowerAlerter,rscControllerSimple" unlock_tier="1" />
     </display_entry>
     <display_entry icon="rscDriveCabinet" name_key="rscDisplayStorageT2" has_quality="false" unlock_level="55">
       <unlock_entry item="rscControllerAdvanced,rscDriveCabinet,rscDisk1k" unlock_tier="1" />

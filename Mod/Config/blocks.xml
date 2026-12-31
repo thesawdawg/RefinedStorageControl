@@ -126,6 +126,20 @@
       <property name="RequiredPower" value="3" />
       <property name="RscRole" value="Camera" />
     </block>
+    <!-- Watches the generators, battery banks and solar banks that it touches. The game lets nothing rest on those, so it
+         holds on by itself; nothing may rest on it either. -->
+    <block name="rscPowerAlerter">
+      <property name="Extends" value="electricwirerelay" />
+      <property name="StabilityIgnore" value="true" />
+      <property name="HandleFace" value="None" />
+      <property name="DescriptionKey" value="rscPowerAlerterDesc" />
+      <property name="Class" value="RefinedStorageControl.Game.Blocks.RscPowerAlerter, RefinedStorageControl" />
+      <property name="Model" value="#@modfolder:Resources/rsc.unity3d?Assets/RSC/Prefabs/rscPowerAlerter.prefab" />
+      <property name="CustomIcon" value="rscPowerAlerter" />
+      <property name="CreativeMode" value="Player" />
+      <property name="RequiredPower" value="1" />
+      <property name="RscRole" value="PowerAlerter" />
+    </block>
     <!-- Sends and receives cargo by drone. RscFuelItem is taken from storage for each flight; how
          much, how far and how fast is in Settings.xml. The drone on top is added by the mod. -->
     <block name="rscDroneDock">

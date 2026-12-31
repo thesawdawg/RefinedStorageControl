@@ -119,6 +119,8 @@ namespace RefinedStorageControl.Game
             UI.DockWaypoints.Reset();
             Providers.MonitorService.Reset();
             UI.MonitorFeed.Reset();
+            Providers.PowerWatch.Reset();
+            UI.PowerFeed.Reset();
             UI.CameraFeeds.Reset();
             UI.ScreenPainter.Reset();
             Persistence.LogisticsFile.Close();

@@ -39,6 +39,7 @@ internal static class MonitorTests
         Cameras(report);
         Setups();
         Walls();
+        Power(report);
         byte[] bytes = report.Encode();
         Check(MonitorReport.Read(bytes).Encode().SequenceEqual(bytes), "A report survives being sent.");
         Reject<IOException>(() => MonitorReport.Read(bytes.Take(bytes.Length - 1).ToArray()), "A cut report is refused.");
@@ -66,6 +67,47 @@ internal static class MonitorTests
         report.State = MonitorState.Partial;
         Check(report.AlertCount == 1, "Items in storage that is not loaded raise no alarm.");
         report.State = MonitorState.Ready;
+    }
+
+    private static void Power(MonitorReport report)
+    {
+        // A full generator: 1000 fuel of 11,250 units each at 300 W, a draw every 0.16 s.
+        var meter = new PowerMeter();
+        Check(meter.Sample(0, true, 1000 * 11250, 0) == -1 && meter.Sample(1, true, 1000 * 11250, 300) == 100, "Time left follows from what is stored and the use.");
+        Check(meter.Sample(2, true, 1000 * 11250, 600) > 90, "A device that switches on for a moment hardly changes the time left.");
+        for (int i = 3; i < 200; i++)
+            meter.Sample(i, true, 1000 * 11250, 600);
+        Check(meter.Sample(200, true, 1000 * 11250, 600) == 50 && meter.Sample(201, false, 1000 * 11250, 0) == -1, "A lasting change counts in full.");
+
+        var limits = new PowerLimits(0, 0);
+        Check(limits.Percent == 25 && limits.Minutes == 30, "An alerter that nobody set up warns at 25% or 30 minutes.");
+        var never = limits;
+        for (int i = 0; i < 20; i++)
+            never = never.WithPercentStep(-1).WithTimeStep(-1);
+        var most = limits;
+        for (int i = 0; i < 20; i++)
+            most = most.WithPercentStep(1).WithTimeStep(1);
+        Check(never.Percent == 0 && never.Minutes == 0 && most.Percent == 75 && most.Minutes == 360 && most.PercentBits < 16 && most.TimeBits < 16
+            && new PowerLimits(most.PercentBits, most.TimeBits).Equals(most), "Limits stop at both ends and fit into the block.");
+
+        PowerReading Of(int percent, int minutes, PowerState state = PowerState.Running) => new PowerReading("generatorbank", state, percent, 200, 300, minutes);
+        Check(limits.Judge(Of(80, 200), PowerLevel.Good) == PowerLevel.Good && limits.Judge(Of(24, 200), PowerLevel.Good) == PowerLevel.Low
+            && limits.Judge(Of(80, 29), PowerLevel.Good) == PowerLevel.Low && limits.Judge(Of(80, 4), PowerLevel.Good) == PowerLevel.Critical
+            && limits.Judge(Of(0, -1, PowerState.Off), PowerLevel.Good) == PowerLevel.Critical, "Either limit raises an alert, and an empty source is urgent.");
+        Check(limits.Judge(Of(26, 200), PowerLevel.Low) == PowerLevel.Low && limits.Judge(Of(28, 200), PowerLevel.Low) == PowerLevel.Good,
+            "An alert does not come and go at its limit.");
+        Check(never.Judge(Of(1, 1), PowerLevel.Good) == PowerLevel.Good && never.Judge(Of(0, -1), PowerLevel.Good) == PowerLevel.Critical
+            && limits.Judge(Of(-1, -1, PowerState.NoSun), PowerLevel.Good) == PowerLevel.Good && limits.Judge(Of(0, -1, PowerState.NoParts), PowerLevel.Good) == PowerLevel.Good,
+            "Limits can be switched off, and a source without storage or parts raises no alert.");
+
+        report.SetPower(new[]
+        {
+            Of(90, 100), Of(12, 40).SeenBy("", false, PowerLevel.Low), Of(-1, -1).SeenBy("Roof", false, PowerLevel.Good), Of(0, -1).SeenBy("Main", true, PowerLevel.Critical),
+        });
+        Check(string.Join(" ", report.Power.Select(p => p.Label + p.Number + "/" + p.Percent)) == "Main0/0 2/12 1/90 Roof0/-1",
+            "The most urgent source comes first, and equal ones are numbered.");
+        Check(string.Join(" ", report.Alerts.Take(2).Select(a => a.Kind)) == "PowerOut PowerLow" && report.Alerts[0].Urgent && !report.Alerts[1].Urgent,
+            "Low power is an alert.");
     }
 
     private static void Activity(MonitorReport report)

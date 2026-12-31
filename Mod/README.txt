@@ -52,6 +52,14 @@ BEACON-PAD
 - Hold E to pick the pad up. It must be empty, with no drone on it or on its way.
 - The pad is locked to whoever placed it until they share it.
 
+POWER ALERTER
+- Place it right against a generator, battery bank or solar bank. Its light is green
+  while all is well, yellow when fuel or charge runs low and blinking red when it is
+  about to run out. It works without a wire and when your base has no power.
+- Wire it to a storage network, and the power page of a Storage Monitor shows each
+  source with its fuel or charge, its output and the time left. Monitors warn you too.
+- Press E to choose when it warns. Hold E and open Inspect to give it a name.
+
 SETTINGS
 - Settings.xml in this folder: transfer rates, disk survival chance,
   crafting countdown, and more. Each entry explains its range. Restart the

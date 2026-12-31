@@ -329,3 +329,24 @@ rscMonitorCameraNumber,UI,UI,false,false,Camera {0}
 rscMonitorCameraNone,UI,UI,false,false,No cameras on this network
 rscMonitorCameraAll,UI,UI,false,false,"{0} cameras, {1} s each"
 rscMonitorCameraCycle,UI,UI,false,false,TAKE TURNS
+rscPowerAlerter,blocks,Block,false,false,Power Alerter
+rscPowerAlerterDesc,blocks,Block,false,false,"Watches your power supply. Place it right against a generator, battery bank or solar bank; it reads every one that it touches. Its light is green while all is well, yellow when fuel or charge runs low and blinking red when it is about to run out, even if your base has no power. Wire it to a storage network and the Storage Monitors show each source with its fuel or charge, its output and the time left, and warn you. Press E to choose when it warns. Hold E and open Inspect to give it a name."
+rscPromptPower,UI,UI,false,false,{0} {1}\n{2}
+blockcommand_rsc_power_settings,UI,UI,false,false,Settings
+rscPowerNone,UI,UI,false,false,Place it right against a generator or battery bank
+rscPowerWarnPercent,UI,UI,false,false,Warn below this much fuel or charge
+rscPowerWarnTime,UI,UI,false,false,Warn when it lasts less than
+rscPowerNever,UI,UI,false,false,Never
+rscPowerHint,UI,UI,false,false,"One of the two is enough for a warning. The time left follows from the use of the last half minute. To give the alerter a name, hold E on it and open Inspect."
+rscPowerLocked,UI,UI,false,false,Only players who may build here can change this.
+rscPowerEmpty,UI,UI,false,false,EMPTY
+rscPowerLeft,UI,UI,false,false,{0} left
+rscPowerOff,UI,UI,false,false,Off
+rscPowerCharging,UI,UI,false,false,Charging
+rscPowerStandby,UI,UI,false,false,Standby
+rscPowerNoSun,UI,UI,false,false,No sun
+rscPowerNoParts,UI,UI,false,false,Nothing in its slots
+rscMonitorPagePower,UI,UI,false,false,POWER
+rscMonitorNoSources,UI,UI,false,false,NOTHING WATCHED
+rscMonitorNoSourcesHint,UI,UI,false,false,Put a Power Alerter against a generator
+rscMonitorSourceCount,UI,UI,false,false,"Sources: {0}   Output: {1} of {2} W"

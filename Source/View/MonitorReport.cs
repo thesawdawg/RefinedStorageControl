@@ -12,7 +12,7 @@ namespace RefinedStorageControl.View
     public enum MonitorState { Ready, Partial, Disconnected, Conflict, NoPower }
 
     /// <summary>What a monitor shows. The number is kept in the block, so only add at the end.</summary>
-    public enum MonitorPage { Overview, Items, Changes, LowStock, Alerts, Pinned, Drones, Crafting, Camera }
+    public enum MonitorPage { Overview, Items, Changes, LowStock, Alerts, Pinned, Drones, Crafting, Camera, Power }
 
     /// <summary>One kind of item on a monitor.</summary>
     public readonly struct MonitorLine
@@ -64,7 +64,7 @@ namespace RefinedStorageControl.View
     }
 
     /// <summary>What a monitor warns of. The order is the order on the screen.</summary>
-    public enum MonitorAlertKind { DisksFull, BoxesFull, OutOfStock, LowStock }
+    public enum MonitorAlertKind { PowerOut, PowerLow, DisksFull, BoxesFull, OutOfStock, LowStock }
 
     /// <summary>One warning.</summary>
     public readonly struct MonitorAlert
@@ -77,8 +77,11 @@ namespace RefinedStorageControl.View
         /// <summary>How full the storage is. Only set for the two kinds about room.</summary>
         public int Percent { get; }
 
+        /// <summary>The source that runs out. Only set for the two kinds about power.</summary>
+        public PowerReading Power { get; }
+
         /// <summary>Whether it is more than an early warning.</summary>
-        public bool Urgent => Kind == MonitorAlertKind.OutOfStock || Percent >= 98;
+        public bool Urgent => Kind == MonitorAlertKind.PowerOut || Kind == MonitorAlertKind.OutOfStock || Percent >= 98;
 
         /// <summary>Creates a warning about room.</summary>
         public MonitorAlert(MonitorAlertKind kind, int percent)
@@ -86,6 +89,16 @@ namespace RefinedStorageControl.View
             Kind = kind;
             Percent = percent;
             Item = default;
+            Power = default;
+        }
+
+        /// <summary>Creates a warning about a power source.</summary>
+        public MonitorAlert(PowerReading power)
+        {
+            Kind = power.Level == PowerLevel.Critical ? MonitorAlertKind.PowerOut : MonitorAlertKind.PowerLow;
+            Percent = 0;
+            Item = default;
+            Power = power;
         }
 
         /// <summary>Creates a warning about an item.</summary>
@@ -94,6 +107,7 @@ namespace RefinedStorageControl.View
             Kind = item.Stored == 0 ? MonitorAlertKind.OutOfStock : MonitorAlertKind.LowStock;
             Percent = 0;
             Item = item;
+            Power = default;
         }
     }
 
@@ -155,6 +169,10 @@ namespace RefinedStorageControl.View
         public long Camera;
         public bool CameraCycles;
 
+        /// <summary>What the network's Power Alerters watch, the most urgent first, and how many sources there are in all.</summary>
+        public PowerReading[] Power = new PowerReading[0];
+        public int Sources;
+
         /// <summary>Returns which of <see cref="Cameras"/> to show, or -1 if there is none. All players see the same one.</summary>
         /// <param name="clock">Seconds on the host's clock.</param>
         public int CameraAt(int clock) => Cameras.Length == 0 ? -1
@@ -169,7 +187,7 @@ namespace RefinedStorageControl.View
         {
             get
             {
-                var alerts = new List<MonitorAlert>();
+                var alerts = Power.Where(p => p.Level != PowerLevel.Good).Select(p => new MonitorAlert(p)).ToList();
                 if (Percent(DiskUsed, DiskCapacity) >= NearlyFull)
                     alerts.Add(new MonitorAlert(MonitorAlertKind.DisksFull, Percent(DiskUsed, DiskCapacity)));
                 if (Percent(SlotsUsed, Slots) >= NearlyFull)
@@ -217,6 +235,14 @@ namespace RefinedStorageControl.View
         {
             Docks = flights.Length;
             Flights = flights.Take(MaxLines).ToArray();
+        }
+
+        /// <summary>Fills the part about power.</summary>
+        /// <param name="readings">All watched sources in an order that stays the same.</param>
+        public void SetPower(IReadOnlyList<PowerReading> readings)
+        {
+            Sources = readings.Count;
+            Power = PowerReading.Sort(PowerReading.Numbered(readings)).Take(MaxLines).ToArray();
         }
 
         /// <summary>Fills the part about crafting.</summary>
@@ -285,6 +311,8 @@ namespace RefinedStorageControl.View
             {
                 w.Write(camera.Position); w.Write(camera.Name);
             }
+            w.Write(Sources);
+            PowerReading.Write(w, Power);
         });
 
         /// <summary>Reads and checks a report.</summary>
@@ -324,11 +352,14 @@ namespace RefinedStorageControl.View
                 report.Cameras = new MonitorCamera[SupplyWire.Count(r, MaxCameras)];
                 for (int i = 0; i < report.Cameras.Length; i++)
                     report.Cameras[i] = new MonitorCamera(r.ReadInt64(), SupplyWire.Text(r, MaxNameBytes));
+                report.Sources = r.ReadInt32();
+                report.Power = PowerReading.Read(r, MaxLines);
             });
             return report;
         }
 
-        private static T ReadState<T>(BinaryReader r) where T : struct
+        /// <summary>Reads the number of an enum and refuses one that does not exist.</summary>
+        internal static T ReadState<T>(BinaryReader r) where T : struct
         {
             int number = r.ReadInt32();
             return Enum.IsDefined(typeof(T), number) ? (T)(object)number : throw new InvalidDataException("Invalid " + typeof(T).Name + ".");

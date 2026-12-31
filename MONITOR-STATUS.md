@@ -27,6 +27,9 @@ those and the camera the same day and likes them.
 - **Camera**: the picture of a Surveillance Camera (`rscCamera`) on the same network, about 8 times a second. Each
   monitor shows one camera, chosen in Settings, or all of them in turn for 10 seconds each. A camera that is too far away
   to be loaded shows the last picture that this player saw, darker and with its age, until the game is left.
+- **Power**: every generator, battery bank and solar bank that a Power Alerter (`rscPowerAlerter`) on the network touches, with
+  fuel or charge, watts in use and available, and the time left. The most urgent is on top. Low sources are also on the
+  alerts page. When the network itself has no power, the screen names the source that ran out.
 - **Large screens**: press JOIN in Settings. The largest full rectangle of monitors
   around it, up to 3x3 (the owner's choice), becomes one picture. One wire to any of them is enough for the picture; the others need
   none. Long lists use several columns on a wide picture and more rows on a tall one. If one monitor is lost, the others
@@ -48,6 +51,26 @@ those and the camera the same day and likes them.
   those parts are shown again while its picture is taken and hidden again after it.
 - In first person the game does not draw the player's own body, so players do not see themselves. They do see others.
 - `rsc monitor list` also prints each camera's direction and number of pictures.
+
+## Power Alerter
+
+The owner chose on December 31, 2026: it touches its source, warns below a percentage or a time (either one), and shows it with a lamp
+of its own and on the monitor, which got a power page.
+
+- Place it right against a source. It reads up to six, one on each side, and needs no wire for its own light: green, steady
+  yellow when low, blinking red when it is empty or lasts less than 5 minutes. Five bars show the lowest source.
+- It costs 1 W at the controller and never becomes part of the game's own wiring.
+- E opens a window with the sources and the two limits: below 25% or less than 30 minutes unless changed. Whoever may
+  build there may change them. A name given in Inspect is shown on the monitor.
+- The limits are steps in the block's `meta` and `meta2` (4 bits each, 0 is the default), so the game saves and sends them. The
+  order of the steps in `PowerLimits` is therefore saved: do not change it.
+- Either limit can be set to Never. An empty source is always urgent.
+- A warning ends a little above its limit, or it would come and go. A source that the player switched off still
+  warns when its fuel is low. A solar bank stores nothing and a source without engine or batteries has nothing to run out, so neither warns.
+- The time left uses the average of about 30 seconds, because traps switch on and off. The game takes the watts in use from the stored
+  power every 0.16 s; one unit of fuel gives `OutputPerFuel` units. A full generator lasts 100 minutes at 300 W.
+- The game runs its electricity for the whole world, so sources are known where nobody is. An alerter that was not
+  loaded since the game started is read with the default limits, and without a solar bank that it touches at a far end.
 
 ## Rules
 
@@ -80,14 +103,18 @@ those and the camera the same day and likes them.
 | Pages | `Source/Game/UI/MonitorScreen.cs` |
 | Text, boxes and icons as three meshes | `Source/Game/UI/ScreenPainter.cs` |
 | Camera: block, model and aiming, pictures | `Source/Game/Blocks/BlockRscCamera.cs`, `Source/Game/UI/CameraHead.cs`, `CameraFeeds.cs` |
+| Power: reading, limits, time left (pure, unit tests) | `Source/View/PowerReading.cs` |
+| Power: host reads the sources once a second; package, lamp, window | `Source/Game/Providers/PowerWatch.cs`, `Source/Game/Net/PowerPackage.cs`, `Source/Game/UI/PowerLamp.cs`, `XUiC_RscPower.cs` |
 | Block, pages by E | `Source/Game/Blocks/BlockRscMonitor.cs` |
 
 `rsc monitor list` (F1, host) prints each loaded monitor with its page, state and the text on its screen.
+`rsc power list` prints each Power Alerter with its limits, its sources and what is lit on it.
 
 ## Tests
 
 `rsc-monitor` in the test kit covers the first three pages, a stranger's lock, power loss, a restart and removal with
 one player. `rsc-monitor-alerts` covers low stock, running out, restocking and a restart. `rsc-monitor-pages` covers
 pinned items, a flight, a crafting order and large screens. `rsc-camera` covers two cameras, choosing
-and taking turns, aiming, night, a camera out of reach, the preview before placing, a restart and removal. The unit tests cover full
+and taking turns, aiming, night, a camera out of reach, the preview before placing, a restart and removal. `rsc-power` covers a
+generator, battery bank and solar bank, both limits, an alert, running out, a restart and removal. The unit tests cover full
 storage and storage that is not loaded. Not tested: a second player, a dedicated server, and the cost of many monitors on a very large storage.

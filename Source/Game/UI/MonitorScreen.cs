@@ -53,9 +53,9 @@ namespace RefinedStorageControl.Game.UI
             Steel = new Color(0.45f, 0.6f, 0.75f), Line = ScreenPainter.Dim(Steel, 0.35f), Cyan = Hex(0x3FC4F0), Violet = Hex(0xD468E0), Amber = Hex(0xFFA030),
             Green = Hex(0x58E068), Red = Hex(0xFF5A48), Dark = Hex(0x14100C),
             Teal = Hex(0x4FE0C0), Blue = Hex(0x86A6FF), Yellow = Hex(0xF4D84A),
-            Silver = Hex(0xC9D6E4);
+            Silver = Hex(0xC9D6E4), Lime = Hex(0xB4F03C);
         // By the number of the page.
-        private static readonly Color[] PageColors = { Cyan, Green, Amber, Violet, Red, Teal, Blue, Yellow, Silver };
+        private static readonly Color[] PageColors = { Cyan, Green, Amber, Violet, Red, Teal, Blue, Yellow, Silver, Lime };
         private static readonly Dictionary<Vector3i, MonitorScreen> Shown = new Dictionary<Vector3i, MonitorScreen>();
 
         private ScreenPainter _painter;
@@ -179,7 +179,9 @@ namespace RefinedStorageControl.Game.UI
             _alarm = _report != null && (_report.State == MonitorState.NoPower || _report.State == MonitorState.Conflict || _report.AlertCount > 0);
             _painter.Begin();
             bool working = _report != null && (_report.State == MonitorState.Ready || _report.State == MonitorState.Partial);
-            if (!working)
+            if (_report != null && _report.State == MonitorState.NoPower && _report.Power.Any(p => p.Level == PowerLevel.Critical))
+                Message("NoPower", Blink(Red), hint: PowerText.Line(_report.Power[0]));
+            else if (!working)
                 Message(_report == null ? "Starting" : _report.State.ToString(), _report == null ? Grey : _alarm ? Blink(Red) : Red);
             else
             {
@@ -200,6 +202,8 @@ namespace RefinedStorageControl.Game.UI
                     Crafting();
                 else if (_page == MonitorPage.Camera)
                     Film();
+                else if (_page == MonitorPage.Power)
+                    Power();
                 else
                     Overview();
             }
@@ -208,12 +212,12 @@ namespace RefinedStorageControl.Game.UI
 
         private Color Blink(Color color) => _lit ? color : ScreenPainter.Dim(color, 0.45f);
 
-        private void Message(string key, Color color, object number = null)
+        private void Message(string key, Color color, object number = null, string hint = null)
         {
             float middle = _painter.Height * 0.465f;
             _painter.Box(Middle - 8, middle - 9, 16, 1.2f, color);
             _painter.Text(Say(key), Middle, middle, 10, color, TextAlign.Center, Wide);
-            _painter.Text(string.Format(Say(key + "Hint"), number), Middle, middle + 9, 5.5f, Grey, TextAlign.Center, Wide);
+            _painter.Text(hint ?? string.Format(Say(key + "Hint"), number), Middle, middle + 9, 5.5f, Grey, TextAlign.Center, Wide);
         }
 
         private void Header()
@@ -409,6 +413,13 @@ namespace RefinedStorageControl.Game.UI
                 var color = alert.Urgent ? Red : Amber;
                 bool stock = alert.Kind == MonitorAlertKind.OutOfStock || alert.Kind == MonitorAlertKind.LowStock;
                 Bar(x, y, rows.Wide, rows.Tall, color);
+                if (alert.Kind == MonitorAlertKind.PowerOut || alert.Kind == MonitorAlertKind.PowerLow)
+                {
+                    Icon(alert.Power.Block, x + 2.5f, y + 0.4f, Row - 2);
+                    string left = alert.Power.Minutes < 0 ? "" : "  " + PowerText.Time(alert.Power.Minutes);
+                    TwoTexts(PowerText.Title(alert.Power), x + Row + 2, 6, PowerText.Percent(alert.Power) + left, x + rows.Wide - 1.5f, 5.6f, y + 4.4f, color);
+                    continue;
+                }
                 if (stock)
                     Icon(alert.Item.Name, x + 2.5f, y + 0.4f, Row - 2);
                 else
@@ -488,6 +499,36 @@ namespace RefinedStorageControl.Game.UI
                 var color = job.Stopped ? Red : job.State == MonitorJobState.Running ? Yellow : Steel;
                 TwoLines(x, y, rows.Wide, rows.Tall, color, job.Item, MonitorReport.Short(job.Count) + " " + NameOf(job.Item),
                     job.Ends > 0 ? TimeTo(job.Ends) : Say("Job" + job.State), Localization.Get(job.Station), job.Ends > 0 ? Say("Job" + job.State) : "");
+            }
+        }
+
+        private void Power()
+        {
+            const float Tall = 15;
+            if (_report.Sources == 0)
+            {
+                Message("NoSources", Grey);
+                return;
+            }
+            var running = _report.Power.Where(p => p.State == PowerState.Running).ToArray();
+            _painter.Text(string.Format(Say("SourceCount"), _report.Sources, running.Sum(p => p.Used), running.Sum(p => p.Output)), Left, 17, 5.5f, Grey, maxWidth: Wide);
+            var rows = new Rows(this, _report.Sources, 21.5f, Tall, 1.6f);
+            int shown = Shorten(rows, _report.Power.Length, _report.Sources);
+            for (int i = 0; i < shown; i++)
+            {
+                var source = _report.Power[i];
+                var (x, y) = rows.At(i);
+                var color = source.Level == PowerLevel.Critical ? Red : source.Level == PowerLevel.Low ? Amber
+                    : source.State == PowerState.Running || source.State == PowerState.Charging ? Lime : Steel;
+                Bar(x, y, rows.Wide, Tall, color);
+                Icon(source.Block, x + 2.2f, y + 1.5f, Tall - 3);
+                float text = x + Tall + 1.5f, end = x + rows.Wide - 1.5f;
+                TwoTexts(PowerText.Title(source), text, 6, PowerText.Percent(source), end, 6.8f, y + 3.6f, color == Steel ? Grey : color);
+                if (source.Percent >= 0)
+                    _painter.Level(text, y + 7.2f, end - text, 2, source.Percent / 100f, color);
+                string rest = PowerText.Rest(source);
+                _painter.Text(PowerText.Watts(source), text, y + 12, 4.8f, Grey, maxWidth: end - text - _painter.Measure(rest, 4.8f) - 2);
+                _painter.Text(rest, end, y + 12, 4.8f, White, TextAlign.Right);
             }
         }
 
