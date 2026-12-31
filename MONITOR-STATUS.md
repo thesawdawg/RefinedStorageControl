@@ -30,6 +30,8 @@ those and the camera the same day and likes them.
 - **Power**: every generator, battery bank and solar bank that a Power Alerter (`rscPowerAlerter`) on the network touches, with
   fuel or charge, watts in use and available, and the time left. The most urgent is on top. Low sources are also on the
   alerts page. When the network itself has no power, the screen names the source that ran out.
+- **Traps**: every powered trap on the wires of those sources, with what it is doing, health, shots left, and how far
+  away it is from the monitor and in which direction. The most urgent is on top.
 - **Large screens**: press JOIN in Settings. The largest full rectangle of monitors
   around it, up to 3x3 (the owner's choice), becomes one picture. One wire to any of them is enough for the picture; the others need
   none. Long lists use several columns on a wide picture and more rows on a tall one. If one monitor is lost, the others
@@ -72,6 +74,27 @@ of its own and on the monitor, which got a power page.
 - The game runs its electricity for the whole world, so sources are known where nobody is. An alerter that was not
   loaded since the game started is read with the default limits, and without a solar bank that it touches at a far end.
 
+## Traps
+
+The owner chose on December 31, 2026: an alerter follows the wires of its source and lists every trap by itself; it watches
+health, power and ammo; no power is an alert only if nobody switched the trap off.
+
+- A trap is a block of the game's classes for turrets (`Ranged`), dart and flame traps (`Launcher`), blade traps (`BladeTrap`) and
+  electric fence posts (`ElectricWire`), so traps of other mods that use these classes are found too. Relays, switches, timers,
+  sensors and battery banks on the way are followed.
+- Yellow: less than 50% health, fewer than 50 shots, or ammo that is not locked in, without which a turret does not fire (shown as Unlocked).
+  Red: 25% health or less, no ammo, no power, or a cut wire. Blade traps and fences stop at 25%, which is shown as BROKEN.
+- **Off** is never an alert: a switch or timer that is off, or a source that a player turned off. **Armed** waits
+  for a motion sensor, pressure plate or trip wire. A trap that is off still warns about its health and ammo.
+- **No power** is one alert for all traps together: the source has run dry, a solar bank has no sun, or the source is overloaded.
+  `TrapWatch` hands the electricity out once more in the game's order, because blocks that an overloaded source no
+  longer reaches keep the game's mark that they have power.
+- **Wire cut**: the block that fed the trap is gone. A wire that a player took off leaves both blocks standing, and the trap is then
+  just no longer listed. A picked-up relay looks like a destroyed one until the traps are wired again. A restart forgets it.
+- A trap that is destroyed leaves the list without an alert, because the game does not tell that from picking it up.
+- Power and ammo are known everywhere. Health is only known where somebody is; the last one seen is kept until the restart.
+- The alerter's own light is only about its source. The traps are on the monitors.
+
 ## Rules
 
 - **Nobody sees what they may not open.** The host makes a report for each player and counts only boxes and disks
@@ -105,10 +128,12 @@ of its own and on the monitor, which got a power page.
 | Camera: block, model and aiming, pictures | `Source/Game/Blocks/BlockRscCamera.cs`, `Source/Game/UI/CameraHead.cs`, `CameraFeeds.cs` |
 | Power: reading, limits, time left (pure, unit tests) | `Source/View/PowerReading.cs` |
 | Power: host reads the sources once a second; package, lamp, window | `Source/Game/Providers/PowerWatch.cs`, `Source/Game/Net/PowerPackage.cs`, `Source/Game/UI/PowerLamp.cs`, `XUiC_RscPower.cs` |
+| Traps: what counts as urgent (pure, unit tests); following the wires on the host | `Source/View/TrapReading.cs`, `Source/Game/Providers/TrapWatch.cs` |
 | Block, pages by E | `Source/Game/Blocks/BlockRscMonitor.cs` |
 
 `rsc monitor list` (F1, host) prints each loaded monitor with its page, state and the text on its screen.
 `rsc power list` prints each Power Alerter with its limits, its sources and what is lit on it.
+`rsc power traps` prints the traps of each alerter with their state, health, shots and position.
 
 ## Tests
 
@@ -116,5 +141,6 @@ of its own and on the monitor, which got a power page.
 one player. `rsc-monitor-alerts` covers low stock, running out, restocking and a restart. `rsc-monitor-pages` covers
 pinned items, a flight, a crafting order and large screens. `rsc-camera` covers two cameras, choosing
 and taking turns, aiming, night, a camera out of reach, the preview before placing, a restart and removal. `rsc-power` covers a
-generator, battery bank and solar bank, both limits, an alert, running out, a restart and removal. The unit tests cover full
+generator, battery bank and solar bank, both limits, an alert, running out, a restart and removal. `rsc-traps` covers
+five traps behind a relay, a switch and a pressure plate: ammo, damage, overload, a source turned off and run dry, a cut wire and a restart. The unit tests cover full
 storage and storage that is not loaded. Not tested: a second player, a dedicated server, and the cost of many monitors on a very large storage.
