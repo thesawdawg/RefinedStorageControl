@@ -40,6 +40,7 @@ internal static class MonitorTests
         Setups();
         Walls();
         Power(report);
+        Traps(report);
         byte[] bytes = report.Encode();
         Check(MonitorReport.Read(bytes).Encode().SequenceEqual(bytes), "A report survives being sent.");
         Reject<IOException>(() => MonitorReport.Read(bytes.Take(bytes.Length - 1).ToArray()), "A cut report is refused.");
@@ -108,6 +109,27 @@ internal static class MonitorTests
             "The most urgent source comes first, and equal ones are numbered.");
         Check(string.Join(" ", report.Alerts.Take(2).Select(a => a.Kind)) == "PowerOut PowerLow" && report.Alerts[0].Urgent && !report.Alerts[1].Urgent,
             "Low power is an alert.");
+    }
+
+    private static void Traps(MonitorReport report)
+    {
+        TrapReading Of(TrapState supply, int health, int ammo = -1, bool locked = true, int stopsAt = 0) =>
+            TrapReading.Of(ammo < 0 ? "bladeTrap" : "autoTurret", supply, health, stopsAt, ammo, locked, 0, 0, 0);
+        Check(Of(TrapState.Working, 26, stopsAt: 25).State == TrapState.Working && Of(TrapState.NoPower, 25, stopsAt: 25).State == TrapState.Broken
+            && Of(TrapState.Off, 100, 0).State == TrapState.Empty && Of(TrapState.Working, 100, 80, false).State == TrapState.Unlocked
+            && Of(TrapState.NoPower, 100, 80, false).State == TrapState.NoPower, "A trap tells the reason that has to be seen to first.");
+        Check(Of(TrapState.Off, 100, 500).Level == PowerLevel.Good && Of(TrapState.Armed, 100).Level == PowerLevel.Good
+            && Of(TrapState.Working, -1).Level == PowerLevel.Good && Of(TrapState.Working, 49).Level == PowerLevel.Low
+            && Of(TrapState.Working, 100, 49).Level == PowerLevel.Low && Of(TrapState.NoPower, 100).Level == PowerLevel.Critical
+            && Of(TrapState.CutOff, 100).Level == PowerLevel.Critical, "A trap that was switched off is no alarm, a lost wire is.");
+        Check(TrapReading.WayTo(0, 5) == 0 && TrapReading.WayTo(5, 0) == 2 && TrapReading.WayTo(-1, -9) == 4 && TrapReading.WayTo(-5, 5) == 7
+            && TrapReading.WayTo(0, 0) == -1, "The way to a trap is right.");
+
+        int before = report.AlertCount;
+        report.SetTraps(Enumerable.Range(0, 30).Select(i => Of(TrapState.NoPower, 100)).Concat(Enumerable.Range(0, 3).Select(i => Of(TrapState.Working, 100, 0)))
+            .Concat(new[] { Of(TrapState.Working, 90) }).ToArray());
+        Check(report.TrapCount == 34 && report.Traps.Length == MonitorReport.MaxLines && report.Traps[0].State == TrapState.Empty && report.AlertCount == before + 4
+            && report.Alerts.Count(a => a.Kind == MonitorAlertKind.TrapsDark && a.Count == 30 && a.Urgent) == 1, "Many traps without power are one alert.");
     }
 
     private static void Activity(MonitorReport report)
