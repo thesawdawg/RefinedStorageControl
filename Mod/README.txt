@@ -64,6 +64,13 @@ POWER ALERTER
   switched off yourself is no alarm.
 - Press E to choose when it warns. Hold E and open Inspect to give it a name.
 
+MACHINES ON THE MONITOR
+- Put a storage interface against a forge, campfire, chemistry station, dew collector,
+  apiary or chicken coop. The machines page of a Storage Monitor shows its fuel, what it
+  is making, the molten metal in a forge, and how much a collector has ready.
+- Monitors warn when a burning machine has less than 10 minutes of fuel, when an order
+  stands still, and when a collector is full.
+
 SETTINGS
 - Settings.xml in this folder: transfer rates, disk survival chance,
   crafting countdown, and more. Each entry explains its range. Restart the

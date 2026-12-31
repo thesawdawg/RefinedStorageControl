@@ -66,7 +66,8 @@ Current handoff: WIRE-STATUS.md.
 - [x] Owner tried the Power Alerter by hand: "it looks perfect to me" (`rsc-power-feel`, December 31, 2026).
 - [ ] Check with a second player that their game shows the same light and readings.
 - [x] Traps page: health, power and ammo of every trap on the wires of a watched source, with alerts.
-- [ ] Owner tries the Traps page by hand (`rsc-traps-feel`).
+- [x] Machines page: fuel, orders and molten metal of stations and what collectors have ready, with alerts.
+- [ ] Owner tries the Traps and Machines pages by hand (`rsc-traps-feel`).
 - [x] Large screens are 3x3 at most, as the owner asked.
 - [ ] Check it with a second player: their own view of locked storage, and a page changed by the other player.
 

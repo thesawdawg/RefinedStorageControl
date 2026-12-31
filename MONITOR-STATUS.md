@@ -32,6 +32,8 @@ those and the camera the same day and likes them.
   alerts page. When the network itself has no power, the screen names the source that ran out.
 - **Traps**: every powered trap on the wires of those sources, with what it is doing, health, shots left, and how far
   away it is from the monitor and in which direction. The most urgent is on top.
+- **Machines**: every forge, campfire, chemistry station, dew collector, apiary and chicken coop beside an interface, with fuel left,
+  what it is doing and making, and the molten metal in a forge, or how much is ready to take. The most urgent is on top.
 - **Large screens**: press JOIN in Settings. The largest full rectangle of monitors
   around it, up to 3x3 (the owner's choice), becomes one picture. One wire to any of them is enough for the picture; the others need
   none. Long lists use several columns on a wide picture and more rows on a tall one. If one monitor is lost, the others
@@ -95,6 +97,21 @@ health, power and ammo; no power is an alert only if nobody switched the trap of
 - Power and ammo are known everywhere. Health is only known where somebody is; the last one seen is kept until the restart.
 - The alerter's own light is only about its source. The traps are on the monitors.
 
+## Machines
+
+The owner chose on December 31, 2026: machines are found beside an interface, as on the Crafting page; stations that burn fuel and
+collectors are listed, the workbench and cement mixer are not; it has a page of its own.
+
+- Stations are those with a fuel slot, and collectors are blocks of the class `Collector`, so machines of other mods are found too.
+- Yellow: the fire is on and the fuel lasts less than 10 minutes, or a collector is full. Red: something is queued, but the
+  fire is out (NO FUEL or NOT LIT) or the output has no room. A cold station without an order never warns.
+- What a collector lacks, such as jars or chicken feed, is shown but is no alert. A coop with several products is full only
+  when all of them are.
+- The fuel bar is full at one hour or more. Full slots last for days, so a bar of the slots would always look empty.
+- The time to a collector's next item follows the speed of the game's day and its settings.
+- Machines are only read where the area is loaded; the game itself lets them stand still elsewhere and catches up later.
+- Several machines of a kind have a number and the way to them from the monitor.
+
 ## Rules
 
 - **Nobody sees what they may not open.** The host makes a report for each player and counts only boxes and disks
@@ -129,6 +146,7 @@ health, power and ammo; no power is an alert only if nobody switched the trap of
 | Power: reading, limits, time left (pure, unit tests) | `Source/View/PowerReading.cs` |
 | Power: host reads the sources once a second; package, lamp, window | `Source/Game/Providers/PowerWatch.cs`, `Source/Game/Net/PowerPackage.cs`, `Source/Game/UI/PowerLamp.cs`, `XUiC_RscPower.cs` |
 | Traps: what counts as urgent (pure, unit tests); following the wires on the host | `Source/View/TrapReading.cs`, `Source/Game/Providers/TrapWatch.cs` |
+| Machines: what counts as urgent (pure, unit tests); reading them on the host | `Source/View/MachineReading.cs`, `Source/Game/Crafting/MachineBoard.cs` |
 | Block, pages by E | `Source/Game/Blocks/BlockRscMonitor.cs` |
 
 `rsc monitor list` (F1, host) prints each loaded monitor with its page, state and the text on its screen.
@@ -142,5 +160,6 @@ one player. `rsc-monitor-alerts` covers low stock, running out, restocking and a
 pinned items, a flight, a crafting order and large screens. `rsc-camera` covers two cameras, choosing
 and taking turns, aiming, night, a camera out of reach, the preview before placing, a restart and removal. `rsc-power` covers a
 generator, battery bank and solar bank, both limits, an alert, running out, a restart and removal. `rsc-traps` covers
-five traps behind a relay, a switch and a pressure plate: ammo, damage, overload, a source turned off and run dry, a cut wire and a restart. The unit tests cover full
+five traps behind a relay, a switch and a pressure plate: ammo, damage, overload, a source turned off and run dry, a cut wire and a restart. `rsc-machines` covers a forge, campfire, chemistry station and dew collector:
+fuel, metal, stops, a full collector, two of a kind and a restart. The unit tests cover full
 storage and storage that is not loaded. Not tested: a second player, a dedicated server, and the cost of many monitors on a very large storage.
