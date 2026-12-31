@@ -14,7 +14,8 @@ rscTerminalTitle,UI,UI,,,Storage Terminal
 rscInterfaceTitle,UI,UI,,,Storage Interface
 rscDepositMatching,UI,UI,,,Store matching
 rscDepositAll,UI,UI,,,Store all
-rscBackpack,UI,UI,,,Backpack (click to store)
+rscBackpack,UI,UI,,,Backpack
+rscClickHint,UI,UI,false,false,"Click: whole stack   Right-click: one   Shift + right-click: half"
 rscPriority,UI,UI,,,Priority
 rscPriorityHint,UI,UI,,,Lower numbers fill first; higher numbers are emptied first
 rscFilter,UI,UI,,,Filter

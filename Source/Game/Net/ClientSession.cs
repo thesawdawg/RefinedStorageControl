@@ -31,6 +31,7 @@ namespace RefinedStorageControl.Game.Net
         private sealed class StoreLine
         {
             public int Id, Slot, Count;
+            public int Held; // the whole stack in the slot; Count of it are stored
             public ItemKey Key;
             public Guid SupplyPermit;
         }
@@ -357,7 +358,7 @@ namespace RefinedStorageControl.Game.Net
                 .Setup(pos, view.Item.Key, view.Count, room, _transferEpoch, requestId, view.Run, view.Ticket));
         }
 
-        public static void Store(IEnumerable<(int slot, ItemKey key)> slots)
+        public static void Store(IEnumerable<(int slot, ItemKey key, int count)> slots)
         {
             if (Pending > 0 || Player == null || !TerminalPos.HasValue || !RequireRecovery()) return;
             _batch = new TransferSummary(); _batchGeneration = _generation;
@@ -366,7 +367,8 @@ namespace RefinedStorageControl.Game.Net
             foreach (var s in slots)
             {
                 if (s.slot < 0 || s.slot >= bag.Grid.Length || GridEndpoint.IsEmpty(bag.Grid[s.slot])) continue;
-                var line = new StoreLine { Id = lineId++, Slot = s.slot, Key = s.key, Count = bag.Grid[s.slot].count };
+                int held = bag.Grid[s.slot].count;
+                var line = new StoreLine { Id = lineId++, Slot = s.slot, Key = s.key, Held = held, Count = Math.Min(s.count, held) };
                 _batch.Add(line.Id, line.Count); StoreQueue.AddLast(line);
             }
             Status = _batch.Complete ? "Nothing to store" : "Storing...";
@@ -449,11 +451,11 @@ namespace RefinedStorageControl.Game.Net
                 if (slot < 0 || slot >= bag.Grid.Length || bag.SlotLocked(slot))
                 { FinishLine(line, 0, "source slot changed or became locked"); continue; }
                 var current = bag.KeyAt(slot);
-                if (!current.HasValue || !current.Value.Equals(line.Key) || bag.Grid[slot].count != line.Count)
+                if (!current.HasValue || !current.Value.Equals(line.Key) || bag.Grid[slot].count != line.Held)
                 { FinishLine(line, 0, "source slot changed; left untouched"); continue; }
                 var stack = bag.Grid[slot];
                 var item = stack.itemValue.Clone();
-                int count = stack.count;
+                int count = line.Count;
                 if (!BeginReply(line.Key, count, true, out long requestId, slot))
                 { FinishLine(line, 0, "request identity unavailable; reopen the connection"); continue; }
                 _inFlight = new InFlight { Id = requestId, Slot = slot, Line = line };
@@ -529,7 +531,7 @@ namespace RefinedStorageControl.Game.Net
             {
                 var bag = new BagEndpoint(player);
                 var key = line.Slot >= 0 && line.Slot < bag.Grid.Length ? bag.KeyAt(line.Slot) : null;
-                retry = key.HasValue && key.Value.Equals(line.Key) && bag.Grid[line.Slot].count == line.Count && !bag.SlotLocked(line.Slot);
+                retry = key.HasValue && key.Value.Equals(line.Key) && bag.Grid[line.Slot].count == line.Held && !bag.SlotLocked(line.Slot);
                 if (retry) { StoreQueue.AddFirst(line); _nextAttempt = Time.time + RetryDelay; }
             }
             if (!retry)

@@ -17,6 +17,7 @@ namespace RefinedStorageControl.Game.Providers
             public GridEndpoint Source;
             public int Slot;
             public int ExpectedCount;
+            public int Count; // how many of them to move
             public Func<bool> Valid;
             public Action<TransferService.Result> Finished;
             public ItemKey Expected; // skip if the slot changed while queued
@@ -29,12 +30,12 @@ namespace RefinedStorageControl.Game.Providers
 
         public static int PendingFor(PlatformUserIdentifierAbs user) => Pending.CountFor(user.CombinedString);
 
-        public static void EnqueueDeposit(PlatformUserIdentifierAbs user, Vector3i nodePos, GridEndpoint source, int slot, ItemKey expected, int expectedCount, Func<bool> valid, Action<TransferService.Result> finished)
+        public static void EnqueueDeposit(PlatformUserIdentifierAbs user, Vector3i nodePos, GridEndpoint source, int slot, ItemKey expected, int expectedCount, int count, Func<bool> valid, Action<TransferService.Result> finished)
         {
             Pending.Enqueue(user.CombinedString, new Request
             {
                 User = user, NodePos = nodePos, Source = source, Slot = slot, Expected = expected,
-                ExpectedCount = expectedCount, Valid = valid, Finished = finished
+                ExpectedCount = expectedCount, Count = count, Valid = valid, Finished = finished
             });
         }
 
@@ -74,7 +75,7 @@ namespace RefinedStorageControl.Game.Providers
                 if (!current.HasValue || !current.Value.Equals(request.Expected) || request.Source.Grid[request.Slot].count != request.ExpectedCount
                     || request.Source.SlotLocked(request.Slot))
                 { request.Finished(TransferService.Result.Fail("source slot changed or became locked; left untouched")); continue; }
-                var result = TransferService.Deposit(request.User, request.NodePos, request.Source, request.Slot);
+                var result = TransferService.Deposit(request.User, request.NodePos, request.Source, request.Slot, request.Count);
                 if (result.BudgetLimited)
                 {
                     Pending.ReturnAfterTurn(owner, request);

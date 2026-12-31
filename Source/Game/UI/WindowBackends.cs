@@ -23,7 +23,7 @@ namespace RefinedStorageControl.Game.UI
         string TransferDetails { get; }
         int Pending { get; }
         void Take(TransferService.Entry entry, int count);
-        void Store(List<(int slot, ItemKey key)> slots);
+        void Store(List<(int slot, ItemKey key, int count)> slots);
     }
 
     internal sealed class HostTerminalBackend : ITerminalBackend
@@ -82,17 +82,17 @@ namespace RefinedStorageControl.Game.UI
             Refresh();
         }
 
-        public void Store(List<(int slot, ItemKey key)> slots)
+        public void Store(List<(int slot, ItemKey key, int count)> slots)
         {
             if (_batch != null && !_batch.Complete) return;
             var bag = new BagEndpoint(_player);
             var batch = _batch = new TransferSummary();
-            foreach (var (slot, key) in slots)
+            foreach (var (slot, key, wanted) in slots)
             {
                 if (slot < 0 || slot >= bag.Grid.Length || GridEndpoint.IsEmpty(bag.Grid[slot])) continue;
-                int count = bag.Grid[slot].count;
+                int held = bag.Grid[slot].count, count = System.Math.Min(wanted, held);
                 batch.Add(slot, count);
-                TransferQueue.EnqueueDeposit(User, _pos, bag, slot, key, count,
+                TransferQueue.EnqueueDeposit(User, _pos, bag, slot, key, held, count,
                     () => !_closed && GameManager.Instance.World != null && UnityEngine.Vector3.Distance(_player.position, _pos.ToVector3() + UnityEngine.Vector3.one * .5f) <= 8
                         && Topology.RscBlocks.TryGetRole(GameManager.Instance.World.GetBlock(_pos).Block, out var kind, out _) && kind == Core.NodeKind.Terminal,
                     result =>
@@ -124,7 +124,7 @@ namespace RefinedStorageControl.Game.UI
         public void Refresh() => ClientSession.RequestList();
         public void Take(TransferService.Entry entry, int count) => ClientSession.Take(entry, count);
 
-        public void Store(List<(int slot, ItemKey key)> slots)
+        public void Store(List<(int slot, ItemKey key, int count)> slots)
         {
             ClientSession.Store(slots);
         }

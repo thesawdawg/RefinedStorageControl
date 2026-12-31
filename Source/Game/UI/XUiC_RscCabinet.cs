@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using RefinedStorageControl.Access;
 using RefinedStorageControl.Game.Providers;
+using RefinedStorageControl.View;
 using UnityEngine.Scripting;
 
 namespace RefinedStorageControl.Game.UI
@@ -205,9 +206,9 @@ namespace RefinedStorageControl.Game.UI
             }
         }
 
-        private void BagClicked(XUiC_RscCell cell, int button)
+        private void BagClicked(XUiC_RscCell cell, StackClick click)
         {
-            if (button != 0)
+            if (click != StackClick.Stack)
                 return;
             var bag = new BagEndpoint(Player);
             if (cell.Index >= bag.Grid.Length || GridEndpoint.IsEmpty(bag.Grid[cell.Index]))
@@ -304,7 +305,7 @@ namespace RefinedStorageControl.Game.UI
             }
         }
 
-        private XUiC_RscCell[] CellsIn(string gridId, Action<XUiC_RscCell, int> onClick)
+        private XUiC_RscCell[] CellsIn(string gridId, Action<XUiC_RscCell, StackClick> onClick)
         {
             var grid = GetChildById(gridId);
             var cells = grid?.GetChildrenByType<XUiC_RscCell>() ?? new XUiC_RscCell[0];

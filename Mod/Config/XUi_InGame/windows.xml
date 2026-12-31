@@ -71,7 +71,8 @@
             <simplebutton name="btnCraftCancel" depth="3" pos="660,-1" width="80" height="30" font_size="20" caption_key="rscCraftCancel" visible="{haspending}" />
           </rect>
 
-          <label depth="3" pos="16,-452" width="400" height="26" font_size="24" text_key="rscBackpack" />
+          <label depth="3" pos="16,-452" width="150" height="26" font_size="24" text_key="rscBackpack" overflow="shrinkcontent" />
+          <label name="clickHint" depth="3" pos="174,-455" width="570" height="22" font_size="18" text_key="rscClickHint" color="[lightGrey]" justify="right" overflow="shrinkcontent" />
 
           <grid name="bagGrid" pos="80,-482" rows="4" cols="10" cell_width="60" cell_height="60" repeat_content="true" depth="3">
             <rect controller="RefinedStorageControl.Game.UI.RscCell, RefinedStorageControl" width="58" height="58" on_press="true" tooltip="{tooltip}">

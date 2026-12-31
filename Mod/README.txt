@@ -111,6 +111,10 @@ camera or shows all of them in turn. Give a camera a name with hold E, Inspect.
 If it is too far away to be loaded, you see the last picture and its age.
 Pictures cost some frame rate: see CameraPicturesPerSecond in Settings.xml.
 
+TERMINAL CLICKS
+- Click an item to move a whole stack, right-click to move one, and hold Shift while
+  right-clicking to move half. This works in both directions.
+
 Terminal Network tab (experimental M1)
 Use Network -> Devices, Providers or Disconnected. Refresh status after changing
 power, connections or permissions. Hold an item before opening/refreshing to probe

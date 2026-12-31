@@ -89,7 +89,7 @@ namespace RefinedStorageControl.Game.Providers
 
         // One source slot into the network: one transfer, split across providers
         // in deposit order. Whatever does not fit stays in the source (ROUTE-04).
-        public static Result Deposit(PlatformUserIdentifierAbs user, Vector3i nodePos, GridEndpoint source, int slot)
+        public static Result Deposit(PlatformUserIdentifierAbs user, Vector3i nodePos, GridEndpoint source, int slot, int count = int.MaxValue)
         {
             if (!TryResolveNetwork(nodePos, out var net, out string reason))
                 return Result.Fail(reason);
@@ -102,7 +102,7 @@ namespace RefinedStorageControl.Game.Providers
             var stack = source.Grid[slot];
             if (GridEndpoint.IsEmpty(stack))
                 return Result.Fail("source slot " + slot + " is empty");
-            var result = DepositCore(net, user, source.Grid, stack.itemValue, stack.count, source.Label + "[" + slot + "]");
+            var result = DepositCore(net, user, source.Grid, stack.itemValue, Math.Min(count, stack.count), source.Label + "[" + slot + "]");
             if (result.Ok)
             {
                 source.Take(slot, result.Moved);

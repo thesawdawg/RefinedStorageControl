@@ -1,5 +1,6 @@
 using System;
 using System.Globalization;
+using RefinedStorageControl.View;
 using UnityEngine;
 using UnityEngine.Scripting;
 
@@ -7,7 +8,7 @@ namespace RefinedStorageControl.Game.UI
 {
     // One item cell in a terminal grid (XML: controller="RefinedStorageControl.Game.UI.RscCell,
     // RefinedStorageControl"). Display only; the owning window decides what a
-    // click does through the Clicked event (button 0 = left, 1 = right).
+    // click does through the Clicked event.
     [Preserve]
     public class XUiC_RscCell : XUiController
     {
@@ -40,13 +41,13 @@ namespace RefinedStorageControl.Game.UI
         /// <summary>For a list of kinds of items: the icon counts as filled without any stock, and the tooltip is only the name.</summary>
         public bool KindOnly { get; set; }
 
-        public event Action<XUiC_RscCell, int> Clicked;
+        public event Action<XUiC_RscCell, StackClick> Clicked;
 
         public override void Init()
         {
             base.Init();
-            OnPress += (sender, button) => Clicked?.Invoke(this, 0);
-            OnRightPress += (sender, button) => Clicked?.Invoke(this, 1);
+            OnPress += (sender, button) => Clicked?.Invoke(this, StackClick.Stack);
+            OnRightPress += (sender, button) => Clicked?.Invoke(this, InputUtils.ShiftKeyPressed ? StackClick.Half : StackClick.One);
             IsDirty = true;
         }
 

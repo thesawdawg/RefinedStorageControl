@@ -7,6 +7,10 @@ internal static class ViewTests
 {
     public static void Run()
     {
+        Check(StackClick.Stack.Amount(900, 500) == 500 && StackClick.One.Amount(900, 500) == 1 && StackClick.Half.Amount(900, 500) == 250
+            && StackClick.Half.Amount(41, 500) == 20 && StackClick.Half.Amount(1, 500) == 1 && StackClick.Half.Amount(0, 500) == 0,
+            "A click moves a stack, one item or half of what is there.");
+
         var items = new[]
         {
             new ViewItem("Wood", "resourceWood", 500, 0, new[] { "Resources" }),          // 0

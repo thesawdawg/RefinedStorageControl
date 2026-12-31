@@ -389,7 +389,7 @@ namespace RefinedStorageControl.Game.UI
             }
         }
 
-        private void NetClicked(XUiC_RscCell cell, int button)
+        private void NetClicked(XUiC_RscCell cell, StackClick click)
         {
             if (_networkMode) return;
             if (!_crafting && _backend.Pending > 0) return;
@@ -418,20 +418,22 @@ namespace RefinedStorageControl.Game.UI
                 ApplySearch();
                 return;
             }
-            Guard(() => _backend.Take(entry, button == 0 ? entry.Sample.ItemClass.MaxCount : 1));
+            int max = entry.Sample.ItemClass.MaxCount;
+            // A whole stack is asked for in full: more may have arrived since the list was made.
+            Guard(() => _backend.Take(entry, click == StackClick.Stack ? max : click.Amount(entry.Count, max)));
             _refreshIn = 0.1f;
         }
 
-        private void BagClicked(XUiC_RscCell cell, int button)
+        private void BagClicked(XUiC_RscCell cell, StackClick click)
         {
             if (_networkMode) return;
             if (_backend.Pending > 0) return;
             var bag = Bag;
-            if (button != 0 || cell.Index >= bag.Grid.Length || bag.SlotLocked(cell.Index))
+            if (cell.Index >= bag.Grid.Length || bag.SlotLocked(cell.Index))
                 return;
             var key = bag.KeyAt(cell.Index);
             if (key.HasValue)
-                Guard(() => _backend.Store(new List<(int, ItemKey)> { (cell.Index, key.Value) }));
+                Guard(() => _backend.Store(new List<(int, ItemKey, int)> { (cell.Index, key.Value, click.Amount(bag.Grid[cell.Index].count, int.MaxValue)) }));
         }
 
         private void StoreMany(bool matchingOnly)
@@ -442,14 +444,14 @@ namespace RefinedStorageControl.Game.UI
             var stored = new HashSet<ItemKey>();
             foreach (var e in _backend.Entries)
                 stored.Add(e.Key);
-            var slots = new List<(int, ItemKey)>();
+            var slots = new List<(int, ItemKey, int)>();
             for (int i = 0; i < bag.Grid.Length; i++)
             {
                 if (bag.SlotLocked(i))
                     continue;
                 var key = bag.KeyAt(i);
                 if (key.HasValue && (!matchingOnly || stored.Contains(key.Value)))
-                    slots.Add((i, key.Value));
+                    slots.Add((i, key.Value, bag.Grid[i].count));
             }
             Guard(() => _backend.Store(slots));
         }
@@ -534,7 +536,7 @@ namespace RefinedStorageControl.Game.UI
             return base.GetBindingValueInternal(ref value, bindingName);
         }
 
-        private XUiC_RscCell[] CellsIn(string gridId, Action<XUiC_RscCell, int> onClick)
+        private XUiC_RscCell[] CellsIn(string gridId, Action<XUiC_RscCell, StackClick> onClick)
         {
             var grid = GetChildById(gridId);
             var cells = grid?.GetChildrenByType<XUiC_RscCell>() ?? new XUiC_RscCell[0];
