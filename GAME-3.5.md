@@ -36,7 +36,50 @@ Those stay deferred, not passed.
   remote player's Steam connection, before login and before any RSC code for joining players runs. The
   cause is not proven. With the option, the player joined through Epic.
 - Players on Windows do not need the option.
-- To avoid relying on Epic, forward UDP 26900-26902 and TCP 26900 to the host. This was not tested.
+- Let players connect directly instead of through Epic, which causes the
+  [co-op freezes](#co-op-freezes-after-about-an-hour). The game tries a direct connection first by itself:
+  1. Set a server password, because the ports are open to the internet.
+  2. Open the host's firewall: `sudo ufw allow 26900/tcp` and `sudo ufw allow 26900:26902/udp`.
+  3. Forward TCP 26900 and UDP 26900-26902 on the router to the host, and reserve the host's local address.
+
+## Co-op freezes after about an hour
+
+**Status:** solution chosen December 30, 2026, not yet confirmed in play.
+
+**Report:** heavy lag for both players in co-op. It stopped when the remote player left and rejoined.
+
+**Finding:** the freezes follow the age of the Epic connection. They start 50 to 70 minutes after joining and
+get worse until the player rejoins. Time the host lost to freezes, from the logs of both players:
+
+| Connection | First 50 min | After that |
+|---|---|---|
+| Epic, December 26, 1st | 5 s | 99 s in 42 min |
+| Epic, December 26, 2nd | 3 s | 27 s in 23 min |
+| Epic, December 27, 2nd | 3 s | 27 s in 15 min |
+| Epic, December 30, 1st | 4 s | 18 s in 6 min |
+| Epic, December 30, 2nd | 3 s | about 5 s in 11 min |
+| Epic, December 30, 3rd | 4 s | 33 s in 32 min |
+| Steam, December 22 (Windows host, game 3.3) | 2 s | 3 s in 85 min |
+
+- Zombies are not the trigger: about 50 at once caused almost no freezes on a fresh connection.
+- The remote player's PC is not the cause: it kept 64 to 88 FPS on average, on a wired network.
+- The mods are not a likely cause: the freezes were there before wires and monitors were added, and the
+  Windows sessions used RSC too.
+- Not known: why the Epic connection degrades. The host's move to Linux, game 3.5 and the switch from Steam to
+  Epic all happened on the same day.
+
+**Solution taken:** a direct connection, set up as in [Hosting from Linux](#hosting-from-linux). Direct
+connections failed in all four sessions the remote player's logs cover, one of them with the Windows host, so the
+router most likely needs the forwarding too.
+
+**Until it is confirmed:** the remote player leaves and rejoins about every 45 minutes.
+
+**To confirm:** play at least 90 minutes without a rejoin.
+- The remote player's log shows `NET: LiteNetLib trying to connect` without `LiteNetLib: Connection failed` or
+  `[EOS-P2PC]` lines after it.
+- In the host's log, the `INF Time:` lines stay 30 seconds apart. A longer gap is time lost to freezes.
+
+If direct connections stay impossible, try Steam networking again with a newer Proton, on a test world first.
 
 ## Issues found
 
@@ -44,5 +87,6 @@ Those stay deferred, not passed.
 |---|---|
 | Terminal restart records fill up at 256 and then stop recording | Not new in 3.5; first seen November 11 on 3.3. Normal transfers are unaffected. Fixed (XFER-43). Passed in game on December 28, 2026 with a simulated joined player: a world filled on the old version recorded again, and after restarts the latest reply could be claimed once only. Not yet played with a real second player |
 | Heavy frame drops while riding through dense city | Closed. The owner puts it down to view distance, with the host also rendering dense city. Not proven by a repeat ride. No link to RSC found |
+| Co-op freezes after about an hour, gone after a rejoin | Solution chosen, not yet confirmed. See [above](#co-op-freezes-after-about-an-hour) |
 | Crouch and sprint toggles sometimes misread | Seen in the same session. Low frame rate can turn a sprint tap into a hold; no cause found for crouch |
 | Presets, Keep stock and the Supply board say the target or terminal is unavailable | Not new in 3.5. Happened on blocks the wire tool never touched, which is normal with conduits: the game creates their tile entity only when they are wired. Fixed on `fix/unwired-block-windows`; found and checked in game with `m3-presets`, `m4-keep-stock` and `m5-supply` |
