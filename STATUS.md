@@ -19,6 +19,7 @@ Each branch builds on the one before, so merging the last brings all of them. Th
 | `feat/power-panel` | `feat/power-panel-steps` | Power Panel: devices, groups, day and night | `rsc-panel` |
 | `feat/panel-stations` | `feat/panel-station-steps` | Fires on the panel, which the next branch takes off again; these documents | |
 | `feat/terminal-stations` | `feat/terminal-station-steps` | Stations tab in the terminal: fires, smelting, Auto-off | `rsc-stations` |
+| `fix/control-gaps` | `fix/control-gap-steps` | Alerts for drones that need help, orders at the chemistry station and cement mixer, no trap stuck off | `rsc-station-orders` |
 
 ## Next, in this order
 
@@ -31,7 +32,7 @@ Each branch builds on the one before, so merging the last brings all of them. Th
 
 - **A second player** at: the Traps, Machines and Power pages, the alerter's light, half stacks, the Power Panel, the Stations tab, a forge with smelting turned off, the
   camera fix of pack 2026.12.31, dock waypoints on their map, the Beacon-Pad.
-- Powered doors on the panel, and switching devices in areas that are not loaded. Solar banks at night, motion sensors, the apiary and the chicken coop.
+- Switching devices in areas that are not loaded. Solar banks at night, motion sensors, the apiary and the chicken coop.
 - A dedicated server, many monitors on a very large storage, a crash in the middle of a transfer.
 - The deferred by-hand acceptance of M0 to M5 (the `*-TEST-GUIDE.md` files). Their scripted suites pass.
 
@@ -39,11 +40,10 @@ Each branch builds on the one before, so merging the last brings all of them. Th
 
 - **Co-op freezes** about an hour after an Epic connection starts. A direct connection is the chosen solution, not confirmed yet: see
   [GAME-3.5.md](GAME-3.5.md#co-op-freezes-after-about-an-hour).
-- A trap that a panel turned off stays off if its Power Alerter is taken away, until the alerter is back or the panel is gone.
 - A trap that is destroyed leaves the Traps page without an alert.
 - A lost reply to a transfer can stay unresolved after a crash. The mod then holds and reports; it does not guess.
 
 ## Ideas that came up, none approved
 
-Ordering at the chemistry station; refuelling and reloading from storage; panel groups for the blood moon or to save power; an alert for destroyed traps;
+Refuelling and reloading from storage; putting what collectors made into storage; alerts away from a monitor, such as in the terminal; panel groups for the blood moon or to save power; an alert for destroyed traps;
 night vision or motion alerts for cameras; "string" points that show a wire as a pipe; gas cost by weight; vehicle storage; removing the conduit code.

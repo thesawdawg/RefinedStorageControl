@@ -16,7 +16,8 @@ those and the camera the same day and likes them.
 - **Changes**: the total over the last hour as a line, and the biggest gains and losses since then. The host takes a
   sample every two minutes while the monitor is loaded. The history is not saved, so it starts again with the game.
 - **Low stock**: what is below the player's own Keep stock targets for this controller, the emptiest first.
-- **Alerts**: disks or boxes that are 90% full, and items that are low or have run out. While there is an alert, a
+- **Alerts**: disks or boxes that are 90% full, items that are low or have run out, and drones that cannot unload or whose dock has no
+  power. Only the docks that the player may use count. While there is an alert, a
   warning sign blinks in the corner of every page. No power and two controllers blink too.
 - **Pinned**: up to 16 items that players choose for this monitor (in Settings), such as an ammo
   board by the door. Few items get large rows. An item that ran out is red. The list is shared, the counts are per player.

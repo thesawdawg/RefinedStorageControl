@@ -2,7 +2,8 @@ Refined Storage Control - 7 Days to Die 3.5.0 b16
 =================================================
 
 A wired storage network: reach every connected container and storage disk
-from one terminal, and craft at connected workbenches, forges and campfires.
+from one terminal, and craft at connected workbenches, forges, campfires, chemistry
+stations and cement mixers.
 
 CONNECTING STORAGE BLOCKS
 - Join the blocks to a storage controller with the wire tool, in any order. Blocks

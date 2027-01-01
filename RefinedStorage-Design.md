@@ -370,7 +370,7 @@ Accepted by the project owner. All numbers are configurable defaults to tune aft
 
 ### P3 implementation notes (October 24, 2026)
 
-- **Which stations a network uses:** a player-placed workbench, forge or campfire in the six blocks touching an interface, the same rule as containers. Other workstations (chemistry station, cement mixer) are left out of v1.
+- **Which stations a network uses:** a player-placed workbench, forge or campfire in the six blocks touching an interface, the same rule as containers. The chemistry station and the cement mixer were left out of v1 and work the same way since December 31, 2026. Stations of other mods are left out.
 - **Terminal craft mode:** a Craft button on the terminal switches the top grid to recipes the connected stations can make and the player has unlocked; each cell shows how many crafts are possible right now (0 is shown dimmed). Pick a recipe, set the amount (1-999, or Max), press Craft; a countdown with Cancel follows. Search, category and sort work as in storage mode.
 - **Where ingredients come from:** the workbench and campfire take them from network storage the requester may craft from: containers by native access, disks by their **craft** permission. Modded items are skipped, as at a station. The forge takes them only from its own input and smelted materials, as it does when used by hand.
 - **Reservations:** a countdown reserves the planned network items, forge materials and one queue slot; other requests plan around them. Taking items out by hand is not blocked; if that leaves the request short at dispatch, it is cancelled with "missing ...".

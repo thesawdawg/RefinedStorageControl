@@ -17,7 +17,7 @@ Draft only. Publishing is a separate step that needs the owner's go-ahead (ENV-0
 
 ## Short description
 
-A wired storage network for 7 Days to Die: reach every connected container and storage disk from one terminal, and craft at connected workbenches, forges and campfires without carrying ingredients around.
+A wired storage network for 7 Days to Die: reach every connected container and storage disk from one terminal, and craft at connected workbenches, forges, campfires, chemistry stations and cement mixers without carrying ingredients around.
 
 ## Description
 
@@ -42,7 +42,7 @@ Inspired by Minecraft's Refined Storage and Simple Storage Network.
 - Store your whole backpack, or only items the network already holds.
 
 **Craft from the terminal**
-- Queue recipes on a connected workbench, forge or campfire with your own perks and quality.
+- Queue recipes on a connected workbench, forge, campfire, chemistry station or cement mixer with your own perks and quality.
 - Use a five-second countdown to cancel before anything is taken.
 - Finished items go straight back into storage.
 - With a land claim, your base keeps crafting while you are away.

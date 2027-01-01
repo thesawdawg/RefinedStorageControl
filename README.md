@@ -13,7 +13,7 @@ first. See [WIRE-STATUS.md](WIRE-STATUS.md).
 - **Physical storage:** any player-placed container touching an interface joins the network, with its normal lock and access rules. Interfaces have a priority and a deposit filter.
 - **Digital storage:** disks from 1k to 1m items go into drive cabinets, with an owner and a per-player access list (deposit, withdraw, craft, configure).
 - **Terminal:** search, categories, sorting and favorites; take and store from one window.
-- **Crafting:** the terminal's Craft mode queues recipes on a workbench, forge or campfire touching an interface, using the station's own rules. Finished items return to storage, and a land claim keeps the base running while you are away.
+- **Crafting:** the terminal's Craft mode queues recipes on a workbench, forge, campfire, chemistry station or cement mixer touching an interface, using the station's own rules. Finished items return to storage, and a land claim keeps the base running while you are away.
 - **Stations:** the terminal's Stations tab shows the fuel, order and molten metal of every connected forge, campfire and chemistry station. It lights and puts out their fires, pauses smelting, and can put a fire out when nothing is left to do. See [STATIONS.md](STATIONS.md).
 - **Planning:** loadouts that restock your backpack, routing presets, personal Keep stock targets, and a supply board where a team posts what a project needs. Nothing is crafted or taken by itself.
 - **Drones:** a Drone Dock sends items to another dock, and a Beacon-Pad that you carry calls a drone to you. Docks get a waypoint on the map.

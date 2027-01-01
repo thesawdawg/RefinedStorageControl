@@ -54,6 +54,7 @@ Current handoff: WIRE-STATUS.md.
 - [ ] Owner tries the Power Panel by hand.
 - [x] Stations tab in the terminal: fuel, orders and metal, fires, smelting and Auto-off. See [STATIONS.md](STATIONS.md).
 - [ ] Owner tries the Stations tab by hand.
+- [x] Orders at the chemistry station and the cement mixer; alerts for drones that need help; the Power Panel leaves nothing stuck off.
 - [ ] Later, if wanted: groups that turn on for the blood moon, or off when a source runs low.
 - [x] Owner tried the Power Alerter by hand: "it looks perfect to me" (`rsc-power-feel`, December 31, 2026).
 - [ ] Check with a second player that their game shows the same light and readings.

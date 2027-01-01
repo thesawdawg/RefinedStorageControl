@@ -25,6 +25,8 @@ terminal, where the owner wants them: see [STATIONS.md](STATIONS.md).
 - **What feeds the network itself** is marked. Groups and timers never turn it off, because nothing could turn it on again
   from there. Its own button has to be pressed twice, and the host checks that too.
 - **Nothing stays stuck off.** When a panel is gone, what it held off gets its power back, unless another panel reaches it.
+  The same happens when the panel no longer reaches it, such as without its Power Alerter, while it still hangs on a source.
+  A device without any source stays off, so that a trap does not start while a player lays its wires anew.
 - Groups belong to the world, not to the panel. A panel shows those with a device that it reaches, so a moved panel finds them again.
   A device that was destroyed keeps its place in the group for when it is rebuilt; another kind of block there does not take it.
 - A network without power switches nothing. Groups that follow the day catch up when it works again.
@@ -51,4 +53,4 @@ terminal, where the owner wants them: see [STATIONS.md](STATIONS.md).
 switch and a group, lets night fall, restarts, and takes the panel down. `rsc power panels` prints what each panel reaches, with
 the game's own mark (`live` or `dead`) beside what the mod worked out.
 
-Not tested yet: a second player at the panel, devices in areas that are not loaded, and powered doors.
+Not tested yet: a second player at the panel, and devices in areas that are not loaded.

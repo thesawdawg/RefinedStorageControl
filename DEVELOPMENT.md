@@ -122,7 +122,7 @@ login, plays a suite (JSON) and reports pass or fail. Its README lists every ste
 | Monitor, camera | `rsc-monitor*`, `rsc-camera` |
 | Power Alerter, traps, machines | `rsc-power`, `rsc-traps`, `rsc-machines` |
 | Power Panel | `rsc-panel` |
-| Stations tab | `rsc-stations` |
+| Stations tab, orders at a station | `rsc-stations`, `rsc-station-orders` |
 
 A new feature gets a scripted suite for its core path and a restart, and a turn for the owner in a `*-feel` suite. Give a feature an
 `rsc` console command that prints its state: a suite can check that far more reliably than a picture. Look at the
