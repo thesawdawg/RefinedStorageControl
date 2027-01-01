@@ -60,6 +60,9 @@ POWER ALERTER
   source with its fuel or charge, its output and the time left. Monitors warn you too.
 - The traps page lists every turret, blade trap, dart trap and electric fence post on the
   wires of these sources, through relays and switches: health, ammo, power and where it is.
+  Monitors warn when one is damaged, low on ammo or without power. A trap that you
+  switched off yourself is no alarm.
+- Press E to choose when it warns. Hold E and open Inspect to give it a name.
 
 POWER PANEL
 - Hang it on a wall and wire it to a storage network. It turns everything on and off that
@@ -71,9 +74,6 @@ POWER PANEL
   button asks twice: without it, the panel could not turn it on again.
 - If the panel is removed or destroyed, the traps and doors that it turned off get their
   power back.
-  Monitors warn when one is damaged, low on ammo or without power. A trap that you
-  switched off yourself is no alarm.
-- Press E to choose when it warns. Hold E and open Inspect to give it a name.
 
 MACHINES ON THE MONITOR
 - Put a storage interface against a forge, campfire, chemistry station, dew collector,
