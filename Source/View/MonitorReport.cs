@@ -64,7 +64,7 @@ namespace RefinedStorageControl.View
     }
 
     /// <summary>What a monitor warns of. The order is the order on the screen.</summary>
-    public enum MonitorAlertKind { PowerOut, TrapsDark, TrapDown, MachineStopped, PowerLow, TrapWorn, FuelLow, CollectorFull, DisksFull, BoxesFull, OutOfStock, LowStock }
+    public enum MonitorAlertKind { PowerOut, TrapsDark, TrapDown, MachineStopped, DroneHeld, PowerLow, TrapWorn, FuelLow, CollectorFull, DisksFull, BoxesFull, OutOfStock, LowStock }
 
     /// <summary>One warning.</summary>
     public readonly struct MonitorAlert
@@ -86,12 +86,16 @@ namespace RefinedStorageControl.View
         /// <summary>The machine that needs attention. Only set for MachineStopped, FuelLow and CollectorFull.</summary>
         public MachineReading Machine { get; }
 
+        /// <summary>The drone that waits for help. Only set for DroneHeld.</summary>
+        public MonitorFlight? Flight { get; }
+
         /// <summary>How many traps have no power. Only set for TrapsDark: one dead wire would otherwise fill the page.</summary>
         public int Count { get; }
 
         /// <summary>Whether it is more than an early warning.</summary>
         public bool Urgent => Kind == MonitorAlertKind.PowerOut || Kind == MonitorAlertKind.TrapsDark
-            || Kind == MonitorAlertKind.TrapDown || Kind == MonitorAlertKind.MachineStopped || Kind == MonitorAlertKind.OutOfStock || Percent >= 98;
+            || Kind == MonitorAlertKind.TrapDown || Kind == MonitorAlertKind.MachineStopped || Kind == MonitorAlertKind.DroneHeld
+            || Kind == MonitorAlertKind.OutOfStock || Percent >= 98;
 
         /// <summary>Creates a warning about room.</summary>
         public MonitorAlert(MonitorAlertKind kind, int percent)
@@ -102,6 +106,7 @@ namespace RefinedStorageControl.View
             Power = default;
             Trap = default;
             Machine = null;
+            Flight = null;
             Count = 0;
         }
 
@@ -114,6 +119,7 @@ namespace RefinedStorageControl.View
             Power = power;
             Trap = default;
             Machine = null;
+            Flight = null;
             Count = 0;
         }
 
@@ -129,6 +135,9 @@ namespace RefinedStorageControl.View
         public MonitorAlert(MachineReading machine) : this(machine.Level == PowerLevel.Critical ? MonitorAlertKind.MachineStopped
             : machine.Station ? MonitorAlertKind.FuelLow : MonitorAlertKind.CollectorFull, 0) => Machine = machine;
 
+        /// <summary>Creates a warning about a drone.</summary>
+        public MonitorAlert(MonitorFlight flight) : this(MonitorAlertKind.DroneHeld, 0) => Flight = flight;
+
         private MonitorAlert(MonitorAlertKind kind, int percent, int count) : this(kind, percent) => Count = count;
 
         /// <summary>Creates a warning about an item.</summary>
@@ -140,6 +149,7 @@ namespace RefinedStorageControl.View
             Power = default;
             Trap = default;
             Machine = null;
+            Flight = null;
             Count = 0;
         }
     }
@@ -236,6 +246,7 @@ namespace RefinedStorageControl.View
                     alerts.Add(MonitorAlert.Dark(TrapsDark));
                 alerts.AddRange(Traps.Where(Bad).Select(t => new MonitorAlert(t)));
                 alerts.AddRange(Machines.Where(Bad).Select(m => new MonitorAlert(m)));
+                alerts.AddRange(Flights.Where(f => f.NeedsHelp).Select(f => new MonitorAlert(f)));
                 if (Percent(DiskUsed, DiskCapacity) >= NearlyFull)
                     alerts.Add(new MonitorAlert(MonitorAlertKind.DisksFull, Percent(DiskUsed, DiskCapacity)));
                 if (Percent(SlotsUsed, Slots) >= NearlyFull)

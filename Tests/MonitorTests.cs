@@ -108,7 +108,7 @@ internal static class MonitorTests
         });
         Check(string.Join(" ", report.Power.Select(p => p.Label + p.Number + "/" + p.Percent)) == "Main0/0 2/12 1/90 Roof0/-1",
             "The most urgent source comes first, and equal ones are numbered.");
-        Check(string.Join(" ", report.Alerts.Take(2).Select(a => a.Kind)) == "PowerOut PowerLow" && report.Alerts[0].Urgent && !report.Alerts[1].Urgent,
+        Check(string.Join(" ", report.Alerts.Take(3).Select(a => a.Kind)) == "PowerOut DroneHeld PowerLow" && report.Alerts[0].Urgent && !report.Alerts[2].Urgent,
             "Low power is an alert.");
     }
 
@@ -179,7 +179,10 @@ internal static class MonitorTests
         Check(Shown(200) == "Home>Mine:Outbound@" + (200 + flight.TravelSeconds) + ":40iron Mine>:Parked:0", "A flying drone lands at a known time.");
         store.Advance(flight.TravelSeconds, id => true, 0);
         Check(Shown(300) == "Home>Mine:Stuck:40iron Mine>:Parked:0", "A drone that cannot unload asks for help.");
+        int before = report.AlertCount;
         report.SetFlights(MonitorFlight.For(store, "me", 300, d => true));
+        Check(report.AlertCount == before + 1 && report.Alerts.Single(a => a.Kind == MonitorAlertKind.DroneHeld && a.Urgent).Flight?.Dock == "Home",
+            "A drone that needs help is an alert, and a parked one is not.");
         report.SetJobs(2, MonitorJob.Sort(new[]
         {
             new MonitorJob("steel", 3, "forge", MonitorJobState.Queued, 90), new MonitorJob("iron", 5, "forge", MonitorJobState.Running, 40),

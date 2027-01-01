@@ -445,6 +445,12 @@ namespace RefinedStorageControl.Game.UI
                         x + rows.Wide - 1.5f, 5.6f, y + 4.4f, color);
                     continue;
                 }
+                if (alert.Flight is MonitorFlight flight)
+                {
+                    Icon(flight.Item.Length > 0 ? flight.Item : "rscDroneDock", x + 2.5f, y + 0.4f, Row - 2);
+                    TwoTexts(string.Format(Say("DroneOf"), flight.Dock), x + Row + 2, 6, Say("Drone" + flight.State), x + rows.Wide - 1.5f, 5.6f, y + 4.4f, color);
+                    continue;
+                }
                 if (stock)
                     Icon(alert.Item.Name, x + 2.5f, y + 0.4f, Row - 2);
                 else
@@ -499,7 +505,7 @@ namespace RefinedStorageControl.Game.UI
             {
                 var flight = _report.Flights[i];
                 var (x, y) = rows.At(i);
-                bool parked = flight.State == MonitorFlightState.Parked, help = flight.State == MonitorFlightState.Stuck || flight.State == MonitorFlightState.NoPower;
+                bool parked = flight.State == MonitorFlightState.Parked, help = flight.NeedsHelp;
                 var color = help ? Red : parked ? Steel : flight.State == MonitorFlightState.Outbound || flight.State == MonitorFlightState.Returning ? Blue : Amber;
                 string cargo = flight.Items == 0 ? Say("NoCargo") : string.Format(Say("Cargo"), MonitorReport.Short(flight.Items));
                 string way = parked ? cargo : string.Format(Say("Way"), flight.Target.Length > 0 ? flight.Target : Say("Pad"), cargo);

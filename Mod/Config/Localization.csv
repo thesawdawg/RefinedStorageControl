@@ -290,6 +290,7 @@ rscMonitorNoCargo,UI,UI,false,false,No cargo
 rscMonitorCargo,UI,UI,false,false,{0} items
 rscMonitorPad,UI,UI,false,false,Beacon-Pad
 rscMonitorWay,UI,UI,false,false,To {0}: {1}
+rscMonitorDroneOf,UI,UI,false,false,Drone of {0}
 rscMonitorDroneParked,UI,UI,false,false,Parked
 rscMonitorDroneLeaving,UI,UI,false,false,Leaves in {0}
 rscMonitorDroneNoPower,UI,UI,false,false,NO POWER

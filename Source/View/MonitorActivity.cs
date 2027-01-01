@@ -21,6 +21,9 @@ namespace RefinedStorageControl.View
         /// <summary>The internal name of what it carries most of, or an empty text.</summary>
         public string Item { get; }
 
+        /// <summary>Whether it goes no further until a player does something.</summary>
+        public bool NeedsHelp => State == MonitorFlightState.Stuck || State == MonitorFlightState.NoPower;
+
         /// <summary>Creates a line.</summary>
         public MonitorFlight(string dock, string target, MonitorFlightState state, int ends, long items, string item)
         {
@@ -39,7 +42,7 @@ namespace RefinedStorageControl.View
         /// <param name="powered">Whether a dock can charge its drone.</param>
         public static MonitorFlight[] For(LogisticsStore store, string player, double now, Func<Dock, bool> powered) =>
             store.Docks.Where(d => d.Present && d.IsOpenTo(player)).Select(d => Of(store, d, now, powered))
-                .OrderBy(f => f.State == MonitorFlightState.Stuck || f.State == MonitorFlightState.NoPower ? 0 : f.State == MonitorFlightState.Parked ? 2 : 1)
+                .OrderBy(f => f.NeedsHelp ? 0 : f.State == MonitorFlightState.Parked ? 2 : 1)
                 .ThenBy(f => f.Ends).ThenBy(f => f.Dock, StringComparer.Ordinal).ToArray();
 
         private static MonitorFlight Of(LogisticsStore store, Dock dock, double now, Func<Dock, bool> powered)
