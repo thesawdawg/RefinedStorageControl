@@ -211,7 +211,7 @@ verification. The label names the archive; it does not change `Mod/ModInfo.xml`
 or assembly versions. Update those separately when required. Packaging uses the
 committed model bundle, does not install into the game, and does not upload to Nexus.
 
-**Where the mod keeps world data:** `%AppData%\7DaysToDie\Saves\<world>\<save>\RefinedStorageControl\` (`nodes.dat`, `disks.dat`, `jobs.dat`, `aliases.dat`, `logistics.dat`, `monitors.dat`, `transfers.dat`, `journal.log`, `export/`).
+**Where the mod keeps world data:** `%AppData%\7DaysToDie\Saves\<world>\<save>\RefinedStorageControl\` (`nodes.dat`, `disks.dat`, `jobs.dat`, `aliases.dat`, `logistics.dat`, `monitors.dat`, `power-panels.dat`, `transfers.dat`, `journal.log`, `export/`).
 
 **After a rename of block names**, old worlds lose those blocks; use a new world (ENV-04 allows it).
 

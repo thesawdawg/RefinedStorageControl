@@ -60,6 +60,17 @@ POWER ALERTER
   source with its fuel or charge, its output and the time left. Monitors warn you too.
 - The traps page lists every turret, blade trap, dart trap and electric fence post on the
   wires of these sources, through relays and switches: health, ammo, power and where it is.
+
+POWER PANEL
+- Hang it on a wall and wire it to a storage network. It turns everything on and off that
+  hangs on the wires of your Power Alerters' sources: traps, lights, doors, switches and
+  the sources themselves.
+- Put devices in groups, such as Yard lights. A group turns on and off with one button, or
+  by itself at dusk and dawn.
+- What feeds the storage network itself is marked. Groups never turn it off, and its own
+  button asks twice: without it, the panel could not turn it on again.
+- If the panel is removed or destroyed, the traps and doors that it turned off get their
+  power back.
   Monitors warn when one is damaged, low on ammo or without power. A trap that you
   switched off yourself is no alarm.
 - Press E to choose when it warns. Hold E and open Inspect to give it a name.

@@ -63,6 +63,9 @@ Current handoff: WIRE-STATUS.md.
 - [x] Owner tried the camera by hand, by day and at night: "this is awesome and works well" (`rsc-camera-feel`, December 30, 2026).
 - [x] Found by the owner: the camera could not be seen before it was placed. The preview and the hand show it now.
 - [x] Power Alerter block, and a power page and alerts on the monitor. Passes its scripted game test (`rsc-power`).
+- [x] Power Panel: switches traps, lights, doors, switches and sources one by one or in groups, also by day and night. See [POWER-PANEL.md](POWER-PANEL.md).
+- [ ] Owner tries the Power Panel by hand.
+- [ ] Later, if wanted: groups that turn on for the blood moon, or off when a source runs low.
 - [x] Owner tried the Power Alerter by hand: "it looks perfect to me" (`rsc-power-feel`, December 31, 2026).
 - [ ] Check with a second player that their game shows the same light and readings.
 - [x] Traps page: health, power and ammo of every trap on the wires of a watched source, with alerts.
