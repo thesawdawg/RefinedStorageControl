@@ -6,32 +6,24 @@ Updated January 1, 2027. Check it against `git log --oneline main..` and `git br
 
 Mod pack 2026.12.31, built from `5b97b54`: everything up to the Surveillance Camera, wires, drones and the earlier milestones.
 
-On `main` but **not released**: the Power Alerter with the monitor's Power page, and half stacks (Shift and right-click in the terminal).
+On `main` but **not released** yet, all accepted by the owner by hand. Every suite of the test kit passed on it on January 1, 2027.
 
-## Built and accepted by the owner, waiting for the merge
+| Adds | Suites |
+|---|---|
+| Power Alerter, and the monitor's Power page | `rsc-power` |
+| Half stacks: Shift and right-click in the terminal | `rsc-half-stacks` |
+| Traps page: health, power and ammo | `rsc-traps` |
+| Machines page: fuel, orders, molten metal, collectors | `rsc-machines` |
+| Power Panel: devices, groups, day and night | `rsc-panel` |
+| Stations tab for all machines: contents, loading, collecting, orders, fires, smelting, Auto-off | `rsc-station-pane`, `rsc-stations` |
+| Alerts for drones that need help, orders at the chemistry station and cement mixer, no trap stuck off | `rsc-station-orders`, `rsc-monitor-alerts` |
+| Blue mark on the chosen tab, row or button in every window | the suites of those windows |
 
-The owner played `rsc-traps-feel` on December 31, 2026 and accepted all six turns. They asked for two things: a clear mark on the open tab (done), and
-one place for all machines and their materials (last row). They tried both on January 1, 2027 in `rsc-station-pane-feel`:
-"this meets my expectations for now and works well".
+Nothing waits on a branch.
 
-Each branch builds on the one before, so merging the last brings all of them. They are local until the owner approves a push.
+## Next
 
-| Mod | Test kit | Adds | Suites |
-|---|---|---|---|
-| `feat/trap-watch` | `feat/trap-steps` | Traps page: health, power and ammo | `rsc-traps` |
-| `feat/machine-watch` | `feat/machine-steps` | Machines page: fuel, orders, molten metal, collectors | `rsc-machines` |
-| `feat/power-panel` | `feat/power-panel-steps` | Power Panel: devices, groups, day and night | `rsc-panel` |
-| `feat/panel-stations` | `feat/panel-station-steps` | Fires on the panel, which the next branch takes off again; these documents | |
-| `feat/terminal-stations` | `feat/terminal-station-steps` | Stations tab in the terminal: fires, smelting, Auto-off | `rsc-stations` |
-| `fix/control-gaps` | `fix/control-gap-steps` | Alerts for drones that need help, orders at the chemistry station and cement mixer, no trap stuck off | `rsc-station-orders` |
-| `feat/selected-buttons` | `feat/selected-button-steps` | Blue mark on the chosen tab, row or button in every window | the suites of those windows |
-| `feat/station-pane` | `feat/station-pane-steps` | Stations tab for all machines: contents, loading, collecting, orders at one machine | `rsc-station-pane`, `rsc-stations` |
-
-## Next, in this order
-
-1. With their go-ahead: merge both stacks to `main` and push.
-2. One release with the Power Alerter, half stacks, traps, machines, the panel and the Stations tab: `check.py --all` on the merged `main`, a practice run of
-   `release.py`, then ask again before `--publish`.
+One release with all of the above: a practice run of `release.py`, then ask the owner before the backup, `--install` and `--publish`. All players must update together.
 
 ## Not tested
 
