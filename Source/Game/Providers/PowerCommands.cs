@@ -48,20 +48,12 @@ namespace RefinedStorageControl.Game.Providers
         private static void Describe(Vector3i pos, PanelView view)
         {
             Say("panel " + pos.x + " " + pos.y + " " + pos.z + (view.Ready ? " ready, " + (view.Night ? "night" : "day") : " not ready: " + view.Message)
-                + ", devices=" + view.Devices.Length + ":" + string.Concat(view.Devices.Select(d => " [" + d.Block + " | " + (d.On ? "on" : "off") + " | " + (d.Fire?.State.ToString() ?? d.State.ToString())
+                + ", devices=" + view.Devices.Length + ":" + string.Concat(view.Devices.Select(d => " [" + d.Block + " | " + (d.On ? "on" : "off") + " | " + d.State
                     + " | group " + (view.Groups.FirstOrDefault(g => g.Id == d.Group)?.Name ?? "-") + (d.FeedsUs ? " | feeds us" : "")
                     // The game's own mark, next to what the mod worked out.
-                    + (d.Fire != null ? Describe(d.Fire, new Vector3i(d.X, d.Y, d.Z)) : Topology.ServerTopology.PowerItemAt(new Vector3i(d.X, d.Y, d.Z))?.IsPowered == true ? " | live]" : " | dead]"))));
+                    + (Topology.ServerTopology.PowerItemAt(new Vector3i(d.X, d.Y, d.Z))?.IsPowered == true ? " | live]" : " | dead]"))));
             foreach (var group in view.Groups)
                 Say("group " + group.Name + " " + group.Mode + " on=" + view.Devices.Count(d => d.Group == group.Id && d.On) + "/" + view.Devices.Count(d => d.Group == group.Id));
-        }
-
-        private static string Describe(PanelFire fire, Vector3i pos)
-        {
-            var te = GameManager.Instance.World.GetTileEntity(pos) as TileEntityWorkstation;
-            int Sum(IEnumerable<ItemStack> stacks) => stacks.Where(s => s != null && !s.IsEmpty()).Sum(s => s.count);
-            return " | fuel " + fire.Fuel + (fire.CanSmelt && te != null ? " | smelting " + (fire.Smelts ? "on" : "off") + " raw " + Sum(te.Input.Take(te.InputSlotCount))
-                + " melted " + Sum(te.Input.Skip(te.InputSlotCount)) : "") + " | auto-off " + (fire.AutoOff ? "on" : "off") + "]";
         }
 
         private static string Describe(PowerReading r) => " [" + UI.PowerText.Title(r) + " | " + r.State + " | " + r.Level + " | " + r.Percent + "% | "

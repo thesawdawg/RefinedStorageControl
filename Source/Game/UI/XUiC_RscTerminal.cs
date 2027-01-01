@@ -29,7 +29,8 @@ namespace RefinedStorageControl.Game.UI
 
         private ITerminalBackend _backend;
         private NetworkPanelSession _network;
-        private bool _networkMode;
+        private StationPanelSession _stations;
+        private bool _networkMode, _stationMode;
         private XUiC_RscCell[] _netCells = new XUiC_RscCell[0];
         private XUiC_RscCell[] _bagCells = new XUiC_RscCell[0];
         private XUiC_TextInput _search;
@@ -99,6 +100,18 @@ namespace RefinedStorageControl.Game.UI
             Button("btnTabStorage", () => SelectMode(0));
             Button("btnTabCraft", () => SelectMode(1));
             Button("btnTabNetwork", () => SelectMode(2));
+            Button("btnTabStations", () => SelectMode(3));
+            Button("btnFiresOn", () => Guard(() => _stations.SetAll(true)));
+            Button("btnFiresOff", () => Guard(() => _stations.SetAll(false)));
+            Button("btnStationPrev", () => _stations.Move(-1));
+            Button("btnStationNext", () => _stations.Move(1));
+            for (int i = 0; i < StationPanelSession.Rows; i++)
+            {
+                int row = i;
+                Button("stationFire" + i, () => Guard(() => _stations.Click(row, StationAction.Fire)));
+                Button("stationSmelt" + i, () => Guard(() => _stations.Click(row, StationAction.Smelting)));
+                Button("stationAuto" + i, () => Guard(() => _stations.Click(row, StationAction.AutoOff)));
+            }
             Button("btnRecovery", () => XUiC_RscRecovery.Open(Player));
             Button("btnLoadouts", () => XUiC_RscLoadouts.Open(Player, _pendingPos));
             Button("btnStock", () => XUiC_RscStock.Open(Player, _pendingPos));
@@ -135,7 +148,8 @@ namespace RefinedStorageControl.Game.UI
             _backend = ConnectionManager.Instance.IsServer
                 ? (ITerminalBackend)new HostTerminalBackend(Player)
                 : new ClientTerminalBackend();
-            _networkMode = false;
+            _networkMode = _stationMode = false;
+            _stations = new StationPanelSession(Player, _pendingPos, RefreshBindings);
             _network = new NetworkPanelSession(Player, _pendingPos, RefreshBindings);
             Guard(_network.Refresh);
             _netPage = 0;
@@ -161,6 +175,7 @@ namespace RefinedStorageControl.Game.UI
             base.OnClose();
             _backend?.Close();
             _network?.Close();
+            _stations?.Close();
         }
 
         public override void Update(float _dt)
@@ -168,6 +183,11 @@ namespace RefinedStorageControl.Game.UI
             base.Update(_dt);
             if (_backend == null || !IsOpen || _networkMode)
                 return;
+            if (_stationMode)
+            {
+                Guard(_stations.Tick);
+                return;
+            }
             _refreshIn -= _dt;
             if (_refreshIn <= 0f)
             {
@@ -182,9 +202,11 @@ namespace RefinedStorageControl.Game.UI
         private void SelectMode(int mode)
         {
             _networkMode = mode == 2;
+            _stationMode = mode == 3;
             _crafting = mode == 1;
             _netPage = 0;
             if (_networkMode) Guard(_network.Refresh);
+            else if (_stationMode) Guard(_stations.Refresh);
             else
             {
                 // Wait for a fresh projection after leaving diagnostics.
@@ -391,7 +413,7 @@ namespace RefinedStorageControl.Game.UI
 
         private void NetClicked(XUiC_RscCell cell, StackClick click)
         {
-            if (_networkMode) return;
+            if (_networkMode || _stationMode) return;
             if (!_crafting && _backend.Pending > 0) return;
             if (_crafting)
             {
@@ -426,7 +448,7 @@ namespace RefinedStorageControl.Game.UI
 
         private void BagClicked(XUiC_RscCell cell, StackClick click)
         {
-            if (_networkMode) return;
+            if (_networkMode || _stationMode) return;
             if (_backend.Pending > 0) return;
             var bag = Bag;
             if (cell.Index >= bag.Grid.Length || bag.SlotLocked(cell.Index))
@@ -438,7 +460,7 @@ namespace RefinedStorageControl.Game.UI
 
         private void StoreMany(bool matchingOnly)
         {
-            if (_networkMode) return;
+            if (_networkMode || _stationMode) return;
             if (_backend.Pending > 0) return;
             var bag = Bag;
             var stored = new HashSet<ItemKey>();
@@ -460,12 +482,14 @@ namespace RefinedStorageControl.Game.UI
         {
             if (bindingName.StartsWith("diagrow") && int.TryParse(bindingName.Substring(7), out int row) && row >= 0 && row < 6)
             { value = _network?.Row(row) ?? ""; return true; }
+            if (bindingName.StartsWith("station"))
+            { value = bindingName == "stationmode" ? _stationMode.ToString() : _stations?.Text(bindingName.Substring(7)) ?? StationPanelSession.Blank(bindingName.Substring(7)); return true; }
             switch (bindingName)
             {
                 case "transferdetails": value = _backend?.TransferDetails ?? ""; return true;
                 case "hastransferresult": value = (_backend != null && _backend.Pending == 0 && !string.IsNullOrEmpty(_backend.TransferDetails)).ToString(); return true;
                 case "networkmode": value = _networkMode.ToString(); return true;
-                case "inventorymode": value = (!_networkMode).ToString(); return true;
+                case "inventorymode": value = (!_networkMode && !_stationMode).ToString(); return true;
                 case "diagsummary": value = _network?.Summary ?? ""; return true;
                 case "diagpage": value = _network?.Paging ?? ""; return true;
                 case "title":

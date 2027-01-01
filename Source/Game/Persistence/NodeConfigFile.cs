@@ -56,6 +56,7 @@ namespace RefinedStorageControl.Game.Persistence
             AliasFile.SaveIfNeeded();
             MonitorFile.SaveIfNeeded();
             PanelFile.SaveIfNeeded();
+            StationFile.SaveIfNeeded();
             LoadoutFile.SaveIfNeeded();
             RoutingPresetFile.SaveIfNeeded();
             StockTargetFile.SaveIfNeeded();

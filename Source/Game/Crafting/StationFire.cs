@@ -10,7 +10,7 @@ using UnityEngine;
 namespace RefinedStorageControl.Game.Crafting
 {
     /// <summary>
-    /// The fire and the smelting of a station, as a Power Panel controls them. Host only, except for <see cref="Smelts(BlockValue)"/>.
+    /// The fire and the smelting of a station, as the Stations tab of a terminal controls them. Host only, except for <see cref="Smelts(BlockValue)"/>.
     /// The game has no switch for smelting. While a player has a forge open, that player's game does the melting, so the pause is
     /// kept in the block itself: the game saves it there and sends it to everybody.
     /// </summary>
@@ -25,7 +25,7 @@ namespace RefinedStorageControl.Game.Crafting
         /// <param name="station">One that burns fuel.</param>
         public StationFire(Station station) => _station = station;
 
-        private static PanelBoard Board => PanelFile.Board;
+        private static StationMarks Marks => StationFile.Marks;
         private TileEntityWorkstation Te => _station.Te;
         private long Key => _station.SortKey;
 
@@ -35,9 +35,9 @@ namespace RefinedStorageControl.Game.Crafting
         /// <summary>Whether it melts raw material while it burns.</summary>
         public bool DoesSmelt => CanSmelt && Smelts(GameManager.Instance.World.GetBlock(_station.Position));
         /// <summary>Whether the fire goes out once there is nothing left to do.</summary>
-        public bool AutoOff => Board.Holds(Key, PanelHold.AutoOff);
-        /// <summary>Whether a player put the fire out from a panel and nobody has lit it since.</summary>
-        public bool WasPutOut => !Burns && Board.Holds(Key, PanelHold.FireOut);
+        public bool AutoOff => Marks.AutoOff.Has(Key);
+        /// <summary>Whether a player put the fire out at a terminal and nobody has lit it since.</summary>
+        public bool WasPutOut => !Burns && Marks.PutOut.Has(Key);
 
         /// <summary>Whether a station melts raw material while it burns.</summary>
         /// <param name="block">The station's block.</param>
@@ -45,9 +45,9 @@ namespace RefinedStorageControl.Game.Crafting
 
         /// <summary>Lights the fire or puts it out.</summary>
         /// <param name="on">Whether it should burn.</param>
-        /// <param name="panel">The panel that does it.</param>
+        /// <param name="terminal">The terminal that does it.</param>
         /// <exception cref="InvalidOperationException">It is open, has no fuel, stands in water or would go out again at once.</exception>
-        public void Set(bool on, long panel)
+        public void Set(bool on, long terminal)
         {
             if (on == Burns)
                 return;
@@ -62,7 +62,7 @@ namespace RefinedStorageControl.Game.Crafting
                 throw new InvalidOperationException(_station.Label + " has nothing to do, so Auto-off would put it out at once.");
             Switch(on);
             if (!on)
-                Board.Hold(Key, PanelHold.FireOut, _station.BlockName, panel);
+                Marks.PutOut.Add(Key, _station.BlockName, terminal);
         }
 
         private void Switch(bool on)
@@ -75,16 +75,16 @@ namespace RefinedStorageControl.Game.Crafting
 
         /// <summary>Lets raw material melt, or leaves it as it is.</summary>
         /// <param name="on">Whether to melt it.</param>
-        /// <param name="panel">The panel that does it.</param>
+        /// <param name="terminal">The terminal that does it.</param>
         /// <exception cref="InvalidOperationException">It cannot melt anything.</exception>
-        public void SetSmelting(bool on, long panel)
+        public void SetSmelting(bool on, long terminal)
         {
             if (!CanSmelt)
                 throw new InvalidOperationException(_station.Label + " does not smelt.");
             if (on)
-                Board.Release(Key, PanelHold.NoSmelting);
+                Marks.Paused.Remove(Key);
             else
-                Board.Hold(Key, PanelHold.NoSmelting, _station.BlockName, panel);
+                Marks.Paused.Add(Key, _station.BlockName, terminal);
             var world = GameManager.Instance.World;
             var value = world.GetBlock(_station.Position);
             if (Smelts(value) == on)
@@ -95,13 +95,13 @@ namespace RefinedStorageControl.Game.Crafting
 
         /// <summary>Chooses whether the fire goes out by itself.</summary>
         /// <param name="on">Whether it does.</param>
-        /// <param name="panel">The panel that does it.</param>
-        public void SetAutoOff(bool on, long panel)
+        /// <param name="terminal">The terminal that does it.</param>
+        public void SetAutoOff(bool on, long terminal)
         {
             if (on)
-                Board.Hold(Key, PanelHold.AutoOff, _station.BlockName, panel);
+                Marks.AutoOff.Add(Key, _station.BlockName, terminal);
             else
-                Board.Release(Key, PanelHold.AutoOff);
+                Marks.AutoOff.Remove(Key);
         }
 
         /// <summary>Puts the fire out if it should go out by itself, and forgets that it was put out once it burns again.</summary>
@@ -109,7 +109,7 @@ namespace RefinedStorageControl.Game.Crafting
         {
             if (!Burns)
                 return;
-            Board.Release(Key, PanelHold.FireOut);
+            Marks.PutOut.Remove(Key);
             if (AutoOff && !_station.InUse && !HasWork)
                 Switch(false);
         }
@@ -160,11 +160,11 @@ namespace RefinedStorageControl.Game.Crafting
             {
                 if (heading != _heading)
                     (_heading, _text, _color) = (heading, heading.Text, heading.Color);
-                heading.Text = off ? Localization.Get("rscPanelSmeltingOff") : _text;
+                heading.Text = off ? Localization.Get("rscStationSmeltingOff") : _text;
                 heading.Color = off ? Warning : _color;
             }
             if (off)
-                GameManager.ShowTooltip(__instance.xui.playerUI.entityPlayer, Localization.Get("rscPanelSmeltingIsOff"));
+                GameManager.ShowTooltip(__instance.xui.playerUI.entityPlayer, Localization.Get("rscStationSmeltingIsOff"));
         }
 
         private static IEnumerable<XUiV_Label> Labels(XUiController part) =>

@@ -19,9 +19,10 @@
         <sprite depth="0" color="[darkGrey]" type="sliced" width="760" height="858" />
 
         <rect name="tabs" pos="8,-6" height="36" depth="3">
-          <simplebutton name="btnTabStorage" depth="3" pos="0,-2" width="240" height="32" font_size="22" caption_key="rscTabStorage" />
-          <simplebutton name="btnTabCraft" depth="3" pos="248,-2" width="240" height="32" font_size="22" caption_key="rscTabCraft" />
-          <simplebutton name="btnTabNetwork" depth="3" pos="496,-2" width="240" height="32" font_size="22" caption_key="rscTabNetwork" />
+          <simplebutton name="btnTabStorage" depth="3" pos="0,-2" width="180" height="32" font_size="22" caption_key="rscTabStorage" />
+          <simplebutton name="btnTabCraft" depth="3" pos="188,-2" width="180" height="32" font_size="22" caption_key="rscTabCraft" />
+          <simplebutton name="btnTabStations" depth="3" pos="376,-2" width="180" height="32" font_size="22" caption_key="rscTabStations" />
+          <simplebutton name="btnTabNetwork" depth="3" pos="564,-2" width="180" height="32" font_size="22" caption_key="rscTabNetwork" />
         </rect>
         <rect name="inventoryBody" pos="0,-40" height="818" visible="{inventorymode}">
           <rect name="toolbar" pos="8,-6" height="36" depth="2">
@@ -95,6 +96,93 @@
             <simplebutton name="btnBagNext" depth="3" pos="704,-1" width="40" height="30" font_size="24" caption="&gt;" />
           </rect>
           <label name="terminalStatus" depth="3" pos="16,-770" width="728" height="40" font_size="20" text="{status}" tooltip="{transferdetails}" color="[lightGrey]" overflow="shrinkcontent" />
+        </rect>
+        <!-- Every station with a fire beside an interface of this network. -->
+        <rect name="stationPanel" pos="8,-46" width="744" height="804" visible="{stationmode}" depth="3">
+          <label name="stationCount" depth="3" pos="4,-5" width="440" height="26" font_size="20" text="{stationcount}" overflow="shrinkcontent" />
+          <simplebutton name="btnFiresOn" depth="3" pos="496,-1" width="120" height="30" font_size="18" caption_key="rscStationAllOn" visible="{stationany}" />
+          <simplebutton name="btnFiresOff" depth="3" pos="620,-1" width="120" height="30" font_size="18" caption_key="rscStationAllOff" visible="{stationany}" />
+          <label name="stationMessage" depth="3" pos="4,-38" width="736" height="40" font_size="17" text="{stationmessage}" />
+          <rect name="stationRow0" pos="0,-82" width="744" height="88" visible="{stationshown0}">
+            <sprite depth="1" sprite="menu_empty" width="744" height="88" color="[mediumGrey]" type="sliced" />
+            <sprite depth="2" atlas="ItemIconAtlas" sprite="{stationicon0}" color="{stationtint0}" pos="36,-44" width="58" height="58" pivot="center" foregroundlayer="true" />
+            <label name="stationName0" depth="2" pos="74,-7" width="290" height="24" font_size="20" text="{stationname0}" overflow="shrinkcontent" />
+            <label name="stationState0" depth="2" pos="74,-32" width="290" height="22" font_size="17" text="{stationstate0}" color="{stationcolor0}" overflow="shrinkcontent" />
+            <label name="stationWork0" depth="2" pos="74,-60" width="330" height="22" font_size="16" text="{stationwork0}" overflow="shrinkcontent" />
+            <label name="stationMetal0" depth="2" pos="412,-60" width="324" height="22" font_size="16" text="{stationmetal0}" overflow="shrinkcontent" />
+            <simplebutton name="stationSmelt0" depth="3" pos="372,-9" width="120" height="34" font_size="16" caption="{stationsmelt0}" visible="{stationmelts0}" tooltip_key="rscStationSmeltingTip" />
+            <simplebutton name="stationAuto0" depth="3" pos="496,-9" width="120" height="34" font_size="16" caption="{stationauto0}" tooltip_key="rscStationAutoOffTip" />
+            <simplebutton name="stationFire0" depth="3" pos="620,-9" width="120" height="34" font_size="16" caption="{stationfire0}" />
+          </rect>
+          <rect name="stationRow1" pos="0,-176" width="744" height="88" visible="{stationshown1}">
+            <sprite depth="1" sprite="menu_empty" width="744" height="88" color="[mediumGrey]" type="sliced" />
+            <sprite depth="2" atlas="ItemIconAtlas" sprite="{stationicon1}" color="{stationtint1}" pos="36,-44" width="58" height="58" pivot="center" foregroundlayer="true" />
+            <label name="stationName1" depth="2" pos="74,-7" width="290" height="24" font_size="20" text="{stationname1}" overflow="shrinkcontent" />
+            <label name="stationState1" depth="2" pos="74,-32" width="290" height="22" font_size="17" text="{stationstate1}" color="{stationcolor1}" overflow="shrinkcontent" />
+            <label name="stationWork1" depth="2" pos="74,-60" width="330" height="22" font_size="16" text="{stationwork1}" overflow="shrinkcontent" />
+            <label name="stationMetal1" depth="2" pos="412,-60" width="324" height="22" font_size="16" text="{stationmetal1}" overflow="shrinkcontent" />
+            <simplebutton name="stationSmelt1" depth="3" pos="372,-9" width="120" height="34" font_size="16" caption="{stationsmelt1}" visible="{stationmelts1}" tooltip_key="rscStationSmeltingTip" />
+            <simplebutton name="stationAuto1" depth="3" pos="496,-9" width="120" height="34" font_size="16" caption="{stationauto1}" tooltip_key="rscStationAutoOffTip" />
+            <simplebutton name="stationFire1" depth="3" pos="620,-9" width="120" height="34" font_size="16" caption="{stationfire1}" />
+          </rect>
+          <rect name="stationRow2" pos="0,-270" width="744" height="88" visible="{stationshown2}">
+            <sprite depth="1" sprite="menu_empty" width="744" height="88" color="[mediumGrey]" type="sliced" />
+            <sprite depth="2" atlas="ItemIconAtlas" sprite="{stationicon2}" color="{stationtint2}" pos="36,-44" width="58" height="58" pivot="center" foregroundlayer="true" />
+            <label name="stationName2" depth="2" pos="74,-7" width="290" height="24" font_size="20" text="{stationname2}" overflow="shrinkcontent" />
+            <label name="stationState2" depth="2" pos="74,-32" width="290" height="22" font_size="17" text="{stationstate2}" color="{stationcolor2}" overflow="shrinkcontent" />
+            <label name="stationWork2" depth="2" pos="74,-60" width="330" height="22" font_size="16" text="{stationwork2}" overflow="shrinkcontent" />
+            <label name="stationMetal2" depth="2" pos="412,-60" width="324" height="22" font_size="16" text="{stationmetal2}" overflow="shrinkcontent" />
+            <simplebutton name="stationSmelt2" depth="3" pos="372,-9" width="120" height="34" font_size="16" caption="{stationsmelt2}" visible="{stationmelts2}" tooltip_key="rscStationSmeltingTip" />
+            <simplebutton name="stationAuto2" depth="3" pos="496,-9" width="120" height="34" font_size="16" caption="{stationauto2}" tooltip_key="rscStationAutoOffTip" />
+            <simplebutton name="stationFire2" depth="3" pos="620,-9" width="120" height="34" font_size="16" caption="{stationfire2}" />
+          </rect>
+          <rect name="stationRow3" pos="0,-364" width="744" height="88" visible="{stationshown3}">
+            <sprite depth="1" sprite="menu_empty" width="744" height="88" color="[mediumGrey]" type="sliced" />
+            <sprite depth="2" atlas="ItemIconAtlas" sprite="{stationicon3}" color="{stationtint3}" pos="36,-44" width="58" height="58" pivot="center" foregroundlayer="true" />
+            <label name="stationName3" depth="2" pos="74,-7" width="290" height="24" font_size="20" text="{stationname3}" overflow="shrinkcontent" />
+            <label name="stationState3" depth="2" pos="74,-32" width="290" height="22" font_size="17" text="{stationstate3}" color="{stationcolor3}" overflow="shrinkcontent" />
+            <label name="stationWork3" depth="2" pos="74,-60" width="330" height="22" font_size="16" text="{stationwork3}" overflow="shrinkcontent" />
+            <label name="stationMetal3" depth="2" pos="412,-60" width="324" height="22" font_size="16" text="{stationmetal3}" overflow="shrinkcontent" />
+            <simplebutton name="stationSmelt3" depth="3" pos="372,-9" width="120" height="34" font_size="16" caption="{stationsmelt3}" visible="{stationmelts3}" tooltip_key="rscStationSmeltingTip" />
+            <simplebutton name="stationAuto3" depth="3" pos="496,-9" width="120" height="34" font_size="16" caption="{stationauto3}" tooltip_key="rscStationAutoOffTip" />
+            <simplebutton name="stationFire3" depth="3" pos="620,-9" width="120" height="34" font_size="16" caption="{stationfire3}" />
+          </rect>
+          <rect name="stationRow4" pos="0,-458" width="744" height="88" visible="{stationshown4}">
+            <sprite depth="1" sprite="menu_empty" width="744" height="88" color="[mediumGrey]" type="sliced" />
+            <sprite depth="2" atlas="ItemIconAtlas" sprite="{stationicon4}" color="{stationtint4}" pos="36,-44" width="58" height="58" pivot="center" foregroundlayer="true" />
+            <label name="stationName4" depth="2" pos="74,-7" width="290" height="24" font_size="20" text="{stationname4}" overflow="shrinkcontent" />
+            <label name="stationState4" depth="2" pos="74,-32" width="290" height="22" font_size="17" text="{stationstate4}" color="{stationcolor4}" overflow="shrinkcontent" />
+            <label name="stationWork4" depth="2" pos="74,-60" width="330" height="22" font_size="16" text="{stationwork4}" overflow="shrinkcontent" />
+            <label name="stationMetal4" depth="2" pos="412,-60" width="324" height="22" font_size="16" text="{stationmetal4}" overflow="shrinkcontent" />
+            <simplebutton name="stationSmelt4" depth="3" pos="372,-9" width="120" height="34" font_size="16" caption="{stationsmelt4}" visible="{stationmelts4}" tooltip_key="rscStationSmeltingTip" />
+            <simplebutton name="stationAuto4" depth="3" pos="496,-9" width="120" height="34" font_size="16" caption="{stationauto4}" tooltip_key="rscStationAutoOffTip" />
+            <simplebutton name="stationFire4" depth="3" pos="620,-9" width="120" height="34" font_size="16" caption="{stationfire4}" />
+          </rect>
+          <rect name="stationRow5" pos="0,-552" width="744" height="88" visible="{stationshown5}">
+            <sprite depth="1" sprite="menu_empty" width="744" height="88" color="[mediumGrey]" type="sliced" />
+            <sprite depth="2" atlas="ItemIconAtlas" sprite="{stationicon5}" color="{stationtint5}" pos="36,-44" width="58" height="58" pivot="center" foregroundlayer="true" />
+            <label name="stationName5" depth="2" pos="74,-7" width="290" height="24" font_size="20" text="{stationname5}" overflow="shrinkcontent" />
+            <label name="stationState5" depth="2" pos="74,-32" width="290" height="22" font_size="17" text="{stationstate5}" color="{stationcolor5}" overflow="shrinkcontent" />
+            <label name="stationWork5" depth="2" pos="74,-60" width="330" height="22" font_size="16" text="{stationwork5}" overflow="shrinkcontent" />
+            <label name="stationMetal5" depth="2" pos="412,-60" width="324" height="22" font_size="16" text="{stationmetal5}" overflow="shrinkcontent" />
+            <simplebutton name="stationSmelt5" depth="3" pos="372,-9" width="120" height="34" font_size="16" caption="{stationsmelt5}" visible="{stationmelts5}" tooltip_key="rscStationSmeltingTip" />
+            <simplebutton name="stationAuto5" depth="3" pos="496,-9" width="120" height="34" font_size="16" caption="{stationauto5}" tooltip_key="rscStationAutoOffTip" />
+            <simplebutton name="stationFire5" depth="3" pos="620,-9" width="120" height="34" font_size="16" caption="{stationfire5}" />
+          </rect>
+          <rect name="stationRow6" pos="0,-646" width="744" height="88" visible="{stationshown6}">
+            <sprite depth="1" sprite="menu_empty" width="744" height="88" color="[mediumGrey]" type="sliced" />
+            <sprite depth="2" atlas="ItemIconAtlas" sprite="{stationicon6}" color="{stationtint6}" pos="36,-44" width="58" height="58" pivot="center" foregroundlayer="true" />
+            <label name="stationName6" depth="2" pos="74,-7" width="290" height="24" font_size="20" text="{stationname6}" overflow="shrinkcontent" />
+            <label name="stationState6" depth="2" pos="74,-32" width="290" height="22" font_size="17" text="{stationstate6}" color="{stationcolor6}" overflow="shrinkcontent" />
+            <label name="stationWork6" depth="2" pos="74,-60" width="330" height="22" font_size="16" text="{stationwork6}" overflow="shrinkcontent" />
+            <label name="stationMetal6" depth="2" pos="412,-60" width="324" height="22" font_size="16" text="{stationmetal6}" overflow="shrinkcontent" />
+            <simplebutton name="stationSmelt6" depth="3" pos="372,-9" width="120" height="34" font_size="16" caption="{stationsmelt6}" visible="{stationmelts6}" tooltip_key="rscStationSmeltingTip" />
+            <simplebutton name="stationAuto6" depth="3" pos="496,-9" width="120" height="34" font_size="16" caption="{stationauto6}" tooltip_key="rscStationAutoOffTip" />
+            <simplebutton name="stationFire6" depth="3" pos="620,-9" width="120" height="34" font_size="16" caption="{stationfire6}" />
+          </rect>
+          <simplebutton name="btnStationPrev" depth="3" pos="0,-743" width="40" height="30" font_size="24" caption="&lt;" visible="{stationpaged}" />
+          <label name="stationPage" depth="3" pos="48,-746" width="502" height="28" font_size="20" text="{stationpage}" overflow="shrinkcontent" />
+          <simplebutton name="btnStationNext" depth="3" pos="700,-743" width="40" height="30" font_size="24" caption="&gt;" visible="{stationpaged}" />
         </rect>
         <rect name="networkPanel" pos="8,-46" width="744" height="804" visible="{networkmode}" depth="3">
           <simplebutton name="btnDiagDevices" depth="3" pos="0,-1" width="142" height="30" font_size="20" caption_key="rscDiagDevices" />
@@ -825,17 +913,17 @@
 
     <!-- Groups of devices on the left, the devices of the chosen one on the right. In the edit mode, the buttons of the
          devices add and remove them. -->
-    <window name="windowRscPowerPanel" width="1236" height="712" pos="-618,356" anchor="Center" depth="18" cursor_area="true"
+    <window name="windowRscPowerPanel" width="1040" height="712" pos="-520,356" anchor="Center" depth="18" cursor_area="true"
             controller="RefinedStorageControl.Game.UI.RscPowerPanel, RefinedStorageControl">
       <rect name="header" height="43" depth="1">
         <headerbg />
         <label style="header.name" text_key="rscPowerPanel" width="700" />
       </rect>
-      <rect name="content" pos="0,-46" width="1236" height="666" depth="1">
-        <sprite depth="0" sprite="menu_empty3px" width="1236" height="666" color="[black]" type="sliced" fillcenter="false" />
-        <sprite depth="0" sprite="menu_empty" width="1236" height="666" color="[darkGrey]" type="sliced" />
-        <label name="message" text="{message}" pos="16,-622" width="1204" height="34" font_size="18" overflow="shrinkcontent"/>
-        <rect name="panelParts" pos="0,0" width="1236" height="614" visible="{ready}">
+      <rect name="content" pos="0,-46" width="1040" height="666" depth="1">
+        <sprite depth="0" sprite="menu_empty3px" width="1040" height="666" color="[black]" type="sliced" fillcenter="false" />
+        <sprite depth="0" sprite="menu_empty" width="1040" height="666" color="[darkGrey]" type="sliced" />
+        <label name="message" text="{message}" pos="16,-622" width="1008" height="34" font_size="18" overflow="shrinkcontent"/>
+        <rect name="panelParts" pos="0,0" width="1040" height="614" visible="{ready}">
           <label name="groupsTitle" text_key="rscPanelGroups" pos="16,-12" width="160" height="28" font_size="22" overflow="shrinkcontent"/>
           <label name="timeOfDay" text="{time}" pos="176,-16" width="120" height="24" font_size="17" justify="right" overflow="shrinkcontent"/>
           <simplebutton name="groupAll" caption_key="rscPanelAll" enabled="{notall}" pos="16,-50" width="280" height="36" depth="3" font_size="18" />
@@ -855,104 +943,77 @@
           <simplebutton name="groupCreate" caption_key="rscPanelCreate" pos="16,-552" width="136" height="34" depth="3" font_size="17" />
           <simplebutton name="groupRename" caption_key="rscPanelRename" pos="160,-552" width="136" height="34" depth="3" font_size="17" enabled="{grouped}"/>
           <label name="title" text="{title}" pos="320,-10" width="390" height="32" font_size="25" overflow="shrinkcontent"/>
-          <label name="count" text="{count}" pos="912,-16" width="148" height="26" font_size="18" justify="right" overflow="shrinkcontent"/>
-          <simplebutton name="kind" caption="{kindText}" pos="1070,-10" width="150" height="32" depth="3" font_size="17" />
-          <label name="allHint" text_key="rscPanelAllHint" pos="320,-56" width="900" height="26" font_size="17" visible="{listing}" overflow="shrinkcontent"/>
-          <simplebutton name="groupOn" caption_key="rscPanelGroupOn" pos="320,-50" width="173" height="34" depth="3" font_size="17" visible="{grouped}"/>
-          <simplebutton name="groupOff" caption_key="rscPanelGroupOff" pos="501,-50" width="173" height="34" depth="3" font_size="17" visible="{grouped}"/>
-          <simplebutton name="groupMode" caption="{modeText}" pos="682,-50" width="173" height="34" depth="3" font_size="17" visible="{grouped}" tooltip_key="rscPanelModeTip"/>
-          <simplebutton name="groupEdit" caption="{editText}" pos="863,-50" width="173" height="34" depth="3" font_size="17" visible="{grouped}"/>
-          <simplebutton name="groupDelete" caption="{deleteText}" pos="1044,-50" width="173" height="34" depth="3" font_size="17" visible="{grouped}"/>
-          <label name="hint" text="{hint}" pos="320,-112" width="900" height="90" font_size="20"/>
-          <rect name="deviceRow0" pos="320,-96" width="900" height="48" visible="{deviceShown0}">
-            <sprite depth="1" sprite="menu_empty" width="900" height="48" color="[mediumGrey]" type="sliced" />
+          <label name="count" text="{count}" pos="716,-16" width="148" height="26" font_size="18" justify="right" overflow="shrinkcontent"/>
+          <simplebutton name="kind" caption="{kindText}" pos="874,-10" width="150" height="32" depth="3" font_size="17" />
+          <label name="allHint" text_key="rscPanelAllHint" pos="320,-56" width="704" height="26" font_size="17" visible="{listing}" overflow="shrinkcontent"/>
+          <simplebutton name="groupOn" caption_key="rscPanelGroupOn" pos="320,-50" width="134" height="34" depth="3" font_size="17" visible="{grouped}"/>
+          <simplebutton name="groupOff" caption_key="rscPanelGroupOff" pos="462,-50" width="134" height="34" depth="3" font_size="17" visible="{grouped}"/>
+          <simplebutton name="groupMode" caption="{modeText}" pos="604,-50" width="134" height="34" depth="3" font_size="17" visible="{grouped}" tooltip_key="rscPanelModeTip"/>
+          <simplebutton name="groupEdit" caption="{editText}" pos="746,-50" width="134" height="34" depth="3" font_size="17" visible="{grouped}"/>
+          <simplebutton name="groupDelete" caption="{deleteText}" pos="888,-50" width="136" height="34" depth="3" font_size="17" visible="{grouped}"/>
+          <label name="hint" text="{hint}" pos="320,-112" width="704" height="90" font_size="20"/>
+          <rect name="deviceRow0" pos="320,-96" width="704" height="48" visible="{deviceShown0}">
+            <sprite depth="1" sprite="menu_empty" width="704" height="48" color="[mediumGrey]" type="sliced" />
             <sprite depth="2" atlas="ItemIconAtlas" sprite="{deviceIcon0}" color="{deviceTint0}" pos="26,-24" width="42" height="42" pivot="center" foregroundlayer="true" />
-            <label name="deviceName0" text="{deviceName0}" depth="2" pos="56,-4" width="376" height="24" font_size="19" overflow="shrinkcontent"/>
-            <label name="deviceState0" text="{deviceState0}" depth="2" pos="56,-27" width="676" height="20" font_size="16" color="{deviceColor0}" visible="{devicePlain0}" overflow="shrinkcontent"/>
-            <label name="fireState0" text="{deviceState0}" depth="2" pos="56,-27" width="376" height="20" font_size="16" color="{deviceColor0}" visible="{deviceFire0}" overflow="shrinkcontent"/>
-            <simplebutton name="smelt0" caption="{deviceSmelt0}" pos="442,-7" width="146" height="34" depth="3" font_size="17" visible="{deviceMelts0}" tooltip_key="rscPanelSmeltingTip" />
-            <simplebutton name="auto0" caption="{deviceAuto0}" pos="594,-7" width="146" height="34" depth="3" font_size="17" visible="{deviceFire0}" tooltip_key="rscPanelAutoOffTip" />
-            <simplebutton name="device0" caption="{deviceButton0}" pos="746,-7" width="146" height="34" depth="3" font_size="17" />
+            <label name="deviceName0" text="{deviceName0}" depth="2" pos="56,-4" width="480" height="24" font_size="19" overflow="shrinkcontent"/>
+            <label name="deviceState0" text="{deviceState0}" depth="2" pos="56,-27" width="480" height="20" font_size="16" color="{deviceColor0}" overflow="shrinkcontent"/>
+            <simplebutton name="device0" caption="{deviceButton0}" pos="550,-7" width="146" height="34" depth="3" font_size="17" />
           </rect>
-          <rect name="deviceRow1" pos="320,-148" width="900" height="48" visible="{deviceShown1}">
-            <sprite depth="1" sprite="menu_empty" width="900" height="48" color="[mediumGrey]" type="sliced" />
+          <rect name="deviceRow1" pos="320,-148" width="704" height="48" visible="{deviceShown1}">
+            <sprite depth="1" sprite="menu_empty" width="704" height="48" color="[mediumGrey]" type="sliced" />
             <sprite depth="2" atlas="ItemIconAtlas" sprite="{deviceIcon1}" color="{deviceTint1}" pos="26,-24" width="42" height="42" pivot="center" foregroundlayer="true" />
-            <label name="deviceName1" text="{deviceName1}" depth="2" pos="56,-4" width="376" height="24" font_size="19" overflow="shrinkcontent"/>
-            <label name="deviceState1" text="{deviceState1}" depth="2" pos="56,-27" width="676" height="20" font_size="16" color="{deviceColor1}" visible="{devicePlain1}" overflow="shrinkcontent"/>
-            <label name="fireState1" text="{deviceState1}" depth="2" pos="56,-27" width="376" height="20" font_size="16" color="{deviceColor1}" visible="{deviceFire1}" overflow="shrinkcontent"/>
-            <simplebutton name="smelt1" caption="{deviceSmelt1}" pos="442,-7" width="146" height="34" depth="3" font_size="17" visible="{deviceMelts1}" tooltip_key="rscPanelSmeltingTip" />
-            <simplebutton name="auto1" caption="{deviceAuto1}" pos="594,-7" width="146" height="34" depth="3" font_size="17" visible="{deviceFire1}" tooltip_key="rscPanelAutoOffTip" />
-            <simplebutton name="device1" caption="{deviceButton1}" pos="746,-7" width="146" height="34" depth="3" font_size="17" />
+            <label name="deviceName1" text="{deviceName1}" depth="2" pos="56,-4" width="480" height="24" font_size="19" overflow="shrinkcontent"/>
+            <label name="deviceState1" text="{deviceState1}" depth="2" pos="56,-27" width="480" height="20" font_size="16" color="{deviceColor1}" overflow="shrinkcontent"/>
+            <simplebutton name="device1" caption="{deviceButton1}" pos="550,-7" width="146" height="34" depth="3" font_size="17" />
           </rect>
-          <rect name="deviceRow2" pos="320,-200" width="900" height="48" visible="{deviceShown2}">
-            <sprite depth="1" sprite="menu_empty" width="900" height="48" color="[mediumGrey]" type="sliced" />
+          <rect name="deviceRow2" pos="320,-200" width="704" height="48" visible="{deviceShown2}">
+            <sprite depth="1" sprite="menu_empty" width="704" height="48" color="[mediumGrey]" type="sliced" />
             <sprite depth="2" atlas="ItemIconAtlas" sprite="{deviceIcon2}" color="{deviceTint2}" pos="26,-24" width="42" height="42" pivot="center" foregroundlayer="true" />
-            <label name="deviceName2" text="{deviceName2}" depth="2" pos="56,-4" width="376" height="24" font_size="19" overflow="shrinkcontent"/>
-            <label name="deviceState2" text="{deviceState2}" depth="2" pos="56,-27" width="676" height="20" font_size="16" color="{deviceColor2}" visible="{devicePlain2}" overflow="shrinkcontent"/>
-            <label name="fireState2" text="{deviceState2}" depth="2" pos="56,-27" width="376" height="20" font_size="16" color="{deviceColor2}" visible="{deviceFire2}" overflow="shrinkcontent"/>
-            <simplebutton name="smelt2" caption="{deviceSmelt2}" pos="442,-7" width="146" height="34" depth="3" font_size="17" visible="{deviceMelts2}" tooltip_key="rscPanelSmeltingTip" />
-            <simplebutton name="auto2" caption="{deviceAuto2}" pos="594,-7" width="146" height="34" depth="3" font_size="17" visible="{deviceFire2}" tooltip_key="rscPanelAutoOffTip" />
-            <simplebutton name="device2" caption="{deviceButton2}" pos="746,-7" width="146" height="34" depth="3" font_size="17" />
+            <label name="deviceName2" text="{deviceName2}" depth="2" pos="56,-4" width="480" height="24" font_size="19" overflow="shrinkcontent"/>
+            <label name="deviceState2" text="{deviceState2}" depth="2" pos="56,-27" width="480" height="20" font_size="16" color="{deviceColor2}" overflow="shrinkcontent"/>
+            <simplebutton name="device2" caption="{deviceButton2}" pos="550,-7" width="146" height="34" depth="3" font_size="17" />
           </rect>
-          <rect name="deviceRow3" pos="320,-252" width="900" height="48" visible="{deviceShown3}">
-            <sprite depth="1" sprite="menu_empty" width="900" height="48" color="[mediumGrey]" type="sliced" />
+          <rect name="deviceRow3" pos="320,-252" width="704" height="48" visible="{deviceShown3}">
+            <sprite depth="1" sprite="menu_empty" width="704" height="48" color="[mediumGrey]" type="sliced" />
             <sprite depth="2" atlas="ItemIconAtlas" sprite="{deviceIcon3}" color="{deviceTint3}" pos="26,-24" width="42" height="42" pivot="center" foregroundlayer="true" />
-            <label name="deviceName3" text="{deviceName3}" depth="2" pos="56,-4" width="376" height="24" font_size="19" overflow="shrinkcontent"/>
-            <label name="deviceState3" text="{deviceState3}" depth="2" pos="56,-27" width="676" height="20" font_size="16" color="{deviceColor3}" visible="{devicePlain3}" overflow="shrinkcontent"/>
-            <label name="fireState3" text="{deviceState3}" depth="2" pos="56,-27" width="376" height="20" font_size="16" color="{deviceColor3}" visible="{deviceFire3}" overflow="shrinkcontent"/>
-            <simplebutton name="smelt3" caption="{deviceSmelt3}" pos="442,-7" width="146" height="34" depth="3" font_size="17" visible="{deviceMelts3}" tooltip_key="rscPanelSmeltingTip" />
-            <simplebutton name="auto3" caption="{deviceAuto3}" pos="594,-7" width="146" height="34" depth="3" font_size="17" visible="{deviceFire3}" tooltip_key="rscPanelAutoOffTip" />
-            <simplebutton name="device3" caption="{deviceButton3}" pos="746,-7" width="146" height="34" depth="3" font_size="17" />
+            <label name="deviceName3" text="{deviceName3}" depth="2" pos="56,-4" width="480" height="24" font_size="19" overflow="shrinkcontent"/>
+            <label name="deviceState3" text="{deviceState3}" depth="2" pos="56,-27" width="480" height="20" font_size="16" color="{deviceColor3}" overflow="shrinkcontent"/>
+            <simplebutton name="device3" caption="{deviceButton3}" pos="550,-7" width="146" height="34" depth="3" font_size="17" />
           </rect>
-          <rect name="deviceRow4" pos="320,-304" width="900" height="48" visible="{deviceShown4}">
-            <sprite depth="1" sprite="menu_empty" width="900" height="48" color="[mediumGrey]" type="sliced" />
+          <rect name="deviceRow4" pos="320,-304" width="704" height="48" visible="{deviceShown4}">
+            <sprite depth="1" sprite="menu_empty" width="704" height="48" color="[mediumGrey]" type="sliced" />
             <sprite depth="2" atlas="ItemIconAtlas" sprite="{deviceIcon4}" color="{deviceTint4}" pos="26,-24" width="42" height="42" pivot="center" foregroundlayer="true" />
-            <label name="deviceName4" text="{deviceName4}" depth="2" pos="56,-4" width="376" height="24" font_size="19" overflow="shrinkcontent"/>
-            <label name="deviceState4" text="{deviceState4}" depth="2" pos="56,-27" width="676" height="20" font_size="16" color="{deviceColor4}" visible="{devicePlain4}" overflow="shrinkcontent"/>
-            <label name="fireState4" text="{deviceState4}" depth="2" pos="56,-27" width="376" height="20" font_size="16" color="{deviceColor4}" visible="{deviceFire4}" overflow="shrinkcontent"/>
-            <simplebutton name="smelt4" caption="{deviceSmelt4}" pos="442,-7" width="146" height="34" depth="3" font_size="17" visible="{deviceMelts4}" tooltip_key="rscPanelSmeltingTip" />
-            <simplebutton name="auto4" caption="{deviceAuto4}" pos="594,-7" width="146" height="34" depth="3" font_size="17" visible="{deviceFire4}" tooltip_key="rscPanelAutoOffTip" />
-            <simplebutton name="device4" caption="{deviceButton4}" pos="746,-7" width="146" height="34" depth="3" font_size="17" />
+            <label name="deviceName4" text="{deviceName4}" depth="2" pos="56,-4" width="480" height="24" font_size="19" overflow="shrinkcontent"/>
+            <label name="deviceState4" text="{deviceState4}" depth="2" pos="56,-27" width="480" height="20" font_size="16" color="{deviceColor4}" overflow="shrinkcontent"/>
+            <simplebutton name="device4" caption="{deviceButton4}" pos="550,-7" width="146" height="34" depth="3" font_size="17" />
           </rect>
-          <rect name="deviceRow5" pos="320,-356" width="900" height="48" visible="{deviceShown5}">
-            <sprite depth="1" sprite="menu_empty" width="900" height="48" color="[mediumGrey]" type="sliced" />
+          <rect name="deviceRow5" pos="320,-356" width="704" height="48" visible="{deviceShown5}">
+            <sprite depth="1" sprite="menu_empty" width="704" height="48" color="[mediumGrey]" type="sliced" />
             <sprite depth="2" atlas="ItemIconAtlas" sprite="{deviceIcon5}" color="{deviceTint5}" pos="26,-24" width="42" height="42" pivot="center" foregroundlayer="true" />
-            <label name="deviceName5" text="{deviceName5}" depth="2" pos="56,-4" width="376" height="24" font_size="19" overflow="shrinkcontent"/>
-            <label name="deviceState5" text="{deviceState5}" depth="2" pos="56,-27" width="676" height="20" font_size="16" color="{deviceColor5}" visible="{devicePlain5}" overflow="shrinkcontent"/>
-            <label name="fireState5" text="{deviceState5}" depth="2" pos="56,-27" width="376" height="20" font_size="16" color="{deviceColor5}" visible="{deviceFire5}" overflow="shrinkcontent"/>
-            <simplebutton name="smelt5" caption="{deviceSmelt5}" pos="442,-7" width="146" height="34" depth="3" font_size="17" visible="{deviceMelts5}" tooltip_key="rscPanelSmeltingTip" />
-            <simplebutton name="auto5" caption="{deviceAuto5}" pos="594,-7" width="146" height="34" depth="3" font_size="17" visible="{deviceFire5}" tooltip_key="rscPanelAutoOffTip" />
-            <simplebutton name="device5" caption="{deviceButton5}" pos="746,-7" width="146" height="34" depth="3" font_size="17" />
+            <label name="deviceName5" text="{deviceName5}" depth="2" pos="56,-4" width="480" height="24" font_size="19" overflow="shrinkcontent"/>
+            <label name="deviceState5" text="{deviceState5}" depth="2" pos="56,-27" width="480" height="20" font_size="16" color="{deviceColor5}" overflow="shrinkcontent"/>
+            <simplebutton name="device5" caption="{deviceButton5}" pos="550,-7" width="146" height="34" depth="3" font_size="17" />
           </rect>
-          <rect name="deviceRow6" pos="320,-408" width="900" height="48" visible="{deviceShown6}">
-            <sprite depth="1" sprite="menu_empty" width="900" height="48" color="[mediumGrey]" type="sliced" />
+          <rect name="deviceRow6" pos="320,-408" width="704" height="48" visible="{deviceShown6}">
+            <sprite depth="1" sprite="menu_empty" width="704" height="48" color="[mediumGrey]" type="sliced" />
             <sprite depth="2" atlas="ItemIconAtlas" sprite="{deviceIcon6}" color="{deviceTint6}" pos="26,-24" width="42" height="42" pivot="center" foregroundlayer="true" />
-            <label name="deviceName6" text="{deviceName6}" depth="2" pos="56,-4" width="376" height="24" font_size="19" overflow="shrinkcontent"/>
-            <label name="deviceState6" text="{deviceState6}" depth="2" pos="56,-27" width="676" height="20" font_size="16" color="{deviceColor6}" visible="{devicePlain6}" overflow="shrinkcontent"/>
-            <label name="fireState6" text="{deviceState6}" depth="2" pos="56,-27" width="376" height="20" font_size="16" color="{deviceColor6}" visible="{deviceFire6}" overflow="shrinkcontent"/>
-            <simplebutton name="smelt6" caption="{deviceSmelt6}" pos="442,-7" width="146" height="34" depth="3" font_size="17" visible="{deviceMelts6}" tooltip_key="rscPanelSmeltingTip" />
-            <simplebutton name="auto6" caption="{deviceAuto6}" pos="594,-7" width="146" height="34" depth="3" font_size="17" visible="{deviceFire6}" tooltip_key="rscPanelAutoOffTip" />
-            <simplebutton name="device6" caption="{deviceButton6}" pos="746,-7" width="146" height="34" depth="3" font_size="17" />
+            <label name="deviceName6" text="{deviceName6}" depth="2" pos="56,-4" width="480" height="24" font_size="19" overflow="shrinkcontent"/>
+            <label name="deviceState6" text="{deviceState6}" depth="2" pos="56,-27" width="480" height="20" font_size="16" color="{deviceColor6}" overflow="shrinkcontent"/>
+            <simplebutton name="device6" caption="{deviceButton6}" pos="550,-7" width="146" height="34" depth="3" font_size="17" />
           </rect>
-          <rect name="deviceRow7" pos="320,-460" width="900" height="48" visible="{deviceShown7}">
-            <sprite depth="1" sprite="menu_empty" width="900" height="48" color="[mediumGrey]" type="sliced" />
+          <rect name="deviceRow7" pos="320,-460" width="704" height="48" visible="{deviceShown7}">
+            <sprite depth="1" sprite="menu_empty" width="704" height="48" color="[mediumGrey]" type="sliced" />
             <sprite depth="2" atlas="ItemIconAtlas" sprite="{deviceIcon7}" color="{deviceTint7}" pos="26,-24" width="42" height="42" pivot="center" foregroundlayer="true" />
-            <label name="deviceName7" text="{deviceName7}" depth="2" pos="56,-4" width="376" height="24" font_size="19" overflow="shrinkcontent"/>
-            <label name="deviceState7" text="{deviceState7}" depth="2" pos="56,-27" width="676" height="20" font_size="16" color="{deviceColor7}" visible="{devicePlain7}" overflow="shrinkcontent"/>
-            <label name="fireState7" text="{deviceState7}" depth="2" pos="56,-27" width="376" height="20" font_size="16" color="{deviceColor7}" visible="{deviceFire7}" overflow="shrinkcontent"/>
-            <simplebutton name="smelt7" caption="{deviceSmelt7}" pos="442,-7" width="146" height="34" depth="3" font_size="17" visible="{deviceMelts7}" tooltip_key="rscPanelSmeltingTip" />
-            <simplebutton name="auto7" caption="{deviceAuto7}" pos="594,-7" width="146" height="34" depth="3" font_size="17" visible="{deviceFire7}" tooltip_key="rscPanelAutoOffTip" />
-            <simplebutton name="device7" caption="{deviceButton7}" pos="746,-7" width="146" height="34" depth="3" font_size="17" />
+            <label name="deviceName7" text="{deviceName7}" depth="2" pos="56,-4" width="480" height="24" font_size="19" overflow="shrinkcontent"/>
+            <label name="deviceState7" text="{deviceState7}" depth="2" pos="56,-27" width="480" height="20" font_size="16" color="{deviceColor7}" overflow="shrinkcontent"/>
+            <simplebutton name="device7" caption="{deviceButton7}" pos="550,-7" width="146" height="34" depth="3" font_size="17" />
           </rect>
-          <rect name="deviceRow8" pos="320,-512" width="900" height="48" visible="{deviceShown8}">
-            <sprite depth="1" sprite="menu_empty" width="900" height="48" color="[mediumGrey]" type="sliced" />
+          <rect name="deviceRow8" pos="320,-512" width="704" height="48" visible="{deviceShown8}">
+            <sprite depth="1" sprite="menu_empty" width="704" height="48" color="[mediumGrey]" type="sliced" />
             <sprite depth="2" atlas="ItemIconAtlas" sprite="{deviceIcon8}" color="{deviceTint8}" pos="26,-24" width="42" height="42" pivot="center" foregroundlayer="true" />
-            <label name="deviceName8" text="{deviceName8}" depth="2" pos="56,-4" width="376" height="24" font_size="19" overflow="shrinkcontent"/>
-            <label name="deviceState8" text="{deviceState8}" depth="2" pos="56,-27" width="676" height="20" font_size="16" color="{deviceColor8}" visible="{devicePlain8}" overflow="shrinkcontent"/>
-            <label name="fireState8" text="{deviceState8}" depth="2" pos="56,-27" width="376" height="20" font_size="16" color="{deviceColor8}" visible="{deviceFire8}" overflow="shrinkcontent"/>
-            <simplebutton name="smelt8" caption="{deviceSmelt8}" pos="442,-7" width="146" height="34" depth="3" font_size="17" visible="{deviceMelts8}" tooltip_key="rscPanelSmeltingTip" />
-            <simplebutton name="auto8" caption="{deviceAuto8}" pos="594,-7" width="146" height="34" depth="3" font_size="17" visible="{deviceFire8}" tooltip_key="rscPanelAutoOffTip" />
-            <simplebutton name="device8" caption="{deviceButton8}" pos="746,-7" width="146" height="34" depth="3" font_size="17" />
+            <label name="deviceName8" text="{deviceName8}" depth="2" pos="56,-4" width="480" height="24" font_size="19" overflow="shrinkcontent"/>
+            <label name="deviceState8" text="{deviceState8}" depth="2" pos="56,-27" width="480" height="20" font_size="16" color="{deviceColor8}" overflow="shrinkcontent"/>
+            <simplebutton name="device8" caption="{deviceButton8}" pos="550,-7" width="146" height="34" depth="3" font_size="17" />
           </rect>
           <simplebutton name="devicePrev" caption="&lt;" pos="320,-574" width="44" height="30" depth="3" font_size="17" visible="{devicePaged}"/>
           <simplebutton name="deviceNext" caption="&gt;" pos="372,-574" width="44" height="30" depth="3" font_size="17" visible="{devicePaged}"/>

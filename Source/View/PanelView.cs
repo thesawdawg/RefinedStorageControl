@@ -6,10 +6,10 @@ using RefinedStorageControl.Supply;
 namespace RefinedStorageControl.View
 {
     /// <summary>What kind of device a Power Panel switches, in the order of its list.</summary>
-    public enum PanelKind { Source, Switch, Light, Trap, Door, Other, Machine }
+    public enum PanelKind { Source, Switch, Light, Trap, Door, Other }
 
     /// <summary>One click in the Power Panel's window.</summary>
-    public enum PanelAction : byte { Query, Switch, SwitchGroup, Create, Rename, Delete, Put, SetMode, SwitchSmelting, SwitchAutoOff }
+    public enum PanelAction : byte { Query, Switch, SwitchGroup, Create, Rename, Delete, Put, SetMode }
 
     /// <summary>What a player asks of a Power Panel.</summary>
     public sealed class PanelRequest
@@ -57,39 +57,13 @@ namespace RefinedStorageControl.View
         public GroupMode Mode;
     }
 
-    /// <summary>The fire of a station, as the window shows it.</summary>
-    public sealed class PanelFire
-    {
-        private const int MaxNameBytes = 512;
-
-        public MachineState State;
-        /// <summary>The internal name of what it makes, or an empty text, and how many are still to come.</summary>
-        public string Item = "";
-        public int Count;
-        /// <summary>Seconds that the fuel lasts.</summary>
-        public int Fuel;
-        /// <summary>Whether it can melt raw material at all, whether it does so while it burns, and whether the fire goes out by itself.</summary>
-        public bool CanSmelt, Smelts, AutoOff;
-
-        internal void Write(BinaryWriter w)
-        {
-            w.Write((int)State); w.Write(Item); w.Write(Count); w.Write(Fuel); w.Write(CanSmelt); w.Write(Smelts); w.Write(AutoOff);
-        }
-
-        internal static PanelFire Read(BinaryReader r) => new PanelFire
-        {
-            State = MonitorReport.ReadState<MachineState>(r), Item = SupplyWire.Text(r, MaxNameBytes), Count = r.ReadInt32(), Fuel = r.ReadInt32(),
-            CanSmelt = SupplyWire.Bool(r), Smelts = SupplyWire.Bool(r), AutoOff = SupplyWire.Bool(r)
-        };
-    }
-
     /// <summary>A device as the window shows it.</summary>
     public sealed class PanelDevice
     {
         public long Id;
         public string Block = "";
         public PanelKind Kind;
-        /// <summary>Whether its own switch is on, or its fire. It can still lack power.</summary>
+        /// <summary>Whether its own switch is on. It can still lack power.</summary>
         public bool On;
         /// <summary>What its wires say. Off is then a switch or source before it.</summary>
         public TrapState State;
@@ -98,8 +72,6 @@ namespace RefinedStorageControl.View
         /// <summary>Whether the network of this panel gets its own power through it.</summary>
         public bool FeedsUs;
         public int X, Y, Z;
-        /// <summary>Only for a station with a fire, otherwise null.</summary>
-        public PanelFire Fire;
     }
 
     /// <summary>Everything that the window of a Power Panel shows. The host makes it.</summary>
@@ -134,8 +106,6 @@ namespace RefinedStorageControl.View
             {
                 w.Write(d.Id); w.Write(blocks.IndexOf(d.Block)); w.Write((int)d.Kind); w.Write(d.On); w.Write((int)d.State);
                 w.Write(d.Group); w.Write(d.FeedsUs); w.Write(d.X); w.Write(d.Y); w.Write(d.Z);
-                w.Write(d.Fire != null);
-                d.Fire?.Write(w);
             }
         });
 
@@ -158,8 +128,7 @@ namespace RefinedStorageControl.View
                 for (int i = 0; i < v.Devices.Length; i++)
                     v.Devices[i] = new PanelDevice { Id = r.ReadInt64(), Block = blocks[SupplyWire.Count(r, blocks.Length - 1)],
                         Kind = MonitorReport.ReadState<PanelKind>(r), On = SupplyWire.Bool(r), State = MonitorReport.ReadState<TrapState>(r),
-                        Group = r.ReadInt32(), FeedsUs = SupplyWire.Bool(r), X = r.ReadInt32(), Y = r.ReadInt32(), Z = r.ReadInt32(),
-                        Fire = SupplyWire.Bool(r) ? PanelFire.Read(r) : null };
+                        Group = r.ReadInt32(), FeedsUs = SupplyWire.Bool(r), X = r.ReadInt32(), Y = r.ReadInt32(), Z = r.ReadInt32() };
             });
             return v;
         }

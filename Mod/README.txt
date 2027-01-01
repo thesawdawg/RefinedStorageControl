@@ -72,11 +72,16 @@ POWER PANEL
   by itself at dusk and dawn.
 - What feeds the storage network itself is marked. Groups never turn it off, and its own
   button asks twice: without it, the panel could not turn it on again.
-- It also lights and puts out the fire of every forge, campfire and chemistry station that
-  touches a storage interface. Smelting: off keeps raw material in a forge as it is.
-  Auto-off puts the fire out when nothing is left to do.
 - If the panel is removed or destroyed, the traps and doors that it turned off get their
   power back.
+
+STATIONS IN THE TERMINAL
+- Put a storage interface against a forge, campfire or chemistry station. The Stations tab
+  of a terminal then shows its fuel, its order and the molten metal.
+- Light the fire or put it out there, one by one or all at once. Smelting: off keeps raw
+  material in a forge as it is, while orders go on. Auto-off puts the fire out when nothing
+  is left to do.
+- If the terminal or the interface is removed, the forge smelts again as usual.
 
 MACHINES ON THE MONITOR
 - Put a storage interface against a forge, campfire, chemistry station, dew collector,

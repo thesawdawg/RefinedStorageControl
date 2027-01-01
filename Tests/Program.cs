@@ -57,6 +57,7 @@ internal static class Program
             NetworkHistoryTests.Run();
             MonitorTests.Run();
             PanelTests.Run();
+            StationTests.Run();
             M1CompletionTests.Run();
             DiskStoreTests.Run();
             CraftingTests.Run();
