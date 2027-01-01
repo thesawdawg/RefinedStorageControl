@@ -32,12 +32,12 @@ public static class RscBundleBuilder
 
     private static readonly string[] Blocks =
     {
-        "rscControllerSimple", "rscControllerAdvanced", "rscHub", "rscInterface", "rscTerminal", "rscDriveCabinet", "rscConduit", Dock, BeaconPad, Monitor, Alerter
+        "rscControllerSimple", "rscControllerAdvanced", "rscHub", "rscInterface", "rscTerminal", "rscDriveCabinet", "rscConduit", Dock, BeaconPad, Monitor, Alerter, Panel
     };
 
     // Models the mod's own code places; not blocks, so no collider or wire point.
     private static readonly string[] Parts = { "rscDockDrone" };
-    private const string Dock = "rscDroneDock", BeaconPad = "rscBeaconPad", Monitor = "rscMonitor", Alerter = "rscPowerAlerter";
+    private const string Dock = "rscDroneDock", BeaconPad = "rscBeaconPad", Monitor = "rscMonitor", Alerter = "rscPowerAlerter", Panel = "rscPowerPanel";
     private const string FontPath = Base + "/Rajdhani-Bold.ttf";
 
     // Emission is toned down from the Blender renders: the game adds its own
@@ -189,6 +189,12 @@ public static class RscBundleBuilder
         if (name == Alerter)
         {
             FitAlerter(rootGo, model);
+            return SavePrefab(name, rootGo, bounds);
+        }
+        if (name == Panel)
+        {
+            bounds = FitPanel(rootGo, model);
+            AddWirePoint(rootGo, new Vector3(0, bounds.max.y - 0.02f, bounds.center.z));
             return SavePrefab(name, rootGo, bounds);
         }
         bool voxelModel = name != "rscHub" && name != BeaconPad;

@@ -61,16 +61,17 @@ BLOCKS = [
     ("rscTerminal", lambda n: server.terminal(n, "58E068")),
     ("rscMonitor", lambda n: server.monitor(n, "DCE8F5")),
     ("rscPowerAlerter", lambda n: server.power_alerter(n, "FFE24A")),
+    ("rscPowerPanel", lambda n: server.power_panel(n, "FF6E5A")),
     ("rscDriveCabinet", lambda n: server.drive_cabinet(n, "D468E0")),
     ("rscConduit", lambda n: server.conduit(n, "7FD8EE")),
     ("rscDroneDock", lambda n: server.drone_dock(n, "50F080")),
     ("rscBeaconPad", lambda n: server.beacon_pad(n, "50F080")),
 ]
 # Blocks that join no conduit, or show their own arms, and so need not fill their voxel.
-COMPACT = {"rscHub", "rscBeaconPad", "rscMonitor", "rscPowerAlerter"}
+COMPACT = {"rscHub", "rscBeaconPad", "rscMonitor", "rscPowerAlerter", "rscPowerPanel"}
 
 # Side of each model's square textures in pixels; 1024 unless listed.
-TEXTURE_SIZE = {"rscHub": 512, "rscConduit": 512, "rscMonitor": 512, "rscPowerAlerter": 512, "rscDockDrone": 512, **{name: 512 for name, _, _ in DISK_TIERS}}
+TEXTURE_SIZE = {"rscHub": 512, "rscConduit": 512, "rscMonitor": 512, "rscPowerAlerter": 512, "rscPowerPanel": 1024, "rscDockDrone": 512, **{name: 512 for name, _, _ in DISK_TIERS}}
 
 # Models that are not blocks: exported for the bundle, without an icon of their own.
 PARTS = [

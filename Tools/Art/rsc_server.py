@@ -427,6 +427,57 @@ def power_alerter(name: str, color: str):
     return r
 
 
+def power_panel(name: str, color: str):
+    """A breaker panel at the back of its block, so that it hangs on the wall behind it.
+
+    Two columns of breakers with a light each, under a large main switch. Three of the breakers are off.
+    """
+    r = root(name)
+    front, middle = 0.33, 0.47
+    box(r, "mount", (0.86, 0.04, 0.94), (0, 0.48, middle), shade(), 0.01, segments=2)
+    box(r, "case", (0.8, 0.14, 0.88), (0, 0.4, middle), body(), 0.02, segments=3)
+    box(r, "face", (0.73, 0.012, 0.81), (0, front, middle), glass(), 0.005)
+    for x in (-1, 1):
+        box(r, "edge", (0.01, 0.006, 0.74), (x * 0.348, front - 0.007, middle), glow(color, 1.5), 0.002)
+        for z in (0.045, 0.895):
+            cylinder(r, "bolt", 0.014, 0.014, (x * 0.41, 0.457, z), steel(), TO_FRONT, 6)
+    y = front - 0.0066
+
+    bolt = bmesh.new()
+    bolt.faces.new([bolt.verts.new((x, 0, z)) for x, z in ((0.014, 0.066), (-0.036, -0.01), (-0.004, -0.01), (-0.017, -0.066),
+                                                         (0.036, 0.014), (0.005, 0.014))])
+    _piece(r, "symbol", bolt, (-0.275, y - 0.0006, 0.805), (0, 0, 0), glow(color, 1.6), 0, 1, None)
+    word(r, "POWER", 0.125, (-0.215, y, 0.828), lettering(color), align="LEFT")
+    word(r, "PANEL", 0.062, (-0.212, y, 0.756), lettering(color), align="LEFT")
+
+    # The main switch: a lever in a round plate, up for on.
+    cylinder(r, "dial", 0.074, 0.016, (0.235, y - 0.004, 0.795), steel(), TO_FRONT, 40, 0.004)
+    ring(r, "dial_light", 0.062, 0.004, (0.235, y - 0.0125, 0.795), glow("58E068", 1.8), TO_FRONT)
+    cylinder(r, "hub", 0.03, 0.04, (0.235, y - 0.022, 0.795), black(), TO_FRONT, 24, 0.004)
+    box(r, "lever", (0.026, 0.02, 0.085), (0.235, y - 0.046, 0.815), surface("B3261C", 0, 0.4, 0.15), 0.006, segments=2)
+    box(r, "divider", (0.66, 0.006, 0.007), (0, y - 0.001, 0.7), steel(), 0.001)
+
+    off = {(0, 3), (1, 1), (1, 4)}
+    for column in range(2):
+        for row in range(5):
+            x, z, lit = (-1, 1)[column] * 0.168, 0.632 - row * 0.104, (column, row) not in off
+            box(r, "breaker", (0.3, 0.014, 0.084), (x, y - 0.002, z), shade(), 0.005, segments=2)
+            box(r, "slot", (0.106, 0.006, 0.05), (x - 0.072, y - 0.0095, z), black(), 0.002)
+            side = 0.021 if lit else -0.021
+            box(r, "toggle", (0.05, 0.03, 0.04), (x - 0.072 + side, y - 0.021, z), key(), 0.005, (0, 0, side * 7), segments=2)
+            box(r, "state", (0.062, 0.005, 0.02), (x + 0.04, y - 0.0105, z), glow("58E068" if lit else "FF4A32", 2.0 if lit else 1.0), 0.002)
+            for line, wide in enumerate((0.05, 0.036)):
+                box(r, "label", (wide, 0.003, 0.008), (x + 0.108 - (0.05 - wide) / 2, y - 0.0098, z + 0.011 - line * 0.022), surface("AEB6BF", 0, 0.6, 0, 0))
+
+    for i in range(3):
+        box(r, "vent", (0.5, 0.006, 0.01), (0, y + 0.0006, 0.095 + i * 0.022), shade())
+    # Cables enter from above, through two conduits.
+    for x in (-0.2, 0.2):
+        cylinder(r, "conduit", 0.034, 0.075, (x, 0.41, 0.945), steel(), verts=24, bevel=0.003)
+        cylinder(r, "nut", 0.046, 0.018, (x, 0.41, 0.918), brass(), verts=6, bevel=0.002)
+    return r
+
+
 def drive_cabinet(name: str, color: str):
     r = root(name)
     shell(r, "DRIVES", color)

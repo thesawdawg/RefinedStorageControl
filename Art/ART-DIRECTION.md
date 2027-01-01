@@ -32,6 +32,7 @@ colour per role.
 | Beacon-Pad | BEACON-PAD: open field case with orange landing marks, radar screen and a lit CALL button in the lid |
 | Storage Monitor | MONITOR: thin wall panel with an ice white edge light; the game draws its picture |
 | Power Alerter | POWER: small yellow panel with a five-bar battery and a green, amber and red signal light, two leads to what is behind it |
+| Power Panel | POWER: flat coral breaker panel with two columns of breakers, a green or red light on each, a main switch, two conduits on top |
 | Six disk tiers | Black-faced cartridges with a lit capacity and colour band |
 
 The lettering uses Rajdhani and Share Tech Mono (SIL Open Font License, in `Tools/Art/fonts`). On the
