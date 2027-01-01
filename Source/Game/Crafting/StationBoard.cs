@@ -17,7 +17,7 @@ namespace RefinedStorageControl.Game.Crafting
         /// <param name="stations">How many stations there are, busy or not.</param>
         public static MonitorJob[] Read(TransferService.Network net, out int stations)
         {
-            // Unlike terminal crafting this includes stations that a terminal cannot use, such as the chemistry station.
+            // Unlike terminal crafting this includes stations that a terminal cannot use, such as those of other mods.
             var around = Station.Around(GameManager.Instance.World, net.Interfaces, anyKind: true);
             stations = around.Count;
             var jobs = around.SelectMany(s => Queue(s.station)).ToList();

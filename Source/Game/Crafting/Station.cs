@@ -8,15 +8,15 @@ using CraftSupply = RefinedStorageControl.Crafting.Supply;
 
 namespace RefinedStorageControl.Game.Crafting
 {
-    // CRAFT-01: a real player-placed workbench, forge or campfire touching an
+    // CRAFT-01: a real player-placed workbench, forge, campfire,
+    // chemistry station or cement mixer touching an
     // interface. Requests go into the station's own queue and the station does
     // the work with its native time, tools and fuel; RSC never emulates one.
     internal sealed class Station
     {
-        // The v1 adapters. Other workstations (chemistry station, cement mixer)
-        // stay out until they get their own checks.
+        // Stations that a terminal can order from. Those of other mods stay out: nobody has checked how they work.
         private static readonly HashSet<string> Supported =
-            new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "workbench", "forge", "campfire" };
+            new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "workbench", "forge", "campfire", "chemistryStation", "cementMixer" };
 
         private const int FuelModule = 3;
         private const int MaterialInputModule = 4;

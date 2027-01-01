@@ -123,7 +123,7 @@ namespace RefinedStorageControl.Game.Crafting
             var stations = Station.Around(world, net.Interfaces);
             if (stations.Count == 0)
             {
-                reason = "no workbench, forge or campfire touches an interface";
+                reason = "no workbench, forge or other station touches an interface";
                 return false;
             }
             long controller = net.Controller.Value;
