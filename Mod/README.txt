@@ -93,8 +93,8 @@ SETTINGS
 
 YOUR DATA
 - Saved next to the world: <save folder>/RefinedStorageControl/
-  (connections.dat, disks.dat, nodes.dat, jobs.dat, logistics.dat, journal.log). Back up the whole save
-  folder with the game closed.
+  Back up the whole save folder with the game closed. Never delete or restore
+  single files from it.
 - "rsc disk export <id|all>" writes a readable list of a disk's contents.
 - "rsc journal" shows recent transfers, disk and crafting events.
 
@@ -111,7 +111,7 @@ UNINSTALL
 Requires the game's own Mods/0_TFP_Harmony folder. If it is missing, verify the game
 files in Steam to restore it.
 
-Device inspection and names (experimental M1 increment)
+Device inspection and names
 E on a controller or relay opens Inspect. Hold E on a terminal,
 interface or cabinet and select Inspect. Use Refresh status after changing power
 or connections. Rename requires native build/claim permission; a cabinet also
@@ -140,7 +140,7 @@ TERMINAL CLICKS
 - Click an item to move a whole stack, right-click to move one, and hold Shift while
   right-clicking to move half. This works in both directions.
 
-Terminal Network tab (experimental M1)
+Terminal Network tab
 Use Network -> Devices, Providers or Disconnected. Refresh status after changing
 power, connections or permissions. Hold an item before opening/refreshing to probe
 its deposit filter and room. Counts are withdrawable variants/items, not slots.
@@ -148,7 +148,7 @@ Restricted, in-use and unavailable providers hide their contents. Deposit filter
 do not prevent permitted withdrawals. Pages show six rows; disconnected history
 is public device type/position only and clears when the terminal closes.
 
-M1 container aliases and transfer receipts
+Container aliases and transfer receipts
 At an interface: hold E -> Inspect -> Container aliases. Select a connected
 container with the arrows, then Rename or Default name. Editing requires native
 storage access and build permission; close native container windows first. This
@@ -160,8 +160,6 @@ or use Result for destination quantities and mixed reasons. Withdrawals show
 source quantities and backpack destination, including limited capacity. Wait for
 an active deposit before another inventory action. Changed queued slots stay
 untouched. Closing cancels pending work, while committed transfers remain done.
-All peers need this updated DLL/XML; these receipts do not fix the known
-in-flight disconnect loss path. M1 runtime and M0 co-op checks remain open.
 
 Terminal transfer reliability: Store/Take exchanges are serialized and replies
 are matched to session/request identities and exact item quantities before
@@ -300,7 +298,7 @@ RECOVERY MAINTENANCE AND LIMITS
 - New world file: terminal-outbox.dat. Native fault/co-op/performance acceptance
   is still pending. Keep whole-save backups and client recovery evidence.
 
-LOADOUT EDITOR (M2 IN PROGRESS)
+LOADOUT EDITOR
 - Open a terminal and choose Loadouts in the header. Create, rename, copy or
   delete personal profiles; select a supply from Network stock or Backpack.
 - Set the desired total in Target, then Save target / Add supply. Select a line
@@ -312,24 +310,19 @@ LOADOUT EDITOR (M2 IN PROGRESS)
   name it and Save as new loadout, or Discard. Existing profiles stay unchanged.
 - Editor/capture actions change
   profile metadata only; they never move items or auto-craft.
-- Every co-op peer must update for the new packages. Native UI/co-op/fault and
-  performance acceptance remains pending; M0 testing is deferred by the owner.
 
 HOST AND CO-OP RESTOCK
 - Host and remote clients: Terminal -> Loadouts -> select a saved profile -> Restock backpack.
   Only shortages enter the backpack. Cancel restock or close to stop future batches.
   Per-line got counts/states and the total delivered remain visible afterward.
-- Remote restock is now implemented alongside profile editing/capture.
-  All native acceptance testing for this slice remains pending.
 
 RETAINED CO-OP TAKES
 - If a Take reply no longer fits, it waits instead of dropping overflow. Free
   backpack room; the held reply completes even after closing the terminal.
 - New transfers remain blocked until it completes. Preserve recovery evidence
   on uncertainty/disconnect; this adds no automatic crash refund/replay.
-- Store/disk return behavior is unchanged. See M2 completion notes below.
 
-M2 LOADOUTS - IMPLEMENTATION COMPLETE
+LOADOUTS: RESTOCKING
 - Host and remote clients: Terminal -> Loadouts -> select a saved profile ->
   Restock backpack. Cancel restock or close to stop future batches. Exact supplied
   variants top up the backpack only; no auto-craft, surplus clearing or overflow drop.
@@ -340,7 +333,7 @@ M2 LOADOUTS - IMPLEMENTATION COMPLETE
 - Native/co-op acceptance remains deferred. Preserve evidence on uncertain
   disconnect/crash outcomes; no automatic replay/refund guarantee is added.
 
-ROUTING PRESETS (M3)
+ROUTING PRESETS
 - Open interface settings or a drive cabinet's Settings, then Presets.
 - Name and Save current to capture that target's priority/filter. Replace from
   target, Rename and Delete edit only your private saved presets.
@@ -350,9 +343,8 @@ ROUTING PRESETS (M3)
   changes nothing further. No contents, device names or access permissions are copied.
 - Names such as Ammo do not classify items. Save current captures the target,
   not uncommitted after-values. A changed/replaced target requires a fresh review.
-- Update all peers together. Native/co-op acceptance testing remains pending.
 
-KEEP STOCK (M4)
+KEEP STOCK
 - Terminal -> Keep stock. Select visible stored supply and Save target; 0 removes.
 - Targets are personal per controller. Stored excludes backpack and station output.
 - Select a recipe explicitly. Crafts 0 uses the capped shortage batch; positive
@@ -362,10 +354,10 @@ KEEP STOCK (M4)
 - No automatic replenishment, ingredient recursion or reservation across plans.
 - Refresh after a timeout; mutations are not retried. Inspect Craft before repeating
   an uncertain confirmation. Update all peers for the new packages/window.
-- Native/Steam acceptance remains deferred. jobs.dat v2 requires a matching reader;
+- jobs.dat v2 requires a matching reader;
   use the matching whole-save/build backup for rollback, not individual files.
 
-SUPPLY BOARD (M5)
+SUPPLY BOARD
 - Terminal -> Supply. Native controller build authority is required to Create board.
 - The board owner adds/revokes exact known player names or IDs. Only members see
   projects; board membership gives no storage/deposit/crafting permissions.
@@ -381,4 +373,3 @@ SUPPLY BOARD (M5)
   ordinary Store/Take/restock/cabinet behavior after the shared retained-return change.
 - Preserve supplyboards.dat and all generations/candidates. Interrupted pending
   headroom needs inspection, never a guessed credit/refund/replay or backup rollback.
-- Native/Steam/lifecycle/fault acceptance remains deferred; implementation is built.

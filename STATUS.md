@@ -1,0 +1,48 @@
+# Where the work stands
+
+Updated December 31, 2026. Check it against `git log --oneline main..` and `git branch --no-merged main`, and update it with each merge, release or owner test.
+
+## Released
+
+Mod pack 2026.12.31, built from `5b97b54`: everything up to the Surveillance Camera, wires, drones and the earlier milestones.
+
+On `main` but **not released**: the Power Alerter with the monitor's Power page, and half stacks (Shift and right-click in the terminal).
+
+## Built and tested by script, waiting for the owner
+
+Each branch builds on the one before, so merging the last brings all of them. They are local until the owner approves a push.
+
+| Mod | Test kit | Adds | Suites |
+|---|---|---|---|
+| `feat/trap-watch` | `feat/trap-steps` | Traps page: health, power and ammo | `rsc-traps` |
+| `feat/machine-watch` | `feat/machine-steps` | Machines page: fuel, orders, molten metal, collectors | `rsc-machines` |
+| `feat/power-panel` | `feat/power-panel-steps` | Power Panel: devices, groups, day and night | `rsc-panel` |
+| `feat/panel-stations` | `feat/panel-station-steps` | Fires, smelting and Auto-off on the panel; these documents | `rsc-panel-fire` |
+
+## Next, in this order
+
+1. The owner plays `rsc-traps-feel`: six turns for traps, machines, the Power Panel and fires. Fix what they find.
+2. With their go-ahead: merge both stacks to `main` and push.
+3. One release with the Power Alerter, half stacks, traps, machines and the panel: `check.py --all` on the merged `main`, a practice run of
+   `release.py`, then ask again before `--publish`.
+
+## Not tested
+
+- **A second player** at: the Traps, Machines and Power pages, the alerter's light, half stacks, the Power Panel, a forge with smelting turned off, the
+  camera fix of pack 2026.12.31, dock waypoints on their map, the Beacon-Pad.
+- Powered doors on the panel, and switching devices in areas that are not loaded. Solar banks at night, motion sensors, the apiary and the chicken coop.
+- A dedicated server, many monitors on a very large storage, a crash in the middle of a transfer.
+- The deferred by-hand acceptance of M0 to M5 (the `*-TEST-GUIDE.md` files). Their scripted suites pass.
+
+## Known problems
+
+- **Co-op freezes** about an hour after an Epic connection starts. A direct connection is the chosen solution, not confirmed yet: see
+  [GAME-3.5.md](GAME-3.5.md#co-op-freezes-after-about-an-hour).
+- A trap that a panel turned off stays off if its Power Alerter is taken away, until the alerter is back or the panel is gone.
+- A trap that is destroyed leaves the Traps page without an alert.
+- A lost reply to a transfer can stay unresolved after a crash. The mod then holds and reports; it does not guess.
+
+## Ideas that came up, none approved
+
+Ordering at the chemistry station; refuelling and reloading from storage; panel groups for the blood moon or to save power; an alert for destroyed traps;
+night vision or motion alerts for cameras; "string" points that show a wire as a pipe; gas cost by weight; vehicle storage; removing the conduit code.
