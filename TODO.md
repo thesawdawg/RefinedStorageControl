@@ -56,7 +56,7 @@ Current handoff: WIRE-STATUS.md.
 - [x] Owner tried the Stations tab by hand: "all buttons and settings make sense" (`rsc-traps-feel`, December 31, 2026).
 - [x] Found by the owner: no menu showed which tab is open. Every window now marks the chosen tab, row or button in blue.
 - [x] Asked for by the owner: manage all machines and their materials in the Stations tab. Passes its scripted game test (`rsc-station-pane`).
-- [ ] Owner tries the new Stations tab by hand.
+- [x] Owner tried the new Stations tab and the blue marks by hand: "everything is clear and works well" (`rsc-station-pane-feel`, January 1, 2027).
 - [x] Orders at the chemistry station and the cement mixer; alerts for drones that need help; the Power Panel leaves nothing stuck off.
 - [ ] Later, if wanted: groups that turn on for the blood moon, or off when a source runs low.
 - [x] Owner tried the Power Alerter by hand: "it looks perfect to me" (`rsc-power-feel`, December 31, 2026).

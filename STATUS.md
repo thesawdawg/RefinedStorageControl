@@ -1,6 +1,6 @@
 # Where the work stands
 
-Updated December 31, 2026. Check it against `git log --oneline main..` and `git branch --no-merged main`, and update it with each merge, release or owner test.
+Updated January 1, 2027. Check it against `git log --oneline main..` and `git branch --no-merged main`, and update it with each merge, release or owner test.
 
 ## Released
 
@@ -8,10 +8,11 @@ Mod pack 2026.12.31, built from `5b97b54`: everything up to the Surveillance Cam
 
 On `main` but **not released**: the Power Alerter with the monitor's Power page, and half stacks (Shift and right-click in the terminal).
 
-## Built and tested by script, waiting for the owner
+## Built and accepted by the owner, waiting for the merge
 
 The owner played `rsc-traps-feel` on December 31, 2026 and accepted all six turns. They asked for two things: a clear mark on the open tab (done), and
-one place for all machines and their materials (built, last row; they have not tried it yet).
+one place for all machines and their materials (last row). They tried both on January 1, 2027 in `rsc-station-pane-feel`:
+"this meets my expectations for now and works well".
 
 Each branch builds on the one before, so merging the last brings all of them. They are local until the owner approves a push.
 
@@ -28,9 +29,8 @@ Each branch builds on the one before, so merging the last brings all of them. Th
 
 ## Next, in this order
 
-1. The owner tries the new Stations tab and the blue marks by hand.
-2. With their go-ahead: merge both stacks to `main` and push.
-3. One release with the Power Alerter, half stacks, traps, machines, the panel and the Stations tab: `check.py --all` on the merged `main`, a practice run of
+1. With their go-ahead: merge both stacks to `main` and push.
+2. One release with the Power Alerter, half stacks, traps, machines, the panel and the Stations tab: `check.py --all` on the merged `main`, a practice run of
    `release.py`, then ask again before `--publish`.
 
 ## Not tested
