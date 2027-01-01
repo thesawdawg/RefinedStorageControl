@@ -399,6 +399,7 @@ rscMachineNoSupply,UI,UI,false,false,Needs {0}
 rscMachineNoAnimals,UI,UI,false,false,Needs {0}
 rscMachineSupplies,UI,UI,false,false,supplies
 rscMachineBlocked,UI,UI,false,false,Blocked
+rscMachineIdle,UI,UI,false,false,Idle
 rscPowerPanel,blocks,Block,false,false,Power Panel
 rscPowerPanelDesc,blocks,Block,false,false,"Turns traps, lights, doors, switches and power sources on and off from one place. Hang it on a wall and wire it to your storage network. It reaches everything on the wires of each generator, battery bank or solar bank that has a Power Alerter. Put devices in groups to switch them together, by hand or by the time of day. If the panel is removed, the traps and doors that it turned off get their power back."
 rscPanelGroups,UI,UI,false,false,Groups
@@ -448,7 +449,7 @@ rscTabStations,UI,Window,,,Stations
 rscStationBurning,UI,UI,false,false,{0} of {1} fires burn
 rscStationAllOn,UI,UI,false,false,Light all
 rscStationAllOff,UI,UI,false,false,Put all out
-rscStationNone,UI,UI,false,false,"No forge, campfire or chemistry station here yet. Put a storage interface against one and wire it to this network."
+rscStationNone,UI,UI,false,false,"No machines here yet. Put a storage interface against a forge, campfire, workbench or other machine and wire it to this network."
 rscStationLight,UI,UI,false,false,Light fire
 rscStationPutOut,UI,UI,false,false,Put out
 rscStationSmeltingOn,UI,UI,false,false,Smelting: on
@@ -458,5 +459,20 @@ rscStationAutoOffOff,UI,UI,false,false,Auto-off: off
 rscStationSmeltingTip,UI,UI,false,false,"Off leaves raw material in the forge as it is. Orders are still made from metal that is already molten."
 rscStationAutoOffTip,UI,UI,false,false,"On puts the fire out when nothing is ordered and nothing is left to smelt, to save fuel."
 rscStationSmeltingIsOff,UI,UI,false,false,"Smelting is off here. Turn it on again in the Stations tab of a storage terminal."
-rscStationMolten,UI,UI,false,false,Molten: {0}
+rscStationRaw,UI,UI,false,false,"Raw material"
+rscStationMetal,UI,UI,false,false,"Molten metal"
+rscStationNothingMolten,UI,UI,false,false,"None yet"
+rscStationOrders,UI,UI,false,false,"Orders"
+rscStationNoOrders,UI,UI,false,false,"No orders"
+rscStationWaits,UI,UI,false,false,"waits"
+rscStationFinished,UI,UI,false,false,"Finished"
+rscStationNothingFinished,UI,UI,false,false,"Nothing finished"
+rscStationCollectAll,UI,UI,false,false,"Collect all"
+rscStationMake,UI,UI,false,false,"Make"
+rscStationLoad,UI,UI,false,false,"Load"
+rscStationOrder,UI,UI,false,false,"Order"
+rscStationNext,UI,UI,false,false,"next {0} in {1}"
+rscStationIngredients,UI,UI,false,false,"Ingredients come straight from your storage when an order starts."
+rscStationLoadHint,UI,UI,false,false,"Click: whole stack   Right-click: one   Shift + right-click: half. Click what is inside the machine to put it back."
+rscStationNothingToLoad,UI,UI,false,false,"Your storage has no fuel or raw material for this machine."
 rscStationLeft,UI,UI,false,false,{0} more stations do not fit in this list.

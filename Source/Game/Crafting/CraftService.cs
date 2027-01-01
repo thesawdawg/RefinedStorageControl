@@ -108,8 +108,9 @@ namespace RefinedStorageControl.Game.Crafting
 
         // ---- terminal ----
 
+        // "only" is the key of a single station to order from, or 0 for the best of all.
         public static bool List(PlatformUserIdentifierAbs user, EntityPlayer player, Vector3i terminal,
-            out List<CraftOption> options, out string reason)
+            out List<CraftOption> options, out string reason, long only = 0)
         {
             options = new List<CraftOption>();
             if (Jobs == null || player == null)
@@ -120,7 +121,7 @@ namespace RefinedStorageControl.Game.Crafting
             if (!TransferService.TryResolveNetwork(terminal, out var net, out reason))
                 return false;
             var world = GameManager.Instance.World;
-            var stations = Station.Around(world, net.Interfaces);
+            var stations = Station.Around(world, net.Interfaces).Where(s => only == 0 || s.station.SortKey == only).ToList();
             if (stations.Count == 0)
             {
                 reason = "no workbench, forge or other station touches an interface";
@@ -177,7 +178,7 @@ namespace RefinedStorageControl.Game.Crafting
         }
 
         public static bool Request(PlatformUserIdentifierAbs user, EntityPlayer player, Vector3i terminal, int recipeIndex,
-            string itemName, int crafts, out string message, Guid expectedController = default(Guid))
+            string itemName, int crafts, out string message, Guid expectedController = default(Guid), long only = 0)
         {
             if (Jobs == null || player == null || user == null)
             {
@@ -199,6 +200,8 @@ namespace RefinedStorageControl.Game.Crafting
             crafts = Mathf.Clamp(crafts, 1, MaxCraftsPerRequest);
             var eff = Resolve(recipe, player, timing: false);
             var candidates = Evaluate(GameManager.Instance.World, net, user, eff, crafts);
+            if (only != 0)
+                candidates.RemoveAll(c => c.Station.SortKey != only);
             if (candidates.Count == 0)
             {
                 message = "no connected station can craft this";
@@ -928,11 +931,11 @@ namespace RefinedStorageControl.Game.Crafting
         {
             if (eff.Stacks.Count == 0)
                 return "no ingredients";
-            return string.Join(", ", eff.Stacks.Select(s => s.count + " " + s.itemValue.ItemClass.GetLocalizedItemName()));
+            return string.Join(", ", eff.Stacks.Select(s => s.count + " " + Station.NameOf(s.itemValue.ItemClass)));
         }
 
         private static string Missing(int type, int by) =>
-            "missing " + by + " " + (ItemClass.GetForId(type)?.GetLocalizedItemName() ?? "?");
+            "missing " + by + " " + (ItemClass.GetForId(type) is ItemClass kind ? Station.NameOf(kind) : "?");
 
         private static string Name(Recipe recipe) => recipe.GetOutputItemClass()?.GetLocalizedItemName() ?? recipe.GetName();
 

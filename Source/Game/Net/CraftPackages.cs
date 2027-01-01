@@ -26,12 +26,14 @@ namespace RefinedStorageControl.Game.Net
         private string _itemName = "";
         private int _crafts;
         private int _requestId;
+        private long _station;
 
         public override NetPackageDirection PackageDirection => NetPackageDirection.ToServer;
 
         internal NetPackageRscCraft Setup(Vector3i pos, CraftAction action, int recipeIndex = -1, string itemName = null,
-            int crafts = 0, int requestId = 0)
+            int crafts = 0, int requestId = 0, long station = 0)
         {
+            _station = station;
             _pos = pos;
             _action = action;
             _recipeIndex = recipeIndex;
@@ -49,6 +51,7 @@ namespace RefinedStorageControl.Game.Net
             _itemName = _br.ReadString();
             _crafts = _br.ReadInt32();
             _requestId = _br.ReadInt32();
+            _station = _br.ReadInt64();
         }
 
         public override void write(PooledBinaryWriter _bw)
@@ -60,6 +63,7 @@ namespace RefinedStorageControl.Game.Net
             ((BinaryWriter)_bw).Write(_itemName);
             ((BinaryWriter)_bw).Write(_crafts);
             ((BinaryWriter)_bw).Write(_requestId);
+            ((BinaryWriter)_bw).Write(_station);
         }
 
         public override void ProcessPackage(World _world, GameManager _callbacks)
@@ -78,11 +82,11 @@ namespace RefinedStorageControl.Game.Net
             switch (_action)
             {
                 case CraftAction.List:
-                    if (!CraftService.List(user, player, _pos, out options, out error))
+                    if (!CraftService.List(user, player, _pos, out options, out error, _station))
                         options = new List<CraftOption>();
                     break;
                 case CraftAction.Request:
-                    CraftService.Request(user, player, _pos, _recipeIndex, _itemName, _crafts, out message);
+                    CraftService.Request(user, player, _pos, _recipeIndex, _itemName, _crafts, out message, only: _station);
                     break;
                 case CraftAction.Cancel:
                     CraftService.Cancel(user, _requestId, out message);

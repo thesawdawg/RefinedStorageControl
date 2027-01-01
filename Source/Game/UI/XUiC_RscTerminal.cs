@@ -23,13 +23,12 @@ namespace RefinedStorageControl.Game.UI
         public const string WindowGroup = "rscTerminal";
         private const float RefreshSeconds = 0.5f;
         private const float ClientRefreshSeconds = 1f;
-        private const float CraftListSeconds = 5f;
 
         private static Vector3i _pendingPos;
 
         private ITerminalBackend _backend;
         private NetworkPanelSession _network;
-        private StationPanelSession _stations;
+        private XUiC_RscStations _stations;
         private bool _networkMode, _stationMode;
         private XUiC_RscCell[] _netCells = new XUiC_RscCell[0];
         private XUiC_RscCell[] _bagCells = new XUiC_RscCell[0];
@@ -47,15 +46,10 @@ namespace RefinedStorageControl.Game.UI
         private bool _markFavorites;
 
         private static bool _crafting;
-        private ICraftBackend _craft;
+        private CraftPicker _craft;
         private readonly List<CraftOption> _shownOptions = new List<CraftOption>();
         private int _seenCraftVersion = -1;
         private readonly ChosenButtons _chosen = new ChosenButtons();
-        private int _selectedRecipe = -1;
-        private int _amount = 1;
-        private float _craftListIn;
-        private float _craftPollIn;
-        private int _lastPending;
 
         public static void Open(EntityPlayerLocal player, Vector3i pos)
         {
@@ -84,7 +78,7 @@ namespace RefinedStorageControl.Game.UI
             Button("btnCategory", () =>
             {
                 _category = TerminalView.NextCategory(_category,
-                    _crafting ? OptionItems(_craft?.Options) : ViewItems(_backend?.Entries));
+                    _crafting ? CraftPicker.Items(_craft?.Options) : ViewItems(_backend?.Entries));
                 _netPage = 0;
                 ApplySearch();
             });
@@ -110,17 +104,6 @@ namespace RefinedStorageControl.Game.UI
             _chosen.Add(this, "btnDiagDevices", () => _network?.Section == 0);
             _chosen.Add(this, "btnDiagProviders", () => _network?.Section == 1);
             _chosen.Add(this, "btnDiagMissing", () => _network?.Section == 2);
-            Button("btnFiresOn", () => Guard(() => _stations.SetAll(true)));
-            Button("btnFiresOff", () => Guard(() => _stations.SetAll(false)));
-            Button("btnStationPrev", () => _stations.Move(-1));
-            Button("btnStationNext", () => _stations.Move(1));
-            for (int i = 0; i < StationPanelSession.Rows; i++)
-            {
-                int row = i;
-                Button("stationFire" + i, () => Guard(() => _stations.Click(row, StationAction.Fire)));
-                Button("stationSmelt" + i, () => Guard(() => _stations.Click(row, StationAction.Smelting)));
-                Button("stationAuto" + i, () => Guard(() => _stations.Click(row, StationAction.AutoOff)));
-            }
             Button("btnRecovery", () => XUiC_RscRecovery.Open(Player));
             Button("btnLoadouts", () => XUiC_RscLoadouts.Open(Player, _pendingPos));
             Button("btnStock", () => XUiC_RscStock.Open(Player, _pendingPos));
@@ -132,23 +115,12 @@ namespace RefinedStorageControl.Game.UI
             Button("btnDiagRefresh", () => Guard(_network.Refresh));
             Button("btnDiagPrev", () => Guard(() => _network.Move(-1)));
             Button("btnDiagNext", () => Guard(() => _network.Move(1)));
-            Button("btnCraftLess", () => SetAmount(_amount - 1));
-            Button("btnCraftMore", () => SetAmount(_amount + 1));
-            Button("btnCraftMax", () => SetAmount(Math.Max(1, Selected()?.Max ?? 1)));
-            Button("btnCraft", () =>
-            {
-                var option = Selected();
-                if (option != null)
-                    Guard(() => _craft.Request(option, _amount));
-                _craftListIn = 0.3f;
-            });
-            Button("btnCraftCancel", () =>
-            {
-                var pending = _craft?.Pending;
-                if (pending != null && pending.Count > 0)
-                    Guard(() => _craft.Cancel(pending[pending.Count - 1].Id));
-                _craftListIn = 0.3f;
-            });
+            Button("btnCraftLess", () => _craft.SetAmount(_craft.Amount - 1));
+            Button("btnCraftMore", () => _craft.SetAmount(_craft.Amount + 1));
+            Button("btnCraftMax", () => _craft.SetMost());
+            Button("btnCraft", () => Guard(_craft.Order));
+            Button("btnCraftCancel", () => Guard(_craft.Cancel));
+            _stations = GetChildByType<XUiC_RscStations>();
         }
 
         public override void OnOpen()
@@ -158,7 +130,7 @@ namespace RefinedStorageControl.Game.UI
                 ? (ITerminalBackend)new HostTerminalBackend(Player)
                 : new ClientTerminalBackend();
             _networkMode = _stationMode = false;
-            _stations = new StationPanelSession(Player, _pendingPos, RefreshBindings);
+            _stations.Show(_pendingPos);
             _network = new NetworkPanelSession(Player, _pendingPos, RefreshBindings);
             Guard(_network.Refresh);
             _netPage = 0;
@@ -167,15 +139,10 @@ namespace RefinedStorageControl.Game.UI
             _markFavorites = false;
             _refreshIn = RefreshInterval;
             Guard(() => _backend.Open(_pendingPos));
-            _craft = ConnectionManager.Instance.IsServer
-                ? (ICraftBackend)new HostCraftBackend(Player, _pendingPos)
-                : new ClientCraftBackend();
+            _craft = new CraftPicker(Player, _pendingPos);
             _seenCraftVersion = -1;
-            _selectedRecipe = -1;
-            _amount = 1;
-            _lastPending = 0;
             if (_crafting)
-                Guard(ListRecipes);
+                Guard(_craft.List);
             Guard(Sync);
         }
 
@@ -184,7 +151,7 @@ namespace RefinedStorageControl.Game.UI
             base.OnClose();
             _backend?.Close();
             _network?.Close();
-            _stations?.Close();
+            _stations?.Hide();
         }
 
         public override void Update(float _dt)
@@ -195,7 +162,7 @@ namespace RefinedStorageControl.Game.UI
                 return;
             if (_stationMode)
             {
-                Guard(_stations.Tick);
+                Guard(() => _stations.Tick(_dt));
                 return;
             }
             _refreshIn -= _dt;
@@ -205,7 +172,7 @@ namespace RefinedStorageControl.Game.UI
                 Guard(_backend.Refresh);
             }
             if (_crafting)
-                Guard(() => TickCrafting(_dt));
+                Guard(() => _craft.Tick(_dt));
             Guard(Sync);
         }
 
@@ -224,45 +191,9 @@ namespace RefinedStorageControl.Game.UI
                 _seenVersion = _backend.Version;
                 _seenCraftVersion = _craft.Version;
                 Guard(_backend.Refresh);
-                if (_crafting) Guard(ListRecipes);
+                if (_crafting) Guard(_craft.List);
                 Guard(Sync);
             }
-            RefreshBindings();
-        }
-
-        // Recipe counts change as storage and requests change: list again every
-        // few seconds and soon after a countdown ends; clients also poll the
-        // countdown while one runs.
-        private void TickCrafting(float dt)
-        {
-            var pending = _craft.Pending;
-            if (pending.Count != _lastPending)
-            {
-                _lastPending = pending.Count;
-                _craftListIn = Math.Min(_craftListIn, 0.5f);
-            }
-            _craftListIn -= dt;
-            if (_craftListIn <= 0f)
-                ListRecipes();
-            _craftPollIn -= dt;
-            if (pending.Count > 0 && _craftPollIn <= 0f)
-            {
-                _craftPollIn = 1f;
-                _craft.Poll();
-            }
-        }
-
-        private void ListRecipes()
-        {
-            _craftListIn = CraftListSeconds;
-            _craft.List();
-        }
-
-        private CraftOption Selected() => _craft?.Options?.Find(o => o.RecipeIndex == _selectedRecipe);
-
-        private void SetAmount(int amount)
-        {
-            _amount = Math.Max(1, Math.Min(CraftService.MaxCraftsPerRequest, amount));
             RefreshBindings();
         }
 
@@ -315,7 +246,7 @@ namespace RefinedStorageControl.Game.UI
             {
                 var options = _craft.Options;
                 _shownOptions.Clear();
-                foreach (int i in TerminalView.Arrange(OptionItems(options), _search?.Text, _category, _sort, Favorites.Names))
+                foreach (int i in TerminalView.Arrange(CraftPicker.Items(options), _search?.Text, _category, _sort, Favorites.Names))
                     _shownOptions.Add(options[i]);
                 int craftPages = Math.Max(1, (_shownOptions.Count + _netCells.Length - 1) / Math.Max(1, _netCells.Length));
                 _netPage = Math.Min(_netPage, craftPages - 1);
@@ -344,18 +275,6 @@ namespace RefinedStorageControl.Game.UI
             return items;
         }
 
-        private static List<ViewItem> OptionItems(List<CraftOption> options)
-        {
-            var items = new List<ViewItem>(options?.Count ?? 0);
-            if (options != null)
-                foreach (var o in options)
-                {
-                    var cls = o.Output.ItemClass;
-                    items.Add(new ViewItem(cls.GetLocalizedItemName(), cls.GetItemName(), o.Max, 0, cls.Groups));
-                }
-            return items;
-        }
-
         private int ShownCount => _crafting ? _shownOptions.Count : _shown.Count;
 
         private void ShowNet()
@@ -371,7 +290,7 @@ namespace RefinedStorageControl.Game.UI
                     if (n < _shownOptions.Count)
                     {
                         var o = _shownOptions[n];
-                        cell.Set(o.Output, o.Max, false, recipe: true, selected: o.RecipeIndex == _selectedRecipe);
+                        cell.Set(o.Output, o.Max, false, recipe: true, selected: o.RecipeIndex == _craft.Recipe);
                         cell.Favorite = Favorites.Names.Contains(o.Output.ItemClass.GetItemName());
                     }
                     else
@@ -432,11 +351,8 @@ namespace RefinedStorageControl.Game.UI
                 var option = _shownOptions[cell.Index];
                 if (_markFavorites)
                     Favorites.Toggle(option.Output.ItemClass.GetItemName());
-                else if (option.RecipeIndex != _selectedRecipe)
-                {
-                    _selectedRecipe = option.RecipeIndex;
-                    _amount = 1;
-                }
+                else
+                    _craft.Choose(option);
                 ApplySearch();
                 RefreshBindings();
                 return;
@@ -492,12 +408,11 @@ namespace RefinedStorageControl.Game.UI
         {
             if (bindingName.StartsWith("diagrow") && int.TryParse(bindingName.Substring(7), out int row) && row >= 0 && row < 6)
             { value = _network?.Row(row) ?? ""; return true; }
-            if (bindingName.StartsWith("station"))
-            { value = bindingName == "stationmode" ? _stationMode.ToString() : _stations?.Text(bindingName.Substring(7)) ?? StationPanelSession.Blank(bindingName.Substring(7)); return true; }
             switch (bindingName)
             {
                 case "transferdetails": value = _backend?.TransferDetails ?? ""; return true;
                 case "hastransferresult": value = (_backend != null && _backend.Pending == 0 && !string.IsNullOrEmpty(_backend.TransferDetails)).ToString(); return true;
+                case "stationmode": value = _stationMode.ToString(); return true;
                 case "networkmode": value = _networkMode.ToString(); return true;
                 case "inventorymode": value = (!_networkMode && !_stationMode).ToString(); return true;
                 case "diagsummary": value = _network?.Summary ?? ""; return true;
@@ -515,7 +430,7 @@ namespace RefinedStorageControl.Game.UI
                     if (!_crafting && pending == 0 && !string.IsNullOrEmpty(_backend.TransferDetails))
                     { value = _backend.Status; return true; }
                     if (_crafting && _craft != null)
-                        value = _craft.Error ?? _craft.Status ?? _backend.Status ?? "";
+                        value = _craft.Status ?? _backend.Status ?? "";
                     else
                         value = _backend.Error ?? (pending > 0 ? "Storing... " + pending + " left" : _backend.Status ?? "");
                     return true;
@@ -529,30 +444,10 @@ namespace RefinedStorageControl.Game.UI
                 case "craftmode":
                     value = _crafting.ToString();
                     return true;
-                case "craftinfo":
-                    var selected = _crafting ? Selected() : null;
-                    value = selected == null
-                        ? Localization.Get("rscCraftPick")
-                        : selected.Output.ItemClass.GetLocalizedItemName()
-                          + (selected.PerCraft > 1 ? " (x" + selected.PerCraft + " each)" : "") + ": " + selected.Info;
-                    return true;
-                case "craftamount":
-                    value = _amount.ToString();
-                    return true;
-                case "craftpending":
-                    var waiting = _crafting ? _craft?.Pending : null;
-                    if (waiting == null || waiting.Count == 0)
-                        value = "";
-                    else
-                    {
-                        var last = waiting[waiting.Count - 1];
-                        value = last.Crafts + "x " + last.Item + " in " + Math.Ceiling(last.SecondsLeft) + "s"
-                            + (waiting.Count > 1 ? " (+" + (waiting.Count - 1) + ")" : "");
-                    }
-                    return true;
-                case "haspending":
-                    value = (_crafting && _craft != null && _craft.Pending.Count > 0).ToString();
-                    return true;
+                case "craftinfo": value = _crafting && _craft != null ? _craft.Info() : Localization.Get("rscCraftPick"); return true;
+                case "craftamount": value = (_craft?.Amount ?? 1).ToString(); return true;
+                case "craftpending": value = _crafting && _craft != null ? _craft.Waiting() : ""; return true;
+                case "haspending": value = (_crafting && _craft != null && _craft.IsWaiting).ToString(); return true;
                 case "category":
                     value = TerminalView.Find(_category).Label;
                     return true;

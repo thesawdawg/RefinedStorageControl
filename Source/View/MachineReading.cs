@@ -10,7 +10,7 @@ namespace RefinedStorageControl.View
     /// What a machine is doing. The first group is for stations that burn fuel; Working has an order and Burning only heats. The second is
     /// for collectors such as the dew collector.
     /// </summary>
-    public enum MachineState { Working, Burning, Off, InUse, NotLit, NoFuel, OutputFull, Filling, Full, NoSupply, NoAnimals, Blocked }
+    public enum MachineState { Working, Burning, Off, InUse, NotLit, NoFuel, OutputFull, Filling, Full, NoSupply, NoAnimals, Blocked, Idle }
 
     /// <summary>One machine beside an interface.</summary>
     public sealed class MachineReading

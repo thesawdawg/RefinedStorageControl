@@ -12,7 +12,7 @@ namespace RefinedStorageControl.Game.Crafting
     {
         public const string Usage =
             "rsc craft jobs - terminal crafting: countdowns, queued jobs, items waiting, keepalive and banked XP\n"
-            + "rsc craft stations - what each terminal reaches with a fire: fuel, smelting and Auto-off";
+            + "rsc craft stations - the machines that each terminal reaches: fire, fuel, smelting, Auto-off and finished items";
 
         public static void Dispatch(List<string> args)
         {
@@ -49,10 +49,11 @@ namespace RefinedStorageControl.Game.Crafting
         private static string Describe(StationRow row)
         {
             var te = GameManager.Instance.World.GetTileEntity(NetworkReach.Place(row.Id)) as TileEntityWorkstation;
+            int finished = te == null ? row.Reading.Ready : Sum(te.Output);
             int Sum(IEnumerable<ItemStack> stacks) => stacks.Where(s => s != null && !s.IsEmpty()).Sum(s => s.count);
             return " [" + row.Reading.Block + " | " + (row.Burns ? "on" : "off") + " | " + row.Reading.State + " | fuel " + row.Reading.Fuel
                 + (row.CanSmelt && te != null ? " | smelting " + (row.Smelts ? "on" : "off") + " raw " + Sum(te.Input.Take(te.InputSlotCount))
-                    + " melted " + Sum(te.Input.Skip(te.InputSlotCount)) : "") + " | auto-off " + (row.AutoOff ? "on" : "off") + "]";
+                    + " melted " + Sum(te.Input.Skip(te.InputSlotCount)) : "") + " | auto-off " + (row.AutoOff ? "on" : "off") + (finished > 0 ? " | finished " + finished : "") + "]";
         }
 
         public static string Where(long key)

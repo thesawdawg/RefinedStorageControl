@@ -77,8 +77,14 @@ POWER PANEL
   power back.
 
 STATIONS IN THE TERMINAL
-- Put a storage interface against a forge, campfire or chemistry station. The Stations tab
-  of a terminal then shows its fuel, its order and the molten metal.
+- Put a storage interface against a forge, campfire, workbench, chemistry station, cement
+  mixer, dew collector, apiary or chicken coop. The Stations tab of a terminal lists them
+  all. Click one to see what is inside.
+- Load puts fuel, and ore or scrap for a forge, in from your storage. Click for a whole
+  stack, right-click for one, Shift and right-click for half.
+- Click something inside the machine to put it back into storage. Collect all takes
+  everything that is finished. Molten metal stays in the forge.
+- Make orders at exactly this machine. The Craft tab still picks the best one for you.
 - Light the fire or put it out there, one by one or all at once. Smelting: off keeps raw
   material in a forge as it is, while orders go on. Auto-off puts the fire out when nothing
   is left to do.

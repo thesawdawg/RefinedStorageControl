@@ -26,7 +26,8 @@ namespace RefinedStorageControl.Game.Crafting
             return MonitorJob.Sort(jobs);
         }
 
-        private static IEnumerable<MonitorJob> Queue(Station station)
+        /// <summary>Returns the orders of one station, the one in progress first.</summary>
+        public static IEnumerable<MonitorJob> Queue(Station station)
         {
             var queue = station.Te.Queue;
             double seconds = 0;

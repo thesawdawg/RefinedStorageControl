@@ -29,14 +29,21 @@ internal static class StationTests
         {
             Id = i, Burns = true, CanSmelt = true, AutoOff = i % 2 == 0, Reading = new MachineReading { Block = "chemistryStation", Station = true, Item = "resourceForgedIron",
                 Metals = Enumerable.Range(0, 8).Select(m => new MonitorLine("unit_metal" + m, 9)).ToArray() }
-        }).ToArray() };
+        }).ToArray(), Inside = new StationInside { Id = 7, TakesOrders = true, Fuel = Stacks(3), Raw = Stacks(3), Output = Stacks(12), Stock = Stacks(StationInside.MaxStock),
+            Orders = new[] { new StationOrder { Item = "resourceForgedIron", Count = 3, Seconds = 9 } } } };
         byte[] sent = view.Encode();
-        Check(StationView.Read(sent).Encode().SequenceEqual(sent), "A full list of stations fits into one message.");
+        Check(StationView.Read(sent).Encode().SequenceEqual(sent), "A full list of stations with the content of one fits into one message.");
         byte[] asked = new StationRequest { Action = StationAction.Smelting, Station = 5, On = true }.Encode();
         Check(StationRequest.Read(asked).Station == 5, "A station request survives being sent.");
+        var load = StationRequest.Read(new StationRequest { Action = StationAction.Load, Station = 5, Shown = 6, Part = StationPart.Raw, Count = 50, Item = new byte[] { 1, 2 } }.Encode());
+        Check(load.Shown == 6 && load.Part == StationPart.Raw && load.Count == 50 && load.Item.SequenceEqual(new byte[] { 1, 2 }), "So does what to load.");
+        Reject<InvalidDataException>(() => StationRequest.Read(new StationRequest { Action = StationAction.Collect, Count = -5 }.Encode()),
+            "Nobody can collect less than nothing.");
         asked[0] = 99;
         Reject<InvalidDataException>(() => StationRequest.Read(asked), "An unknown station request is refused.");
     }
+
+    private static StationStack[] Stacks(int count) => Enumerable.Range(0, count).Select(i => new StationStack { Item = new byte[60], Count = i }).ToArray();
 
     private static byte[] Save(StationMarks marks)
     {

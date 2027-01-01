@@ -97,92 +97,162 @@
           </rect>
           <label name="terminalStatus" depth="3" pos="16,-770" width="728" height="40" font_size="20" text="{status}" tooltip="{transferdetails}" color="[lightGrey]" overflow="shrinkcontent" />
         </rect>
-        <!-- Every station with a fire beside an interface of this network. -->
+        <!-- Every machine beside an interface of this network: the list on the left, the chosen one on the right. -->
         <rect name="stationPanel" pos="8,-46" width="744" height="804" visible="{stationmode}" depth="3">
-          <label name="stationCount" depth="3" pos="4,-5" width="440" height="26" font_size="20" text="{stationcount}" overflow="shrinkcontent" />
-          <simplebutton name="btnFiresOn" depth="3" pos="496,-1" width="120" height="30" font_size="18" caption_key="rscStationAllOn" visible="{stationany}" />
-          <simplebutton name="btnFiresOff" depth="3" pos="620,-1" width="120" height="30" font_size="18" caption_key="rscStationAllOff" visible="{stationany}" />
-          <label name="stationMessage" depth="3" pos="4,-38" width="736" height="40" font_size="17" text="{stationmessage}" />
-          <rect name="stationRow0" pos="0,-82" width="744" height="88" visible="{stationshown0}">
-            <sprite depth="1" sprite="menu_empty" width="744" height="88" color="[mediumGrey]" type="sliced" />
-            <sprite depth="2" atlas="ItemIconAtlas" sprite="{stationicon0}" color="{stationtint0}" pos="36,-44" width="58" height="58" pivot="center" foregroundlayer="true" />
-            <label name="stationName0" depth="2" pos="74,-7" width="290" height="24" font_size="20" text="{stationname0}" overflow="shrinkcontent" />
-            <label name="stationState0" depth="2" pos="74,-32" width="290" height="22" font_size="17" text="{stationstate0}" color="{stationcolor0}" overflow="shrinkcontent" />
-            <label name="stationWork0" depth="2" pos="74,-60" width="330" height="22" font_size="16" text="{stationwork0}" overflow="shrinkcontent" />
-            <label name="stationMetal0" depth="2" pos="412,-60" width="324" height="22" font_size="16" text="{stationmetal0}" overflow="shrinkcontent" />
-            <simplebutton name="stationSmelt0" depth="3" pos="372,-9" width="120" height="34" font_size="16" caption="{stationsmelt0}" visible="{stationmelts0}" tooltip_key="rscStationSmeltingTip" />
-            <simplebutton name="stationAuto0" depth="3" pos="496,-9" width="120" height="34" font_size="16" caption="{stationauto0}" tooltip_key="rscStationAutoOffTip" />
-            <simplebutton name="stationFire0" depth="3" pos="620,-9" width="120" height="34" font_size="16" caption="{stationfire0}" />
+          <rect name="stationTab" width="744" height="804" depth="1" controller="RefinedStorageControl.Game.UI.RscStations, RefinedStorageControl">
+            <label name="stationCount" depth="3" pos="4,-5" width="232" height="24" font_size="18" text="{stationcount}" overflow="shrinkcontent" />
+            <simplebutton name="btnFiresOn" depth="3" pos="0,-32" width="116" height="30" font_size="17" caption_key="rscStationAllOn" visible="{stationany}" />
+            <simplebutton name="btnFiresOff" depth="3" pos="122,-32" width="116" height="30" font_size="17" caption_key="rscStationAllOff" visible="{stationany}" />
+            <rect name="stationRow0" pos="0,-72" width="238" height="58" depth="3" on_press="true" visible="{stationrowshown0}">
+              <sprite depth="1" sprite="menu_empty" width="238" height="58" color="{stationrowback0}" type="sliced" />
+              <sprite depth="2" atlas="ItemIconAtlas" sprite="{stationrowicon0}" color="{stationrowtint0}" pos="28,-29" width="46" height="46" pivot="center" foregroundlayer="true" />
+              <label name="stationName0" depth="2" pos="58,-7" width="176" height="24" font_size="19" text="{stationrowname0}" overflow="shrinkcontent" />
+              <label name="stationState0" depth="2" pos="58,-32" width="176" height="20" font_size="16" text="{stationrowstate0}" color="{stationrowcolor0}" effect="outline" overflow="shrinkcontent" />
+            </rect>
+            <rect name="stationRow1" pos="0,-134" width="238" height="58" depth="3" on_press="true" visible="{stationrowshown1}">
+              <sprite depth="1" sprite="menu_empty" width="238" height="58" color="{stationrowback1}" type="sliced" />
+              <sprite depth="2" atlas="ItemIconAtlas" sprite="{stationrowicon1}" color="{stationrowtint1}" pos="28,-29" width="46" height="46" pivot="center" foregroundlayer="true" />
+              <label name="stationName1" depth="2" pos="58,-7" width="176" height="24" font_size="19" text="{stationrowname1}" overflow="shrinkcontent" />
+              <label name="stationState1" depth="2" pos="58,-32" width="176" height="20" font_size="16" text="{stationrowstate1}" color="{stationrowcolor1}" effect="outline" overflow="shrinkcontent" />
+            </rect>
+            <rect name="stationRow2" pos="0,-196" width="238" height="58" depth="3" on_press="true" visible="{stationrowshown2}">
+              <sprite depth="1" sprite="menu_empty" width="238" height="58" color="{stationrowback2}" type="sliced" />
+              <sprite depth="2" atlas="ItemIconAtlas" sprite="{stationrowicon2}" color="{stationrowtint2}" pos="28,-29" width="46" height="46" pivot="center" foregroundlayer="true" />
+              <label name="stationName2" depth="2" pos="58,-7" width="176" height="24" font_size="19" text="{stationrowname2}" overflow="shrinkcontent" />
+              <label name="stationState2" depth="2" pos="58,-32" width="176" height="20" font_size="16" text="{stationrowstate2}" color="{stationrowcolor2}" effect="outline" overflow="shrinkcontent" />
+            </rect>
+            <rect name="stationRow3" pos="0,-258" width="238" height="58" depth="3" on_press="true" visible="{stationrowshown3}">
+              <sprite depth="1" sprite="menu_empty" width="238" height="58" color="{stationrowback3}" type="sliced" />
+              <sprite depth="2" atlas="ItemIconAtlas" sprite="{stationrowicon3}" color="{stationrowtint3}" pos="28,-29" width="46" height="46" pivot="center" foregroundlayer="true" />
+              <label name="stationName3" depth="2" pos="58,-7" width="176" height="24" font_size="19" text="{stationrowname3}" overflow="shrinkcontent" />
+              <label name="stationState3" depth="2" pos="58,-32" width="176" height="20" font_size="16" text="{stationrowstate3}" color="{stationrowcolor3}" effect="outline" overflow="shrinkcontent" />
+            </rect>
+            <rect name="stationRow4" pos="0,-320" width="238" height="58" depth="3" on_press="true" visible="{stationrowshown4}">
+              <sprite depth="1" sprite="menu_empty" width="238" height="58" color="{stationrowback4}" type="sliced" />
+              <sprite depth="2" atlas="ItemIconAtlas" sprite="{stationrowicon4}" color="{stationrowtint4}" pos="28,-29" width="46" height="46" pivot="center" foregroundlayer="true" />
+              <label name="stationName4" depth="2" pos="58,-7" width="176" height="24" font_size="19" text="{stationrowname4}" overflow="shrinkcontent" />
+              <label name="stationState4" depth="2" pos="58,-32" width="176" height="20" font_size="16" text="{stationrowstate4}" color="{stationrowcolor4}" effect="outline" overflow="shrinkcontent" />
+            </rect>
+            <rect name="stationRow5" pos="0,-382" width="238" height="58" depth="3" on_press="true" visible="{stationrowshown5}">
+              <sprite depth="1" sprite="menu_empty" width="238" height="58" color="{stationrowback5}" type="sliced" />
+              <sprite depth="2" atlas="ItemIconAtlas" sprite="{stationrowicon5}" color="{stationrowtint5}" pos="28,-29" width="46" height="46" pivot="center" foregroundlayer="true" />
+              <label name="stationName5" depth="2" pos="58,-7" width="176" height="24" font_size="19" text="{stationrowname5}" overflow="shrinkcontent" />
+              <label name="stationState5" depth="2" pos="58,-32" width="176" height="20" font_size="16" text="{stationrowstate5}" color="{stationrowcolor5}" effect="outline" overflow="shrinkcontent" />
+            </rect>
+            <rect name="stationRow6" pos="0,-444" width="238" height="58" depth="3" on_press="true" visible="{stationrowshown6}">
+              <sprite depth="1" sprite="menu_empty" width="238" height="58" color="{stationrowback6}" type="sliced" />
+              <sprite depth="2" atlas="ItemIconAtlas" sprite="{stationrowicon6}" color="{stationrowtint6}" pos="28,-29" width="46" height="46" pivot="center" foregroundlayer="true" />
+              <label name="stationName6" depth="2" pos="58,-7" width="176" height="24" font_size="19" text="{stationrowname6}" overflow="shrinkcontent" />
+              <label name="stationState6" depth="2" pos="58,-32" width="176" height="20" font_size="16" text="{stationrowstate6}" color="{stationrowcolor6}" effect="outline" overflow="shrinkcontent" />
+            </rect>
+            <rect name="stationRow7" pos="0,-506" width="238" height="58" depth="3" on_press="true" visible="{stationrowshown7}">
+              <sprite depth="1" sprite="menu_empty" width="238" height="58" color="{stationrowback7}" type="sliced" />
+              <sprite depth="2" atlas="ItemIconAtlas" sprite="{stationrowicon7}" color="{stationrowtint7}" pos="28,-29" width="46" height="46" pivot="center" foregroundlayer="true" />
+              <label name="stationName7" depth="2" pos="58,-7" width="176" height="24" font_size="19" text="{stationrowname7}" overflow="shrinkcontent" />
+              <label name="stationState7" depth="2" pos="58,-32" width="176" height="20" font_size="16" text="{stationrowstate7}" color="{stationrowcolor7}" effect="outline" overflow="shrinkcontent" />
+            </rect>
+            <rect name="stationRow8" pos="0,-568" width="238" height="58" depth="3" on_press="true" visible="{stationrowshown8}">
+              <sprite depth="1" sprite="menu_empty" width="238" height="58" color="{stationrowback8}" type="sliced" />
+              <sprite depth="2" atlas="ItemIconAtlas" sprite="{stationrowicon8}" color="{stationrowtint8}" pos="28,-29" width="46" height="46" pivot="center" foregroundlayer="true" />
+              <label name="stationName8" depth="2" pos="58,-7" width="176" height="24" font_size="19" text="{stationrowname8}" overflow="shrinkcontent" />
+              <label name="stationState8" depth="2" pos="58,-32" width="176" height="20" font_size="16" text="{stationrowstate8}" color="{stationrowcolor8}" effect="outline" overflow="shrinkcontent" />
+            </rect>
+            <rect name="stationRow9" pos="0,-630" width="238" height="58" depth="3" on_press="true" visible="{stationrowshown9}">
+              <sprite depth="1" sprite="menu_empty" width="238" height="58" color="{stationrowback9}" type="sliced" />
+              <sprite depth="2" atlas="ItemIconAtlas" sprite="{stationrowicon9}" color="{stationrowtint9}" pos="28,-29" width="46" height="46" pivot="center" foregroundlayer="true" />
+              <label name="stationName9" depth="2" pos="58,-7" width="176" height="24" font_size="19" text="{stationrowname9}" overflow="shrinkcontent" />
+              <label name="stationState9" depth="2" pos="58,-32" width="176" height="20" font_size="16" text="{stationrowstate9}" color="{stationrowcolor9}" effect="outline" overflow="shrinkcontent" />
+            </rect>
+            <simplebutton name="btnStationPrev" depth="3" pos="0,-700" width="40" height="30" font_size="24" caption="&lt;" visible="{stationpaged}" />
+            <label depth="3" pos="48,-703" width="142" height="26" font_size="20" justify="center" text="{stationpage}" overflow="shrinkcontent" />
+            <simplebutton name="btnStationNext" depth="3" pos="198,-700" width="40" height="30" font_size="24" caption="&gt;" visible="{stationpaged}" />
+
+            <label name="stationName" depth="3" pos="254,-4" width="490" height="28" font_size="23" text="{stationname}" overflow="shrinkcontent" />
+            <label name="stationState" depth="3" pos="254,-34" width="490" height="22" font_size="18" text="{stationstate}" color="{stationcolor}" overflow="shrinkcontent" />
+            <simplebutton name="stationFire" depth="3" pos="254,-62" width="156" height="32" font_size="17" caption="{stationfire}" visible="{stationhasfire}" />
+            <simplebutton name="stationAuto" depth="3" pos="418,-62" width="156" height="32" font_size="17" caption="{stationauto}" visible="{stationhasfire}" tooltip_key="rscStationAutoOffTip" />
+            <simplebutton name="stationSmelt" depth="3" pos="582,-62" width="160" height="32" font_size="17" caption="{stationsmelt}" visible="{stationmelts}" tooltip_key="rscStationSmeltingTip" />
+
+            <label depth="3" pos="254,-104" width="190" height="22" font_size="17" text="{stationfuel}" visible="{stationhasfire}" overflow="shrinkcontent" />
+            <grid name="stationFuel" pos="254,-128" rows="1" cols="3" cell_width="60" cell_height="60" repeat_content="true" depth="3">
+              <rect controller="RefinedStorageControl.Game.UI.RscCell, RefinedStorageControl" width="58" height="58" on_press="true" tooltip="{tooltip}">
+                <sprite depth="3" name="border" sprite="menu_empty3px" color="[black]" type="sliced" fillcenter="false" width="58" height="58" />
+                <sprite depth="2" name="bg" sprite="menu_empty" color="{bgcolor}" type="sliced" pos="1,-1" width="56" height="56" />
+                <sprite depth="4" name="icon" atlas="ItemIconAtlas" sprite="{itemicon}" color="{itemiconcolor}" pos="29,-28" width="46" height="46" pivot="center" visible="{hasitem}" foregroundlayer="true" />
+                <sprite depth="5" name="quality" sprite="menu_empty" color="{qualitycolor}" type="sliced" pos="3,-52" width="52" height="4" visible="{hasquality}" />
+                <label depth="6" name="count" text="{itemcount}" pos="2,-32" width="54" height="20" justify="right" font_size="20" effect="outline" overflow="shrinkcontent" />
+              </rect>
+            </grid>
+            <label name="stationOrdered" depth="3" pos="462,-104" width="280" height="22" font_size="17" text="{stationordered}" overflow="shrinkcontent" />
+            <grid name="stationOrders" pos="462,-128" rows="1" cols="4" cell_width="60" cell_height="60" repeat_content="true" depth="3">
+              <rect controller="RefinedStorageControl.Game.UI.RscCell, RefinedStorageControl" width="58" height="58" on_press="true" tooltip="{tooltip}">
+                <sprite depth="3" name="border" sprite="menu_empty3px" color="[black]" type="sliced" fillcenter="false" width="58" height="58" />
+                <sprite depth="2" name="bg" sprite="menu_empty" color="{bgcolor}" type="sliced" pos="1,-1" width="56" height="56" />
+                <sprite depth="4" name="icon" atlas="ItemIconAtlas" sprite="{itemicon}" color="{itemiconcolor}" pos="29,-28" width="46" height="46" pivot="center" visible="{hasitem}" foregroundlayer="true" />
+                <sprite depth="5" name="quality" sprite="menu_empty" color="{qualitycolor}" type="sliced" pos="3,-52" width="52" height="4" visible="{hasquality}" />
+                <label depth="6" name="count" text="{itemcount}" pos="2,-32" width="54" height="20" justify="right" font_size="20" effect="outline" overflow="shrinkcontent" />
+              </rect>
+            </grid>
+            <label name="stationTime0" depth="3" pos="462,-188" width="58" height="18" font_size="15" justify="center" text="{stationtime0}" overflow="shrinkcontent" />
+            <label name="stationTime1" depth="3" pos="522,-188" width="58" height="18" font_size="15" justify="center" text="{stationtime1}" overflow="shrinkcontent" />
+            <label name="stationTime2" depth="3" pos="582,-188" width="58" height="18" font_size="15" justify="center" text="{stationtime2}" overflow="shrinkcontent" />
+            <label name="stationTime3" depth="3" pos="642,-188" width="58" height="18" font_size="15" justify="center" text="{stationtime3}" overflow="shrinkcontent" />
+            <label name="stationFinished" depth="3" pos="254,-214" width="330" height="22" font_size="17" text="{stationfinished}" overflow="shrinkcontent" />
+            <simplebutton name="stationCollect" depth="3" pos="612,-210" width="130" height="26" font_size="16" caption_key="rscStationCollectAll" visible="{stationhasoutput}" />
+            <grid name="stationOutput" pos="254,-240" rows="2" cols="8" cell_width="60" cell_height="60" repeat_content="true" depth="3">
+              <rect controller="RefinedStorageControl.Game.UI.RscCell, RefinedStorageControl" width="58" height="58" on_press="true" tooltip="{tooltip}">
+                <sprite depth="3" name="border" sprite="menu_empty3px" color="[black]" type="sliced" fillcenter="false" width="58" height="58" />
+                <sprite depth="2" name="bg" sprite="menu_empty" color="{bgcolor}" type="sliced" pos="1,-1" width="56" height="56" />
+                <sprite depth="4" name="icon" atlas="ItemIconAtlas" sprite="{itemicon}" color="{itemiconcolor}" pos="29,-28" width="46" height="46" pivot="center" visible="{hasitem}" foregroundlayer="true" />
+                <sprite depth="5" name="quality" sprite="menu_empty" color="{qualitycolor}" type="sliced" pos="3,-52" width="52" height="4" visible="{hasquality}" />
+                <label depth="6" name="count" text="{itemcount}" pos="2,-32" width="54" height="20" justify="right" font_size="20" effect="outline" overflow="shrinkcontent" />
+              </rect>
+            </grid>
+            <label depth="3" pos="254,-306" width="190" height="22" font_size="17" text_key="rscStationRaw" visible="{stationmelts}" overflow="shrinkcontent" />
+            <grid name="stationRaw" pos="254,-330" rows="1" cols="3" cell_width="60" cell_height="60" repeat_content="true" depth="3">
+              <rect controller="RefinedStorageControl.Game.UI.RscCell, RefinedStorageControl" width="58" height="58" on_press="true" tooltip="{tooltip}">
+                <sprite depth="3" name="border" sprite="menu_empty3px" color="[black]" type="sliced" fillcenter="false" width="58" height="58" />
+                <sprite depth="2" name="bg" sprite="menu_empty" color="{bgcolor}" type="sliced" pos="1,-1" width="56" height="56" />
+                <sprite depth="4" name="icon" atlas="ItemIconAtlas" sprite="{itemicon}" color="{itemiconcolor}" pos="29,-28" width="46" height="46" pivot="center" visible="{hasitem}" foregroundlayer="true" />
+                <sprite depth="5" name="quality" sprite="menu_empty" color="{qualitycolor}" type="sliced" pos="3,-52" width="52" height="4" visible="{hasquality}" />
+                <label depth="6" name="count" text="{itemcount}" pos="2,-32" width="54" height="20" justify="right" font_size="20" effect="outline" overflow="shrinkcontent" />
+              </rect>
+            </grid>
+            <label depth="3" pos="462,-306" width="280" height="22" font_size="17" text_key="rscStationMetal" visible="{stationmelts}" overflow="shrinkcontent" />
+            <label name="stationMetal0" depth="3" pos="462,-330" width="138" height="76" font_size="16" text="{stationmetal0}" />
+            <label name="stationMetal1" depth="3" pos="606,-330" width="138" height="76" font_size="16" text="{stationmetal1}" />
+            <label depth="3" pos="254,-316" width="486" height="44" font_size="17" text_key="rscStationIngredients" visible="{stationsupply}" color="190,198,206,255" />
+
+            <rect name="stationOfferPanel" pos="254,-404" width="490" height="330" depth="3" visible="{stationoffers}">
+              <simplebutton name="stationMake" depth="3" pos="0,0" width="110" height="30" font_size="17" caption_key="rscStationMake" visible="{stationcanmake}" />
+              <simplebutton name="stationLoad" depth="3" pos="116,0" width="110" height="30" font_size="17" caption_key="rscStationLoad" visible="{stationcanload}" />
+              <sprite depth="2" style="icon30px" pos="250,-15" sprite="ui_game_symbol_search" pivot="center" />
+              <textfield name="stationSearch" depth="3" pos="268,0" width="220" height="30" search_field="true" clear_button="true" />
+            <grid name="stationOffers" pos="0,-38" rows="3" cols="8" cell_width="60" cell_height="60" repeat_content="true" depth="3">
+              <rect controller="RefinedStorageControl.Game.UI.RscCell, RefinedStorageControl" width="58" height="58" on_press="true" tooltip="{tooltip}">
+                <sprite depth="3" name="border" sprite="menu_empty3px" color="[black]" type="sliced" fillcenter="false" width="58" height="58" />
+                <sprite depth="2" name="bg" sprite="menu_empty" color="{bgcolor}" type="sliced" pos="1,-1" width="56" height="56" />
+                <sprite depth="4" name="icon" atlas="ItemIconAtlas" sprite="{itemicon}" color="{itemiconcolor}" pos="29,-28" width="46" height="46" pivot="center" visible="{hasitem}" foregroundlayer="true" />
+                <sprite depth="5" name="quality" sprite="menu_empty" color="{qualitycolor}" type="sliced" pos="3,-52" width="52" height="4" visible="{hasquality}" />
+                <label depth="6" name="count" text="{itemcount}" pos="2,-32" width="54" height="20" justify="right" font_size="20" effect="outline" overflow="shrinkcontent" />
+              </rect>
+            </grid>
+              <simplebutton name="btnOfferPrev" depth="3" pos="0,-222" width="40" height="28" font_size="22" caption="&lt;" />
+              <label depth="3" pos="48,-225" width="380" height="24" font_size="18" text="{stationofferpage}" overflow="shrinkcontent" />
+              <simplebutton name="btnOfferNext" depth="3" pos="448,-222" width="40" height="28" font_size="22" caption="&gt;" />
+              <label name="stationInfo" depth="3" pos="2,-254" width="486" height="40" font_size="16" text="{stationinfo}" overflow="shrinkcontent" />
+              <rect name="stationMakeBar" pos="0,-298" width="490" height="30" depth="3" visible="{stationmaking}">
+                <simplebutton name="btnMakeLess" depth="3" pos="0,0" width="34" height="28" font_size="22" caption="-" />
+                <label depth="3" pos="36,-3" width="48" height="24" font_size="20" justify="center" text="{stationamount}" overflow="shrinkcontent" />
+                <simplebutton name="btnMakeMore" depth="3" pos="86,0" width="34" height="28" font_size="22" caption="+" />
+                <simplebutton name="btnMakeMax" depth="3" pos="124,0" width="56" height="28" font_size="17" caption_key="rscCraftMax" />
+                <simplebutton name="btnMake" depth="3" pos="184,0" width="86" height="28" font_size="18" caption_key="rscStationOrder" />
+                <label depth="3" pos="276,-4" width="140" height="22" font_size="16" text="{stationwaiting}" color="190,198,206,255" overflow="shrinkcontent" />
+                <simplebutton name="btnMakeCancel" depth="3" pos="420,0" width="68" height="28" font_size="16" caption_key="rscCraftCancel" visible="{stationiswaiting}" />
+              </rect>
+            </rect>
+            <label name="stationMessage" depth="3" pos="4,-746" width="736" height="44" font_size="18" text="{stationmessage}" />
           </rect>
-          <rect name="stationRow1" pos="0,-176" width="744" height="88" visible="{stationshown1}">
-            <sprite depth="1" sprite="menu_empty" width="744" height="88" color="[mediumGrey]" type="sliced" />
-            <sprite depth="2" atlas="ItemIconAtlas" sprite="{stationicon1}" color="{stationtint1}" pos="36,-44" width="58" height="58" pivot="center" foregroundlayer="true" />
-            <label name="stationName1" depth="2" pos="74,-7" width="290" height="24" font_size="20" text="{stationname1}" overflow="shrinkcontent" />
-            <label name="stationState1" depth="2" pos="74,-32" width="290" height="22" font_size="17" text="{stationstate1}" color="{stationcolor1}" overflow="shrinkcontent" />
-            <label name="stationWork1" depth="2" pos="74,-60" width="330" height="22" font_size="16" text="{stationwork1}" overflow="shrinkcontent" />
-            <label name="stationMetal1" depth="2" pos="412,-60" width="324" height="22" font_size="16" text="{stationmetal1}" overflow="shrinkcontent" />
-            <simplebutton name="stationSmelt1" depth="3" pos="372,-9" width="120" height="34" font_size="16" caption="{stationsmelt1}" visible="{stationmelts1}" tooltip_key="rscStationSmeltingTip" />
-            <simplebutton name="stationAuto1" depth="3" pos="496,-9" width="120" height="34" font_size="16" caption="{stationauto1}" tooltip_key="rscStationAutoOffTip" />
-            <simplebutton name="stationFire1" depth="3" pos="620,-9" width="120" height="34" font_size="16" caption="{stationfire1}" />
-          </rect>
-          <rect name="stationRow2" pos="0,-270" width="744" height="88" visible="{stationshown2}">
-            <sprite depth="1" sprite="menu_empty" width="744" height="88" color="[mediumGrey]" type="sliced" />
-            <sprite depth="2" atlas="ItemIconAtlas" sprite="{stationicon2}" color="{stationtint2}" pos="36,-44" width="58" height="58" pivot="center" foregroundlayer="true" />
-            <label name="stationName2" depth="2" pos="74,-7" width="290" height="24" font_size="20" text="{stationname2}" overflow="shrinkcontent" />
-            <label name="stationState2" depth="2" pos="74,-32" width="290" height="22" font_size="17" text="{stationstate2}" color="{stationcolor2}" overflow="shrinkcontent" />
-            <label name="stationWork2" depth="2" pos="74,-60" width="330" height="22" font_size="16" text="{stationwork2}" overflow="shrinkcontent" />
-            <label name="stationMetal2" depth="2" pos="412,-60" width="324" height="22" font_size="16" text="{stationmetal2}" overflow="shrinkcontent" />
-            <simplebutton name="stationSmelt2" depth="3" pos="372,-9" width="120" height="34" font_size="16" caption="{stationsmelt2}" visible="{stationmelts2}" tooltip_key="rscStationSmeltingTip" />
-            <simplebutton name="stationAuto2" depth="3" pos="496,-9" width="120" height="34" font_size="16" caption="{stationauto2}" tooltip_key="rscStationAutoOffTip" />
-            <simplebutton name="stationFire2" depth="3" pos="620,-9" width="120" height="34" font_size="16" caption="{stationfire2}" />
-          </rect>
-          <rect name="stationRow3" pos="0,-364" width="744" height="88" visible="{stationshown3}">
-            <sprite depth="1" sprite="menu_empty" width="744" height="88" color="[mediumGrey]" type="sliced" />
-            <sprite depth="2" atlas="ItemIconAtlas" sprite="{stationicon3}" color="{stationtint3}" pos="36,-44" width="58" height="58" pivot="center" foregroundlayer="true" />
-            <label name="stationName3" depth="2" pos="74,-7" width="290" height="24" font_size="20" text="{stationname3}" overflow="shrinkcontent" />
-            <label name="stationState3" depth="2" pos="74,-32" width="290" height="22" font_size="17" text="{stationstate3}" color="{stationcolor3}" overflow="shrinkcontent" />
-            <label name="stationWork3" depth="2" pos="74,-60" width="330" height="22" font_size="16" text="{stationwork3}" overflow="shrinkcontent" />
-            <label name="stationMetal3" depth="2" pos="412,-60" width="324" height="22" font_size="16" text="{stationmetal3}" overflow="shrinkcontent" />
-            <simplebutton name="stationSmelt3" depth="3" pos="372,-9" width="120" height="34" font_size="16" caption="{stationsmelt3}" visible="{stationmelts3}" tooltip_key="rscStationSmeltingTip" />
-            <simplebutton name="stationAuto3" depth="3" pos="496,-9" width="120" height="34" font_size="16" caption="{stationauto3}" tooltip_key="rscStationAutoOffTip" />
-            <simplebutton name="stationFire3" depth="3" pos="620,-9" width="120" height="34" font_size="16" caption="{stationfire3}" />
-          </rect>
-          <rect name="stationRow4" pos="0,-458" width="744" height="88" visible="{stationshown4}">
-            <sprite depth="1" sprite="menu_empty" width="744" height="88" color="[mediumGrey]" type="sliced" />
-            <sprite depth="2" atlas="ItemIconAtlas" sprite="{stationicon4}" color="{stationtint4}" pos="36,-44" width="58" height="58" pivot="center" foregroundlayer="true" />
-            <label name="stationName4" depth="2" pos="74,-7" width="290" height="24" font_size="20" text="{stationname4}" overflow="shrinkcontent" />
-            <label name="stationState4" depth="2" pos="74,-32" width="290" height="22" font_size="17" text="{stationstate4}" color="{stationcolor4}" overflow="shrinkcontent" />
-            <label name="stationWork4" depth="2" pos="74,-60" width="330" height="22" font_size="16" text="{stationwork4}" overflow="shrinkcontent" />
-            <label name="stationMetal4" depth="2" pos="412,-60" width="324" height="22" font_size="16" text="{stationmetal4}" overflow="shrinkcontent" />
-            <simplebutton name="stationSmelt4" depth="3" pos="372,-9" width="120" height="34" font_size="16" caption="{stationsmelt4}" visible="{stationmelts4}" tooltip_key="rscStationSmeltingTip" />
-            <simplebutton name="stationAuto4" depth="3" pos="496,-9" width="120" height="34" font_size="16" caption="{stationauto4}" tooltip_key="rscStationAutoOffTip" />
-            <simplebutton name="stationFire4" depth="3" pos="620,-9" width="120" height="34" font_size="16" caption="{stationfire4}" />
-          </rect>
-          <rect name="stationRow5" pos="0,-552" width="744" height="88" visible="{stationshown5}">
-            <sprite depth="1" sprite="menu_empty" width="744" height="88" color="[mediumGrey]" type="sliced" />
-            <sprite depth="2" atlas="ItemIconAtlas" sprite="{stationicon5}" color="{stationtint5}" pos="36,-44" width="58" height="58" pivot="center" foregroundlayer="true" />
-            <label name="stationName5" depth="2" pos="74,-7" width="290" height="24" font_size="20" text="{stationname5}" overflow="shrinkcontent" />
-            <label name="stationState5" depth="2" pos="74,-32" width="290" height="22" font_size="17" text="{stationstate5}" color="{stationcolor5}" overflow="shrinkcontent" />
-            <label name="stationWork5" depth="2" pos="74,-60" width="330" height="22" font_size="16" text="{stationwork5}" overflow="shrinkcontent" />
-            <label name="stationMetal5" depth="2" pos="412,-60" width="324" height="22" font_size="16" text="{stationmetal5}" overflow="shrinkcontent" />
-            <simplebutton name="stationSmelt5" depth="3" pos="372,-9" width="120" height="34" font_size="16" caption="{stationsmelt5}" visible="{stationmelts5}" tooltip_key="rscStationSmeltingTip" />
-            <simplebutton name="stationAuto5" depth="3" pos="496,-9" width="120" height="34" font_size="16" caption="{stationauto5}" tooltip_key="rscStationAutoOffTip" />
-            <simplebutton name="stationFire5" depth="3" pos="620,-9" width="120" height="34" font_size="16" caption="{stationfire5}" />
-          </rect>
-          <rect name="stationRow6" pos="0,-646" width="744" height="88" visible="{stationshown6}">
-            <sprite depth="1" sprite="menu_empty" width="744" height="88" color="[mediumGrey]" type="sliced" />
-            <sprite depth="2" atlas="ItemIconAtlas" sprite="{stationicon6}" color="{stationtint6}" pos="36,-44" width="58" height="58" pivot="center" foregroundlayer="true" />
-            <label name="stationName6" depth="2" pos="74,-7" width="290" height="24" font_size="20" text="{stationname6}" overflow="shrinkcontent" />
-            <label name="stationState6" depth="2" pos="74,-32" width="290" height="22" font_size="17" text="{stationstate6}" color="{stationcolor6}" overflow="shrinkcontent" />
-            <label name="stationWork6" depth="2" pos="74,-60" width="330" height="22" font_size="16" text="{stationwork6}" overflow="shrinkcontent" />
-            <label name="stationMetal6" depth="2" pos="412,-60" width="324" height="22" font_size="16" text="{stationmetal6}" overflow="shrinkcontent" />
-            <simplebutton name="stationSmelt6" depth="3" pos="372,-9" width="120" height="34" font_size="16" caption="{stationsmelt6}" visible="{stationmelts6}" tooltip_key="rscStationSmeltingTip" />
-            <simplebutton name="stationAuto6" depth="3" pos="496,-9" width="120" height="34" font_size="16" caption="{stationauto6}" tooltip_key="rscStationAutoOffTip" />
-            <simplebutton name="stationFire6" depth="3" pos="620,-9" width="120" height="34" font_size="16" caption="{stationfire6}" />
-          </rect>
-          <simplebutton name="btnStationPrev" depth="3" pos="0,-743" width="40" height="30" font_size="24" caption="&lt;" visible="{stationpaged}" />
-          <label name="stationPage" depth="3" pos="48,-746" width="502" height="28" font_size="20" text="{stationpage}" overflow="shrinkcontent" />
-          <simplebutton name="btnStationNext" depth="3" pos="700,-743" width="40" height="30" font_size="24" caption="&gt;" visible="{stationpaged}" />
         </rect>
         <rect name="networkPanel" pos="8,-46" width="744" height="804" visible="{networkmode}" depth="3">
           <simplebutton name="btnDiagDevices" depth="3" pos="0,-1" width="142" height="30" font_size="20" caption_key="rscDiagDevices" />

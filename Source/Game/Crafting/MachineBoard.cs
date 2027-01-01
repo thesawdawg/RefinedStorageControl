@@ -21,18 +21,20 @@ namespace RefinedStorageControl.Game.Crafting
                 .Concat(Collectors(world, net.Interfaces).Select(c => Read(world, c))).ToArray();
         }
 
-        /// <summary>Reads a station that burns fuel.</summary>
+        /// <summary>Reads a station. One without a fire never lacks fuel.</summary>
         public static MachineReading Read(Station station)
         {
             var te = station.Te;
             // The station works on the last slot and moves the others up.
             var order = te.Queue.LastOrDefault(e => e?.Recipe?.GetOutputItemClass() != null && e.Multiplier > 0);
             double fuel = FuelLeft(station);
+            bool fire = station.UsesFuel;
             return new MachineReading
             {
                 Block = station.BlockName, Station = true,
-                State = MachineReading.OfStation(station.InUse, order != null, te.IsBurning, station.HasFuel, order != null && order.CraftingTimeLeft < 0,
-                    new StationFire(station).WasPutOut),
+                State = !fire && order == null && !station.InUse ? MachineState.Idle
+                    : MachineReading.OfStation(station.InUse, order != null, te.IsBurning || !fire, station.HasFuel || !fire,
+                        order != null && order.CraftingTimeLeft < 0, fire && new StationFire(station).WasPutOut),
                 Item = order == null ? "" : order.Recipe.GetOutputItemClass().GetItemName(),
                 Count = order == null ? 0 : order.Multiplier * order.Recipe.count,
                 // Only one of the two, and a moment while it burns: the report then stays the same and is not sent again and again.
@@ -40,7 +42,7 @@ namespace RefinedStorageControl.Game.Crafting
                 Ends = te.IsBurning ? Clock(fuel) : 0,
                 Metals = station.DrawsFromStation ? Metals(te) : new MonitorLine[0],
                 X = station.Position.x, Y = station.Position.y, Z = station.Position.z
-            }.Judge(fuel);
+            }.Judge(fire ? fuel : double.MaxValue);
         }
 
         /// <summary>Returns for how many seconds the fuel of a station lasts.</summary>
@@ -58,7 +60,8 @@ namespace RefinedStorageControl.Game.Crafting
                 .Where(m => m.slot < te.Input.Length && te.Input[m.slot] != null && te.Input[m.slot].count > 0)
                 .Take(MachineReading.MaxMetals).Select(m => new MonitorLine("unit_" + m.name, te.Input[m.slot].count)).ToArray();
 
-        private static IEnumerable<TileEntityCollector> Collectors(World world, IEnumerable<Vector3i> interfaces)
+        /// <summary>Returns the collectors beside some interfaces, each once.</summary>
+        public static IEnumerable<TileEntityCollector> Collectors(World world, IEnumerable<Vector3i> interfaces)
         {
             var seen = new HashSet<TileEntityCollector>();
             foreach (var iface in interfaces)
@@ -73,7 +76,8 @@ namespace RefinedStorageControl.Game.Crafting
                 }
         }
 
-        private static MachineReading Read(World world, TileEntityCollector te)
+        /// <summary>Reads a collector.</summary>
+        public static MachineReading Read(World world, TileEntityCollector te)
         {
             var block = te.collector;
             var kinds = block.OrderedSlotOutputs.Keys.ToArray();

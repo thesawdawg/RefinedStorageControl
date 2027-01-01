@@ -73,6 +73,16 @@ namespace RefinedStorageControl.Game.Crafting
             new Vector3i(0, -1, 0), new Vector3i(0, 0, 1), new Vector3i(0, 0, -1)
         };
 
+        /// <summary>Returns the name of an item for players. What a forge has molten is a hidden item without one, so it gets the name in the forge's window.</summary>
+        public static string NameOf(ItemClass kind)
+        {
+            string name = kind.GetItemName();
+            string metal = name.StartsWith("unit_") ? "lbl" + name.Substring(5) : "";
+            return metal.Length > 0 && Localization.Exists(metal) ? Localization.Get(metal) : kind.GetLocalizedItemName();
+        }
+
+        /// <summary>Whether a terminal can order from it.</summary>
+        public bool TakesOrders => Supported.Contains(BlockName);
         public bool UsesFuel => Te.isModuleUsed[FuelModule];
         public bool HasFuel => Te.BurnTotalTimeLeft > 0f;
 

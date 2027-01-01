@@ -821,14 +821,14 @@ namespace RefinedStorageControl.Game.Net
             }
         }
 
-        public static void SendCraft(CraftAction action, int recipeIndex = -1, string itemName = null, int crafts = 0, int requestId = 0)
+        public static void SendCraft(CraftAction action, int recipeIndex = -1, string itemName = null, int crafts = 0, int requestId = 0, long station = 0)
         {
             if (!TerminalPos.HasValue)
                 return;
             if (action == CraftAction.List && CraftOptions.Count == 0)
                 CraftError = "Loading...";
             ConnectionManager.Instance.SendToServer(NetPackageManager.GetPackage<NetPackageRscCraft>()
-                .Setup(TerminalPos.Value, action, recipeIndex, itemName, crafts, requestId));
+                .Setup(TerminalPos.Value, action, recipeIndex, itemName, crafts, requestId, station));
         }
 
         public static void OnCraftState(Vector3i pos, string error, string message, List<CraftOption> options,

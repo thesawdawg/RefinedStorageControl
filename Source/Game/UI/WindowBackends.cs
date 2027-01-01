@@ -138,6 +138,8 @@ namespace RefinedStorageControl.Game.UI
         string Error { get; }
         List<CraftPendingView> Pending { get; }
         string Status { get; }
+        // The key of the only station to order from, or 0 for the best of all.
+        long Station { get; set; }
         void List();
         void Request(CraftOption option, int crafts);
         void Cancel(int requestId);
@@ -162,10 +164,11 @@ namespace RefinedStorageControl.Game.UI
         public string Error { get; private set; }
         public List<CraftPendingView> Pending => CraftService.PendingFor(User);
         public string Status { get; private set; }
+        public long Station { get; set; }
 
         public void List()
         {
-            CraftService.List(User, _player, _pos, out var options, out string reason);
+            CraftService.List(User, _player, _pos, out var options, out string reason, Station);
             Options = options;
             Error = reason;
             Version++;
@@ -174,7 +177,7 @@ namespace RefinedStorageControl.Game.UI
         public void Request(CraftOption option, int crafts)
         {
             CraftService.Request(User, _player, _pos, option.RecipeIndex, option.Output.ItemClass.GetItemName(), crafts,
-                out string message);
+                out string message, only: Station);
             Status = message;
             List();
         }
@@ -197,12 +200,13 @@ namespace RefinedStorageControl.Game.UI
         public List<CraftOption> Options => ClientSession.CraftOptions;
         public string Error => ClientSession.CraftError;
         public List<CraftPendingView> Pending => ClientSession.CraftPending;
+        public long Station { get; set; }
         public string Status => null; // replies land in the terminal status line
 
-        public void List() => ClientSession.SendCraft(CraftAction.List);
+        public void List() => ClientSession.SendCraft(CraftAction.List, station: Station);
 
         public void Request(CraftOption option, int crafts) =>
-            ClientSession.SendCraft(CraftAction.Request, option.RecipeIndex, option.Output.ItemClass.GetItemName(), crafts);
+            ClientSession.SendCraft(CraftAction.Request, option.RecipeIndex, option.Output.ItemClass.GetItemName(), crafts, station: Station);
 
         public void Cancel(int requestId) => ClientSession.SendCraft(CraftAction.Cancel, requestId: requestId);
 
