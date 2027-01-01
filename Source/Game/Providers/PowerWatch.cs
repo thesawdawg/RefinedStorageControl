@@ -96,6 +96,7 @@ namespace RefinedStorageControl.Game.Providers
             try
             {
                 Read();
+                PowerSwitchboard.Tick();
                 foreach (var pos in Loaded)
                     Publish(pos);
             }
@@ -108,7 +109,8 @@ namespace RefinedStorageControl.Game.Providers
             }
         }
 
-        private static void Read()
+        /// <summary>Reads all sources and wires now. Host only.</summary>
+        public static void Read()
         {
             var world = GameManager.Instance.World;
             foreach (var pos in ServerTopology.Parts.Values.Where(p => p.Kind == NodeKind.PowerAlerter).Select(p => RscBlocks.FromNodeId(p.Id)).Concat(Loaded).Distinct())

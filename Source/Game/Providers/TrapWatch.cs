@@ -21,6 +21,9 @@ namespace RefinedStorageControl.Game.Providers
         // The traps of each alerter, and what fed every block on its wires. Both tell a torn wire from one that a player took off.
         private static Dictionary<Vector3i, HashSet<PowerItem>> _traps = new Dictionary<Vector3i, HashSet<PowerItem>>();
         private static Dictionary<PowerItem, PowerItem> _feeders = new Dictionary<PowerItem, PowerItem>();
+        // Everything on the wires of each alerter with its sources, and what the wires say about each.
+        private static Dictionary<Vector3i, PowerItem[]> _wired = new Dictionary<Vector3i, PowerItem[]>();
+        private static Dictionary<PowerItem, TrapState> _states = new Dictionary<PowerItem, TrapState>();
 
         /// <summary>Forgets the current world.</summary>
         public static void Reset()
@@ -29,6 +32,8 @@ namespace RefinedStorageControl.Game.Providers
             _readings.Clear();
             _traps.Clear();
             _feeders.Clear();
+            _wired.Clear();
+            _states.Clear();
         }
 
         /// <summary>Returns the traps that some alerters watch, each once, in an order that stays the same.</summary>
@@ -37,17 +42,22 @@ namespace RefinedStorageControl.Game.Providers
             alerters.Where(_traps.ContainsKey).SelectMany(a => _traps[a]).Select(t => t.Position).Distinct().Where(_readings.ContainsKey)
                 .OrderBy(p => RscBlocks.ToNodeId(p)).Select(p => _readings[p]).ToArray();
 
+        /// <summary>Returns every block on the wires of some alerters, their sources included, each once and with what its wires say.</summary>
+        /// <param name="alerters">Positions, which may include other blocks.</param>
+        public static IEnumerable<(PowerItem Item, TrapState State)> Wired(IEnumerable<Vector3i> alerters) =>
+            alerters.Where(_wired.ContainsKey).SelectMany(a => _wired[a]).Distinct().Select(i => (i, _states[i]));
+
         /// <summary>Reads all traps again.</summary>
         /// <param name="alerters">Every alerter with the sources that it touches.</param>
         public static void Read(IEnumerable<(Vector3i Alerter, Vector3i[] Sources)> alerters)
         {
             var walk = new Walk();
             var traps = new Dictionary<Vector3i, HashSet<PowerItem>>();
+            var wired = new Dictionary<Vector3i, PowerItem[]>();
             foreach (var (alerter, places) in alerters)
             {
-                var found = traps[alerter] = new HashSet<PowerItem>();
-                foreach (var source in places.Select(ServerTopology.PowerItemAt).Where(s => s != null))
-                    found.UnionWith(walk.Below(source));
+                var all = wired[alerter] = places.Select(ServerTopology.PowerItemAt).Where(s => s != null).SelectMany(walk.From).Distinct().ToArray();
+                var found = traps[alerter] = new HashSet<PowerItem>(all.Where(IsTrap));
                 if (_traps.TryGetValue(alerter, out var before))
                     foreach (var trap in before.Where(t => !found.Contains(t) && Torn(t)).ToArray())
                     {
@@ -58,6 +68,8 @@ namespace RefinedStorageControl.Game.Providers
                     }
             }
             _traps = traps;
+            _wired = wired;
+            _states = walk.States;
             _feeders = walk.Feeders;
             _readings = traps.Values.SelectMany(t => t).Distinct().ToDictionary(t => t.Position, t => Measure(t, walk.States[t]));
             foreach (var gone in Health.Keys.Where(p => !_readings.ContainsKey(p)).ToArray())
@@ -75,7 +87,8 @@ namespace RefinedStorageControl.Game.Providers
 
         private static bool Exists(PowerItem item) => ServerTopology.PowerItemAt(item.Position) == item;
 
-        private static bool IsTrap(PowerItem item)
+        /// <summary>Whether a powered block is a trap.</summary>
+        public static bool IsTrap(PowerItem item)
         {
             var block = Block.list[item.BlockID];
             return block is BlockRanged || block is BlockLauncher || block is BlockPoweredTrap || block is BlockElectricWire;
@@ -110,14 +123,14 @@ namespace RefinedStorageControl.Game.Providers
         {
             private readonly HashSet<PowerItem> _done = new HashSet<PowerItem>();
 
-            /// <summary>What the wires say about each trap.</summary>
+            /// <summary>What the wires say about each block.</summary>
             public readonly Dictionary<PowerItem, TrapState> States = new Dictionary<PowerItem, TrapState>();
             /// <summary>What each block gets its power from.</summary>
             public readonly Dictionary<PowerItem, PowerItem> Feeders = new Dictionary<PowerItem, PowerItem>();
 
-            /// <summary>Returns the traps that a source feeds.</summary>
+            /// <summary>Returns a source and everything that it feeds.</summary>
             /// <param name="source">The source. It can hang on the wires of another one.</param>
-            public IEnumerable<PowerItem> Below(PowerItem source)
+            public IEnumerable<PowerItem> From(PowerItem source)
             {
                 var root = source.GetRoot();
                 if (_done.Add(root))
@@ -125,7 +138,7 @@ namespace RefinedStorageControl.Game.Providers
                     int none = 0;
                     Visit(root, ref none, TrapState.NoPower);
                 }
-                return Under(source).Where(States.ContainsKey);
+                return new[] { source }.Concat(Under(source));
             }
 
             private static IEnumerable<PowerItem> Under(PowerItem item) => item.Children.SelectMany(c => new[] { c }.Concat(Under(c)));
@@ -137,20 +150,22 @@ namespace RefinedStorageControl.Game.Providers
                 if (item is PowerSource source && !(source is PowerBatteryBank fed && fed.ParentPowering))
                 {
                     int own = source.MaxOutput;
-                    Hand(item, ref own, Output(source));
+                    States[item] = Output(source);
+                    Hand(item, ref own, States[item]);
                     return;
                 }
+                // A Power Panel keeps the power from such a block alone: what hangs on it still gets its share.
+                bool held = PowerSwitchboard.IsHeldOff(item);
                 if (item is PowerBatteryBank bank)
                     power -= bank.IsOn ? Math.Min(power, bank.LastInputAmount) : 0; // it charges first and passes the rest on
-                else if (state == TrapState.Working)
+                else if (state == TrapState.Working && !held)
                 {
                     int taken = Math.Min(item.RequiredPower, power);
                     power -= taken;
                     if (taken < item.RequiredPower)
                         state = TrapState.NoPower;
                 }
-                if (IsTrap(item))
-                    States[item] = item is PowerConsumerToggle toggle && !toggle.IsToggled ? TrapState.Off : state;
+                States[item] = held || (item is PowerConsumerToggle toggle && !toggle.IsToggled) ? TrapState.Off : state;
                 Hand(item, ref power, state);
             }
 

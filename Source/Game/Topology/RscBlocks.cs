@@ -30,6 +30,7 @@ namespace RefinedStorageControl.Game.Topology
                 case "Monitor": kind = NodeKind.Monitor; return true;
                 case "Camera": kind = NodeKind.Camera; return true;
                 case "PowerAlerter": kind = NodeKind.PowerAlerter; return true;
+                case "PowerPanel": kind = NodeKind.PowerPanel; return true;
                 case "Beacon": kind = NodeKind.Beacon; return true; // never part of a network
                 default: return false;
             }

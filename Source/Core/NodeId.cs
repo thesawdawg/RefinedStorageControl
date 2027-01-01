@@ -15,7 +15,7 @@ namespace RefinedStorageControl.Core
         public override string ToString() => Value.ToString(System.Globalization.CultureInfo.InvariantCulture);
     }
 
-    public enum NodeKind { Controller, Interface, Terminal, Hub, DriveCabinet, Conduit, Dock, Beacon, Monitor, Camera, PowerAlerter }
+    public enum NodeKind { Controller, Interface, Terminal, Hub, DriveCabinet, Conduit, Dock, Beacon, Monitor, Camera, PowerAlerter, PowerPanel }
 
     public enum ControllerTier { Simple, Advanced }
 

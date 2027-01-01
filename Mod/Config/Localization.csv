@@ -282,7 +282,7 @@ rscMonitorPagePinned,UI,UI,false,false,PINNED
 rscMonitorPageDrones,UI,UI,false,false,DRONES
 rscMonitorPageCrafting,UI,UI,false,false,CRAFTING
 rscMonitorNoPins,UI,UI,false,false,NOTHING PINNED
-rscMonitorNoPinsHint,UI,UI,false,false,Hold E, then Settings
+rscMonitorNoPinsHint,UI,UI,false,false,"Hold E, then Settings"
 rscMonitorNoDocks,UI,UI,false,false,NO DOCKS
 rscMonitorNoDocksHint,UI,UI,false,false,You have no access to a Drone Dock
 rscMonitorDockCount,UI,UI,false,false,Docks: {0}   Away: {1}
@@ -398,3 +398,48 @@ rscMachineNoSupply,UI,UI,false,false,Needs {0}
 rscMachineNoAnimals,UI,UI,false,false,Needs {0}
 rscMachineSupplies,UI,UI,false,false,supplies
 rscMachineBlocked,UI,UI,false,false,Blocked
+rscPowerPanel,blocks,Block,false,false,Power Panel
+rscPowerPanelDesc,blocks,Block,false,false,"Turns traps, lights, doors, switches and power sources on and off from one place. Hang it on a wall and wire it to your storage network. It reaches everything on the wires of each generator, battery bank or solar bank that has a Power Alerter. Put devices in groups to switch them together, by hand or by the time of day. If the panel is removed, the traps and doors that it turned off get their power back."
+rscPanelGroups,UI,UI,false,false,Groups
+rscPanelAll,UI,UI,false,false,All devices
+rscPanelName,UI,UI,false,false,Name of a group
+rscPanelCreate,UI,UI,false,false,New group
+rscPanelRename,UI,UI,false,false,Rename
+rscPanelGroupOn,UI,UI,false,false,All on
+rscPanelGroupOff,UI,UI,false,false,All off
+rscPanelEdit,UI,UI,false,false,Edit group
+rscPanelDone,UI,UI,false,false,Done
+rscPanelDelete,UI,UI,false,false,Delete
+rscPanelSure,UI,UI,false,false,Sure?
+rscPanelEditing,UI,UI,false,false,Editing {0}
+rscPanelCount,UI,UI,false,false,{0} of {1} on
+rscPanelNight,UI,UI,false,false,It is night
+rscPanelDay,UI,UI,false,false,It is day
+rscPanelModeHand,UI,UI,false,false,By hand
+rscPanelModeNight,UI,UI,false,false,On at night
+rscPanelModeDay,UI,UI,false,false,On by day
+rscPanelModeTip,UI,UI,false,false,"When this group is on. At night means from dusk to dawn. You can still switch it by hand, until the next dusk or dawn."
+rscPanelKindAll,UI,UI,false,false,Show: all
+rscPanelKindSource,UI,UI,false,false,Show: sources
+rscPanelKindSwitch,UI,UI,false,false,Show: switches
+rscPanelKindLight,UI,UI,false,false,Show: lights
+rscPanelKindTrap,UI,UI,false,false,Show: traps
+rscPanelKindDoor,UI,UI,false,false,Show: doors
+rscPanelKindOther,UI,UI,false,false,Show: other
+rscPanelTurnOn,UI,UI,false,false,Turn on
+rscPanelTurnOff,UI,UI,false,false,Turn off
+rscPanelAdd,UI,UI,false,false,Add
+rscPanelRemove,UI,UI,false,false,Remove
+rscPanelOn,UI,UI,false,false,On
+rscPanelOff,UI,UI,false,false,Off
+rscPanelOpen,UI,UI,false,false,Open
+rscPanelClosed,UI,UI,false,false,Closed
+rscPanelOffBefore,UI,UI,false,false,"On, but a switch or source before it is off"
+rscPanelFeeds,UI,UI,false,false,feeds this network
+rscPanelFeedsUs,UI,UI,false,false,"This storage network gets its own power through it. Without it, this panel cannot turn it on again. Press again if you are sure."
+rscPanelInGroup,UI,UI,false,false,group {0}
+rscPanelLeft,UI,UI,false,false,{0} more devices do not fit in this list.
+rscPanelNoAlerter,UI,UI,false,false,"No Power Alerter on this network. Place one against your generator, battery bank or solar bank and wire it to the network. Its devices then appear here."
+rscPanelNoDevices,UI,UI,false,false,The Power Alerters on this network touch no power source.
+rscPanelEmptyGroup,UI,UI,false,false,No devices here yet. Choose Edit group to add some.
+rscPanelAllHint,UI,UI,false,false,"Turn devices on and off one by one here, or make a group to switch several together."

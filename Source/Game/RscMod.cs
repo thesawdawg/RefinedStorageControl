@@ -47,6 +47,8 @@ namespace RefinedStorageControl.Game
             Persistence.NodeConfigFile.Load();
             Persistence.AliasFile.Load();
             Persistence.MonitorFile.Load();
+            Persistence.PanelFile.Load();
+            Net.NetPackageRscPanelEdit.Reset();
             Persistence.DiskFile.Load();
             Persistence.LoadoutFile.Load();
             Persistence.RoutingPresetFile.Load();
@@ -121,6 +123,7 @@ namespace RefinedStorageControl.Game
             UI.MonitorFeed.Reset();
             Providers.PowerWatch.Reset();
             UI.PowerFeed.Reset();
+            Net.NetPackageRscPanelEdit.Reset();
             UI.CameraFeeds.Reset();
             UI.ScreenPainter.Reset();
             Persistence.LogisticsFile.Close();

@@ -39,6 +39,9 @@
     <window_group name="rscPower" close_compass_on_open="true">
       <window name="windowRscPower" />
     </window_group>
+    <window_group name="rscPowerPanel" close_compass_on_open="true">
+      <window name="windowRscPowerPanel" />
+    </window_group>
     <window_group name="rscMonitorSettings" close_compass_on_open="true">
       <window name="windowRscMonitorSettings" />
     </window_group>

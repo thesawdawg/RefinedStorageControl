@@ -140,6 +140,19 @@
       <property name="RequiredPower" value="1" />
       <property name="RscRole" value="PowerAlerter" />
     </block>
+    <!-- Turns the devices on and off that hang on the wires of its network's Power Alerters. -->
+    <block name="rscPowerPanel">
+      <property name="Extends" value="electricwirerelay" />
+      <property name="StabilitySupport" value="true" />
+      <property name="HandleFace" value="None" />
+      <property name="DescriptionKey" value="rscPowerPanelDesc" />
+      <property name="Class" value="RefinedStorageControl.Game.Blocks.RscNode, RefinedStorageControl" />
+      <property name="Model" value="#@modfolder:Resources/rsc.unity3d?Assets/RSC/Prefabs/rscPowerPanel.prefab" />
+      <property name="CustomIcon" value="rscPowerPanel" />
+      <property name="CreativeMode" value="Player" />
+      <property name="RequiredPower" value="2" />
+      <property name="RscRole" value="PowerPanel" />
+    </block>
     <!-- Sends and receives cargo by drone. RscFuelItem is taken from storage for each flight; how
          much, how far and how fast is in Settings.xml. The drone on top is added by the mod. -->
     <block name="rscDroneDock">

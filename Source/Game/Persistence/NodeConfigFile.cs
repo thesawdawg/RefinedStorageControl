@@ -55,6 +55,7 @@ namespace RefinedStorageControl.Game.Persistence
             TerminalOutboxFile.CheckpointAfterDiskSave();
             AliasFile.SaveIfNeeded();
             MonitorFile.SaveIfNeeded();
+            PanelFile.SaveIfNeeded();
             LoadoutFile.SaveIfNeeded();
             RoutingPresetFile.SaveIfNeeded();
             StockTargetFile.SaveIfNeeded();

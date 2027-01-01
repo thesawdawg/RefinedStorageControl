@@ -139,6 +139,8 @@ namespace RefinedStorageControl.Game.Blocks
                 UI.XUiC_RscTerminal.Open(_player, _blockPos);
             else if (kind == NodeKind.DriveCabinet)
                 UI.XUiC_RscCabinet.Open(_player, _blockPos);
+            else if (kind == NodeKind.PowerPanel)
+                UI.XUiC_RscPowerPanel.Open(_player, _blockPos);
             else
                 UI.XUiC_RscInterface.Open(_player, _blockPos);
             return true;
@@ -206,7 +208,7 @@ namespace RefinedStorageControl.Game.Blocks
         private bool Opens(out NodeKind kind)
         {
             return RscBlocks.TryGetRole(this, out kind, out _)
-                && (kind == NodeKind.Terminal || kind == NodeKind.Interface || kind == NodeKind.DriveCabinet);
+                && (kind == NodeKind.Terminal || kind == NodeKind.Interface || kind == NodeKind.DriveCabinet || kind == NodeKind.PowerPanel);
         }
     }
 }

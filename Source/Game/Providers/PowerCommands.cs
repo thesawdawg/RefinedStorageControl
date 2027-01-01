@@ -8,15 +8,22 @@ namespace RefinedStorageControl.Game.Providers
     internal static class PowerCommands
     {
         public const string Usage = "rsc power list - Power Alerters, when they warn, what they watch and what is lit on them (host)\n"
-            + "rsc power traps - the powered traps on the wires of each Power Alerter's sources (host)";
+            + "rsc power traps - the powered traps on the wires of each Power Alerter's sources (host)\n"
+            + "rsc power panels - what each Power Panel reaches, its groups and what is on (host)";
 
         /// <summary>Runs the command.</summary>
         /// <param name="args">What follows "rsc power".</param>
         public static void Dispatch(List<string> args)
         {
-            if (args.Count != 1 || (args[0] != "list" && args[0] != "traps"))
+            if (args.Count != 1 || (args[0] != "list" && args[0] != "traps" && args[0] != "panels"))
             {
                 SdtdConsole.Instance.Output(Usage);
+                return;
+            }
+            if (args[0] == "panels")
+            {
+                foreach (var pos in PowerSwitchboard.Panels)
+                    Describe(pos, PowerSwitchboard.Run(pos, new PanelRequest(), device => false));
                 return;
             }
             var alerters = PowerWatch.Alerters.ToList();
@@ -36,6 +43,17 @@ namespace RefinedStorageControl.Game.Providers
                     + (UI.PowerLamp.At(pos) ?? "nothing (not displayed)") + ":" + string.Concat(PowerWatch.Of(pos).Select(Describe)));
             }
             Say("total alerters=" + alerters.Count);
+        }
+
+        private static void Describe(Vector3i pos, PanelView view)
+        {
+            Say("panel " + pos.x + " " + pos.y + " " + pos.z + (view.Ready ? " ready, " + (view.Night ? "night" : "day") : " not ready: " + view.Message)
+                + ", devices=" + view.Devices.Length + ":" + string.Concat(view.Devices.Select(d => " [" + d.Block + " | " + (d.On ? "on" : "off") + " | " + d.State
+                    + " | group " + (view.Groups.FirstOrDefault(g => g.Id == d.Group)?.Name ?? "-") + (d.FeedsUs ? " | feeds us" : "")
+                    // The game's own mark, next to what the mod worked out.
+                    + (Topology.ServerTopology.PowerItemAt(new Vector3i(d.X, d.Y, d.Z))?.IsPowered == true ? " | live]" : " | dead]"))));
+            foreach (var group in view.Groups)
+                Say("group " + group.Name + " " + group.Mode + " on=" + view.Devices.Count(d => d.Group == group.Id && d.On) + "/" + view.Devices.Count(d => d.Group == group.Id));
         }
 
         private static string Describe(PowerReading r) => " [" + UI.PowerText.Title(r) + " | " + r.State + " | " + r.Level + " | " + r.Percent + "% | "
