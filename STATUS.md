@@ -4,9 +4,8 @@ Updated January 1, 2027. Check it against `git log --oneline main..` and `git br
 
 ## Released
 
-Mod pack 2026.12.31, built from `5b97b54`: everything up to the Surveillance Camera, wires, drones and the earlier milestones.
-
-On `main` but **not released** yet, all accepted by the owner by hand. Every suite of the test kit passed on it on January 1, 2027.
+Mod pack 2027.01.01, built from `0c3e3ce` and released on January 1, 2027. All of it is on `main`, passed every suite of the test kit, and was accepted by the
+owner by hand. Nothing waits on a branch. New since pack 2026.12.31:
 
 | Adds | Suites |
 |---|---|
@@ -19,16 +18,15 @@ On `main` but **not released** yet, all accepted by the owner by hand. Every sui
 | Alerts for drones that need help, orders at the chemistry station and cement mixer, no trap stuck off | `rsc-station-orders`, `rsc-monitor-alerts` |
 | Blue mark on the chosen tab, row or button in every window | the suites of those windows |
 
-Nothing waits on a branch.
-
 ## Next
 
-One release with all of the above: a practice run of `release.py`, then ask the owner before the backup, `--install` and `--publish`. All players must update together.
+1. The first session with a second player on this pack: see the list below, and the camera's picture on their monitor.
+2. Then ask the owner what to build next: see the ideas at the end.
 
 ## Not tested
 
 - **A second player** at: the Traps, Machines and Power pages, the alerter's light, half stacks, the Power Panel, the Stations tab, a forge with smelting turned off, the
-  camera fix of pack 2026.12.31, dock waypoints on their map, the Beacon-Pad.
+  camera fix from pack 2026.12.31, dock waypoints on their map, the Beacon-Pad.
 - Switching devices in areas that are not loaded. Solar banks at night, motion sensors, the apiary and the chicken coop.
 - A dedicated server, many monitors on a very large storage, a crash in the middle of a transfer.
 - The deferred by-hand acceptance of M0 to M5 (the `*-TEST-GUIDE.md` files). Their scripted suites pass.
