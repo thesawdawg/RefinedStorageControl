@@ -32,9 +32,12 @@ internal static class PanelTests
 
         // 3 was replaced by another block. 2 was destroyed, so it is not held off when it is rebuilt, but stays in its group.
         string At(long device) => device == 1 ? "light" : device == 3 ? "dartTrap" : null;
-        Check(loaded.Tidy(At, panel => false, device => null).Length == 0 && !loaded.AnyOff && loaded.Get(gate.Id).Members.Count == 2,
+        Check(loaded.Tidy(At, panel => false, (panel, device) => false, device => null).Length == 0 && !loaded.AnyOff && loaded.Get(gate.Id).Members.Count == 2,
             "A destroyed device keeps its group, and nothing holds a new one off.");
-        Check(board.Tidy(d => d == 2 ? "turret" : "bladeTrap", panel => true, device => device == 3 ? 8 : (long?)null).SequenceEqual(new long[] { 2 })
+        var cut = PanelBoard.Read(new BinaryReader(new MemoryStream(saved)));
+        Check(cut.Tidy(d => d == 2 ? "turret" : "bladeTrap", panel => false, (panel, device) => device == 3, device => null).SequenceEqual(new long[] { 3 })
+            && cut.Off.Has(2), "A device that its panel lost comes back on, and the others stay off.");
+        Check(board.Tidy(d => d == 2 ? "turret" : "bladeTrap", panel => true, (panel, device) => false, device => device == 3 ? 8 : (long?)null).SequenceEqual(new long[] { 2 })
             && board.Off.Has(3) && !board.Off.Has(2), "Without its panel a device comes back on, unless another panel reaches it.");
         Check(board.Get(yard.Id) == null && board.Get(gate.Id) == gate, "Only an empty group goes with its panel.");
 

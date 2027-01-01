@@ -150,15 +150,16 @@ namespace RefinedStorageControl.View
         /// <summary>Drops what no longer fits the world.</summary>
         /// <param name="blockAt">Returns the name of the powered block at a position, or null if there is none.</param>
         /// <param name="panelGone">Whether there is certainly no panel at a position.</param>
+        /// <param name="lost">Whether a panel, the first position, certainly no longer reaches a device that could have power, the second.</param>
         /// <param name="heir">Returns another panel that reaches a device, or null.</param>
         /// <returns>Devices that get power again.</returns>
-        public long[] Tidy(Func<long, string> blockAt, Func<long, bool> panelGone, Func<long, long?> heir)
+        public long[] Tidy(Func<long, string> blockAt, Func<long, bool> panelGone, Func<long, long, bool> lost, Func<long, long?> heir)
         {
             foreach (var group in _groups)
                 foreach (long device in group.Parts.Keys.Where(d => Replaced(blockAt(d), group.Parts[d])).ToArray())
                     _changed |= group.Parts.Remove(device);
             _changed |= _groups.RemoveAll(g => g.Parts.Count == 0 && panelGone(g.Home)) > 0;
-            return Off.Tidy(blockAt, device => false, (panel, device) => panelGone(panel), heir);
+            return Off.Tidy(blockAt, device => false, (panel, device) => panelGone(panel) || lost(panel, device), heir);
         }
 
         private static bool Replaced(string now, string before) => now != null && now != before;

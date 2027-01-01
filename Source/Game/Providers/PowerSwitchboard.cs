@@ -135,7 +135,7 @@ namespace RefinedStorageControl.Game.Providers
         public static void Tick()
         {
             var world = GameManager.Instance.World;
-            foreach (long device in Board.Tidy(NameAt, NoPanel, Heir))
+            foreach (long device in Board.Tidy(NameAt, NoPanel, LostNow(), Heir))
                 ServerTopology.PowerItemAt(Place(device))?.SendHasLocalChangesToRoot();
             foreach (var pair in Board.Waiting.ToArray())
                 if (!(ServerTopology.PowerItemAt(Place(pair.Key)) is PowerTrigger))
@@ -176,6 +176,21 @@ namespace RefinedStorageControl.Game.Providers
         }
 
         private static bool NoPanel(long place) => NetworkReach.IsGone(Place(place), NodeKind.PowerPanel);
+
+        // A device that still has a source, but that the panel cannot reach any more, could never be turned on again. One without a source
+        // stays off: a player may just be laying its wires anew, and a trap must not start in their face.
+        private static Func<long, long, bool> LostNow()
+        {
+            var reach = new Dictionary<long, HashSet<long>>();
+            return (panel, device) =>
+            {
+                if (!reach.TryGetValue(panel, out var seen))
+                    reach[panel] = seen = NetworkReach.TryMembers(Place(panel), out var members, out _)
+                        && members.Where(PowerWatch.Alerters.Contains).All(PowerWatch.IsInSight)
+                            ? new HashSet<long>(Devices(members).Select(d => Key(d.Item.Position))) : null;
+                return seen != null && !seen.Contains(device) && ServerTopology.PowerItemAt(Place(device))?.GetRoot() is PowerSource;
+            };
+        }
 
         private static long? Heir(long device) =>
             Panels.Where(p => NetworkReach.TryMembers(p, out var members, out _) && Devices(members).Any(d => Key(d.Item.Position) == device)).Select(p => (long?)Key(p)).FirstOrDefault();

@@ -109,6 +109,9 @@ namespace RefinedStorageControl.Game.Providers
             }
         }
 
+        /// <summary>Whether an alerter and everything that it can touch is loaded, so that its sources are certain.</summary>
+        public static bool IsInSight(Vector3i pos) => Sides.All(s => NetworkReach.IsLoaded(pos + s));
+
         /// <summary>Reads all sources and wires now. Host only.</summary>
         public static void Read()
         {
@@ -118,7 +121,7 @@ namespace RefinedStorageControl.Game.Providers
                 if (!Known.TryGetValue(pos, out var alerter))
                     Known[pos] = alerter = new Watched { Sources = SourcesAt(Sides.Select(s => pos + s)) };
                 var value = world.GetBlock(pos);
-                if (!(value.Block is BlockRscPowerAlerter) || Sides.Any(s => world.GetChunkFromWorldPos(pos + s) == null))
+                if (!(value.Block is BlockRscPowerAlerter) || !IsInSight(pos))
                     continue; // not loaded: keep what was seen before
                 var limits = BlockRscPowerAlerter.LimitsOf(value);
                 if (!limits.Equals(alerter.Limits))
