@@ -117,6 +117,7 @@ internal static class MonitorTests
         Check(MachineReading.OfStation(false, true, false, true, false) == MachineState.NotLit && MachineReading.OfStation(false, true, false, false, false) == MachineState.NoFuel
             && MachineReading.OfStation(false, true, true, true, true) == MachineState.OutputFull && MachineReading.OfStation(false, false, false, false, false) == MachineState.Off
             && MachineReading.OfStation(true, true, false, false, false) == MachineState.InUse, "A station tells why it stands still.");
+        Check(MachineReading.OfStation(false, true, false, true, false, putOut: true) == MachineState.Off, "A fire that was put out on purpose is no alarm.");
         Check(MachineReading.OfCollector(false, 3, 2, 0, true) == MachineState.Filling && MachineReading.OfCollector(false, 3, 3, 0, true) == MachineState.Full
             && MachineReading.OfCollector(false, 3, 1, 2, true) == MachineState.NoSupply && MachineReading.OfCollector(true, 1, 1, 0, true) == MachineState.Blocked,
             "A collector is only full when nothing can go on.");

@@ -399,7 +399,7 @@ rscMachineNoAnimals,UI,UI,false,false,Needs {0}
 rscMachineSupplies,UI,UI,false,false,supplies
 rscMachineBlocked,UI,UI,false,false,Blocked
 rscPowerPanel,blocks,Block,false,false,Power Panel
-rscPowerPanelDesc,blocks,Block,false,false,"Turns traps, lights, doors, switches and power sources on and off from one place. Hang it on a wall and wire it to your storage network. It reaches everything on the wires of each generator, battery bank or solar bank that has a Power Alerter. Put devices in groups to switch them together, by hand or by the time of day. If the panel is removed, the traps and doors that it turned off get their power back."
+rscPowerPanelDesc,blocks,Block,false,false,"Turns traps, lights, doors, switches and power sources on and off from one place. Hang it on a wall and wire it to your storage network. It reaches everything on the wires of each generator, battery bank or solar bank that has a Power Alerter. It also lights and puts out the fire of every forge, campfire and chemistry station beside a storage interface, and pauses smelting. Put devices in groups to switch them together, by hand or by the time of day. If the panel is removed, the traps and doors that it turned off get their power back."
 rscPanelGroups,UI,UI,false,false,Groups
 rscPanelAll,UI,UI,false,false,All devices
 rscPanelName,UI,UI,false,false,Name of a group
@@ -439,7 +439,17 @@ rscPanelFeeds,UI,UI,false,false,feeds this network
 rscPanelFeedsUs,UI,UI,false,false,"This storage network gets its own power through it. Without it, this panel cannot turn it on again. Press again if you are sure."
 rscPanelInGroup,UI,UI,false,false,group {0}
 rscPanelLeft,UI,UI,false,false,{0} more devices do not fit in this list.
-rscPanelNoAlerter,UI,UI,false,false,"No Power Alerter on this network. Place one against your generator, battery bank or solar bank and wire it to the network. Its devices then appear here."
-rscPanelNoDevices,UI,UI,false,false,The Power Alerters on this network touch no power source.
+rscPanelNoAlerter,UI,UI,false,false,"Nothing to switch yet. Put a Power Alerter against your generator, battery bank or solar bank and wire it to this network for traps and lights. Put a storage interface against a forge or campfire for its fire."
+rscPanelNoDevices,UI,UI,false,false,"The Power Alerters on this network touch no power source, and no forge or campfire stands beside a storage interface."
 rscPanelEmptyGroup,UI,UI,false,false,No devices here yet. Choose Edit group to add some.
 rscPanelAllHint,UI,UI,false,false,"Turn devices on and off one by one here, or make a group to switch several together."
+rscPanelKindMachine,UI,UI,false,false,Show: machines
+rscPanelLight,UI,UI,false,false,Light fire
+rscPanelPutOut,UI,UI,false,false,Put fire out
+rscPanelSmeltingOn,UI,UI,false,false,Smelting: on
+rscPanelSmeltingOff,UI,UI,false,false,Smelting: off
+rscPanelAutoOffOn,UI,UI,false,false,Auto-off: on
+rscPanelAutoOffOff,UI,UI,false,false,Auto-off: off
+rscPanelSmeltingTip,UI,UI,false,false,"Off leaves raw material in the forge as it is. Orders are still made from metal that is already molten."
+rscPanelAutoOffTip,UI,UI,false,false,"On puts the fire out when nothing is ordered and nothing is left to smelt, to save fuel."
+rscPanelSmeltingIsOff,UI,UI,false,false,"Smelting is off here. Turn it on again at a Power Panel."

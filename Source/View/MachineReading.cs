@@ -48,9 +48,10 @@ namespace RefinedStorageControl.View
         /// <param name="burning">Whether its fire is on.</param>
         /// <param name="fuel">Whether it has fuel.</param>
         /// <param name="full">Whether a finished item finds no room.</param>
-        public static MachineState OfStation(bool inUse, bool ordered, bool burning, bool fuel, bool full) =>
+        /// <param name="putOut">Whether a player put its fire out from a Power Panel, which is no reason for an alarm.</param>
+        public static MachineState OfStation(bool inUse, bool ordered, bool burning, bool fuel, bool full, bool putOut = false) =>
             inUse ? MachineState.InUse
-            : !ordered ? burning ? MachineState.Burning : MachineState.Off
+            : !ordered || !burning && putOut ? burning ? MachineState.Burning : MachineState.Off
             : !burning ? fuel ? MachineState.NotLit : MachineState.NoFuel
             : full ? MachineState.OutputFull : MachineState.Working;
 

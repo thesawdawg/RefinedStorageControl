@@ -9,6 +9,12 @@ namespace RefinedStorageControl.View
     /// <summary>When a group is on. Saved as a number, so only append.</summary>
     public enum GroupMode : byte { Hand, Night, Day }
 
+    /// <summary>
+    /// What a Power Panel keeps for a device because the game has no place for it: it gets no power, it does not smelt, its fire goes
+    /// out once there is nothing left to do, or its fire was put out on purpose. Saved by number, so only append.
+    /// </summary>
+    public enum PanelHold : byte { NoPower, NoSmelting, AutoOff, FireOut }
+
     /// <summary>Devices that a Power Panel switches together. A device is in one group at most, so that no two disagree.</summary>
     public sealed class PowerGroup
     {
@@ -29,7 +35,7 @@ namespace RefinedStorageControl.View
     }
 
     /// <summary>
-    /// What the Power Panels of a world keep: the groups, and the devices that are off although the game has no switch for them.
+    /// What the Power Panels of a world keep: the groups, and what the game has no switch for.
     /// </summary>
     public sealed class PanelBoard
     {
@@ -43,15 +49,15 @@ namespace RefinedStorageControl.View
         }
 
         private readonly List<PowerGroup> _groups = new List<PowerGroup>();
-        private readonly Dictionary<long, Mark> _off = new Dictionary<long, Mark>();
+        private readonly Dictionary<long, Mark>[] _holds = Enum.GetValues(typeof(PanelHold)).Cast<PanelHold>().Select(h => new Dictionary<long, Mark>()).ToArray();
         private readonly Dictionary<long, bool> _waiting = new Dictionary<long, bool>();
         private int _lastId;
 
         /// <summary>Whether there is something to save.</summary>
         public bool Dirty { get; set; }
         public IReadOnlyList<PowerGroup> Groups => _groups;
-        /// <summary>Whether any device is held off, which is asked for every block whenever power is handed out.</summary>
-        public bool AnyOff => _off.Count > 0;
+        /// <summary>Whether any device gets no power, which is asked for every block whenever power is handed out.</summary>
+        public bool AnyOff => _holds[(int)PanelHold.NoPower].Count > 0;
         /// <summary>Switch blocks that were set while their area was not loaded, with what their lever must still show.</summary>
         public IReadOnlyDictionary<long, bool> Waiting => _waiting;
 
@@ -137,21 +143,25 @@ namespace RefinedStorageControl.View
             Dirty = true;
         }
 
-        /// <summary>Whether a device is held off.</summary>
-        public bool IsOff(long device) => _off.ContainsKey(device);
+        /// <summary>Whether something is kept for a device.</summary>
+        public bool Holds(long device, PanelHold hold) => _holds[(int)hold].ContainsKey(device);
 
-        /// <summary>Holds a device off.</summary>
+        /// <summary>Returns every device for which something is kept.</summary>
+        public long[] Held(PanelHold hold) => _holds[(int)hold].Keys.ToArray();
+
+        /// <summary>Keeps something for a device.</summary>
         /// <param name="device">Its position.</param>
+        /// <param name="hold">What to keep.</param>
         /// <param name="block">Internal name of its block.</param>
-        /// <param name="panel">The panel that did it. Without that panel, the device comes back on.</param>
-        public void HoldOff(long device, string block, long panel)
+        /// <param name="panel">The panel that did it. It ends with that panel.</param>
+        public void Hold(long device, PanelHold hold, string block, long panel)
         {
-            _off[device] = new Mark { Block = block, Panel = panel };
+            _holds[(int)hold][device] = new Mark { Block = block, Panel = panel };
             Dirty = true;
         }
 
-        /// <summary>Lets a device have power again.</summary>
-        public void Release(long device) => Dirty |= _off.Remove(device);
+        /// <summary>Ends it.</summary>
+        public void Release(long device, PanelHold hold) => Dirty |= _holds[(int)hold].Remove(device);
 
         /// <summary>Remembers what the lever of a switch must show once its area is loaded.</summary>
         public void Await(long device, bool on)
@@ -164,31 +174,37 @@ namespace RefinedStorageControl.View
         public void Settled(long device) => Dirty |= _waiting.Remove(device);
 
         /// <summary>Drops what no longer fits the world.</summary>
-        /// <param name="blockAt">Returns the name of the powered block at a position, or null if there is none.</param>
+        /// <param name="blockAt">Returns the name of the device at a position, or null if there is none or nobody can tell.</param>
+        /// <param name="unseen">Whether nobody can tell now what is at a position. Its device is then left alone.</param>
         /// <param name="panelGone">Whether there is certainly no panel at a position.</param>
+        /// <param name="lost">Whether a panel, the first position, certainly no longer reaches a device, the second.</param>
         /// <param name="heir">Returns another panel that reaches a device, or null.</param>
-        /// <returns>Devices that get power again.</returns>
-        public long[] Tidy(Func<long, string> blockAt, Func<long, bool> panelGone, Func<long, long?> heir)
+        /// <returns>What ended because no panel is left for it.</returns>
+        public (long Device, PanelHold Hold)[] Tidy(Func<long, string> blockAt, Func<long, bool> unseen, Func<long, bool> panelGone,
+            Func<long, long, bool> lost, Func<long, long?> heir)
         {
             foreach (var group in _groups)
                 foreach (long device in group.Parts.Keys.Where(d => Replaced(blockAt(d), group.Parts[d])).ToArray())
                     Dirty |= group.Parts.Remove(device);
             Dirty |= _groups.RemoveAll(g => g.Parts.Count == 0 && panelGone(g.Home)) > 0;
-            foreach (long device in _off.Keys.Where(d => blockAt(d) != _off[d].Block).ToArray())
-                Release(device);
-            var free = new List<long>();
-            foreach (var pair in _off.Where(p => panelGone(p.Value.Panel)).ToArray())
-            {
-                var other = heir(pair.Key);
-                if (other.HasValue)
+            var free = new List<(long, PanelHold)>();
+            for (var hold = PanelHold.NoPower; (int)hold < _holds.Length; hold++)
+                foreach (var pair in _holds[(int)hold].Where(p => !unseen(p.Key)).ToArray())
                 {
-                    pair.Value.Panel = other.Value;
-                    Dirty = true;
-                    continue;
+                    bool replaced = blockAt(pair.Key) != pair.Value.Block;
+                    if (!replaced && !lost(pair.Value.Panel, pair.Key))
+                        continue;
+                    var other = replaced ? null : heir(pair.Key);
+                    if (other.HasValue)
+                    {
+                        pair.Value.Panel = other.Value;
+                        Dirty = true;
+                        continue;
+                    }
+                    Release(pair.Key, hold);
+                    if (!replaced)
+                        free.Add((pair.Key, hold));
                 }
-                Release(pair.Key);
-                free.Add(pair.Key);
-            }
             return free.ToArray();
         }
 
@@ -207,8 +223,12 @@ namespace RefinedStorageControl.View
                 w.Write(group.Parts.Count);
                 foreach (var part in group.Parts) { w.Write(part.Key); w.Write(part.Value); }
             }
-            w.Write(_off.Count);
-            foreach (var mark in _off) { w.Write(mark.Key); w.Write(mark.Value.Block); w.Write(mark.Value.Panel); }
+            w.Write(_holds.Length);
+            foreach (var marks in _holds)
+            {
+                w.Write(marks.Count);
+                foreach (var mark in marks) { w.Write(mark.Key); w.Write(mark.Value.Block); w.Write(mark.Value.Panel); }
+            }
             w.Write(_waiting.Count);
             foreach (var pair in _waiting) { w.Write(pair.Key); w.Write(pair.Value); }
         }
@@ -231,9 +251,13 @@ namespace RefinedStorageControl.View
                     group.Parts[r.ReadInt64()] = SupplyWire.Text(r, MaxBlockBytes);
                 board._groups.Add(group);
             }
-            int marks = SupplyWire.Count(r, MaxMarks);
-            for (int i = 0; i < marks; i++)
-                board._off[r.ReadInt64()] = new Mark { Block = SupplyWire.Text(r, MaxBlockBytes), Panel = r.ReadInt64() };
+            int holds = SupplyWire.Count(r, board._holds.Length);
+            for (int h = 0; h < holds; h++)
+            {
+                int marks = SupplyWire.Count(r, MaxMarks);
+                for (int i = 0; i < marks; i++)
+                    board._holds[h][r.ReadInt64()] = new Mark { Block = SupplyWire.Text(r, MaxBlockBytes), Panel = r.ReadInt64() };
+            }
             int waiting = SupplyWire.Count(r, MaxMarks);
             for (int i = 0; i < waiting; i++)
                 board._waiting[r.ReadInt64()] = r.ReadBoolean();

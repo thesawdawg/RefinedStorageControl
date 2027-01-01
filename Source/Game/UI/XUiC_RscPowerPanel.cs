@@ -70,6 +70,8 @@ namespace RefinedStorageControl.Game.UI
             {
                 int row = i;
                 Button("device" + i, () => Click(DeviceAt(row)));
+                Button("smelt" + i, () => Option(DeviceAt(row), PanelAction.SwitchSmelting, fire => fire.Smelts));
+                Button("auto" + i, () => Option(DeviceAt(row), PanelAction.SwitchAutoOff, fire => fire.AutoOff));
             }
             Button("groupPrev", () => { _groupPage--; Show(); });
             Button("groupNext", () => { _groupPage++; Show(); });
@@ -175,6 +177,12 @@ namespace RefinedStorageControl.Game.UI
             }
         }
 
+        private void Option(PanelDevice device, PanelAction action, Func<PanelFire, bool> isOn)
+        {
+            if (device?.Fire != null)
+                Send(new PanelRequest { Action = action, Device = device.Id, On = !isOn(device.Fire) });
+        }
+
         private void Send(PanelRequest request)
         {
             // A click may overtake the regular refresh, but not another click.
@@ -250,7 +258,7 @@ namespace RefinedStorageControl.Game.UI
         private string StateText(PanelDevice device)
         {
             bool door = device.Kind == PanelKind.Door;
-            string text = !device.On ? Say(door ? "Closed" : "Off")
+            string text = device.Fire != null ? FireText(device.Fire) : !device.On ? Say(door ? "Closed" : "Off")
                 : device.State == TrapState.Working ? Say(door ? "Open" : "On")
                 : device.State == TrapState.Off ? Say("OffBefore") : Localization.Get("rscTrap" + device.State);
             if (device.FeedsUs)
@@ -259,15 +267,28 @@ namespace RefinedStorageControl.Game.UI
             return group == null ? text : text + "  -  " + string.Format(Say("InGroup"), group.Name);
         }
 
+        private static string FireText(PanelFire fire)
+        {
+            string text = Localization.Get("rscMachine" + fire.State);
+            if (fire.Item.Length > 0)
+                text += "  -  " + fire.Count + " " + Localization.Get(fire.Item);
+            return fire.State == MachineState.NoFuel ? text : text + "  -  " + string.Format(Localization.Get("rscMonitorFuel"), MonitorReport.Clock(fire.Fuel));
+        }
+
         private string ButtonText(PanelDevice device) =>
-            _editing ? Say(device.Group == _selected ? "Remove" : "Add") : IsSure(device.Id) ? Say("Sure") : Say(device.On ? "TurnOff" : "TurnOn");
+            _editing ? Say(device.Group == _selected ? "Remove" : "Add") : IsSure(device.Id) ? Say("Sure")
+            : device.Fire != null ? Say(device.On ? "PutOut" : "Light") : Say(device.On ? "TurnOff" : "TurnOn");
+
+        private static string FireColor(MachineState state) =>
+            state == MachineState.Off ? "160,170,180,255" : state == MachineState.Working || state == MachineState.Burning ? "88,224,104,255"
+            : state == MachineState.InUse ? "255,200,64,255" : "255,90,72,255";
 
         private static string StateColor(PanelDevice device) =>
-            !device.On || device.State == TrapState.Off ? "160,170,180,255" : device.State == TrapState.Working ? "88,224,104,255"
+            device.Fire != null ? FireColor(device.Fire.State) : !device.On || device.State == TrapState.Off ? "160,170,180,255" : device.State == TrapState.Working ? "88,224,104,255"
             : device.State == TrapState.Armed ? "255,200,64,255" : "255,90,72,255";
 
         private string Hint() =>
-            !_view.Ready ? "" : _view.Alerters == 0 ? Say("NoAlerter") : _view.Devices.Length == 0 ? Say("NoDevices")
+            !_view.Ready ? "" : _view.Devices.Length == 0 ? Say(_view.Alerters == 0 ? "NoAlerter" : "NoDevices")
             : _selected != 0 && _rows.Length == 0 && _kind == null ? Say("EmptyGroup") : "";
 
         public override bool GetBindingValueInternal(ref string value, string name)
@@ -315,6 +336,11 @@ namespace RefinedStorageControl.Game.UI
                 {
                     case "deviceShown": value = (device != null).ToString(); return true;
                     case "deviceName": value = device == null ? "" : Localization.Get(device.Block) + "   " + TrapText.Way(device.X, device.Z, _pos); return true;
+                    case "devicePlain": value = (device?.Fire == null || _editing).ToString(); return true;
+                    case "deviceFire": value = (device?.Fire != null && !_editing).ToString(); return true;
+                    case "deviceMelts": value = (device?.Fire?.CanSmelt == true && !_editing).ToString(); return true;
+                    case "deviceSmelt": value = Say(device?.Fire?.Smelts == true ? "SmeltingOn" : "SmeltingOff"); return true;
+                    case "deviceAuto": value = Say(device?.Fire?.AutoOff == true ? "AutoOffOn" : "AutoOffOff"); return true;
                     case "deviceState": value = device == null ? "" : StateText(device); return true;
                     case "deviceColor": value = device == null ? "255,255,255,255" : StateColor(device); return true;
                     case "deviceButton": value = device == null ? "" : ButtonText(device); return true;

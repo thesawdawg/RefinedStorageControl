@@ -21,18 +21,18 @@ namespace RefinedStorageControl.Game.Crafting
                 .Concat(Collectors(world, net.Interfaces).Select(c => Read(world, c))).ToArray();
         }
 
-        private static MachineReading Read(Station station)
+        /// <summary>Reads a station that burns fuel.</summary>
+        public static MachineReading Read(Station station)
         {
             var te = station.Te;
             // The station works on the last slot and moves the others up.
             var order = te.Queue.LastOrDefault(e => e?.Recipe?.GetOutputItemClass() != null && e.Multiplier > 0);
-            double fuel = te.BurnTotalTimeLeft;
-            if (te.IsBurning) // it counts down only now and then
-                fuel = Math.Max(0, fuel - Math.Max(0, (double)GameTimer.Instance.ticks - te.lastTickTime) / TicksPerSecond);
+            double fuel = FuelLeft(station);
             return new MachineReading
             {
                 Block = station.BlockName, Station = true,
-                State = MachineReading.OfStation(station.InUse, order != null, te.IsBurning, station.HasFuel, order != null && order.CraftingTimeLeft < 0),
+                State = MachineReading.OfStation(station.InUse, order != null, te.IsBurning, station.HasFuel, order != null && order.CraftingTimeLeft < 0,
+                    new StationFire(station).WasPutOut),
                 Item = order == null ? "" : order.Recipe.GetOutputItemClass().GetItemName(),
                 Count = order == null ? 0 : order.Multiplier * order.Recipe.count,
                 // Only one of the two, and a moment while it burns: the report then stays the same and is not sent again and again.
@@ -41,6 +41,15 @@ namespace RefinedStorageControl.Game.Crafting
                 Metals = station.DrawsFromStation ? Metals(te) : new MonitorLine[0],
                 X = station.Position.x, Y = station.Position.y, Z = station.Position.z
             }.Judge(fuel);
+        }
+
+        /// <summary>Returns for how many seconds the fuel of a station lasts.</summary>
+        public static double FuelLeft(Station station)
+        {
+            var te = station.Te;
+            double fuel = te.BurnTotalTimeLeft;
+            return te.IsBurning // it counts down only now and then
+                ? Math.Max(0, fuel - Math.Max(0, (double)GameTimer.Instance.ticks - te.lastTickTime) / TicksPerSecond) : fuel;
         }
 
         // Behind the slots for raw material there is one for each kind that the forge melts.
