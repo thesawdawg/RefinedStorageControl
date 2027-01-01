@@ -14,10 +14,11 @@ first. See [WIRE-STATUS.md](WIRE-STATUS.md).
 - **Digital storage:** disks from 1k to 1m items go into drive cabinets, with an owner and a per-player access list (deposit, withdraw, craft, configure).
 - **Terminal:** search, categories, sorting and favorites; take and store from one window.
 - **Crafting:** the terminal's Craft mode queues recipes on a workbench, forge or campfire touching an interface, using the station's own rules. Finished items return to storage, and a land claim keeps the base running while you are away.
+- **Stations:** the terminal's Stations tab shows the fuel, order and molten metal of every connected forge, campfire and chemistry station. It lights and puts out their fires, pauses smelting, and can put a fire out when nothing is left to do. See [STATIONS.md](STATIONS.md).
 - **Planning:** loadouts that restock your backpack, routing presets, personal Keep stock targets, and a supply board where a team posts what a project needs. Nothing is crafted or taken by itself.
 - **Drones:** a Drone Dock sends items to another dock, and a Beacon-Pad that you carry calls a drone to you. Docks get a waypoint on the map.
 - **Monitor:** a wall screen with pages for stock, alerts, pinned items, drones, crafting, power, traps and machines. Screens next to each other join up to 3x3. A **Surveillance Camera** shows its picture on one.
-- **Power:** a **Power Alerter** on a generator, battery bank or solar bank warns when it runs low. A **Power Panel** switches traps, lights, doors and sources one by one or in groups, and lights or puts out forges, campfires and chemistry stations. See [POWER-PANEL.md](POWER-PANEL.md).
+- **Power:** a **Power Alerter** on a generator, battery bank or solar bank warns when it runs low. A **Power Panel** switches traps, lights, doors and sources one by one or in groups. See [POWER-PANEL.md](POWER-PANEL.md).
 
 ## Install
 
@@ -44,7 +45,7 @@ The mod keeps its world data next to the save, in `<save folder>/RefinedStorageC
 | `jobs.dat` | terminal crafting jobs in progress and XP waiting for its player |
 | `logistics.dat` | Drone Docks, Beacon-Pads, routes, and cargo in flight |
 | `loadouts.dat`, `presets.dat`, `stocktargets.dat`, `supplyboards.dat` | loadouts, routing presets, Keep stock targets, supply boards |
-| `monitors.dat`, `power-panels.dat` | what players chose for each monitor; the groups of each Power Panel and what it holds back |
+| `monitors.dat`, `power-panels.dat`, `stations.dat` | what players chose for each monitor; the groups of each Power Panel and what it holds back; smelting and Auto-off of stations |
 | `transfers.dat`, `*-outbox.dat`, `*-checkpoints.dat`, `physical-chunks.dat` | records for recovering an interrupted transfer. Never delete them or restore one alone |
 | `journal.log` (+ `.1`) | a readable record of transfers, disk changes, crafting and admin commands |
 
@@ -69,7 +70,7 @@ Remove `Mods/RefinedStorageControl`. Worlds that used the mod lose its blocks an
 |---|---|
 | `rsc net list x y z` / `rsc net config x y z` | items reachable through the network of a block; an interface's priority, filter and containers |
 | `rsc disk list` / `rsc disk owner <id> <player>` / `rsc disk export <id\|all>` | disks, ownership, export |
-| `rsc craft jobs` | crafting countdowns, jobs, keepalive and banked XP |
+| `rsc craft jobs` / `stations` | crafting countdowns, jobs, keepalive and banked XP; the fires that each terminal reaches |
 | `rsc dock list` / `rsc monitor list` | docks and flights; monitors, their pages and the text on them |
 | `rsc power list` / `traps` / `panels` | Power Alerters and sources; traps on their wires; what each Power Panel reaches and its groups |
 | `rsc journal [lines] [text]` | recent events |
@@ -83,7 +84,7 @@ Remove `Mods/RefinedStorageControl`. Worlds that used the mod lose its blocks an
 
 - [Where the work stands](STATUS.md): released, waiting, not tested, next.
 - [Developer guide](DEVELOPMENT.md): setup, build, testing, art, releases, pitfalls. Agents start with [AGENTS.md](AGENTS.md).
-- One document per feature: [wires](WIRE-STATUS.md), [monitor, camera and power](MONITOR-STATUS.md), [Power Panel](POWER-PANEL.md), [drones](M6-STATUS.md), [Beacon-Pad](BEACON-STATUS.md), [game 3.5 and hosting](GAME-3.5.md).
+- One document per feature: [wires](WIRE-STATUS.md), [monitor, camera and power](MONITOR-STATUS.md), [Power Panel](POWER-PANEL.md), [stations](STATIONS.md), [drones](M6-STATUS.md), [Beacon-Pad](BEACON-STATUS.md), [game 3.5 and hosting](GAME-3.5.md).
 - [Specification](SPECS.md), [design and decisions](RefinedStorage-Design.md), [checklist](TODO.md), [older roadmap](ROADMAP.md).
 - Kept for history: [notes from October to December](HISTORY.md), `M0` to `M5` status and test guides, `P0` to `P3`, `CONDUIT-*`, [research](RefinedStorage-Research.md), [questionnaire](RefinedStorage-Questions.md).
 

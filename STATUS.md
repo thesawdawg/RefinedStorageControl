@@ -17,18 +17,19 @@ Each branch builds on the one before, so merging the last brings all of them. Th
 | `feat/trap-watch` | `feat/trap-steps` | Traps page: health, power and ammo | `rsc-traps` |
 | `feat/machine-watch` | `feat/machine-steps` | Machines page: fuel, orders, molten metal, collectors | `rsc-machines` |
 | `feat/power-panel` | `feat/power-panel-steps` | Power Panel: devices, groups, day and night | `rsc-panel` |
-| `feat/panel-stations` | `feat/panel-station-steps` | Fires, smelting and Auto-off on the panel; these documents | `rsc-panel-fire` |
+| `feat/panel-stations` | `feat/panel-station-steps` | Fires on the panel, which the next branch takes off again; these documents | |
+| `feat/terminal-stations` | `feat/terminal-station-steps` | Stations tab in the terminal: fires, smelting, Auto-off | `rsc-stations` |
 
 ## Next, in this order
 
-1. The owner plays `rsc-traps-feel`: six turns for traps, machines, the Power Panel and fires. Fix what they find.
+1. The owner plays `rsc-traps-feel`: six turns for traps, machines, the Power Panel and the Stations tab. Fix what they find.
 2. With their go-ahead: merge both stacks to `main` and push.
-3. One release with the Power Alerter, half stacks, traps, machines and the panel: `check.py --all` on the merged `main`, a practice run of
+3. One release with the Power Alerter, half stacks, traps, machines, the panel and the Stations tab: `check.py --all` on the merged `main`, a practice run of
    `release.py`, then ask again before `--publish`.
 
 ## Not tested
 
-- **A second player** at: the Traps, Machines and Power pages, the alerter's light, half stacks, the Power Panel, a forge with smelting turned off, the
+- **A second player** at: the Traps, Machines and Power pages, the alerter's light, half stacks, the Power Panel, the Stations tab, a forge with smelting turned off, the
   camera fix of pack 2026.12.31, dock waypoints on their map, the Beacon-Pad.
 - Powered doors on the panel, and switching devices in areas that are not loaded. Solar banks at night, motion sensors, the apiary and the chicken coop.
 - A dedicated server, many monitors on a very large storage, a crash in the middle of a transfer.

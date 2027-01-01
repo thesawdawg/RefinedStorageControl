@@ -2,7 +2,8 @@
 
 A wall panel that turns traps, lights, doors, switches and power sources on and off. Built on `feat/power-panel`.
 The owner chose on December 31, 2026: it finds its devices through Power Alerters, switches each device and named groups,
-works by hand and by day and night, and looks like a breaker panel.
+works by hand and by day and night, and looks like a breaker panel. Fires and smelting were on it for a short time and moved to the
+terminal, where the owner wants them: see [STATIONS.md](STATIONS.md).
 
 ## What a player gets
 

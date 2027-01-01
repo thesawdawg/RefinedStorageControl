@@ -60,7 +60,7 @@ On Linux, `BuildBundle.ps1` looks for Unity in `~/Unity/Hub/Editor` and Blender 
 | Change models and rebuild the game bundle | `pwsh ./Tools/Unity/BuildBundle.ps1` (runs Blender, then Unity in batch mode; `-SkipBlender` reuses `Art/Models`; `-Only rscDroneDock,rscDockDrone` re-exports just those models) |
 | Unit tests without the game | `dotnet run --project Tests/RefinedStorageControl.Tests.csproj` |
 | Check that files are safe to publish | `python3 Tools/check_repo.py --commits origin/main..HEAD` |
-| In-game diagnostics (F1) | `rsc` lists everything. Most useful: `rsc net list x y z`, `rsc disk list`, `rsc craft jobs`, `rsc dock list`, `rsc monitor list`, `rsc power list`, `rsc power traps`, `rsc power panels`, `rsc journal 50`, `rsc settings` |
+| In-game diagnostics (F1) | `rsc` lists everything. Most useful: `rsc net list x y z`, `rsc disk list`, `rsc craft jobs`, `rsc craft stations`, `rsc dock list`, `rsc monitor list`, `rsc power list`, `rsc power traps`, `rsc power panels`, `rsc journal 50`, `rsc settings` |
 
 **Logs:** `%AppData%\7DaysToDie\logs\output_log_client__*.txt` (newest file). RSC lines start with `[RSC]`.
 
@@ -121,7 +121,8 @@ login, plays a suite (JSON) and reports pass or fail. Its README lists every ste
 | Drone Dock, Beacon-Pad | `m6-*`, `beacon-*` |
 | Monitor, camera | `rsc-monitor*`, `rsc-camera` |
 | Power Alerter, traps, machines | `rsc-power`, `rsc-traps`, `rsc-machines` |
-| Power Panel, fires | `rsc-panel`, `rsc-panel-fire` |
+| Power Panel | `rsc-panel` |
+| Stations tab | `rsc-stations` |
 
 A new feature gets a scripted suite for its core path and a restart, and a turn for the owner in a `*-feel` suite. Give a feature an
 `rsc` console command that prints its state: a suite can check that far more reliably than a picture. Look at the

@@ -14,7 +14,8 @@ or a broken save are the worst outcome.
 |---|---|
 | Wires, network, power demand | [WIRE-STATUS.md](WIRE-STATUS.md) |
 | Monitor, camera, Power Alerter, traps and machines pages | [MONITOR-STATUS.md](MONITOR-STATUS.md) |
-| Power Panel, groups, fires and smelting | [POWER-PANEL.md](POWER-PANEL.md) |
+| Power Panel, groups | [POWER-PANEL.md](POWER-PANEL.md) |
+| Stations tab: fires, smelting, Auto-off | [STATIONS.md](STATIONS.md) |
 | Drone Dock, waypoints / Beacon-Pad | [M6-STATUS.md](M6-STATUS.md) / [BEACON-STATUS.md](BEACON-STATUS.md) |
 | Transfers, replies, recovery files | [M0-STATUS.md](M0-STATUS.md), and the notes on that file in [HISTORY.md](HISTORY.md) |
 | Loadouts, presets, Keep stock, Supply | [M2](M2-STATUS.md), [M3](M3-STATUS.md), [M4](M4-STATUS.md), [M5](M5-STATUS.md) |
@@ -51,7 +52,7 @@ An earlier "yes" covers only what it was given for. Work on a branch from `main`
   permission and the current state again.
 - **Packages:** the game finds them by class name, so names are unique. Write primitives through `(BinaryWriter)bw`. Every size read from
   the network or a file has a limit. Changing one means that all players must update.
-- **Saved numbers:** only append to `NodeKind`, `MonitorPage`, `GroupMode`, `PanelHold` and the steps in `PowerLimits`. `MonitorPage` has room for 16 (12 used).
+- **Saved numbers:** only append to `NodeKind`, `MonitorPage`, `GroupMode`, the lists in `StationMarks` and the steps in `PowerLimits`. `MonitorPage` has room for 16 (12 used).
 - **Save files:** use `RscSaveFile`, with a version number. An unreadable file is kept and reported, never overwritten. A new file goes
   into the README's table.
 - **Recovery files** (`transfers`, `*-outbox`, `*-checkpoints`, `physical-chunks`): never delete, rotate, restore alone or relax a check to clear an error. A
