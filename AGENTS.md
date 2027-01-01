@@ -15,7 +15,7 @@ or a broken save are the worst outcome.
 | Wires, network, power demand | [WIRE-STATUS.md](WIRE-STATUS.md) |
 | Monitor, camera, Power Alerter, traps and machines pages | [MONITOR-STATUS.md](MONITOR-STATUS.md) |
 | Power Panel, groups | [POWER-PANEL.md](POWER-PANEL.md) |
-| Stations tab: fires, smelting, Auto-off | [STATIONS.md](STATIONS.md) |
+| Stations tab: all machines, their contents, orders and fires | [STATIONS.md](STATIONS.md) |
 | Drone Dock, waypoints / Beacon-Pad | [M6-STATUS.md](M6-STATUS.md) / [BEACON-STATUS.md](BEACON-STATUS.md) |
 | Transfers, replies, recovery files | [M0-STATUS.md](M0-STATUS.md), and the notes on that file in [HISTORY.md](HISTORY.md) |
 | Loadouts, presets, Keep stock, Supply | [M2](M2-STATUS.md), [M3](M3-STATUS.md), [M4](M4-STATUS.md), [M5](M5-STATUS.md) |
@@ -76,7 +76,7 @@ An earlier "yes" covers only what it was given for. Work on a branch from `main`
 | `Source/Config`, `Diagnostics` | Settings.xml values, journal |
 | `Source/Game/Blocks`, `UI`, `Net` | Blocks, windows and screens, packages |
 | `Source/Game/Providers` | Host services and console commands |
-| `Source/Game/Crafting` | Stations: orders, readings, fire |
+| `Source/Game/Crafting` | Machines: orders, readings, contents, fire |
 | `Source/Game/Topology`, `Persistence` | Wires and power; save files and hooks |
 | `Source/Game/Prototypes` | Old `rsc proto` experiments, development only |
 | `Tests` | Console test program for everything outside `Source/Game` |
