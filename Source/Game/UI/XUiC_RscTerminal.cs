@@ -50,6 +50,7 @@ namespace RefinedStorageControl.Game.UI
         private ICraftBackend _craft;
         private readonly List<CraftOption> _shownOptions = new List<CraftOption>();
         private int _seenCraftVersion = -1;
+        private readonly ChosenButtons _chosen = new ChosenButtons();
         private int _selectedRecipe = -1;
         private int _amount = 1;
         private float _craftListIn;
@@ -101,6 +102,14 @@ namespace RefinedStorageControl.Game.UI
             Button("btnTabCraft", () => SelectMode(1));
             Button("btnTabNetwork", () => SelectMode(2));
             Button("btnTabStations", () => SelectMode(3));
+            _chosen.Add(this, "btnTabStorage", () => !_crafting && !_networkMode && !_stationMode);
+            _chosen.Add(this, "btnTabCraft", () => _crafting && !_networkMode && !_stationMode);
+            _chosen.Add(this, "btnTabNetwork", () => _networkMode);
+            _chosen.Add(this, "btnTabStations", () => _stationMode);
+            _chosen.Add(this, "btnFavorites", () => _markFavorites);
+            _chosen.Add(this, "btnDiagDevices", () => _network?.Section == 0);
+            _chosen.Add(this, "btnDiagProviders", () => _network?.Section == 1);
+            _chosen.Add(this, "btnDiagMissing", () => _network?.Section == 2);
             Button("btnFiresOn", () => Guard(() => _stations.SetAll(true)));
             Button("btnFiresOff", () => Guard(() => _stations.SetAll(false)));
             Button("btnStationPrev", () => _stations.Move(-1));
@@ -181,6 +190,7 @@ namespace RefinedStorageControl.Game.UI
         public override void Update(float _dt)
         {
             base.Update(_dt);
+            _chosen.Refresh();
             if (_backend == null || !IsOpen || _networkMode)
                 return;
             if (_stationMode)

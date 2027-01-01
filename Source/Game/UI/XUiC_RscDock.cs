@@ -34,6 +34,7 @@ namespace RefinedStorageControl.Game.UI
         private double _sent;
         private string _tab, _message;
         private Guid _route;
+        private readonly ChosenButtons _chosen = new ChosenButtons();
 
         protected EntityPlayerLocal Player => xui.playerUI.entityPlayer;
 
@@ -71,7 +72,10 @@ namespace RefinedStorageControl.Game.UI
             if (_amount != null)
                 _amount.OnChangeHandler += (s, text, fromCode) => RefreshBindings();
             foreach (string tab in Tabs)
+            {
                 Button("tab_" + tab, () => Select(tab));
+                _chosen.Add(this, "tab_" + tab, () => _tab == tab);
+            }
             for (int list = 0; list < ListNames.Length; list++)
             {
                 var kind = (DockList)list;
@@ -79,6 +83,8 @@ namespace RefinedStorageControl.Game.UI
                 {
                     int row = i;
                     Button(ListNames[list] + i, () => Click(kind, row));
+                    if (kind == DockList.Routes)
+                        _chosen.Add(this, ListNames[list] + i, () => Row(kind, row) is DockRow route && IsChosen(route));
                 }
                 Button(ListNames[list] + "Prev", () => Page(kind, -1));
                 Button(ListNames[list] + "Next", () => Page(kind, 1));
@@ -118,6 +124,7 @@ namespace RefinedStorageControl.Game.UI
         public override void Update(float dt)
         {
             base.Update(dt);
+            _chosen.Refresh();
             // After a lost answer only the harmless query is repeated, never the click itself.
             double age = Time.realtimeSinceStartupAsDouble - _sent;
             if (!IsOpen || age < (_waiting ? TimeoutSeconds : RefreshSeconds))
@@ -238,7 +245,10 @@ namespace RefinedStorageControl.Game.UI
         }
 
         // A dock out of range cannot be chosen, so it gets no box to tick.
-        protected virtual string RouteText(DockRow row) => (!row.Marked ? "" : row.Id == _route ? "[x] " : "[ ] ") + TwoLines(row);
+        protected virtual string RouteText(DockRow row) => (!row.Marked ? "" : IsChosen(row) ? "[x] " : "[ ] ") + TwoLines(row);
+
+        /// <summary>Whether a destination is the one that the drone would fly to.</summary>
+        protected virtual bool IsChosen(DockRow row) => row.Marked && row.Id == _route;
 
         /// <summary>Returns a destination's name with its trip below, so neither has to wrap.</summary>
         protected static string TwoLines(DockRow row) => row.Label + "\n" + row.Text;
@@ -285,10 +295,6 @@ namespace RefinedStorageControl.Game.UI
                 case "dockStatus": value = _view.Status; return true;
                 case "dockMessage": value = _message ?? ""; return true;
                 case "showTabs": value = open.ToString(); return true;
-                // The current tab's button is greyed out.
-                case "tabSend": value = (_tab != "send").ToString(); return true;
-                case "tabReceive": value = (_tab != "receive").ToString(); return true;
-                case "tabSetup": value = (_tab != "setup").ToString(); return true;
                 case "showSend": value = (open && _tab == "send" && _view.CanSend && _view.OnNetwork).ToString(); return true;
                 case "showNoSend": value = (open && _tab == "send" && !(_view.CanSend && _view.OnNetwork)).ToString(); return true;
                 case "showReceive": value = (open && _tab == "receive").ToString(); return true;

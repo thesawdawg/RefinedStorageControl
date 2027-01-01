@@ -28,6 +28,7 @@ namespace RefinedStorageControl.Game.UI
         private SupplyEditRequest _command;
         private XUiC_TextInput _title, _person, _target, _count;
         private XUiC_TextInput _stockSearch;
+        private readonly ChosenButtons _chosen = new ChosenButtons();
         private Stamp _titleEdit, _personEdit, _targetEdit, _countEdit, _stockPick, _linePick;
         private EntityPlayerLocal Player => xui.playerUI.entityPlayer;
         private bool Member => _view.Available && _view.BoardExists && _view.Member;
@@ -56,6 +57,9 @@ namespace RefinedStorageControl.Game.UI
             {
                 int row = i;
                 Button("project" + i, () => PickRequest(row)); Button("stock" + i, () => PickStock(row)); Button("line" + i, () => PickLine(row));
+                _chosen.Add(this, "project" + i, () => Member && row < _view.Requests.Length && _view.Requests[row].Id == _view.Request);
+                _chosen.Add(this, "stock" + i, () => Member && row < _view.Stock.Length && _view.Stock[row].Ticket == _ticket);
+                _chosen.Add(this, "line" + i, () => Member && row < _view.Lines.Length && _view.Lines[row].Index == _line);
             }
             Button("createBoard", () => Send(SupplyAction.CreateBoard));
             Button("allow", () => Send(SupplyAction.SetMember, allow: true)); Button("revoke", () => Send(SupplyAction.SetMember));
@@ -83,7 +87,7 @@ namespace RefinedStorageControl.Game.UI
         { if (_active == this) { Send(SupplyAction.Close, closing: true); _active = null; } _window = Guid.Empty; _waiting = false; _command = null; base.OnClose(); }
         public override void Update(float dt)
         {
-            base.Update(dt);
+            base.Update(dt); _chosen.Refresh();
             if (IsOpen) { string status = CustodyStatus(); if (status != _custodyStatus) { _custodyStatus = status; RefreshBindings(); } }
             // A timed-out command is superseded by a fresh query. NEVER resend Prepare
             // or any metadata mutation, even if the original response was lost.

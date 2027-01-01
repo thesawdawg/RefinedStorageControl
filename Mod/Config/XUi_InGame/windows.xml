@@ -388,27 +388,27 @@
         <simplebutton name="captureDiscard" depth="3" pos="628,-54" width="242" height="32" font_size="17" caption_key="rscLoadoutDiscardCapture" visible="{capturemode}" />
         <label text_key="rscLoadoutLines" pos="12,-108" width="870" height="26" font_size="19" />
         <rect name="line0" pos="12,-142" width="872" height="38" depth="3" on_press="true" visible="{hasline0}">
-          <sprite sprite="menu_empty3px" color="[black]" type="sliced" width="872" height="38" />
+          <sprite sprite="menu_empty3px" color="{lineBack0}" type="sliced" width="872" height="38" />
           <label text="{lineText0}" pos="8,-6" width="856" height="26" font_size="17" overflow="shrinkcontent" />
         </rect>
         <rect name="line1" pos="12,-186" width="872" height="38" depth="3" on_press="true" visible="{hasline1}">
-          <sprite sprite="menu_empty3px" color="[black]" type="sliced" width="872" height="38" />
+          <sprite sprite="menu_empty3px" color="{lineBack1}" type="sliced" width="872" height="38" />
           <label text="{lineText1}" pos="8,-6" width="856" height="26" font_size="17" overflow="shrinkcontent" />
         </rect>
         <rect name="line2" pos="12,-230" width="872" height="38" depth="3" on_press="true" visible="{hasline2}">
-          <sprite sprite="menu_empty3px" color="[black]" type="sliced" width="872" height="38" />
+          <sprite sprite="menu_empty3px" color="{lineBack2}" type="sliced" width="872" height="38" />
           <label text="{lineText2}" pos="8,-6" width="856" height="26" font_size="17" overflow="shrinkcontent" />
         </rect>
         <rect name="line3" pos="12,-274" width="872" height="38" depth="3" on_press="true" visible="{hasline3}">
-          <sprite sprite="menu_empty3px" color="[black]" type="sliced" width="872" height="38" />
+          <sprite sprite="menu_empty3px" color="{lineBack3}" type="sliced" width="872" height="38" />
           <label text="{lineText3}" pos="8,-6" width="856" height="26" font_size="17" overflow="shrinkcontent" />
         </rect>
         <rect name="line4" pos="12,-318" width="872" height="38" depth="3" on_press="true" visible="{hasline4}">
-          <sprite sprite="menu_empty3px" color="[black]" type="sliced" width="872" height="38" />
+          <sprite sprite="menu_empty3px" color="{lineBack4}" type="sliced" width="872" height="38" />
           <label text="{lineText4}" pos="8,-6" width="856" height="26" font_size="17" overflow="shrinkcontent" />
         </rect>
         <rect name="line5" pos="12,-362" width="872" height="38" depth="3" on_press="true" visible="{hasline5}">
-          <sprite sprite="menu_empty3px" color="[black]" type="sliced" width="872" height="38" />
+          <sprite sprite="menu_empty3px" color="{lineBack5}" type="sliced" width="872" height="38" />
           <label text="{lineText5}" pos="8,-6" width="856" height="26" font_size="17" overflow="shrinkcontent" />
         </rect>
         <simplebutton name="linePrev" depth="3" pos="12,-412" width="50" height="32" font_size="17" caption_key="rscLoadoutPrev" />
@@ -429,27 +429,27 @@
         <label visible="{capturemode}" text_key="rscLoadoutCaptureReview" pos="12,-550" width="872" height="110" font_size="19" overflow="shrinkcontent" />
         <label visible="{profilemode}" text="{sourcePage}" pos="668,-546" width="216" height="24" font_size="17" overflow="shrinkcontent" />
         <rect name="source0" pos="12,-584" width="282" height="36" depth="3" on_press="true" visible="{hassource0}">
-          <sprite sprite="menu_empty3px" color="[black]" type="sliced" width="282" height="36" />
+          <sprite sprite="menu_empty3px" color="{sourceBack0}" type="sliced" width="282" height="36" />
           <label text="{sourceText0}" pos="6,-6" width="270" height="24" font_size="15" overflow="shrinkcontent" />
         </rect>
         <rect name="source1" pos="306,-584" width="282" height="36" depth="3" on_press="true" visible="{hassource1}">
-          <sprite sprite="menu_empty3px" color="[black]" type="sliced" width="282" height="36" />
+          <sprite sprite="menu_empty3px" color="{sourceBack1}" type="sliced" width="282" height="36" />
           <label text="{sourceText1}" pos="6,-6" width="270" height="24" font_size="15" overflow="shrinkcontent" />
         </rect>
         <rect name="source2" pos="600,-584" width="282" height="36" depth="3" on_press="true" visible="{hassource2}">
-          <sprite sprite="menu_empty3px" color="[black]" type="sliced" width="282" height="36" />
+          <sprite sprite="menu_empty3px" color="{sourceBack2}" type="sliced" width="282" height="36" />
           <label text="{sourceText2}" pos="6,-6" width="270" height="24" font_size="15" overflow="shrinkcontent" />
         </rect>
         <rect name="source3" pos="12,-626" width="282" height="36" depth="3" on_press="true" visible="{hassource3}">
-          <sprite sprite="menu_empty3px" color="[black]" type="sliced" width="282" height="36" />
+          <sprite sprite="menu_empty3px" color="{sourceBack3}" type="sliced" width="282" height="36" />
           <label text="{sourceText3}" pos="6,-6" width="270" height="24" font_size="15" overflow="shrinkcontent" />
         </rect>
         <rect name="source4" pos="306,-626" width="282" height="36" depth="3" on_press="true" visible="{hassource4}">
-          <sprite sprite="menu_empty3px" color="[black]" type="sliced" width="282" height="36" />
+          <sprite sprite="menu_empty3px" color="{sourceBack4}" type="sliced" width="282" height="36" />
           <label text="{sourceText4}" pos="6,-6" width="270" height="24" font_size="15" overflow="shrinkcontent" />
         </rect>
         <rect name="source5" pos="600,-626" width="282" height="36" depth="3" on_press="true" visible="{hassource5}">
-          <sprite sprite="menu_empty3px" color="[black]" type="sliced" width="282" height="36" />
+          <sprite sprite="menu_empty3px" color="{sourceBack5}" type="sliced" width="282" height="36" />
           <label text="{sourceText5}" pos="6,-6" width="270" height="24" font_size="15" overflow="shrinkcontent" />
         </rect>
         <label text="{status}" pos="12,-682" width="872" height="54" font_size="17" overflow="shrinkcontent" />
@@ -669,9 +669,9 @@
         <sprite depth="0" sprite="menu_empty" width="1040" height="684" color="[darkGrey]" type="sliced" />
           <label name="dockTitleText" text="{dockTitle}" pos="16,-10" width="560" height="30" font_size="24" overflow="shrinkcontent"/>
           <label name="dockStatusText" text="{dockStatus}" pos="16,-44" width="1008" height="24" font_size="17" overflow="shrinkcontent"/>
-          <simplebutton name="tab_send" caption_key="rscDockTabSend" enabled="{tabSend}" pos="16,-76" width="164" height="34" depth="3" font_size="17" visible="{showTabs}"/>
-          <simplebutton name="tab_receive" caption_key="rscDockTabReceive" enabled="{tabReceive}" pos="188,-76" width="164" height="34" depth="3" font_size="17" visible="{showTabs}"/>
-          <simplebutton name="tab_setup" caption_key="rscDockTabSetup" enabled="{tabSetup}" pos="360,-76" width="164" height="34" depth="3" font_size="17" visible="{showTabs}"/>
+          <simplebutton name="tab_send" caption_key="rscDockTabSend" pos="16,-76" width="164" height="34" depth="3" font_size="17" visible="{showTabs}"/>
+          <simplebutton name="tab_receive" caption_key="rscDockTabReceive" pos="188,-76" width="164" height="34" depth="3" font_size="17" visible="{showTabs}"/>
+          <simplebutton name="tab_setup" caption_key="rscDockTabSetup" pos="360,-76" width="164" height="34" depth="3" font_size="17" visible="{showTabs}"/>
         <rect name="paneSend" pos="0,-120" width="1040" height="484" visible="{showSend}">
           <label name="stockTitle" text_key="rscDockStock" pos="16,-4" width="270" height="26" font_size="20" overflow="shrinkcontent"/>
           <textfield name="dockSearch" pos="16,-34" width="170" height="30" depth="3" />
@@ -926,15 +926,15 @@
         <rect name="panelParts" pos="0,0" width="1040" height="614" visible="{ready}">
           <label name="groupsTitle" text_key="rscPanelGroups" pos="16,-12" width="160" height="28" font_size="22" overflow="shrinkcontent"/>
           <label name="timeOfDay" text="{time}" pos="176,-16" width="120" height="24" font_size="17" justify="right" overflow="shrinkcontent"/>
-          <simplebutton name="groupAll" caption_key="rscPanelAll" enabled="{notall}" pos="16,-50" width="280" height="36" depth="3" font_size="18" />
-          <simplebutton name="group0" caption="{groupText0}" enabled="{groupOther0}" visible="{groupShown0}" tooltip="{groupText0}" pos="16,-92" width="280" height="36" depth="3" font_size="18" />
-          <simplebutton name="group1" caption="{groupText1}" enabled="{groupOther1}" visible="{groupShown1}" tooltip="{groupText1}" pos="16,-134" width="280" height="36" depth="3" font_size="18" />
-          <simplebutton name="group2" caption="{groupText2}" enabled="{groupOther2}" visible="{groupShown2}" tooltip="{groupText2}" pos="16,-176" width="280" height="36" depth="3" font_size="18" />
-          <simplebutton name="group3" caption="{groupText3}" enabled="{groupOther3}" visible="{groupShown3}" tooltip="{groupText3}" pos="16,-218" width="280" height="36" depth="3" font_size="18" />
-          <simplebutton name="group4" caption="{groupText4}" enabled="{groupOther4}" visible="{groupShown4}" tooltip="{groupText4}" pos="16,-260" width="280" height="36" depth="3" font_size="18" />
-          <simplebutton name="group5" caption="{groupText5}" enabled="{groupOther5}" visible="{groupShown5}" tooltip="{groupText5}" pos="16,-302" width="280" height="36" depth="3" font_size="18" />
-          <simplebutton name="group6" caption="{groupText6}" enabled="{groupOther6}" visible="{groupShown6}" tooltip="{groupText6}" pos="16,-344" width="280" height="36" depth="3" font_size="18" />
-          <simplebutton name="group7" caption="{groupText7}" enabled="{groupOther7}" visible="{groupShown7}" tooltip="{groupText7}" pos="16,-386" width="280" height="36" depth="3" font_size="18" />
+          <simplebutton name="groupAll" caption_key="rscPanelAll" pos="16,-50" width="280" height="36" depth="3" font_size="18" />
+          <simplebutton name="group0" caption="{groupText0}" visible="{groupShown0}" tooltip="{groupText0}" pos="16,-92" width="280" height="36" depth="3" font_size="18" />
+          <simplebutton name="group1" caption="{groupText1}" visible="{groupShown1}" tooltip="{groupText1}" pos="16,-134" width="280" height="36" depth="3" font_size="18" />
+          <simplebutton name="group2" caption="{groupText2}" visible="{groupShown2}" tooltip="{groupText2}" pos="16,-176" width="280" height="36" depth="3" font_size="18" />
+          <simplebutton name="group3" caption="{groupText3}" visible="{groupShown3}" tooltip="{groupText3}" pos="16,-218" width="280" height="36" depth="3" font_size="18" />
+          <simplebutton name="group4" caption="{groupText4}" visible="{groupShown4}" tooltip="{groupText4}" pos="16,-260" width="280" height="36" depth="3" font_size="18" />
+          <simplebutton name="group5" caption="{groupText5}" visible="{groupShown5}" tooltip="{groupText5}" pos="16,-302" width="280" height="36" depth="3" font_size="18" />
+          <simplebutton name="group6" caption="{groupText6}" visible="{groupShown6}" tooltip="{groupText6}" pos="16,-344" width="280" height="36" depth="3" font_size="18" />
+          <simplebutton name="group7" caption="{groupText7}" visible="{groupShown7}" tooltip="{groupText7}" pos="16,-386" width="280" height="36" depth="3" font_size="18" />
           <simplebutton name="groupPrev" caption="&lt;" pos="16,-432" width="44" height="30" depth="3" font_size="17" visible="{groupPaged}"/>
           <simplebutton name="groupNext" caption="&gt;" pos="68,-432" width="44" height="30" depth="3" font_size="17" visible="{groupPaged}"/>
           <label name="groupPageInfo" text="{groupPage}" pos="124,-436" width="172" height="24" font_size="16" overflow="shrinkcontent"/>

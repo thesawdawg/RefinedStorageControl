@@ -30,6 +30,8 @@ namespace RefinedStorageControl.Game.UI
 
         protected override void ClickRoute(DockRow row) => Send(ForRow(DockList.Routes, row, beacon: true));
 
+        protected override bool IsChosen(DockRow row) => row.Marked;
+
         protected override string RouteText(DockRow row) => (row.Marked ? "[x] " : "[ ] ") + TwoLines(row);
 
         public override bool GetBindingValueInternal(ref string value, string name)

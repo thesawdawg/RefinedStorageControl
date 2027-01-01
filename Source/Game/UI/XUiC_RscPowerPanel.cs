@@ -32,6 +32,7 @@ namespace RefinedStorageControl.Game.UI
         private object _sure; // the device or group whose button was pressed once and has to be pressed again
         private string _message = "";
         private int _selected, _groupPage, _devicePage;
+        private readonly ChosenButtons _chosen = new ChosenButtons();
         private PanelKind? _kind;
         private PanelRequest _click;
         private PanelDevice[] _rows = new PanelDevice[0];
@@ -61,10 +62,12 @@ namespace RefinedStorageControl.Game.UI
             base.Init();
             _name = GetChildById("groupName") as XUiC_TextInput;
             Button("groupAll", () => Select(0));
+            _chosen.Add(this, "groupAll", () => _selected == 0);
             for (int i = 0; i < GroupRows; i++)
             {
                 int row = i;
                 Button("group" + i, () => Select(GroupAt(row)?.Id ?? 0));
+                _chosen.Add(this, "group" + i, () => GroupAt(row)?.Id == _selected);
             }
             for (int i = 0; i < DeviceRows; i++)
             {
@@ -116,6 +119,7 @@ namespace RefinedStorageControl.Game.UI
         public override void Update(float dt)
         {
             base.Update(dt);
+            _chosen.Refresh();
             if (!IsOpen)
                 return;
             double now = Time.realtimeSinceStartupAsDouble;
@@ -283,7 +287,6 @@ namespace RefinedStorageControl.Game.UI
                 case "time": value = !_view.Ready ? "" : Say(_view.Night ? "Night" : "Day"); return true;
                 case "grouped": value = (group != null).ToString(); return true;
                 case "listing": value = (_selected == 0 && _view.Devices.Length > 0).ToString(); return true;
-                case "notall": value = (_selected != 0).ToString(); return true;
                 case "kindText": value = Say(_kind == null ? "KindAll" : "Kind" + _kind); return true;
                 case "modeText": value = Say("Mode" + (group?.Mode ?? GroupMode.Hand)); return true;
                 case "editText": value = Say(_editing ? "Done" : "Edit"); return true;
@@ -305,8 +308,6 @@ namespace RefinedStorageControl.Game.UI
                     {
                         case "groupText": value = shown == null ? "" : shown.Name + "   " + OnCount(shown.Id); return true;
                         case "groupShown": value = (shown != null).ToString(); return true;
-                        // The current one's button is greyed out.
-                        case "groupOther": value = (shown != null && shown.Id != _selected).ToString(); return true;
                     }
                 }
                 var device = DeviceAt(row);

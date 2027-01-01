@@ -22,7 +22,7 @@ namespace RefinedStorageControl.Game.UI
         private const float SecondsToTrust = 4;
         private static Vector3i _pendingPos;
         private XUiC_RscCell[] _pinCells = new XUiC_RscCell[0], _findCells = new XUiC_RscCell[0];
-        private readonly Dictionary<MonitorPage, XUiC_SimpleButton> _pages = new Dictionary<MonitorPage, XUiC_SimpleButton>();
+        private readonly ChosenButtons _chosen = new ChosenButtons();
         private XUiC_SimpleButton _join, _split, _cameraPrev, _cameraNext, _cameraCycle;
         private XUiC_TextInput _search;
         private Vector3i _pos;
@@ -30,6 +30,7 @@ namespace RefinedStorageControl.Game.UI
         private MonitorCamera[] _cameras = new MonitorCamera[0];
         private List<ItemClass> _found = new List<ItemClass>();
         private int _start;
+        private MonitorPage _page;
         private float _trustUntil, _next;
         private string _screen = "", _camera = "";
 
@@ -51,8 +52,11 @@ namespace RefinedStorageControl.Game.UI
             Button("findPrev", () => Page(-1));
             Button("findNext", () => Page(1));
             foreach (MonitorPage page in Enum.GetValues(typeof(MonitorPage)))
-                if (Button("page" + page, () => Blocks.MonitorWall.Show(_pos, page)) is XUiC_SimpleButton button)
-                    _pages[page] = button;
+            {
+                Button("page" + page, () => Blocks.MonitorWall.Show(_pos, page));
+                _chosen.Add(this, "page" + page, () => _page == page);
+            }
+            _chosen.Add(this, "cameraCycle", () => _setup.Cycles);
             _join = Button("btnJoin", () => Blocks.MonitorWall.Join(_pos));
             _split = Button("btnSplit", () => Blocks.MonitorWall.Split(_pos));
             _cameraPrev = Button("cameraPrev", () => StepCamera(-1));
@@ -75,6 +79,7 @@ namespace RefinedStorageControl.Game.UI
         public override void Update(float dt)
         {
             base.Update(dt);
+            _chosen.Refresh();
             if (!IsOpen || Time.realtimeSinceStartup < _next)
                 return;
             _next = Time.realtimeSinceStartup + 0.5f;
@@ -152,9 +157,7 @@ namespace RefinedStorageControl.Game.UI
         // The page and the joined monitors are part of the blocks, which other players can change too.
         private void ShowScreen()
         {
-            var shown = Blocks.MonitorWall.PageOf(_pos);
-            foreach (var page in _pages)
-                page.Value.Button.Selected = page.Key == shown;
+            _page = Blocks.MonitorWall.PageOf(_pos);
             var group = Blocks.MonitorWall.GroupOf(_pos);
             bool canJoin = Blocks.MonitorWall.CanJoin(_pos);
             if (_join != null)
@@ -167,8 +170,6 @@ namespace RefinedStorageControl.Game.UI
             foreach (var button in new[] { _cameraPrev, _cameraNext, _cameraCycle })
                 if (button != null)
                     button.Enabled = _cameras.Length > 1;
-            if (_cameraCycle != null)
-                _cameraCycle.Button.Selected = _setup.Cycles;
             _camera = CameraText();
             RefreshBindings();
         }

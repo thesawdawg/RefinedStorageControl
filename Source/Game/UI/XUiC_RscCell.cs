@@ -131,7 +131,7 @@ namespace RefinedStorageControl.Game.UI
                     value = (_favorite && HasItem).ToString();
                     return true;
                 case "bgcolor":
-                    value = _selected ? "60,85,120,255" : _locked ? "60,45,30,255" : "40,40,40,255";
+                    value = _selected ? ChosenButtons.BackText : _locked ? "60,45,30,255" : "40,40,40,255";
                     return true;
                 case "tooltip":
                     value = HasItem && KindOnly ? _item.ItemClass.GetLocalizedItemName()

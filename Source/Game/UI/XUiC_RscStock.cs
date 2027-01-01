@@ -22,6 +22,7 @@ namespace RefinedStorageControl.Game.UI
         private bool _waiting, _targetDirty;
         private double _sent, _refresh;
         private XUiC_TextInput _target, _crafts, _search;
+        private readonly ChosenButtons _chosen = new ChosenButtons();
         private StockEditorView _view = new StockEditorView();
         private string _status = "";
         private EntityPlayerLocal Player => xui.playerUI.entityPlayer;
@@ -39,6 +40,9 @@ namespace RefinedStorageControl.Game.UI
             {
                 int row = i;
                 Button("target" + i, () => Pick(_view.Targets, row)); Button("stored" + i, () => Pick(_view.Stock, row));
+                _chosen.Add(this, "target" + i, () => row < _view.Targets.Length && _view.Targets[row].Label == _view.SelectedLabel);
+                _chosen.Add(this, "stored" + i, () => row < _view.Stock.Length && _view.Stock[row].Label == _view.SelectedLabel);
+                _chosen.Add(this, "recipe" + i, () => row < _view.Recipes.Length && _view.Recipes[row].Index == _view.Recipe);
                 Button("recipe" + i, () => { if (row < _view.Recipes.Length) { if (_crafts != null) _crafts.Text = "0"; Send(StockEditAction.SelectRecipe, _view.Recipes[row].Ticket); } });
             }
             Button("targetPrev", () => Page(0, -1)); Button("targetNext", () => Page(0, 1));
@@ -64,7 +68,7 @@ namespace RefinedStorageControl.Game.UI
         { if (_active == this) { Send(StockEditAction.Close, closing: true); _active = null; } _window = Guid.Empty; base.OnClose(); }
         public override void Update(float dt)
         {
-            base.Update(dt); double now = Time.realtimeSinceStartupAsDouble;
+            base.Update(dt); _chosen.Refresh(); double now = Time.realtimeSinceStartupAsDouble;
             if (!IsOpen || now < _refresh) return; _refresh = now + 3;
             if (!_waiting || now - _sent >= 5) Send(StockEditAction.Query); // Never retry a mutation.
         }

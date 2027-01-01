@@ -29,6 +29,7 @@ namespace RefinedStorageControl.Game.UI
         private Guid _editProfile;
         private int _line = -1, _lineStart, _stockStart, _bagStart;
         private LoadoutItem _picked;
+        private readonly ChosenButtons _chosen = new ChosenButtons();
         private string _selection = "", _message = "";
         private double _sentAt, _nextRefresh;
         private double _nextRunRefresh;
@@ -70,6 +71,7 @@ namespace RefinedStorageControl.Game.UI
             Button("linePrev", () => { _lineStart = Math.Max(0, _view.LineStart - 6); Send(LoadoutEditAction.Query); });
             Button("lineNext", () => { if (_view.NextLine < _view.TotalLines) { _lineStart = _view.NextLine; Send(LoadoutEditAction.Query); } });
             Button("stock", () => { _backpackMode = false; _stockStart = 0; Send(LoadoutEditAction.Query); });
+            _chosen.Add(this, "stock", () => !_backpackMode); _chosen.Add(this, "backpack", () => _backpackMode);
             Button("backpack", () => { _backpackMode = true; _bagStart = 0; LocalRefresh(); });
             Button("sourcePrev", () => MoveSource(-1)); Button("sourceNext", () => MoveSource(1));
             Button("apply", () => Apply(false)); Button("remove", () => Apply(true));
@@ -104,7 +106,7 @@ namespace RefinedStorageControl.Game.UI
         }
         public override void Update(float dt)
         {
-            base.Update(dt); if (!IsOpen) return;
+            base.Update(dt); _chosen.Refresh(); if (!IsOpen) return;
             if (Time.realtimeSinceStartupAsDouble >= _nextRunRefresh)
             { _nextRunRefresh = Time.realtimeSinceStartupAsDouble + .5; LocalRefresh(); }
             if (Time.realtimeSinceStartupAsDouble >= _nextRefresh)
@@ -190,6 +192,10 @@ namespace RefinedStorageControl.Game.UI
             _editProfile = Editing.Id; _editRevision = Editing.Revision; _selection = line.Label;
             if (_target != null) _target.Text = line.Target.ToString(); RefreshBindings();
         }
+        private static string Back(bool chosen) => chosen ? ChosenButtons.BackText : "0,0,0,255";
+        /// <summary>Returns the item in a row of the backpack or storage list, or null if the row is empty.</summary>
+        private LoadoutItem SourceItem(int row) => _backpackMode ? (_bagStart + row < _bag.Count ? _bag[_bagStart + row].Item : null)
+            : row < _view.Stock.Count ? _view.Stock[row].Item : null;
         private void PickSource(int row)
         {
             if (_waiting || Capturing || Profile == null) return;
@@ -233,6 +239,10 @@ namespace RefinedStorageControl.Game.UI
             if (name == "capturemode") { value = Capturing.ToString(); return true; }
             if (name.StartsWith("hasline") && int.TryParse(name.Substring(7), out int li)) { value = (li < _view.Lines.Count).ToString(); return true; }
             if (name.StartsWith("hassource") && int.TryParse(name.Substring(9), out int si)) { value = (!Capturing && (_backpackMode ? _bagStart + si < _bag.Count : si < _view.Stock.Count)).ToString(); return true; }
+            if (name.StartsWith("lineBack") && int.TryParse(name.Substring(8), out int lb))
+            { value = Back(lb < _view.Lines.Count && _view.Lines[lb].Index == _line); return true; }
+            if (name.StartsWith("sourceBack") && int.TryParse(name.Substring(10), out int sb))
+            { value = Back(_picked != null && _picked.Equals(SourceItem(sb))); return true; }
             if (name.StartsWith("lineText") && int.TryParse(name.Substring(8), out int l))
             {
                 value = "";
