@@ -51,16 +51,18 @@ Current handoff: WIRE-STATUS.md.
 - [x] Found by the owner: the camera could not be seen before it was placed. The preview and the hand show it now.
 - [x] Power Alerter block, and a power page and alerts on the monitor. Passes its scripted game test (`rsc-power`).
 - [x] Power Panel: switches traps, lights, doors, switches and sources one by one or in groups, also by day and night. See [POWER-PANEL.md](POWER-PANEL.md).
-- [ ] Owner tries the Power Panel by hand.
+- [x] Owner tried the Power Panel by hand: "the default settings are good" (`rsc-traps-feel`, December 31, 2026).
 - [x] Stations tab in the terminal: fuel, orders and metal, fires, smelting and Auto-off. See [STATIONS.md](STATIONS.md).
-- [ ] Owner tries the Stations tab by hand.
+- [x] Owner tried the Stations tab by hand: "all buttons and settings make sense" (`rsc-traps-feel`, December 31, 2026).
+- [x] Found by the owner: no menu showed which tab is open. Every window now marks the chosen tab, row or button in blue.
+- [ ] Asked for by the owner: manage all machines and their materials in the Stations tab. The design is being settled.
 - [x] Orders at the chemistry station and the cement mixer; alerts for drones that need help; the Power Panel leaves nothing stuck off.
 - [ ] Later, if wanted: groups that turn on for the blood moon, or off when a source runs low.
 - [x] Owner tried the Power Alerter by hand: "it looks perfect to me" (`rsc-power-feel`, December 31, 2026).
 - [ ] Check with a second player that their game shows the same light and readings.
 - [x] Traps page: health, power and ammo of every trap on the wires of a watched source, with alerts.
 - [x] Machines page: fuel, orders and molten metal of stations and what collectors have ready, with alerts.
-- [ ] Owner tries the Traps and Machines pages by hand (`rsc-traps-feel`).
+- [x] Owner tried the Traps and Machines pages by hand: "everything works great" (`rsc-traps-feel`, December 31, 2026).
 - [x] Large screens are 3x3 at most, as the owner asked.
 - [ ] Check it with a second player: their own view of locked storage, and a page changed by the other player.
 

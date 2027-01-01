@@ -91,6 +91,6 @@ scripts and the bundle, a console command, a suite in the test kit, `Mod/README.
 
 - Ask about real choices before building, with a few options and a recommendation. Settle the rest yourself.
 - Few tests: the core path and the failure that would do real damage. The owner judges looks and feel by hand.
-- Windows: no text over the edge of a button, no large option wheels, help texts that do not cover anything. A new block must be visible before it is placed.
+- Windows: the open tab and every chosen row or button are marked through `ChosenButtons` (never by greying them out), no text over the edge of a button, no large option wheels, help texts that do not cover anything. A new block must be visible before it is placed.
 - Say plainly what was not tested. One player in the kit is not co-op.
 - Comments say why. Public members have a summary. Texts for players are short and simple.

@@ -10,6 +10,9 @@ On `main` but **not released**: the Power Alerter with the monitor's Power page,
 
 ## Built and tested by script, waiting for the owner
 
+The owner played `rsc-traps-feel` on December 31, 2026 and accepted all six turns. They asked for two things: a clear mark on the open tab (done, last row), and
+one place for all machines and their materials (next).
+
 Each branch builds on the one before, so merging the last brings all of them. They are local until the owner approves a push.
 
 | Mod | Test kit | Adds | Suites |
@@ -20,10 +23,11 @@ Each branch builds on the one before, so merging the last brings all of them. Th
 | `feat/panel-stations` | `feat/panel-station-steps` | Fires on the panel, which the next branch takes off again; these documents | |
 | `feat/terminal-stations` | `feat/terminal-station-steps` | Stations tab in the terminal: fires, smelting, Auto-off | `rsc-stations` |
 | `fix/control-gaps` | `fix/control-gap-steps` | Alerts for drones that need help, orders at the chemistry station and cement mixer, no trap stuck off | `rsc-station-orders` |
+| `feat/selected-buttons` | `feat/selected-button-steps` | Blue mark on the chosen tab, row or button in every window | the suites of those windows |
 
 ## Next, in this order
 
-1. The owner plays `rsc-traps-feel`: six turns for traps, machines, the Power Panel and the Stations tab. Fix what they find.
+1. Settle with the owner how the Stations tab becomes the one place for all machines: materials, ingredients, the workbench. Then build it.
 2. With their go-ahead: merge both stacks to `main` and push.
 3. One release with the Power Alerter, half stacks, traps, machines, the panel and the Stations tab: `check.py --all` on the merged `main`, a practice run of
    `release.py`, then ask again before `--publish`.
