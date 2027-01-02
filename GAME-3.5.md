@@ -41,10 +41,35 @@ Those stay deferred, not passed.
   1. Set a server password, because the ports are open to the internet.
   2. Open the host's firewall: `sudo ufw allow 26900/tcp` and `sudo ufw allow 26900:26902/udp`.
   3. Forward TCP 26900 and UDP 26900-26902 on the router to the host, and reserve the host's local address.
+     See [the router](#the-router-and-testing-it).
+
+### The router, and testing it
+
+Steps as used on an AT&T fiber gateway (**Firewall**, then **NAT/Gaming**):
+
+1. Under **Custom Services**, add one entry for each protocol: TCP 26900 to 26900 and UDP 26900 to 26902.
+   **Base Host Port** is the port on the host that gets the traffic, so it is 26900 in both.
+2. Back on **NAT/Gaming**, choose each entry, pick the host under **Needed by Device**, and add it.
+
+Test from a network outside the home, while something on the host listens on the port (the hosted game
+listens on TCP 26900):
+
+| TCP result | Meaning |
+|---|---|
+| Connects | Forwarding works |
+| Refused at once | A rule took the request to a port or device with nothing listening |
+| Times out | No rule applies to that port |
+
+- A router that sends its log to a syslog server shows unforwarded requests as drops.
+- A second rule on another port, such as 26800, tells a broken entry from broken forwarding.
+- UDP needs its own test: close the game, listen on 26902 on the host, send a message from outside and
+  reply to it.
+- On January 1, 2027 TCP 26900 was refused while a test rule on another port worked. Deleting the entries
+  and adding them again fixed it. The wrong value in the old entries was not identified.
 
 ## Co-op freezes after about an hour
 
-**Status:** solution chosen December 30, 2026, not yet confirmed in play.
+**Status:** solved with a direct connection, confirmed in play on January 1, 2027.
 
 **Report:** heavy lag for both players in co-op. It stopped when the remote player left and rejoined.
 
@@ -72,14 +97,13 @@ get worse until the player rejoins. Time the host lost to freezes, from the logs
 connections failed in all four sessions the remote player's logs cover, one of them with the Windows host, so the
 router most likely needs the forwarding too.
 
-**Until it is confirmed:** the remote player leaves and rejoins about every 45 minutes.
+**Confirmed:** after the router forwarding was set up, the remote player stayed on one direct connection for
+3 hours 51 minutes without a rejoin. In the host's log the `INF Time:` lines, due every 30 seconds, were never
+more than 5 seconds late. The host saw some short lag while moving. The remote player had none.
 
-**To confirm:** play at least 90 minutes without a rejoin.
-- The remote player's log shows `NET: LiteNetLib trying to connect` without `LiteNetLib: Connection failed` or
-  `[EOS-P2PC]` lines after it.
-- In the host's log, the `INF Time:` lines stay 30 seconds apart. A longer gap is time lost to freezes.
-
-If direct connections stay impossible, try Steam networking again with a newer Proton, on a test world first.
+**If the freezes return:** check that the connection was direct. The remote player's log shows
+`NET: LiteNetLib trying to connect` without `LiteNetLib: Connection failed` or `[EOS-P2PC]` lines after it. Until
+it is direct again, rejoining about every 45 minutes avoids the freezes.
 
 ## Issues found
 
@@ -87,6 +111,6 @@ If direct connections stay impossible, try Steam networking again with a newer P
 |---|---|
 | Terminal restart records fill up at 256 and then stop recording | Not new in 3.5; first seen November 11 on 3.3. Normal transfers are unaffected. Fixed (XFER-43). Passed in game on December 28, 2026 with a simulated joined player: a world filled on the old version recorded again, and after restarts the latest reply could be claimed once only. Not yet played with a real second player |
 | Heavy frame drops while riding through dense city | Closed. The owner puts it down to view distance, with the host also rendering dense city. Not proven by a repeat ride. No link to RSC found |
-| Co-op freezes after about an hour, gone after a rejoin | Solution chosen, not yet confirmed. See [above](#co-op-freezes-after-about-an-hour) |
+| Co-op freezes after about an hour, gone after a rejoin | Solved by a direct connection, confirmed January 1, 2027. See [above](#co-op-freezes-after-about-an-hour) |
 | Crouch and sprint toggles sometimes misread | Seen in the same session. Low frame rate can turn a sprint tap into a hold; no cause found for crouch |
 | Presets, Keep stock and the Supply board say the target or terminal is unavailable | Not new in 3.5. Happened on blocks the wire tool never touched, which is normal with conduits: the game creates their tile entity only when they are wired. Fixed on `fix/unwired-block-windows`; found and checked in game with `m3-presets`, `m4-keep-stock` and `m5-supply` |

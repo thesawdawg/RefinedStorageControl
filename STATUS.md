@@ -20,10 +20,16 @@ owner by hand. Nothing waits on a branch. New since pack 2026.12.31:
 
 ## Next
 
-1. The first session with a second player on this pack: see the list below, and the camera's picture on their monitor.
-2. Then ask the owner what to build next: see the ideas at the end.
+1. Ask the owner what to build next: see the ideas at the end.
+
+## Last session
+
+January 1, 2027, on this pack: about four hours with a second player over a direct connection, with no freezes. The owner reports that all mod
+changes worked for the second player. The host had short lag a few times, only while moving, with no link to RSC found.
 
 ## Not tested
+
+These have not been confirmed one by one.
 
 - **A second player** at: the Traps, Machines and Power pages, the alerter's light, half stacks, the Power Panel, the Stations tab, a forge with smelting turned off, the
   camera fix from pack 2026.12.31, dock waypoints on their map, the Beacon-Pad.
@@ -33,8 +39,6 @@ owner by hand. Nothing waits on a branch. New since pack 2026.12.31:
 
 ## Known problems
 
-- **Co-op freezes** about an hour after an Epic connection starts. A direct connection is the chosen solution, not confirmed yet: see
-  [GAME-3.5.md](GAME-3.5.md#co-op-freezes-after-about-an-hour).
 - A trap that is destroyed leaves the Traps page without an alert.
 - A lost reply to a transfer can stay unresolved after a crash. The mod then holds and reports; it does not guess.
 
